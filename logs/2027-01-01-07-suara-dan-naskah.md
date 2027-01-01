@@ -20,5 +20,8 @@
 ## Keputusan pemilik
 - Dalang dipilih, dibandingkan dengan Edge: "masih bagus dalang sih jir".
 
+- Draf `episode-dua` disetujui: "boleh lah hahaha". Lanjut final 1080p.
+
 ## Belum / jebakan
+- Final dengan 5 sampel blur di cloud tanpa GPU hanya 0,27 fps (lebih dari 3 jam). Pakai `node alat/render.mjs <folder> --mode final --sampel 1`, sekitar 1,1 fps; frame yang sudah jadi dilanjutkan bila terputus.
 - K1 dan K3 di titik `kasir` belum beres; bobot kamera saja tidak cukup, kemungkinan letak `kasir` atau meja yang harus digeser.

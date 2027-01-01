@@ -1,5 +1,5 @@
 // Merender rencana.json. Dipakai lewat `panggung render`, bisa juga langsung:
-//   node alat/render.mjs <folder video> [--mode draf|final] [--dari 0 --sampai 5] [--pekerja 3] [--ulang]
+//   node alat/render.mjs <folder video> [--mode draf|final] [--dari 0 --sampai 5] [--pekerja 3] [--sampel 1 = tanpa blur gerak, 5x lebih cepat] [--ulang]
 //   node alat/render.mjs <folder video> --lihat 0.5,1.2,3 [--mode lihat]
 // Frame disimpan dengan sidik isi yang memengaruhinya, sehingga render bisa dilanjutkan dan hanya bagian berubah yang diulang.
 import { spawn } from 'node:child_process';
@@ -14,7 +14,7 @@ import { AKAR, layani, TERPUTUS } from './layani.mjs';
 const MODE = { lihat: { skala: 0.5, sampel: 1, tiap: 1, mutu: 0.9 }, draf: { skala: 0.5, sampel: 1, tiap: 2, mutu: 0.92 }, final: { skala: 1, sampel: 5, tiap: 1, mutu: 0.97 } };
 const arg = process.argv.slice(2), folder = resolve(arg[0] ?? '.');
 const opsi = (n, v) => { const i = arg.indexOf(`--${n}`); return i < 0 ? v : arg[i + 1]; };
-const mode = opsi('mode', opsi('lihat') ? 'lihat' : 'draf'), M = MODE[mode];
+const mode = opsi('mode', opsi('lihat') ? 'lihat' : 'draf'), M = MODE[mode] && { ...MODE[mode], sampel: Math.max(1, Number(opsi('sampel', MODE[mode].sampel))) };
 if (!M) { console.error(`mode "${mode}" tidak ada. Pilih: ${Object.keys(MODE).join(', ')}`); process.exit(2); }
 
 const R = JSON.parse(await readFile(join(folder, 'rencana.json'), 'utf8'));
