@@ -12,6 +12,6 @@
  {"tokoh":"raka","teks":"Wah, berarti saya pelanggan paling setia.","emosi":"bangga","kamera":"dekat_raka","gerak_kamera":"dorong"},
  {"diam":1.1,"kamera":"dekat_bu_sari","aksi":[{"siapa":"bu_sari","lakukan":"emosi","jadi":"datar"}]},
  {"tokoh":"bu_sari","teks":"Ini kopi terakhir. Besok bayar.","emosi":"kesal","kamera":"dua_raka_bu_sari","aksi":[{"lakukan":"ambil","benda":"kopi","pada_kata":"kopi"},{"lakukan":"beri","benda":"kopi","ke":"raka","pada_kata":"Besok"}]},
- {"tokoh":"raka","teks":"Besok kan Ibu libur.","emosi":"sinis","kamera":"dekat_raka"},
+ {"tokoh":"raka","musik":[{"lakukan": "henti", "sebelum_kata": "Besok"}, {"lakukan": "masuk", "sesudah_kata": "libur"}],"teks":"Besok kan Ibu libur.","emosi":"sinis","kamera":"dekat_raka"},
  {"diam":1.3,"kamera":"sangat_dekat_bu_sari","aksi":[{"siapa":"bu_sari","lakukan":"emosi","jadi":"marah","tunda":0.5}],"bunyi":[{"nama":"jeng","tunda":0.5}]}
  ]}]}

@@ -2,7 +2,7 @@
  "judul": "Bayar Besok",
  "set": "warkop@1",
  "suasana": "sore",
- "musik": "lucu",
+ "musik": "akal_bulus",
  "suara": "dalang",
  "tokoh": [
   "raka@1",
@@ -164,7 +164,17 @@
      "tokoh": "raka",
      "teks": "Besok kan Ibu libur.",
      "emosi": "sinis",
-     "kamera": "dekat_raka"
+     "kamera": "dekat_raka",
+     "musik": [
+      {
+       "lakukan": "henti",
+       "sebelum_kata": "Besok"
+      },
+      {
+       "lakukan": "masuk",
+       "sesudah_kata": "libur"
+      }
+     ]
     },
     {
      "diam": 1.3,

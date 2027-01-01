@@ -1,4 +1,4 @@
-"""Efek suara, suara ruangan, musik, dan campuran akhir. Semuanya disintesis dari kode, jadi tidak ada lisensi luar."""
+"""Efek suara, suara ruangan, dan campuran akhir. Efek disintesis dari kode; musik dimainkan musik.py."""
 import math
 import subprocess
 from pathlib import Path
@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+from .musik import musik
 from .suara import SR, ubah_sr
 
 BUNYI: dict[str, tuple] = {}
@@ -202,85 +203,6 @@ def ruangan(nama: str, suasana: str, d: float, r) -> np.ndarray:
     return x
 
 
-# ------------------------------------------------------------- musik
-def _petik(f, d, r, terang=0.5):
-    """Senar dipetik (Karplus-Strong), mirip ukulele."""
-    N = max(2, int(SR / f))
-    n = int(d * SR)
-    dasar = r.uniform(-1, 1, N)
-    dasar = (1 - terang) * (dasar + np.roll(dasar, 1)) / 2 + terang * dasar
-    blok, hasil = dasar, []
-    for _ in range(n // N + 1):
-        hasil.append(blok)
-        blok = (blok + np.roll(blok, 1)) * 0.498
-    x = np.concatenate(hasil)[:n]
-    return x * np.minimum(1, np.arange(n)[::-1] / (0.02 * SR))
-
-
-def _bilah(f, d, r):
-    """Bilah kayu, mirip marimba."""
-    t = _t(d)
-    return (np.sin(2 * np.pi * f * t) * np.exp(-t * 6) + 0.35 * np.sin(2 * np.pi * f * 3.93 * t) * np.exp(-t * 22)) * np.clip(t / 0.002, 0, 1)
-
-
-def _lebar(f, d, r):
-    t = _t(d)
-    return sum(np.sin(2 * np.pi * f * k * (1 + e) * t + r.uniform(0, 6)) / k ** 1.6 for k in (1, 2, 3) for e in (-0.002, 0.0025)) * np.sin(np.pi * np.clip(t / d, 0, 1)) ** 0.5 * 0.4
-
-
-NADA = {n: i for i, n in enumerate("C C# D D# E F F# G G# A A# B".split())}
-AKOR = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10), "m7": (0, 3, 7, 10), "maj7": (0, 4, 7, 11), "dim": (0, 3, 6)}
-LAGU = {"santai": (88, ["C", "Am7", "Fmaj7", "G7"], "petik"), "lucu": (116, ["C", "C7", "F", "G7"], "bilah"), "riang": (124, ["G", "D", "Em", "C"], "petik"), "tegang": (78, ["Dm", "Ddim", "A#", "A7"], "lebar"), "sedih": (66, ["Am", "F", "C", "G"], "lebar")}
-
-
-def _akor(nama):
-    k = nama[:2] if len(nama) > 1 and nama[1] == "#" else nama[:1]
-    return NADA[k], AKOR[nama[len(k):]]
-
-
-def musik(jenis: str, d: float, r) -> np.ndarray:
-    n = int(d * SR)
-    x = np.zeros(n + SR * 4)
-    if jenis not in LAGU:
-        return x[:n]
-    tempo, akor, alat = LAGU[jenis]
-    ket = 60 / tempo
-    hz = lambda m: 440 * 2 ** ((m - 69) / 12)
-
-    def isi(t, y, k):
-        a = int(t * SR)
-        if 0 <= a < len(x):
-            x[a:a + len(y)] += y[:len(x) - a] * k
-    birama = 0
-    while birama * 4 * ket < d:
-        t0 = birama * 4 * ket
-        dasar, selang = _akor(akor[birama % len(akor)])
-        if alat == "lebar":
-            for s in selang:
-                isi(t0, _lebar(hz(48 + dasar + s), 4.4 * ket, r), 0.2)
-            isi(t0, _lebar(hz(36 + dasar), 4.4 * ket, r), 0.26)
-            if jenis == "sedih":
-                for q in (0, 1.5, 2, 3):
-                    isi(t0 + q * ket, _bilah(hz(60 + dasar + r.choice(selang)), 1.4, r), 0.16)
-            else:
-                for q in range(8):
-                    isi(t0 + q * ket / 2, _bilah(hz(36 + dasar), 0.4, r), 0.2 if q % 2 == 0 else 0.1)
-        else:
-            f = _petik if alat == "petik" else _bilah
-            pola = [(0, 0), (1, 1), (1.5, 2), (2.5, 1), (3, 2)] if jenis == "santai" else [(0, 0), (0.5, 2), (1, 1), (1.5, 2), (2, 0), (2.5, 2), (3, 1), (3.5, 2)]
-            for q, s in pola:
-                isi(t0 + q * ket + r.uniform(0, 0.008), f(hz(60 + dasar + selang[s % len(selang)]), 1.3, r), 0.26 * r.uniform(0.75, 1))
-            isi(t0, _petik(hz(36 + dasar), 1.8, r, 0.2), 0.4)
-            isi(t0 + 2 * ket, _petik(hz(43 + dasar), 1.2, r, 0.2), 0.3)
-            if birama % 4 in (1, 3) and jenis != "santai" or birama % 4 == 3:
-                for i, q in enumerate((2, 2.5, 3)):
-                    isi(t0 + q * ket, f(hz(72 + dasar + selang[(birama + i) % len(selang)]), 0.9, r), 0.16)
-        birama += 1
-    x = x[:n]
-    u = np.minimum(1, np.minimum(np.arange(n) / (0.8 * SR), np.arange(n)[::-1] / (1.4 * SR)))
-    return x * u
-
-
 # ------------------------------------------------------------- campuran
 def _rata(x, lebar: int) -> np.ndarray:
     """Rata-rata berjalan terpusat; waktunya tidak bergantung pada lebar jendela."""
@@ -288,6 +210,40 @@ def _rata(x, lebar: int) -> np.ndarray:
     i = np.arange(len(x))
     a, b = np.maximum(0, i - lebar // 2), np.minimum(len(x), i + lebar // 2 + 1)
     return (c[b] - c[a]) / (b - a)
+
+
+def _mulus(x, naik: float, turun: float) -> np.ndarray:
+    """Selubung 0..1 yang mendahului dialog dan lepas pelan; jeda pendek antar kalimat tidak membuat musik memompa."""
+    k = 441
+    y = x[:len(x) // k * k].reshape(-1, k).max(1).astype(float)
+    for lebar, f in ((int(0.9 * SR / k), np.max), (int(0.9 * SR / k), np.min)):  # jeda di bawah 0,9 detik ditutup
+        y = f(np.lib.stride_tricks.sliding_window_view(np.pad(y, (lebar // 2, lebar - 1 - lebar // 2), mode="edge"), lebar), 1)
+    a, b, v, h = 1 / (naik * SR / k), 1 / (turun * SR / k), 0.0, np.zeros(len(y))
+    dulu = int(naik * SR / k)
+    y = np.concatenate([y[dulu:], np.repeat(y[-1:], dulu)])
+    for i, t in enumerate(y):
+        v = min(1.0, v + a) if t else max(0.0, v - b)
+        h[i] = v
+    h = h * h * (3 - 2 * h)
+    return np.interp(np.arange(len(x)), np.arange(len(h)) * k, h)
+
+
+def _campur_musik(m: np.ndarray, dialog: np.ndarray, kuat: float = 1.0) -> tuple[np.ndarray, float | None]:
+    """Musik 10 dB di bawah dialog saat kosong dan 19 dB di bawahnya saat ada yang bicara; daerah suara manusia diberi ruang lebih."""
+    ada = np.abs(dialog) > 0.01
+    bicara = _rata(ada, SR // 5) > 0.02
+    tingkat = np.sqrt(np.mean(dialog[bicara] ** 2)) if bicara.sum() > SR // 4 else 0.08
+    n = len(m)
+    F, f = np.fft.rfft(m, axis=0), np.fft.rfftfreq(n, 1 / SR)
+    lengkung = np.exp(-(np.log2(np.maximum(f, 1) / 1300) / 1.35) ** 2)  # kira-kira 400-4000 Hz
+    vokal = np.fft.irfft(F * lengkung[:, None], n, axis=0)
+    sisa = m - vokal
+    e = _mulus(bicara, 0.35, 0.9)[:, None]
+    m = (sisa * 10 ** (-7.5 * e / 20) + vokal * 10 ** (-(1 + 11 * e) / 20)) * tingkat * 10 ** (-10 / 20) / 0.1 * kuat
+    if bicara.sum() <= SR // 4:
+        return m, None
+    s = m[bicara]
+    return m, round(float(20 * math.log10((np.sqrt(np.mean(s ** 2)) + 1e-9) / tingkat)), 1)
 
 
 def campur(R: dict, suara: dict, peristiwa: list[dict], keluar: Path) -> dict:
@@ -314,20 +270,17 @@ def campur(R: dict, suara: dict, peristiwa: list[dict], keluar: Path) -> dict:
         y = ruangan(q["set"], q["suasana"], (b - a) / SR + 0.01, r)[:b - a]
         u = np.minimum(1, np.minimum(np.arange(len(y)), np.arange(len(y))[::-1]) / (0.12 * SR))
         alas[a:a + len(y)] += y * u * 0.02
-    m = musik(R.get("musik", "tanpa"), n / SR, r)[:n]
-    m = np.pad(m, (0, n - len(m)))
-    if np.abs(m).max() > 0:
-        m = m / np.sqrt(np.mean(m**2)) * 0.022
-        bicara = _rata(np.abs(dialog) > 0.01, SR // 5) > 0.02
-        turun = _rata(bicara, SR // 4)
-        m = m * (1 - 0.58 * turun)
-    x = dialog + efek + alas + m
+    m, lagu = musik(R)
+    jarak = None
+    if lagu:
+        m, jarak = _campur_musik(m[:n], dialog)
+    x = (dialog + efek + alas)[:, None] + m
     x = x / max(1.0, np.abs(x).max() / 0.98)
     mentah = keluar.with_suffix(".mentah.wav")
     sf.write(mentah, x.astype(np.float32), SR, subtype="FLOAT")
     hasil = normalkan(mentah, keluar)
     mentah.unlink()
-    return {**hasil, "musik_saat_dialog_db": round(20 * math.log10(1 - 0.58), 1) if R.get("musik", "tanpa") != "tanpa" else None, "efek": len(peristiwa) + len(R["bunyi"])}
+    return {**hasil, "musik": [{"lagu": p["lagu"], "dari": round(p["dari"], 2), "sampai": round(p["sampai"], 2)} for p in lagu], "musik_saat_dialog_db": jarak, "efek": len(peristiwa) + len(R["bunyi"])}
 
 
 def ukur(jalur: Path) -> dict:

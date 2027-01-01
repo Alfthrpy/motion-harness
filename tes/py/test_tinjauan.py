@@ -252,3 +252,29 @@ def test_rencana_basi_ditolak():
     for f in (video.lihat, video.render):
         with pytest.raises(ValueError, match="berubah setelah suara dibuat"):
             f(ID)
+
+
+def test_pemilik_mengganti_musik(web, monkeypatch):
+    """Persetujuan ikut musik pilihan pemilik sendiri; agen tetap tidak bisa menyelipkan perubahan."""
+    ditempel = []
+    monkeypatch.setattr(tinjauan, "siapkan", lambda i: [os.utime(video.folder(i) / n) for n in ("rencana.json", "audio.wav")])
+    monkeypatch.setattr(tinjauan, "tempel_suara", lambda i, n: (ditempel.append(n), (video.folder(i) / n).write_bytes(b"suara baru")))
+    _sampai_draf()
+    k, b, _ = web("POST", f"/api/video/{ID}/musik", {"lagu": "jazz"})
+    assert k == 400 and b"jazz" in b
+    assert web("POST", f"/api/video/{ID}/musik", {"lagu": "pulang"})[0] == 200
+    A2 = video.muat(ID)
+    assert A2["musik"] == "pulang" and ditempel == ["draf.mp4"] and [m["lakukan"] for b in A2["adegan"][-1]["baris"] for m in b.get("musik", [])] == ["henti", "masuk"]
+    assert (video.folder(ID) / "versi/2.mp4").read_bytes() == b"suara baru"
+    tinjauan.putuskan(ID, True)
+    assert json.loads(web("GET", f"/api/video/{ID}")[1])["musik"] == "pulang"
+    assert len(json.loads(web("GET", "/api/musik")[1])["suasana"]) == 7
+    assert web("GET", "/cuplikan/..%2f..%2f.env")[0] == 404 and web("GET", "/cuplikan/tanpa")[0] == 404
+
+
+def test_naskah_baru_membawa_pilihan_musik(monkeypatch):
+    monkeypatch.setattr(llm, "siap", lambda: False)
+    i = aplikasi.baru({"isi": "Kucing jadi satpam", "musik": "misteri"})["id"]
+    assert '"musik": "misteri"' in json.loads((video.folder(i) / "catatan.json").read_text("utf8"))["kebutuhan"]
+    with pytest.raises(ValueError, match="tidak ada"):
+        aplikasi.baru({"isi": "x", "musik": "jazz"})

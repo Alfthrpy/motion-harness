@@ -12,12 +12,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from . import agen, alat, lingkungan, llm, tinjauan, video
+from . import agen, alat, lingkungan, llm, musik, tinjauan, video
+from .lagu import LAGU, SUASANA
 from .lingkungan import AKAR
 from .saran import pilihan
 
 HALAMAN = AKAR / "aplikasi"
-HURUF = {"600": "baloo-2-latin-600-normal.woff2", "800": "baloo-2-latin-800-normal.woff2"}
+CUPLIKAN = AKAR / "out/cuplikan"
+HURUF = {"badan": "atkinson-hyperlegible-next-latin-wght-normal.woff2", "600": "baloo-2-latin-600-normal.woff2", "800": "baloo-2-latin-800-normal.woff2"}
 BOLEH = re.compile(r"(draf|final)\.mp4|audio\.wav|poster\.jpg|versi/\d+\.mp4|versi/\d+-papan/\d+\.jpg")
 KUNCI = ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "ELEVENLABS_API_KEY")
 RAHASIA = ("LLM_API_KEY", "ELEVENLABS_API_KEY")
@@ -147,6 +149,15 @@ def _naskah(id_: str) -> list[dict]:
     return hasil
 
 
+def _musik(id_: str) -> str:
+    """Nama musik yang dipakai, dalam kata biasa."""
+    if not (video.folder(id_) / "arahan.json").is_file():
+        return ""
+    A = video.muat(id_)
+    L = dict.fromkeys(x for x in (A.get("musik", "tanpa"), *(s.get("musik") for s in A["adegan"])) if x)
+    return ", ".join(x.split("/", 1)[-1].replace("_", " ") for x in L if x != "tanpa" or len(L) == 1)
+
+
 def rinci(id_: str) -> dict:
     if not video.folder(id_).is_dir():
         raise LookupError(f'video "{id_}" tidak ada')
@@ -168,7 +179,7 @@ def rinci(id_: str) -> dict:
             galat = isi.split("GALAT:")[-1].strip()[:400]
     m = tinjauan.menunggu(T)
     return {**ringkas(id_), "kebutuhan": C.get("kebutuhan", ""), "milik_naskah": (d / "naskah.txt").is_file(), "tahap": m, "urutan": [{"id": n, "nama": tinjauan.TAHAP[n], "status": T["tahap"].get(n, {}).get("status", "")} for n in tinjauan.MODE.get(T["mode"], [])],
-            "catatan": T["catatan"], "versi": T["versi"], "naskah": _naskah(id_), "ada": {n: int((d / n).stat().st_mtime) if (d / n).is_file() else 0 for n in ("draf.mp4", "final.mp4", "audio.wav")},
+            "catatan": T["catatan"], "versi": T["versi"], "naskah": _naskah(id_), "musik": _musik(id_), "ada": {n: int((d / n).stat().st_mtime) if (d / n).is_file() else 0 for n in ("draf.mp4", "final.mp4", "audio.wav")},
             "kerja": K.get("apa", ""), "kemajuan": maju, "sisa": sisa, "galat": galat, "langkah": [{k: x.get(k) for k in ("pada", "jenis", "sebut", "isi", "hasil")} for x in L[putaran:] if x["jenis"] in ("mulai", "alat", "galat", "selesai")][-40:], "sebut": next((x["sebut"] for x in reversed(L) if x.get("sebut")), ""), "biaya": round(agen.pengeluaran(id_)), "batas": C.get("batas_rupiah", 3000), "llm": llm.siap()}
 
 
@@ -195,8 +206,11 @@ def baru(j: dict) -> dict:
     if mode not in tinjauan.MODE:
         raise ValueError(f'mode "{mode}" tidak ada. {pilihan(mode, tinjauan.MODE)}')
     naskah = j.get("jenis") == "naskah"
+    lagu = j.get("musik") or ""
+    if lagu and lagu not in musik.nama_musik():
+        raise ValueError(f'musik "{lagu}" tidak ada. {pilihan(lagu, ["tanpa", *SUASANA])}')
     lama = "" if naskah else f" Panjang sekitar {max(10, min(120, int(j.get('durasi') or 30)))} detik."
-    minta = (f"Pakai naskah pemilik kata demi kata." if naskah else isi) + f'{lama} Judul: "{judul}". Di arahan isi "gaya": "{gaya}"' + (f' dan "suara": "{suara}"' if suara != "dalang" else "") + "."
+    minta = (f"Pakai naskah pemilik kata demi kata." if naskah else isi) + f'{lama} Judul: "{judul}". Di arahan isi "gaya": "{gaya}"' + (f' dan "suara": "{suara}"' if suara != "dalang" else "") + (f' dan "musik": "{lagu}"' if lagu else "") + "."
     alat.mulai(id_, minta, isi if naskah else "")
     f = video.folder(id_) / "catatan.json"
     video.tulis(f, {**json.loads(f.read_text("utf8")), "judul": judul, "batas_rupiah": 3000})
@@ -231,7 +245,7 @@ def atur_agen(id_: str, j: dict) -> dict:
         _jalankan(id_, "final", "render", id_, "--mode", "final")
         return {"ok": True}
     if not llm.siap():
-        raise ValueError("kunci LLM belum diisi. Buka Kelengkapan")
+        raise ValueError("kunci LLM belum diisi. Buka Pengaturan")
     tinjauan.pastikan(id_)
     f = video.folder(id_) / "catatan.json"
     C = json.loads(f.read_text("utf8")) if f.is_file() else {"kebutuhan": "", "percobaan": {}}
@@ -242,6 +256,29 @@ def atur_agen(id_: str, j: dict) -> dict:
     video.tulis(f, C)
     _jalankan(id_, "agen", "kerjakan", id_)
     return {"ok": True}
+
+
+def daftar_musik() -> dict:
+    return {"suasana": [{"id": k, "guna": v, "lagu": [{"id": n, "nama": n.replace("_", " ").capitalize(), "rasa": L["rasa"]} for n, L in LAGU.items() if L["suasana"] == k]} for k, v in SUASANA.items()],
+            "sendiri": [{"id": n, "nama": n.split("/", 1)[1]} for n in musik.milik()]}
+
+
+def cuplikan(nama: str) -> Path:
+    if nama not in musik.nama_musik() or nama == "tanpa":
+        raise LookupError("musik itu tidak ada")
+    sumber = [AKAR / "panggung/lagu.py", AKAR / "panggung/musik.py", *(f for f in musik.SENDIRI.glob("*") if nama.startswith("sendiri/") and f.stem == nama.split("/", 1)[1])]
+    f = CUPLIKAN / (nama.replace("/", "-") + ".wav")
+    with _gembok:
+        if not f.is_file() or f.stat().st_mtime < max(s.stat().st_mtime for s in sumber):
+            musik.contoh(nama, f)
+    return f
+
+
+def ganti_musik(id_: str, j: dict) -> dict:
+    with _gembok:
+        if _kerja(id_):
+            raise ValueError("agen masih bekerja")
+        return tinjauan.ganti_musik(id_, str(j.get("lagu") or ""))
 
 
 def simpan_kunci(j: dict) -> dict:
@@ -370,10 +407,14 @@ class Penangan(BaseHTTPRequestHandler):
         if j in ("/", "/app.js", "/app.css"):
             f = HALAMAN / (j[1:] or "index.html")
             return self._kirim(200, f.read_bytes(), {".html": "text/html", ".js": "text/javascript", ".css": "text/css"}[f.suffix] + "; charset=utf-8")
-        if m := re.fullmatch(r"/huruf/(600|800)", j):
+        if m := re.fullmatch(r"/huruf/(600|800|badan)", j):
             return self._berkas(AKAR / "aset/huruf" / HURUF[m[1]])
-        if m := re.fullmatch(r"/gaya/([a-z]+)\.jpg", j):
-            return self._berkas(HALAMAN / f"gaya-{m[1]}.jpg")
+        if m := re.fullmatch(r"/gambar/([a-z-]+)\.jpg", j):
+            return self._berkas(HALAMAN / f"{m[1]}.jpg")
+        if j == "/api/musik":
+            return self._json(daftar_musik())
+        if m := re.fullmatch(r"/cuplikan/([a-z_]+|sendiri/[^/]+)", j):
+            return self._berkas(cuplikan(m[1]))
         if j == "/api/video":
             return self._json({"video": daftar(), "llm": llm.siap()})
         if j == "/api/lengkap":
@@ -402,7 +443,7 @@ class Penangan(BaseHTTPRequestHandler):
             return self._json(baru(j))
         if self.path == "/api/kunci":
             return self._json(simpan_kunci(j))
-        m = re.fullmatch(r"/api/video/([^/]+)/(catatan|hapus|ulangi|putuskan|agen)", self.path)
+        m = re.fullmatch(r"/api/video/([^/]+)/(catatan|hapus|ulangi|putuskan|agen|musik)", self.path)
         if not m:
             raise LookupError("perintah tidak ada")
         id_, apa = m[1], m[2]
@@ -410,7 +451,7 @@ class Penangan(BaseHTTPRequestHandler):
             raise LookupError(f'video "{id_}" tidak ada')
         t = j.get("t")
         h = {"catatan": lambda: tinjauan.catat(id_, j.get("isi", ""), j.get("baris", ""), round(float(t), 2) if t is not None else None), "hapus": lambda: tinjauan.hapus(id_, int(j["no"])), "ulangi": lambda: tinjauan.ulangi(id_, int(j["no"]), j.get("isi", "")),
-             "putuskan": lambda: putuskan(id_, j), "agen": lambda: atur_agen(id_, j)}[apa]()
+             "putuskan": lambda: putuskan(id_, j), "agen": lambda: atur_agen(id_, j), "musik": lambda: ganti_musik(id_, j)}[apa]()
         self._json(h)
 
 

@@ -35,7 +35,7 @@ def panggil(pesan: list, alat: list | None = None, maks: int = 30000) -> tuple[d
             break
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):
-                raise RuntimeError("kunci LLM ditolak penyedia. Periksa LLM_API_KEY di Kelengkapan") from None
+                raise RuntimeError("kunci LLM ditolak penyedia. Periksa LLM_API_KEY di Pengaturan") from None
             if e.code == 402:
                 raise RuntimeError("saldo LLM habis") from None
             if ke == 3 or e.code in (400, 404, 422):

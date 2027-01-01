@@ -12,7 +12,8 @@ from contextlib import contextmanager
 
 from .lingkungan import AKAR
 from .saran import pilihan
-from .video import folder, lihat, muat, tulis
+from .musik import nama_musik
+from .video import folder, lihat, muat, siapkan, tempel_suara, tulis
 
 TAHAP = {"cerita": "Cerita", "papan": "Papan cerita", "draf": "Draf"}
 MODE = {"penuh": ["cerita", "papan", "draf"], "ringkas": ["cerita", "draf"], "bebas": []}
@@ -73,7 +74,7 @@ def sidik(id_: str, tahap: str) -> str:
         return h.hexdigest()[:20]
     d, nama = folder(id_), lambda t: t if isinstance(t, str) else (t.get("kartu") or t.get("id") or "")
     berkas = [d / "arahan.json", d / "rencana.json", *(AKAR / "tokoh" / f"{nama(t)}.json" for t in A["tokoh"]), *(AKAR / "set" / s / "set.json" for s in sorted({A.get("set") or "", *(x.get("set") or "" for x in A["adegan"])} - {""})),
-              AKAR / "gaya" / f"{A.get('gaya', 'utama@1')}.json", AKAR / "pustaka/emosi.json", AKAR / "panggung/bunyi.py", *sorted((AKAR / "mesin").glob("*.js"))]
+              AKAR / "gaya" / f"{A.get('gaya', 'utama@1')}.json", AKAR / "pustaka/emosi.json", AKAR / "panggung/bunyi.py", AKAR / "panggung/musik.py", AKAR / "panggung/lagu.py", AKAR / "aset/musik/indeks.json", *sorted((AKAR / "musik").glob("*.*")), *sorted((AKAR / "mesin").glob("*.js"))]
     for f in berkas:
         h.update(f.name.encode() + (f.read_bytes() if f.is_file() else b"-"))
     return h.hexdigest()[:20]
@@ -266,6 +267,38 @@ def putuskan(id_: str, setuju: bool) -> dict:
                 if c["status"] == "dijawab":  # tidak diulangi berarti sudah beres
                     c["status"] = "selesai"
     return T
+
+
+def ganti_musik(id_: str, lagu: str) -> dict:
+    """Pemilik mengganti musik sendiri: suara dicampur ulang dan ditempel ke video yang ada. Tanpa agen, tanpa menggambar ulang."""
+    if lagu not in nama_musik():
+        raise ValueError(f'musik "{lagu}" tidak ada. {pilihan(lagu, nama_musik())}')
+    d, A, T = folder(id_), muat(id_), baca(id_)
+    R = d / "rencana.json"
+    segar = lambda n: (d / n).is_file() and R.is_file() and (d / n).stat().st_mtime >= R.stat().st_mtime >= (d / "arahan.json").stat().st_mtime
+    berkas, tadi_sah = [n for n in ("draf.mp4", "final.mp4") if segar(n)], [t for t in T["tahap"] if t != "cerita" and R.is_file() and sah(id_, T, t)]
+    A["musik"] = lagu
+    for s in A["adegan"]:
+        s.pop("musik", None)
+        for b in s["baris"]:
+            for m in b.get("musik") or []:
+                m.pop("lagu", None)  # saat berhenti dan masuknya tetap; lagunya ikut pilihan pemilik
+    tulis(d / "arahan.json", A)
+    if R.is_file():
+        siapkan(id_)
+        for n in berkas:
+            tempel_suara(id_, n)
+    with _ubah(id_) as T:
+        m = menunggu(T)
+        for t in {*tadi_sah, *([m] if m else [])}:
+            T["tahap"][t]["sidik"] = sidik(id_, t)
+        if m:
+            n = T["tahap"][m]["versi"]
+            tulis(d / "versi" / f"{n}-arahan.json", A)
+            if m == "draf" and "draf.mp4" in berkas:
+                shutil.copyfile(d / "draf.mp4", d / "versi" / f"{n}.mp4")
+                shutil.copyfile(R, d / "versi" / f"{n}-rencana.json")
+    return {"musik": lagu, "ditempel": berkas}
 
 
 def untuk_agen(id_: str) -> tuple[dict, str]:

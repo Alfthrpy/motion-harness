@@ -35,9 +35,15 @@ Arahan adalah satu JSON. Kamu menulis siapa, apa, dan pada kata apa. Detik dihit
 | `kamera`, `gerak_kamera` | misalnya `dekat_raka`, `dorong` |
 | `aksi` | daftar; `siapa` kosong berarti pembicara |
 | `bunyi` | daftar objek: `[{"nama": "jeng", "tunda": 0.5}]`, bukan daftar nama |
+| `musik` | daftar perintah: `[{"lakukan": "henti", "sebelum_kata": "utang"}]` |
 | `jeda` | detik hening setelah baris |
 
 Waktu aksi: `pada_kata`, `sebelum_kata`, `sesudah_kata`, atau `tunda` (detik dari awal baris). Kata kedua yang sama ditulis `"pulang#2"`.
+
+## Musik
+- `"musik"` di atas berlaku untuk seluruh video; di dalam satu adegan berlaku mulai adegan itu. Isinya suasana (`lucu`, `santai`, `riang`, `tegang`, `sedih`, `haru`, `misteri`), nama lagu dari `cari("musik")`, atau `tanpa`.
+- Di satu baris: `henti`, `masuk` (boleh ditambah `"lagu": "haru"`), `naik`, `turun`. Waktunya sama dengan aksi.
+- Pakai `henti` tepat sebelum kalimat paling lucu atau paling penting, lalu `masuk` sesudahnya. Cukup satu kali per video.
 
 ## Yang sering salah
 - `suasana` hanya `pagi`, `sore`, `tegang`, `malam`. Siang memakai `pagi`. Untuk emosi santai pakai `netral` atau `tenang`.

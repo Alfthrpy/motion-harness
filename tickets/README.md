@@ -52,9 +52,9 @@ Dibuat oleh `python3 alat/proyek.py papan`. Jangan disunting; ubah status di fil
 | [T-024](M4-suara/T-024-pilih-suara.md) | Pemilihan suara tokoh oleh agen | SPEC-007 | T-023, T-012 | tinjau |
 | [T-025](M4-suara/T-025-mulut-subtitle.md) | Mulut dan subtitle | SPEC-007 | T-022, T-013 | tinjau |
 | [T-026](M4-suara/T-026-campuran.md) | Efek suara, ruangan, musik, dan campuran | SPEC-007 | T-022 | tinjau |
-| [T-043](M4-suara/T-043-adu-musik.md) | Uji buta sumber musik | SPEC-015 | T-026 | todo |
-| [T-044](M4-suara/T-044-musik-ikut-cerita.md) | Musik per adegan yang mengikuti kata | SPEC-015 | T-043 | todo |
-| [T-045](M4-suara/T-045-pustaka-campuran-musik.md) | Pustaka musik dan campuran baru | SPEC-015 | T-044 | todo |
+| [T-043](M4-suara/T-043-adu-musik.md) | Uji buta sumber musik | SPEC-015 | T-026 | doing |
+| [T-044](M4-suara/T-044-musik-ikut-cerita.md) | Musik per adegan yang mengikuti kata | SPEC-015 | T-043 | blocked |
+| [T-045](M4-suara/T-045-pustaka-campuran-musik.md) | Pustaka musik dan campuran baru | SPEC-015 | T-044 | tinjau |
 
 ## M5: Sutradara
 

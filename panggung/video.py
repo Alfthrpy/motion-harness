@@ -107,8 +107,21 @@ def siapkan(id_: str) -> dict:
     L = json.loads((d / "laporan.json").read_text("utf8"))
     audio = campur(R, hasil, L["bunyi"], d / "audio.wav")
     R["peringatan"] += lap["peringatan"]
+    if (audio["musik_saat_dialog_db"] or -99) > -12:
+        R["peringatan"].append(f"musik hanya {-audio['musik_saat_dialog_db']} dB di bawah dialog; kata bisa tertutup")
     tulis(d / "rencana.json", R)
     return {**ringkas(R), "peringatan": R["peringatan"][:8], "audio": audio, "penyedia": nama}
+
+
+def tempel_suara(id_: str, berkas: str) -> None:
+    """Ganti suara di MP4 tanpa menggambar ulang."""
+    d = folder(id_)
+    t = d / f"{berkas}.baru.mp4"
+    p = subprocess.run([butuh("ffmpeg"), "-v", "error", "-y", "-i", str(d / berkas), "-i", str(d / "audio.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(t)], capture_output=True, text=True)
+    if p.returncode:
+        t.unlink(missing_ok=True)
+        raise RuntimeError(f"ffmpeg: {p.stderr[:300]}")
+    t.replace(d / berkas)
 
 
 def _rencana(id_: str) -> dict:

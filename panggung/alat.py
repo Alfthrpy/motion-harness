@@ -6,8 +6,9 @@ import sys
 import time
 
 from . import modul, mutu, tinjauan, tokoh, video
-from .arahan import GERAK_KAM, MUSIK, pustaka
+from .arahan import GERAK_KAM, pustaka
 from .lingkungan import AKAR
+from .musik import milik
 from .saran import pilihan
 
 BATAS = 6000
@@ -89,7 +90,9 @@ def cari(jenis: str, kata: str = "") -> dict:
     elif jenis == "kamera":
         D = {"lebar": "seluruh ruangan dan tokoh", "sangat_dekat_<tokoh>": "mata dan mulut", "dekat_<tokoh>": "kepala dan bahu", "sedang_<tokoh>": "pinggang ke atas", "penuh_<tokoh>": "kepala sampai kaki", "dua_<a>_<b>": "dua orang", "bahu_<a>_<b>": "dari belakang a melihat b", "benda_<benda>": "benda dari dekat", "gerak_kamera": list(GERAK_KAM)}
     elif jenis == "musik":
-        D = dict.fromkeys(MUSIK, "")
+        from .lagu import LAGU, SUASANA
+        D = {"suasana": {k: {"guna": v, "lagu": {n: L["rasa"] for n, L in LAGU.items() if L["suasana"] == k}} for k, v in SUASANA.items()}, "tanpa": "hening; kuat untuk bagian yang serius", "perintah_di_baris": {"henti": "musik putus di kata itu", "masuk": "musik mulai lagi; boleh ganti lagu", "naik": "lebih keras", "turun": "lebih pelan"}}
+        D |= {n: "musik milik pemilik" for n in milik()}
     else:
         raise ValueError(f'jenis "{jenis}" tidak ada. {pilihan(jenis, ["tokoh", "set", "aksi", "emosi", "benda", "bunyi", "modul", "gerak", "kamera", "musik", "benda_set"])}')
     if kata:

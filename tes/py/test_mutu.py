@@ -54,11 +54,12 @@ def test_semua_bunyi_sehat():
         assert np.array_equal(x, f(np.random.default_rng(1))), n
 
 
-@pytest.mark.parametrize("m", bunyi.LAGU)
+@pytest.mark.parametrize("m", ["tanpa", "lucu", "sedih"])
 def test_campuran_akhir(m, tmp_path):
     sr = 44100
     t = np.arange(sr * 2) / sr
     bicara = (np.sin(2 * np.pi * 180 * t) * (np.sin(2 * np.pi * 4 * t) > 0) * 0.2).astype(np.float32)
     r = {"id": "x", "durasi": 8.0, "musik": m, "klip": [{"t": 3, "kunci": [0, 0]}], "bunyi": [], "ruang": [{"set": "warkop@1", "suasana": "malam", "mulai": 0, "sampai": 8.0}]}
     h = bunyi.campur(r, {(0, 0): (bicara, sr, [], [])}, [{"t": 1, "nama": "langkah"}], tmp_path / "a.wav")
+    assert (h["musik_saat_dialog_db"] or -19) <= -15 and bool(h["musik"]) == (m != "tanpa")
     assert abs(h["lufs"] + 14) <= 0.5 and h["puncak_db"] <= -0.9

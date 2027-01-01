@@ -22,7 +22,9 @@ uv run panggung unduh-model
 ```bash
 uv run panggung app
 ```
-Terbuka di `http://localhost:4173`. Isi kunci LLM di halaman Kelengkapan, tulis ide di Video baru, lalu agen bekerja dan berhenti dua kali: saat cerita jadi dan saat draf jadi. Catatan ditempel ke baris atau detiknya. Setelah draf disetujui, MP4 final dibuat otomatis.
+Terbuka di `http://localhost:4173`. Isi kunci LLM di Pengaturan, tulis idenya di halaman depan, lalu agen bekerja dan berhenti dua kali: saat cerita jadi dan saat draf jadi. Catatan ditempel ke baris atau detiknya. Setelah draf disetujui, MP4 final dibuat otomatis.
+
+Tampilan awalnya mode mudah. Sakelar **Mode lengkap** membuka judul, panjang, gaya, musik, suara, titik berhenti, dan rincian tiap gerak.
 
 Tanpa kunci LLM, aplikasinya tetap bisa dipakai untuk meninjau pekerjaan agen yang tersambung lewat MCP.
 
@@ -46,7 +48,10 @@ Agen memulai dengan `mulai(id)`. Bila ingatannya hilang, ia memanggil `mulai` de
 Agen berhenti di titik tinjauan dan menunggu persetujuanmu di aplikasi. Ia tidak bisa menyetujui pekerjaannya sendiri lewat MCP.
 
 ## Suara ElevenLabs
-Isi kuncinya di halaman Kelengkapan atau di `.env`, lalu pilih ElevenLabs saat membuat video. Bawaannya tetap dalang yang gratis. Jumlah karakter ditampilkan sebelum dikirim.
+Nyalakan Mode lengkap, isi kuncinya di Pengaturan atau di `.env`, lalu pilih ElevenLabs saat membuat video. Bawaannya tetap dalang yang gratis. Jumlah karakter ditampilkan sebelum dikirim.
+
+## Musik
+Ada 14 lagu bawaan. Ganti lewat tombol **Ganti musik** saat meninjau. Musikmu sendiri (MP3, WAV, OGG, FLAC, M4A) ditaruh di folder `musik/`; pastikan kamu boleh memakainya.
 
 ## Peta
 Aturan kerja ada di [AGENTS.md](AGENTS.md), peta proyek di [INDEX.md](INDEX.md), langkah uji di PC di [docs/uji/lokal.md](docs/uji/lokal.md), lisensi di [docs/lisensi.md](docs/lisensi.md).

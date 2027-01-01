@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from .lingkungan import AKAR
+from .musik import PERINTAH, nama_musik
 from .saran import pilihan
 from .suara.waktu import pecah, polos
 
@@ -13,11 +14,10 @@ TEMPO = ("lambat", "normal", "cepat")
 BIDIK1 = ("sangat_dekat", "dekat", "sedang", "penuh")
 GERAK_KAM = ("potong", "geser", "lembut", "dorong", "tarik", "diam")
 KE_BEBAS = ("kiri", "kanan", "atas", "bawah", "kamera", "depan")
-ISI_BARIS = {"tokoh", "teks", "emosi", "kepada", "tempo", "jeda", "diam", "tekan", "ejaan", "kamera", "gerak_kamera", "aksi", "sela", "bunyi"}
+ISI_BARIS = {"tokoh", "teks", "emosi", "kepada", "tempo", "jeda", "diam", "tekan", "ejaan", "kamera", "gerak_kamera", "aksi", "sela", "bunyi", "musik"}
 ISI_ADEGAN = {"niat", "set", "suasana", "posisi", "emosi", "hadap", "benda", "baris", "modul", "musik"}
 ISI_ATAS = {"id", "judul", "gaya", "set", "suasana", "suara", "tokoh", "adegan", "musik", "naskah", "cerita", "subtitle", "ukuran"}
 WAKTU = ("pada_kata", "sebelum_kata", "sesudah_kata")
-MUSIK = ("tanpa", "santai", "lucu", "tegang", "sedih", "riang")
 
 
 def _muat(jalur: Path):
@@ -117,9 +117,7 @@ def periksa(A: dict, P: dict | None = None) -> list[str]:
             g.append(f'tokoh[{i}]: "{k}" tidak ada. {pilihan(k, P["tokoh"])}. Tokoh baru dibuat dengan alat buat tokoh')
     if len(set(nama)) < len(nama):
         g.append('tokoh: ada nama yang sama. Pakai {"nama": "penjaga2", "kartu": "penjaga@1"}')
-    m = A.get("musik", "tanpa")
-    if m not in MUSIK:
-        g.append(f'musik: "{m}" tidak ada. {pilihan(m, MUSIK)}')
+    g += _periksa_musik("musik", A.get("musik", "tanpa"))
     if not A.get("adegan"):
         g.append("adegan: isi minimal satu adegan berisi baris")
         return g
@@ -144,6 +142,8 @@ def periksa(A: dict, P: dict | None = None) -> list[str]:
         if st != lalu_set:
             lalu_benda, lalu_posisi = {}, {}
         lalu_set = st
+        if "musik" in s:
+            g += _periksa_musik(f"{di}.musik", s["musik"])
         if not s.get("niat"):
             g.append(f"{di}.niat: tulis satu kalimat, apa yang diinginkan tokoh di adegan ini")
         benda = dict(lalu_benda)
@@ -226,7 +226,16 @@ def _periksa_baris(di, b, P, nama, hadir, titik, jenis, benda, asing, st):
             g.append(f"{di}.kamera: {e}")
     if b.get("gerak_kamera") and b["gerak_kamera"] not in GERAK_KAM:
         g.append(f'{di}.gerak_kamera: "{b["gerak_kamera"]}" tidak ada. {pilihan(b["gerak_kamera"], GERAK_KAM)}')
-    daftar = [(f"{di}.aksi[{n}]", a, True) for n, a in enumerate(b.get("aksi") or [])] + [(f"{di}.bunyi[{n}]", a, False) for n, a in enumerate(b.get("bunyi") or [])]
+    musik = b.get("musik") or []
+    if not isinstance(musik, list) or not all(isinstance(m, dict) for m in musik):
+        g.append(f'{di}.musik: harus daftar perintah, misalnya [{{"lakukan": "henti", "sebelum_kata": "..."}}]. Musik untuk satu adegan ditulis di adegan: "musik": "lucu"')
+        musik = []
+    for n, m in enumerate(musik):
+        if m.get("lakukan") not in PERINTAH:
+            g.append(f'{di}.musik[{n}].lakukan: "{m.get("lakukan")}" tidak ada. {pilihan(m.get("lakukan"), PERINTAH)}')
+        if "lagu" in m:
+            g += _periksa_musik(f"{di}.musik[{n}].lagu", m["lagu"])
+    daftar = [(f"{di}.aksi[{n}]", a, True) for n, a in enumerate(b.get("aksi") or [])] + [(f"{di}.bunyi[{n}]", a, False) for n, a in enumerate(b.get("bunyi") or [])] + [(f"{di}.musik[{n}]", a, None) for n, a in enumerate(musik)]
     for da, a, aksi in daftar:
         if not isinstance(a, dict):
             g.append(f"{da}: harus berupa objek, misalnya " + ('{"lakukan": "angguk", "pada_kata": "..."}' if aksi else '{"nama": "gelas", "pada_kata": "..."}'))
@@ -238,6 +247,8 @@ def _periksa_baris(di, b, P, nama, hadir, titik, jenis, benda, asing, st):
                 elif cari_kata(teks, str(a[w])) is None:
                     semua = [polos(x) for x in teks.split()]
                     g.append(f'{da}.{w}: "{a[w]}" tidak ada di teks. {pilihan(polos(str(a[w]).split("#")[0]), semua, "Kata yang ada")}')
+        if aksi is None:
+            continue
         if not aksi:
             if a.get("nama") not in P["bunyi"]:
                 g.append(f'{da}.nama: "{a.get("nama")}" tidak ada. {pilihan(a.get("nama"), P["bunyi"], batas=30)}')
@@ -281,6 +292,12 @@ BAGIAN = {"kepala": {"putar": 100, "angkat": 43, "miring": 34}, "badan": {"putar
           "tangan_kiri": {"samping": 1, "atas": 1, "depan": 1}, "tangan_kanan": {"samping": 1, "atas": 1, "depan": 1},
           "wajah": {k: 1.5 for k in ("kelopak", "senyum", "alis", "alis_miring", "alis_beda", "belalak", "sipit", "pipi", "keringat", "gelombang", "mulut_miring", "lebar", "buka", "bulat", "tatap_y")}}
 KUALITAS = ("biasa", "lembut", "berat", "ragu", "tersentak", "pegas")
+
+
+def _periksa_musik(di: str, m) -> list[str]:
+    from .lagu import SUASANA
+    N = nama_musik()
+    return [] if m in N else [f'{di}: "{m}" tidak ada. {pilihan(m, ["tanpa", *SUASANA])}. Lagu tertentu: cari musik']
 
 
 def _periksa_rangkaian(di, r):
@@ -457,6 +474,7 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
     kartu = dict(nama_tokoh(t) for t in A["tokoh"])
     nama = list(kartu)
     t, ruang, klip, bunyi, catatan, peta = 0.35, [], [], [], [], []
+    musik = [{"t": 0.0, "lagu": A.get("musik", "tanpa")}]
     set_, suasana = A.get("set"), A.get("suasana", "sore")
     posisi, emosi, benda = {}, {}, {}
     vid = A.get("id", "video")
@@ -483,6 +501,8 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
                 if q:
                     q["kejadian"].append({"t": round(t, 3), "lakukan": "emosi", "jadi": e})
         R = ruang[-1]
+        if "musik" in s:
+            musik.append({"t": round(t, 3) if i else 0.0, "lagu": s["musik"]})
         T = {x["nama"]: x for x in R["tokoh"]}
         pembicara = None
         bidik_lalu = None
@@ -532,6 +552,8 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
                     posisi[n] = e["ke"] if e["ke"] in _titik(set_) else posisi[n]
                 if e["lakukan"] == "duduk" and e.get("di"):
                     posisi[n] = e["di"]
+            for a in b.get("musik") or []:
+                musik.append({"t": round(max(0.0, saat(a)), 3), "lakukan": a["lakukan"], **({"lagu": a["lagu"]} if "lagu" in a else {})})
             for a in b.get("bunyi") or []:
                 bunyi.append({"t": round(max(0.0, saat(a)), 3), "nama": a["nama"], "kuat": a.get("kuat", 1.0)})
             # pendengar menoleh ke pembicara dengan jeda yang berbeda-beda; pembicara menatap lawan bicaranya
@@ -567,7 +589,7 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
         if A.get("subtitle", True):
             for a, b in zip(R["subtitle"], R["subtitle"][1:]):
                 a["sampai"] = min(a["sampai"], b["t"])
-    return {"id": vid, "judul": A.get("judul", vid), "fps": 30, "ukuran": A.get("ukuran", [1080, 1920]), "durasi": round(t, 3), "musik": A.get("musik", "tanpa"), "ruang": ruang, "klip": klip, "bunyi": bunyi, "baris": peta, "peringatan": catatan}
+    return {"id": vid, "judul": A.get("judul", vid), "fps": 30, "ukuran": A.get("ukuran", [1080, 1920]), "durasi": round(t, 3), "musik": musik, "ruang": ruang, "klip": klip, "bunyi": bunyi, "baris": peta, "peringatan": catatan}
 
 
 def _titik(nama_set: str) -> dict:
