@@ -3,8 +3,8 @@
 ## Posisi sekarang
 - Tiket: T-048 (ruang penulis)
 - Terakhir berhasil: naskah `video/episode-tiga/naskah.txt`, 60 detik dengan suara dalang
-- Sedang dicoba: final 1080p dengan Ayu baru
-- Langkah berikutnya: bila render terputus, ulangi `node alat/render.mjs video/episode-tiga --mode final --sampel 1`
+- Sedang dicoba: final 1080p selesai dan dikirim, menunggu penilaian pemilik
+- Langkah berikutnya: cacat yang tersisa di `docs/cacat/episode-ember.md` (K1, K3, H3, B6, C2)
 
 ## Catatan
 - Permintaan pemilik: Ember membuat lagi, semenit, ceritanya jangan flop.
