@@ -54,7 +54,7 @@ Dibuat oleh `python3 alat/proyek.py papan`. Jangan disunting; ubah status di fil
 | [T-026](M4-suara/T-026-campuran.md) | Efek suara, ruangan, musik, dan campuran | SPEC-007 | T-022 | tinjau |
 | [T-043](M4-suara/T-043-adu-musik.md) | Uji buta sumber musik | SPEC-015 | T-026 | doing |
 | [T-044](M4-suara/T-044-musik-ikut-cerita.md) | Musik per adegan yang mengikuti kata | SPEC-015 | T-043 | blocked |
-| [T-045](M4-suara/T-045-pustaka-campuran-musik.md) | Pustaka musik dan campuran baru | SPEC-015 | T-044 | doing |
+| [T-045](M4-suara/T-045-pustaka-campuran-musik.md) | Pustaka musik dan campuran baru | SPEC-015 | T-044 | blocked |
 
 ## M5: Sutradara
 
