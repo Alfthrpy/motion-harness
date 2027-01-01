@@ -9,21 +9,21 @@ from stage.environment import ROOT
 from stage.modules import check_code
 
 
-def blok(topic, kind):
+def code_block(topic, kind):
     return re.findall(rf"```{kind}\n(.*?)```", guide(topic), re.S)
 
 
 def test_direction_example():
-    assert check({"id": "x", **json.loads(blok("direction", "json")[0])}) == []
+    assert check({"id": "x", **json.loads(code_block("direction", "json")[0])}) == []
 
 
 def test_create_example():
     from stage.factory.set import assemble
-    gesture, set_ = map(json.loads, blok("create", "json"))
+    gesture, set_ = map(json.loads, code_block("create", "json"))
     assert _check_sequence("gerak", gesture) == []
     points = assemble(set_)[2]
     assert {"kanan_meja", "depan", "duduk", "atas_meja"} <= set(points)
-    assert check_code(blok("create", "js")[0]) == []
+    assert check_code(code_block("create", "js")[0]) == []
 
 
 @pytest.mark.parametrize("j", ["tokoh", "set", "aksi", "emosi", "benda", "bunyi", "modul", "gerak", "kamera", "musik", "benda_set"])

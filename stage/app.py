@@ -35,7 +35,7 @@ def _job(id_: str) -> dict:
     return K if K and tools._alive(K["pid"]) else {}
 
 
-def _launch(id_: str, apa: str, *command: str) -> None:
+def _launch(id_: str, task: str, *command: str) -> None:
     with _lock_file:
         if _job(id_):
             raise ValueError("video ini masih dikerjakan")
@@ -43,7 +43,7 @@ def _launch(id_: str, apa: str, *command: str) -> None:
         with (d / "kerja.log").open("w", encoding="utf8") as f:
             p = subprocess.Popen([sys.executable, "-m", "stage", *command], stdout=f, stderr=subprocess.STDOUT, cwd=ROOT, start_new_session=os.name != "nt", env={**os.environ, "PYTHONIOENCODING": "utf8"})
         tools._CHILDREN[p.pid] = p
-        video.write(d / "kerja.json", {"pid": p.pid, "apa": apa, "mulai": time.time()})
+        video.write(d / "kerja.json", {"pid": p.pid, "apa": task, "mulai": time.time()})
 
 
 def _stop(id_: str) -> None:
@@ -121,11 +121,11 @@ def list_videos() -> list[dict]:
 def _describe_action(a: dict, b: dict, card: dict) -> str:
     """One action in plain words: "Raka jalan ke depan etalase"."""
     tidy = lambda x: card.get(x, str(x or "").split("@")[0].replace("_", " "))
-    who, apa = tidy(a.get("siapa") or b.get("tokoh")), a.get("lakukan", "")
-    if apa == "emosi":
+    who, action = tidy(a.get("siapa") or b.get("tokoh")), a.get("lakukan", "")
+    if action == "emosi":
         return f"{who} jadi {tidy(a.get('jadi'))}"
     props, ke = a.get("benda"), a.get("ke")
-    return " ".join(x for x in (who, tidy(apa), tidy(props) if props else "", f"ke {tidy(ke)}" if isinstance(ke, str) else "") if x)
+    return " ".join(x for x in (who, tidy(action), tidy(props) if props else "", f"ke {tidy(ke)}" if isinstance(ke, str) else "") if x)
 
 
 def _script(id_: str) -> list[dict]:
@@ -173,8 +173,8 @@ def details(id_: str) -> dict:
     error = ""
     if not K and (d / "kerja.json").is_file():
         last = L[-1] if L else {}
-        apa = json.loads((d / "kerja.json").read_text("utf8"))["apa"]
-        if apa == "agen":
+        task = json.loads((d / "kerja.json").read_text("utf8"))["apa"]
+        if task == "agen":
             error = "" if last.get("hasil") == "diserahkan" else last.get("hasil") or "Agen berhenti sebelum selesai"
         elif "GALAT:" in (content := (d / "kerja.log").read_text("utf8", "replace")):
             error = content.split("GALAT:")[-1].strip()[:400]
@@ -447,12 +447,12 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r"/api/video/([^/]+)/(catatan|hapus|ulangi|putuskan|agen|musik)", self.path)
         if not m:
             raise LookupError("perintah tidak ada")
-        id_, apa = m[1], m[2]
+        id_, route = m[1], m[2]
         if not video.folder(id_).is_dir():
             raise LookupError(f'video "{id_}" tidak ada')
         t = j.get("t")
         h = {"catatan": lambda: review.add_note(id_, j.get("isi", ""), j.get("baris", ""), round(float(t), 2) if t is not None else None), "hapus": lambda: review.delete(id_, int(j["no"])), "ulangi": lambda: review.reopen(id_, int(j["no"]), j.get("isi", "")),
-             "putuskan": lambda: decide(id_, j), "agen": lambda: control_agent(id_, j), "musik": lambda: change_music(id_, j)}[apa]()
+             "putuskan": lambda: decide(id_, j), "agen": lambda: control_agent(id_, j), "musik": lambda: change_music(id_, j)}[route]()
         self._json(h)
 
 

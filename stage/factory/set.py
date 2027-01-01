@@ -29,18 +29,18 @@ class SetError(ValueError):
         self.items = items
 
 
-def _ke_linear(c):
+def _to_linear(c):
     c = np.asarray(c, float)
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 
 
-def _ke_srgb(c):
+def _to_srgb(c):
     c = np.clip(c, 0, 1)
     return np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
 
 
 def _hex(h, neutral=0.0):
-    c = _ke_linear([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
+    c = _to_linear([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
     c = c / c.max()
     return c + (1 - c) * neutral
 
@@ -305,7 +305,7 @@ def build(layout: dict, style: str = "utama@1", samples: int = 96, atlas: int = 
             else:
                 im = textures.create(n)
                 im.save(work_dir / textures.file_name(n))
-            color.append(_ke_linear(np.asarray(im.convert("RGB").resize((8, 8))) / 255).mean((0, 1)).clip(0.02, 0.85))
+            color.append(_to_linear(np.asarray(im.convert("RGB").resize((8, 8))) / 255).mean((0, 1)).clip(0.02, 0.85))
         result = bake(J, np.array(color), lamps, sun, [] if outdoor else [W * 0.12, H * 0.8, D / 2 + 2.2, 2.6], samples, work_dir)
         maps = {n: np.maximum(np.load(work_dir / f"{n}.npy"), 0) if result["redam"] == "OIDN" else _smoothen(np.load(work_dir / f"{n}.npy"), J) for n in ("langit", "matahari", "isi", "lampu") if (work_dir / f"{n}.npy").exists()}
         used = sum(maps.values()).sum(-1) > 1e-6
@@ -314,7 +314,7 @@ def build(layout: dict, style: str = "utama@1", samples: int = 96, atlas: int = 
         for n, S in G["suasana"].items():
             a, scale[n] = mix(maps, n, S, used)
             grid[n] = _grid(a, scale[n], J)
-            Image.fromarray((_ke_srgb(a) * 255 + 0.5).astype(np.uint8)).save(target_dir / f"light-{n}.webp", quality=88, method=4)
+            Image.fromarray((_to_srgb(a) * 255 + 0.5).astype(np.uint8)).save(target_dir / f"light-{n}.webp", quality=88, method=4)
         (target_dir / "set.glb").write_bytes(_glb(J, work_dir))
     gap = 5.0 if not outdoor else 6.5
     limit = [-W / 2 + 0.15, W / 2 - 0.15, -D / 2 + 0.2, D / 2 + 3.2, H - 0.1] if not outdoor else [-W / 2 - 3, W / 2 + 3, -D / 2, D / 2 + 5, 9]

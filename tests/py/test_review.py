@@ -187,7 +187,7 @@ def test_key_never_leaves(web, tmp_path, monkeypatch):
 
 def test_from_idea_to_final(web, monkeypatch):
     K = []
-    monkeypatch.setattr(app, "_launch", lambda id_, apa, *p: K.append((id_, apa, p)))
+    monkeypatch.setattr(app, "_launch", lambda id_, task, *p: K.append((id_, task, p)))
     k, b, _ = web("POST", "/api/video", {"isi": "Satpam takut kucing <b>", "durasi": "20", "gaya": "kertas@1"})
     i = json.loads(b)["id"]
     assert k == 200 and i == "satpam-takut-kucing-b" and K == [(i, "agen", ("agent", i))]

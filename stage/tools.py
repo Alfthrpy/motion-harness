@@ -254,7 +254,7 @@ def render(id: str, mode: str = "draf", wait: int = 50) -> dict:
     return _run_in_background("render", f"render-{id}-{mode}", ["render", id, "--mode", mode], wait)
 
 
-def _run_in_background(apa: str, name: str, command: list[str], wait: int = 50) -> dict:
+def _run_in_background(tool: str, name: str, command: list[str], wait: int = 50) -> dict:
     """Run a CLI command in the background; its state is in a file so another process can ask about it."""
     d = ROOT / "out/jobs"
     d.mkdir(parents=True, exist_ok=True)
@@ -271,11 +271,11 @@ def _run_in_background(apa: str, name: str, command: list[str], wait: int = 50) 
         time.sleep(0.4)
     content = output.read_text("utf8", "replace").strip().splitlines()
     if _alive(K["pid"]):
-        return _reply({"status": "berjalan", "kemajuan": content[-1] if content else "menyiapkan", "detik": round(time.time() - K["mulai"])}, f"Panggil {apa} lagi dengan isi yang sama untuk melihat kemajuan")
+        return _reply({"status": "berjalan", "kemajuan": content[-1] if content else "menyiapkan", "detik": round(time.time() - K["mulai"])}, f"Panggil {tool} lagi dengan isi yang sama untuk melihat kemajuan")
     K["dibaca"] = True
     video.write(record, K)
     try:
-        return _reply({"status": "selesai", **json.loads(content[-1])}, "check() lalu tonton hasilnya" if apa == "render" else "search('set') untuk melihat titiknya")
+        return _reply({"status": "selesai", **json.loads(content[-1])}, "check() lalu tonton hasilnya" if tool == "render" else "search('set') untuk melihat titiknya")
     except (ValueError, IndexError):
         return _reply({"status": "gagal", "galat": "\n".join(content[-4:])[:900]}, "Perbaiki penyebabnya lalu ulangi")
 
