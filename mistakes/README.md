@@ -26,3 +26,4 @@ Dibuat oleh `python3 alat/proyek.py papan`. Jangan disunting.
 | [K-017](K-017-berpikir-sampai-habis.md) | model murah bisa berpikir sampai jatah tokennya habis | muse ember, reasoning, token, kenari | dicegah |
 | [K-018](K-018-naskah-terpotong.md) | naskah panjang dipotong diam-diam sebelum sampai ke agen | naskah, agen, batas, mulai | dicegah |
 | [K-019](K-019-pelajaran-tidak-dipakai.md) | pelajaran sudah tertulis, tetapi kode tetap melanggarnya | dalang, emosi, vocoder, intonasi, telegram, subtitle | dicegah |
+| [K-020](K-020-tokoh-tak-terlihat-dinyatakan-bersih.md) | tokoh tidak terlihat, pemeriksa tetap menyatakan bersih | masuk, luar, muncul, pemeriksa, kosong, pintu | dicegah |

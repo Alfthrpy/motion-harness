@@ -245,3 +245,19 @@ def test_pendengar_menanggapi_tanpa_ditulis():
     t = {x["nama"]: x for x in arahan.susun(a, {(0, j): (np.zeros(3600), 1000, kata, []) for j in range(4)})["ruang"][0]["tokoh"]}
     s = [e for e in t["bu_sari"]["kejadian"] if e["lakukan"] == "_simak"]
     assert len(s) >= 3 and s[0]["rasa"] == "curiga" and "pak_darmo" not in t
+
+
+def test_tokoh_yang_sudah_ada_lalu_berjalan_bukan_tamu():
+    from panggung import arahan
+    a = _tamu([{"diam": 1}, {"diam": 2, "aksi": [{"siapa": "raka", "lakukan": "jalan", "ke": "tengah"}]}])
+    t = {x["nama"]: x for x in arahan.susun(a, {})["ruang"][0]["tokoh"]}
+    assert t["raka"]["di"] == "depan_etalase" and "muncul" not in t["raka"] and "pak_darmo" not in t
+
+
+def test_tamu_di_adegan_kedua_membuka_ruang_baru():
+    from panggung import arahan
+    a = _tamu([{"diam": 1}])
+    a["adegan"].append({"niat": "y", "baris": [{"diam": 2, "aksi": [{"siapa": "pak_darmo", "lakukan": "jalan", "ke": "tengah"}]}]})
+    assert arahan.periksa(a) == []
+    r = arahan.susun(a, {})["ruang"]
+    assert len(r) == 2 and [x["nama"] for x in r[1]["tokoh"]] == ["raka", "bu_sari", "pak_darmo"]

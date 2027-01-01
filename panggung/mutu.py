@@ -59,6 +59,8 @@ def tata_letak(R: dict, L: dict) -> list[dict]:
                     if tapak["menapak"] and p[2][i]["menapak"] and abs(tapak["x"] - p[2][i]["x"]) > 0.03:
                         catat("kaki_meluncur", t, f"telapak {n} bergeser {abs(tapak['x'] - p[2][i]['x']) * 100:.0f} cm saat menapak", "laporkan; ini cacat mesin, bukan arahan")
             lalu[n] = (f["ruang"], t, o["tapak"], f["kamera"])
+        if bicara and bicara not in f["tokoh"]:
+            catat("pembicara_tidak_ada", t, f"{bicara} bicara tetapi tidak ada di panggung", "laporkan; ini cacat mesin, bukan arahan")
         o = f["tokoh"].get(bicara)
         if o and o["jarak"] > 0 and o["jari"] < 0.085 and k["bidik"] in ("lebar", "dua"):
             catat("wajah_kecil", t, f"wajah {bicara} terlalu kecil saat bicara", "pakai sedang atau dekat untuk pembicaranya; lebar cukup untuk membuka adegan")

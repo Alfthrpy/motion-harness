@@ -121,3 +121,13 @@
 {"role": "staging", "fixed": true, "cost": 6365.72}
 {"role": "camera", "fixed": true, "cost": 6379.73}
 {"role": "fix", "part": "staging", "kept": false, "before": 2, "after": 5}
+{"role": "staging", "fixed": true, "cost": 6409.02}
+{"role": "camera", "fixed": true, "cost": 6424.71}
+{"role": "fix", "part": "staging", "kept": false, "before": 2, "after": 4}
+{"role": "inspector", "left": [["benda_terlalu_jauh", 45.4], ["benda_terlalu_jauh", 48.4]]}
+{"role": "viewer", "problems": [{"baris": 0, "peran": "staging", "apa": "Dimas memegang kertas/kabel dan Nina di samping kotak seharusnya ada, tapi gambar hanya ruangan kosong dari jauh tanpa kedua orang dan tanpa kotak.", "saran": "Tampilkan medium shot Dimas dan Nina di samping kotak perbekalan, kertas dan kabel terlihat di tangan Dimas."}, {"baris": 1, "peran": "camera", "apa": "Dimas bicara aturan panjang tapi wajahnya tidak terlihat sama sekali; frame kosong sudut meja yang sama berulang untuk baris 1-8, 12, dan 14, dengan kertas bersteker melayang tanpa pemegang.", "saran": "Beri close-up/medium shot Dimas saat bicara dan Nina mendengarkan, variasikan sudut dan hilangkan kertas melayang."}, {"baris": 11, "peran": "camera", "apa": "Nina mengucapkan info penting soal dua gorengan, tapi ia hanya figur kecil di pojok kanan jauh; piring dan isi kotak tidak terbaca.", "saran": "Dekatkan kamera ke Nina dan meja, perlihatkan wajahnya serta dua gorengan di piring dan sisa di kotak."}, {"baris": 16, "peran": "staging", "apa": "Aksi kunci Nina mengambil gorengan terakhir dan Dimas menaruh kabel lalu meraih piring tidak terlihat; keduanya sangat kecil dari jauh, piring/kabel/gerakan meraih tidak terbaca.", "saran": "Pakai shot lebih dekat yang memperlihatkan tangan Nina, piringnya, Dimas meletakkan kabel dan meraih ke piring."}, {"baris": 18, "peran": "staging", "apa": "Nina seharusnya menarik piring dan menyodorkan kertas kosong kepada Dimas, tapi Dimas tidak ada, kertas tidak terlihat, dan piring hanya berisi satu gorengan.", "saran": "Tampilkan Dimas di depan Nina, Nina memegang piring berisi dua gorengan dan satu tangan menyodorkan kertas kosong ke arahnya."}, {"baris": 19, "peran": "acting", "apa": "Nina mengancam tegas akan menjaga gorengannya sampai tinta kering, tapi wajahnya tersenyum lebar ceria dengan mata tertutup, tidak cocok dengan konfrontasi, dan Dimas sebagai lawan bicara tidak terlihat bereaksi.", "saran": "Ubah ekspresi Nina menjadi tegas/keras kepala sesuai kalimat, dan sertakan reaksi Dimas dalam frame."}]}
+{"role": "staging", "tried": [11, 1, 7, 12]}
+{"role": "staging", "fixed": false, "cost": 6623.82}
+{"role": "acting", "fixed": false, "cost": 6677.56}
+{"role": "camera", "fixed": false, "cost": 6699.14}
+{"role": "inspector", "left": []}

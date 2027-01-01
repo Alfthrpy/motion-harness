@@ -624,10 +624,10 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
         baru_suasana = s.get("suasana") or A.get("suasana", "sore")
         if baru_set != set_ and i:
             posisi, benda = {}, {}
-        masuk = _masuk(s, nama, posisi)
-        sambung = bool(ruang) and not masuk and baru_set == ruang[-1]["set"] and baru_suasana == ruang[-1]["suasana"] and not s.get("posisi") and not s.get("benda") and not s.get("modul") and not s.get("hadap") and not s.get("jam")
         set_, suasana = baru_set, baru_suasana
         posisi = {**posisi, **(s.get("posisi") or {})}
+        masuk = _masuk(s, nama, posisi)
+        sambung = bool(ruang) and not masuk and baru_set == ruang[-1]["set"] and baru_suasana == ruang[-1]["suasana"] and not s.get("posisi") and not s.get("benda") and not s.get("modul") and not s.get("hadap") and not s.get("jam")
         emosi = {**emosi, **(s.get("emosi") or {})}
         benda = {**{n: b for n, b in benda.items() if n not in habis}, **(s.get("benda") or {})}  # yang sudah dimakan tidak muncul lagi
         habis = {x["benda"] for b in s["baris"] for x in b.get("aksi") or [] if x.get("lakukan") == "makan" and x.get("benda")}
