@@ -38,6 +38,8 @@ def test_lolos_di_peramban():
 @pytest.mark.parametrize("nama,kode,cari", [
     ("menumpuk", BAIK.replace("m.position.set(Math.sin(t), 1, 0)", "m.position.x += 0.1; m.position.y = 1"), "urutannya dibalik"),
     ("hilang", BAIK.replace("grup.add(m);", ""), "tidak terlihat"),
+    ("tenggelam", BAIK.replace("Math.sin(t), 1, 0", "Math.sin(t), 0.1, 0"), "tenggelam"),
+    ("kecil", BAIK.replace("BoxGeometry(1,1,1)", "BoxGeometry(0.02,0.02,0.02)"), "nyaris tidak terlihat"),
     ("salah", BAIK.replace("Math.sin(t)", "tidakAda(t)"), "tidakAda"),
     ("tanpa_gambar", "export function bangun() { return {}; }", "gambar"),
     ("abadi", BAIK.replace("m.position.set(Math.sin(t), 1, 0)", "while (true) {}"), "detik"),

@@ -32,12 +32,13 @@ Arahan adalah satu JSON. Kamu menulis siapa, apa, dan pada kata apa. Detik dihit
 | `tekan` | kata yang ditekan dalam kalimat ini |
 | `kamera`, `gerak_kamera` | misalnya `dekat_raka`, `dorong` |
 | `aksi` | daftar; `siapa` kosong berarti pembicara |
-| `bunyi` | efek, misalnya `{"nama": "jeng", "tunda": 0.5}` |
+| `bunyi` | daftar objek: `[{"nama": "jeng", "tunda": 0.5}]`, bukan daftar nama |
 | `jeda` | detik hening setelah baris |
 
 Waktu aksi: `pada_kata`, `sebelum_kata`, `sesudah_kata`, atau `tunda` (detik dari awal baris). Kata kedua yang sama ditulis `"pulang#2"`.
 
 ## Yang sering salah
+- `suasana` hanya `pagi`, `sore`, `tegang`, `malam`. Siang memakai `pagi`. Untuk emosi santai pakai `netral` atau `tenang`.
 - Menoleh ke lawan bicara, berkedip, mulut, dan langkah kaki sudah otomatis. Jangan ditulis.
 - `ambil` dulu baru `beri` atau `taruh`.
 - Tokoh harus punya `posisi` sebelum bicara.

@@ -194,9 +194,10 @@ def pakai_gpu(S):
     return "CPU"
 
 
-a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
-if a[0] == "redam":  # proses terpisah: bila Blender gagal di sini, hasil panggangan tetap aman
-    bersihkan(a[1], a[2].split(","), int(a[3]))
-    print("HASIL {}", flush=True)
-else:
-    utama(a[0], a[1], int(a[2]), int(a[3]), a[4] == "1")
+if __name__ == "__main__":
+    a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    if a[0] == "redam":  # proses terpisah: bila Blender gagal di sini, hasil panggangan tetap aman
+        bersihkan(a[1], a[2].split(","), int(a[3]))
+        print("HASIL {}", flush=True)
+    else:
+        utama(a[0], a[1], int(a[2]), int(a[3]), a[4] == "1")

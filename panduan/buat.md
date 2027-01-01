@@ -24,6 +24,7 @@ export function bangun(alat, isi) {
 }
 ```
 - Kirim `{"nama", "guna", "isi", "contoh", "kode"}` dengan `buat("modul", ...)`. `isi` menjelaskan masukan, `contoh` nilai siap pakai.
+- Kode hanya berisi `export function bangun`. `buat(...)` adalah alat, jangan ditulis di dalam kode.
 - Semua dihitung dari `t`. Tanpa `Date`, `Math.random`, impor, jaringan, atau `document`. Kanvas: `alat.kanvas(w, h)`.
 - `alat`: THREE, grup, gaya, suasana, set, seed, letak(nama, t), kanvas, acak, derau, pegas, halus, jepit, campur, gunduk.
 - Sumbu: x kanan, y atas, z ke arah kamera. Satuan meter. Tokoh setinggi sekitar 1,6.

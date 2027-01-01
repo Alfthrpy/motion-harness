@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from alat.uji_model import D, panggil  # noqa: E402
 from panggung import alat  # noqa: E402
+from panggung.lingkungan import AKAR  # noqa: E402
 from panggung.server import server  # noqa: E402
 
 SISTEM = """Kamu membuat video motion dengan alat panggung sampai MP4 draf selesai dan bersih, tanpa bertanya. Selalu mulai dengan mulai(id). Ikuti langkah_berikutnya di setiap jawaban alat.
@@ -32,13 +33,15 @@ def main():
         catat.write(json.dumps(k, ensure_ascii=False) + "\n")
         catat.flush()
     for n in range(1, a.langkah + 1):
-        m, u = panggil(a.model, pesan, a.batas, alat=alat_)
+        m, u = panggil(a.model, pesan, a.batas, 30000, alat_)
         biaya += u["rupiah"]
         panggilan = m.get("tool_calls") or []
         pesan.append({"role": "assistant", "content": m.get("content") or "", **({"tool_calls": panggilan} if panggilan else {})})
         tulis(langkah=n, teks=m.get("content"), alat=[(c["function"]["name"], c["function"]["arguments"]) for c in panggilan], **u)
         if not panggilan:
-            break
+            if (AKAR / "video" / a.id / "draf.mp4").is_file():
+                break
+            pesan.append({"role": "user", "content": "Jawaban terpotong. Pikirkan lebih singkat dan langsung panggil alat." if u["henti"] == "length" else "draf.mp4 belum ada. Lanjutkan dengan mulai(id) untuk melihat langkah berikutnya."})
         for c in panggilan:
             nama = c["function"]["name"]
             try:
@@ -58,7 +61,7 @@ def main():
         if n == a.lupa:
             pesan = list(awal)
             print("--- ingatan dihapus ---", flush=True)
-    h = {"id": a.id, "model": a.model, "langkah": n, "rupiah": round(biaya, 2), "menit": round((time.time() - mulai) / 60, 1), "selesai": not panggilan}
+    h = {"id": a.id, "model": a.model, "langkah": n, "rupiah": round(biaya, 2), "menit": round((time.time() - mulai) / 60, 1), "selesai": not panggilan and (AKAR / "video" / a.id / "draf.mp4").is_file()}
     tulis(**h)
     print(json.dumps(h))
 
