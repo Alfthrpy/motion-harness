@@ -28,7 +28,7 @@ Ketiganya memenuhi kontrak yang sama: suasana dan durasi masuk; WAV, tempo, leta
 - Perintah menempel ke kata: `masuk`, `henti`, `naik`, `turun`. Contoh utama: musik berhenti tepat sebelum kalimat lucu.
 - Pergantian jatuh di ketukan terdekat. Akhir lagu memakai penutup, bukan dipotong.
 - `henti` memotong lagu tepat di kata; tempo digeser sedikit supaya potongannya jatuh di ketukan. `naik` dan `turun` digeser ke ketukan terdekat.
-- Agen memilih dari `cari(musik)` berdasarkan suasana dan alat, bukan membuat lagu sendiri.
+- Agen memilih dari `search(musik)` berdasarkan suasana dan alat, bukan membuat lagu sendiri.
 
 ## Campuran
 - Musik turun mengikuti suara orang dan naik lagi di jeda, tanpa terdengar memompa.

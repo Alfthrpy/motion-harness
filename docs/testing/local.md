@@ -3,16 +3,16 @@ Yang di bawah ini tidak bisa dibuktikan di cloud karena tidak ada GPU dan Blende
 
 ## 1. Kelengkapan (T-001)
 ```bash
-uv run stage lengkap
+uv run stage doctor
 ```
 Kirim seluruh keluarannya. Isinya juga menjadi catatan spesifikasi PC.
 
 ## 2. Kecepatan render (T-008)
 Tutup program berat dulu (K-006).
 ```bash
-uv run stage mulai coba
-uv run stage arahan coba examples/kopi-utang.json
-uv run stage suara buat coba
+uv run stage start coba
+uv run stage direction coba examples/kopi-utang.json
+uv run stage voice create coba
 uv run stage render coba --mode final
 ```
 Angka yang dicari: `fps_render`. Di cloud tanpa GPU, mode draf sekitar 3,8 frame per detik. Bila angka di PC tidak jauh di atas itu, Chromium mungkin tidak memakai GPU.
@@ -28,24 +28,24 @@ Di PC ber-GPU ini memakai 256 sampel dan peta 2048; yang di repo baru 20 sampel 
 node tools/export_shot.mjs video/coba out/adu 7 12 30
 ```
 ```bash
-blender -b -P tools/blender_compare.py -- out/adu --mesin EEVEE --sampel 64
+blender -b -P tools/blender_compare.py -- out/adu --engine EEVEE --samples 64
 ```
-Shot, tokoh, set, arah cahaya, dan gerak kameranya sama. Catat `detik_per_frame`. Gabungkan PNG-nya menjadi MP4, render potongan yang sama dengan `stage render coba --mode final --dari 7 --sampai 12`, lalu nilai tanpa tahu asalnya:
+Shot, tokoh, set, arah cahaya, dan gerak kameranya sama. Catat `detik_per_frame`. Gabungkan PNG-nya menjadi MP4, render potongan yang sama dengan `stage render coba --mode final --from 7 --to 12`, lalu nilai tanpa tahu asalnya:
 ```bash
-uv run python tools/rate.py pasang three.mp4:blender.mp4
+uv run python tools/rate.py pair three.mp4:blender.mp4
 ```
 
 ## 5. ElevenLabs (T-023, bila punya kunci)
 Isi `ELEVENLABS_API_KEY` di `.env`, lalu:
 ```bash
-uv run stage suara periksa --penyedia elevenlabs
+uv run stage voice check --provider elevenlabs
 ```
 
 ## 6. Penilaian pemilik
 ```bash
-uv run python tools/rate.py satu video/kopi-utang/draf.mp4
+uv run python tools/rate.py single video/kopi-utang/draf.mp4
 ```
-Lembar tokoh: `uv run stage lembar raka@1`. Bila setuju: `uv run stage setujui raka@1`. Gaya: pilih satu dari tiga di [003-styles.md](../research/003-styles.md).
+Lembar tokoh: `uv run stage sheet raka@1`. Bila setuju: `uv run stage approve raka@1`. Gaya: pilih satu dari tiga di [003-styles.md](../research/003-styles.md).
 
 ## 7. Aplikasi (T-046)
 ```bash

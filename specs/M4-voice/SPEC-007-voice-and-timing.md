@@ -31,7 +31,7 @@ Masukan: daftar baris (`teks`, `tokoh`, `emosi`, `tempo`, `jeda`, `ejaan`). Kelu
 
 ## Pemasangan untuk pengguna
 1. Salin `.env.example` menjadi `.env`, lalu isi satu baris, misalnya `ELEVENLABS_API_KEY=`.
-2. Agen menjalankan `suara periksa`. Hasilnya: penyedia siap, kunci salah, kuota kurang, atau belum terpasang, beserta langkah memperbaikinya.
+2. Agen menjalankan `voice check`. Hasilnya: penyedia siap, kunci salah, kuota kurang, atau belum terpasang, beserta langkah memperbaikinya.
 3. Agen mengambil daftar suara, mengusulkan suara tiap tokoh, membuat contoh pendek, dan menyimpan pilihan pemilik di kartu tokoh.
 
 ## Aturan kunci dan biaya

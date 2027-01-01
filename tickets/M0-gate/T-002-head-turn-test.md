@@ -18,5 +18,5 @@ Spec: [SPEC-001 Uji gerbang](../../specs/M0-gate/SPEC-001-gate-tests.md)
 
 ## Bukti
 - `video/uji-nengok/draf.mp4`, 9,5 detik: semua arah, sudut 95 derajat ke dua sisi.
-- `tests/py/test_render.py::test_dua_puluh_frame_sendirian_identik` lolos.
+- `tests/py/test_render.py::test_twenty_single_frames_are_identical` lolos.
 - Gerak "kepleset" dibuat DeepSeek lewat rangkaian, tanpa mengubah mesin.

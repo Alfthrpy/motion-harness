@@ -16,5 +16,5 @@ Spec: [SPEC-006 Pabrik set](../../specs/M3-sets/SPEC-006-set-factory.md)
 - [x] Agen menerima foto baku dan denah atas
 
 ## Bukti
-- `stage set <denah>` menyusun, memanggang, dan memotret; `stage foto <set>` membuat denah atas.
+- `stage set <denah>` menyusun, memanggang, dan memotret; `stage photo <set>` membuat denah atas.
 - Di CPU dengan 20 sampel masih ada belang tipis pada benda kecil. Panggang ulang di GPU memakai 256 sampel dan peta 2048.

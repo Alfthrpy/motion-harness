@@ -1,6 +1,6 @@
 # Cacat "Gorengan Terakhir" (episode-ember)
 
-Draf 150 detik, ditulis dan disutradarai Muse Ember 1.1. `periksa` tata letak: 0 temuan. Daftar ini disusun dari 61 frame (satu per baris) dan 12 frame tambahan. Suara, tempo lucu, dan gerak antarframe **belum** dinilai. Cara mengulang: `video/episode-ember/arahan.json`, lalu `suara('buat')` dan `lihat()` pada detik yang disebut. Baris ditulis adegan.baris, dihitung dari 0.
+Draf 150 detik, ditulis dan disutradarai Muse Ember 1.1. `check` tata letak: 0 temuan. Daftar ini disusun dari 61 frame (satu per baris) dan 12 frame tambahan. Suara, tempo lucu, dan gerak antarframe **belum** dinilai. Cara mengulang: `video/episode-ember/arahan.json`, lalu `voice('create')` dan `preview()` pada detik yang disebut. Baris ditulis adegan.baris, dihitung dari 0.
 
 ## Status perbaikan, 2027-01-01
 Dilihat dari 24 frame pratinjau episode yang sama, belum dari render ulang penuh.
@@ -23,10 +23,10 @@ Dilihat dari 24 frame pratinjau episode yang sama, belum dari render ulang penuh
 ## Pemeriksa dan alur agen (akar dari banyak cacat lain)
 | No | Tingkat | Gejala | Penyebab | Bukti | Arah perbaikan |
 |---|---|---|---|---|---|
-| H1 | A | `periksa` melaporkan 0, padahal daftar ini berisi puluhan | `stage/quality.py` `tata_letak` hanya melihat kepala tokoh. Benda, perabot, kepala orang lain yang terpotong, wajah terlalu kecil, dan tokoh yang tidak bicara tidak diperiksa | pasti | Render lembar kecil berisi nomor tokoh dan benda per piksel, lalu hitung bagian wajah pembicara yang benar-benar terlihat |
+| H1 | A | `check` melaporkan 0, padahal daftar ini berisi puluhan | `stage/quality.py` `tata_letak` hanya melihat kepala tokoh. Benda, perabot, kepala orang lain yang terpotong, wajah terlalu kecil, dan tokoh yang tidak bicara tidak diperiksa | pasti | Render lembar kecil berisi nomor tokoh dan benda per piksel, lalu hitung bagian wajah pembicara yang benar-benar terlihat |
 | H2 | A | Aksi penting hilang dari video akhir | Ember menghapus aksi supaya temuan hilang: `jalan` di 1.8 dan 2.9, serta `ambil ponsel` di 3.6. Saran pemeriksa waktu itu memang membolehkan "hapus aksinya" | pasti (arahan antarputaran dibandingkan) | Kalimat saran sudah diubah. Masih perlu: bandingkan arahan sebelum dan sesudah, lalu tolak aksi yang hilang tanpa pengganti |
-| H3 | B | Ember tidak tahu gambarnya janggal | `tools/agent.py` dan `stage/agent.py` menyuruhnya mengandalkan `periksa`; frame tidak pernah dikirim, padahal modelnya menerima gambar | pasti | Kirim lembar frame sekali sebelum render, ukur apakah temuannya benar |
-| H4 | C | Agen berputar memeriksa hal yang sama | Dulu `periksa` membaca rencana lama setelah arahan berubah | pasti, **sudah diperbaiki** (`_segar` di `stage/tools.py`) | Selesai; ada tesnya |
+| H3 | B | Ember tidak tahu gambarnya janggal | `tools/agent.py` dan `stage/agent.py` menyuruhnya mengandalkan `check`; frame tidak pernah dikirim, padahal modelnya menerima gambar | pasti | Kirim lembar frame sekali sebelum render, ukur apakah temuannya benar |
+| H4 | C | Agen berputar memeriksa hal yang sama | Dulu `check` membaca rencana lama setelah arahan berubah | pasti, **sudah diperbaiki** (`_segar` di `stage/tools.py`) | Selesai; ada tesnya |
 
 ## Kamera
 | No | Tingkat | Di mana | Gejala | Penyebab | Bukti | Arah perbaikan |

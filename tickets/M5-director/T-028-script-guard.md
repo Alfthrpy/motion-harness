@@ -15,5 +15,5 @@ Spec: [SPEC-008 Bahasa arahan](../../specs/M5-director/SPEC-008-direction.md)
 - [x] Tugas yang dulu gagal di dalang diulang dan hasilnya dicatat
 
 ## Bukti
-- `test_naskah_pemilik` dan `test_naskah_pemilik_terkunci`.
+- `test_owner_script` dan `test_owner_script_is_locked`.
 - Tugas wifi kantin diulang penuh oleh DeepSeek (`docs/research/model-trials/agent-wifi-kantin.jsonl`): kedelapan baris naskah utuh sampai MP4.

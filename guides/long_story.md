@@ -42,5 +42,5 @@ Jangan mengganjal kalimat dengan kata kosong ("ya pagi ini", "sekarang juga nak"
 
 Lucunya lahir karena Joko yakin dirinya menolong. Tiap jawaban memperparah masalah, dan tidak ada yang menjelaskan leluconnya.
 
-## Sebelum `suara("buat")`
+## Sebelum `voice("create")`
 Baca dialognya saja. Apakah orang yang tidak membaca rencanamu bisa menceritakan ulang siapa mau apa dan kenapa? Apakah ada kalimat yang harus didengar dua kali? Perbaiki baris itu.

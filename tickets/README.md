@@ -1,6 +1,6 @@
 # Papan tiket
 
-Dibuat oleh `python3 tools/project.py papan`. Jangan disunting; ubah status di file tiket.
+Dibuat oleh `python3 tools/project.py board`. Jangan disunting; ubah status di file tiket.
 
 ## M0: Gerbang: jawab risiko terbesar
 

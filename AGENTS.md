@@ -3,7 +3,7 @@
 Harness agar agen AI bermodel murah bisa membuat video motion yang layak tayang: tokoh 2D hidup di ruang 3D, dari cerita sampai MP4.
 
 ## Mulai sesi, atau setelah konteks dipadatkan
-1. Jalankan `python3 tools/project.py lanjut`. Isinya posisi terakhir, tiket aktif, dan tiket yang siap dikerjakan.
+1. Jalankan `python3 tools/project.py next`. Isinya posisi terakhir, tiket aktif, dan tiket yang siap dikerjakan.
 2. Buka tiketnya, lalu spec yang disebut tiket itu. Jangan memuat semua spec.
 3. Cari kata kunci pekerjaanmu di `mistakes/README.md`.
 4. Peta lengkap ada di `INDEX.md`.
@@ -18,7 +18,7 @@ milestone -> spec -> tiket -> bukti -> log
 - Kriteria bertanda **[pemilik]** hanya boleh dicentang setelah pemilik menilai. Isi jawabannya di Bukti.
 - Kriteria bertanda **[lokal]** hanya bisa dibuktikan di PC pemilik (GPU, Blender, layar).
 - `tinjau` berarti semua yang bisa dikerjakan agen sudah terbukti, tersisa kriteria **[pemilik]** atau **[lokal]**, atau tiket yang dibutuhkan belum `done`. Tiket berikutnya boleh berjalan di atasnya, tetapi bisa berubah setelah dinilai.
-- Setelah mengubah status: `python3 tools/project.py papan`, lalu `python3 tools/project.py cek`.
+- Setelah mengubah status: `python3 tools/project.py board`, lalu `python3 tools/project.py check`.
 
 ## Log dan kesalahan
 - Satu file log per sesi, dibuat di awal sesi. Perbarui "Posisi sekarang" setiap ada hasil, keputusan, atau sebelum pekerjaan panjang; jangan menunggu akhir sesi.

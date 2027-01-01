@@ -9,7 +9,7 @@ Cari dulu. Bila tidak ada, pilih yang paling sederhana.
   {"lama": 0.4, "badan": {"miring": 14}},
   {"lama": 0.5, "badan": {"miring": 0}, "wajah": {"belalak": 0}, "kualitas": "lembut"}]}
 ```
-Bagian: `kepala` (putar, angkat, miring), `badan` (putar, miring, condong, naik, jongkok, geser, gepeng), `tangan_kiri` dan `tangan_kanan` (samping, atas, depan: -1 sampai 1), `wajah`. Sudut dalam derajat. Kualitas: biasa, lembut, berat, ragu, tersentak, pegas. Kirim dengan `buat("gerak", ...)`, atau tulis langsung di `lakukan`.
+Bagian: `kepala` (putar, angkat, miring), `badan` (putar, miring, condong, naik, jongkok, geser, gepeng), `tangan_kiri` dan `tangan_kanan` (samping, atas, depan: -1 sampai 1), `wajah`. Sudut dalam derajat. Kualitas: biasa, lembut, berat, ragu, tersentak, pegas. Kirim dengan `create("gerak", ...)`, atau tulis langsung di `lakukan`.
 
 Arti `wajah`: `kelopak` 1 terbuka dan **0 terpejam**; `belalak` 1 melotot; `sipit` 1 mata tersenyum; `senyum` -1 cemberut sampai 1; `alis` -1 turun sampai 1 naik; `alis_miring` 1 marah, -1 sedih; `alis_beda` satu alis naik; `buka` mulut terbuka; `bulat` mulut membentuk O; `mulut_miring` senyum sebelah; `lebar` 1 lebar mulut biasa; `gelombang` bibir gemetar; `tatap_y` -1 ke bawah sampai 1 ke atas; `pipi` merona; `keringat` tetes. Untuk ekspresi biasa pakai `emosi`, termasuk `tidur`.
 
@@ -25,8 +25,8 @@ export function bangun(alat, isi) {
   } };
 }
 ```
-- Kirim `{"nama", "guna", "isi", "contoh", "kode"}` dengan `buat("modul", ...)`. `isi` menjelaskan masukan, `contoh` nilai siap pakai.
-- Kode hanya berisi `export function bangun`. `buat(...)` adalah alat, jangan ditulis di dalam kode.
+- Kirim `{"nama", "guna", "isi", "contoh", "kode"}` dengan `create("modul", ...)`. `isi` menjelaskan masukan, `contoh` nilai siap pakai.
+- Kode hanya berisi `export function bangun`. `create(...)` adalah alat, jangan ditulis di dalam kode.
 - Semua dihitung dari `t`. Tanpa `Date`, `Math.random`, impor, jaringan, atau `document`. Kanvas: `alat.kanvas(w, h)`.
 - `alat`: THREE, grup, gaya, suasana, set, seed, letak(nama, t), kanvas, acak, derau, pegas, halus, jepit, campur, gunduk.
 - Sumbu: x kanan, y atas, z ke arah kamera. Satuan meter. Tokoh setinggi sekitar 1,6.
@@ -46,7 +46,7 @@ export function bangun(alat, isi) {
   {"nama": "duduk", "jenis": "duduk", "pada": "kursi1"},
   {"nama": "atas_meja", "jenis": "taruh", "pada": "meja"}]}
 ```
-Nama benda: `cari("benda_set")`. `area`: x dan z dari -1 sampai 1. Contoh lengkap ada di `library/layouts/`. Pemeriksa menyebut hubungan dan letak yang benar bila salah. Membuat set butuh Blender dan beberapa menit.
+Nama benda: `search("benda_set")`. `area`: x dan z dari -1 sampai 1. Contoh lengkap ada di `library/layouts/`. Pemeriksa menyebut hubungan dan letak yang benar bila salah. Membuat set butuh Blender dan beberapa menit.
 
 ## Tokoh
-Salin kartu di `characters/` yang paling mirip, ganti `id`, lalu ubah siluet dulu (tinggi kaki, lebar badan, bentuk rambut), baru warna. Supaya terbaca perempuan, jangan hanya memanjangkan rambut: pakai juga `wajah.mata.bulu` (0.4 sampai 1.6), `wajah.mulut.warna`, `wajah.rona`, atau `kepala.anting` (`{"jenis": "butir", "warna": "#f3d9a0", "ukuran": 0.055}`); pakai tipis-tipis supaya tidak menor, contoh di `characters/ayu@3`. Jangan meniru tokoh yang sudah terkenal. Figuran: `buat("figuran", {"nomor": 7})`.
+Salin kartu di `characters/` yang paling mirip, ganti `id`, lalu ubah siluet dulu (tinggi kaki, lebar badan, bentuk rambut), baru warna. Supaya terbaca perempuan, jangan hanya memanjangkan rambut: pakai juga `wajah.mata.bulu` (0.4 sampai 1.6), `wajah.mulut.warna`, `wajah.rona`, atau `kepala.anting` (`{"jenis": "butir", "warna": "#f3d9a0", "ukuran": 0.055}`); pakai tipis-tipis supaya tidak menor, contoh di `characters/ayu@3`. Jangan meniru tokoh yang sudah terkenal. Figuran: `create("figuran", {"nomor": 7})`.

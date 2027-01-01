@@ -16,5 +16,5 @@ Spec: [SPEC-010 Alat agen](../../specs/M5-director/SPEC-010-agent-tools.md)
 - [x] Ukuran jawaban tiap alat dibatasi dan diuji
 
 ## Bukti
-- `tests/py/test_mcp.py` dan `test_jawaban_cari_dibatasi`.
-- Ingatan Ember dihapus setelah langkah 6; ia melanjutkan sampai MP4 (`docs/research/model-trials/agent-janji-tetangga.jsonl`). Awalnya ia menulis ulang arahan karena tidak bisa membacanya kembali; kini `mulai(id)` mengembalikannya.
+- `tests/py/test_mcp.py` dan `test_search_answers_are_limited`.
+- Ingatan Ember dihapus setelah langkah 6; ia melanjutkan sampai MP4 (`docs/research/model-trials/agent-janji-tetangga.jsonl`). Awalnya ia menulis ulang arahan karena tidak bisa membacanya kembali; kini `start(id)` mengembalikannya.

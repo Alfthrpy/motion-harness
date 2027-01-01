@@ -19,4 +19,4 @@ Daftar, penyebab, dan urutannya: [docs/defects/episode-ember.md](../../docs/defe
 - [ ] Tiap perbaikan mesin punya tes dan baris di `mistakes/`
 
 ## Bukti
-Status per nomor ada di dokumen cacat. H2: `test_aksi_cerita_tidak_boleh_hilang_diam_diam`. Render ulang belum dibuat.
+Status per nomor ada di dokumen cacat. H2: `test_story_actions_cannot_vanish_silently`. Render ulang belum dibuat.

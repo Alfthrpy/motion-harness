@@ -10,4 +10,4 @@ Arah jalan memutar dibaca dari ruas jalan yang aktif. Aksi lain menggantikan rua
 
 ## Pencegahan
 - Tes di `tests/js/motion.test.js` memotong jalan memutar dengan lima aksi lain pada empat jeda.
-- `periksa` berhenti dengan pesan jelas bila letak tokoh bukan angka.
+- `check` berhenti dengan pesan jelas bila letak tokoh bukan angka.

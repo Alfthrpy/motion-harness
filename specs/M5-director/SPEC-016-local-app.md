@@ -25,8 +25,8 @@ Pemilik merasa antarmuka pertama sulit dan tampilannya generik (2027-01-01).
 Warna, garis, dan gambarnya dari warkop buatan mesin ini: dinding oranye, lambris hijau botol, papan nama merah, garis tinta tebal. Balon ucapan dipakai saat bertanya dan saat agen melapor.
 
 ## Agen
-- Agen bawaan memakai LLM dari `.env` dan alat yang sama dengan MCP. Ia berhenti setelah `serahkan`, saat biaya per video habis, atau saat dihentikan.
-- Tanpa kunci LLM, aplikasi tetap bisa dipakai untuk meninjau; agen luar melanjutkan lewat MCP dengan `mulai(id)`.
+- Agen bawaan memakai LLM dari `.env` dan alat yang sama dengan MCP. Ia berhenti setelah `submit`, saat biaya per video habis, atau saat dihentikan.
+- Tanpa kunci LLM, aplikasi tetap bisa dipakai untuk meninjau; agen luar melanjutkan lewat MCP dengan `start(id)`.
 - Setelah draf disetujui, render final dijalankan kode, tanpa LLM.
 
 ## Keamanan

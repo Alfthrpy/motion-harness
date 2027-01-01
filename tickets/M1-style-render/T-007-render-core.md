@@ -17,4 +17,4 @@ Spec: [SPEC-002 Kontrak render](../../specs/M1-style-render/SPEC-002-render-cont
 
 ## Bukti
 - `tests/py/test_render.py` dan `tests/js/render.test.js`: frame acak identik; berkas hilang disebut namanya.
-- Mode `lihat`, `draf`, dan `final` dipakai oleh `stage lihat` dan `stage render`.
+- Mode `lihat`, `draf`, dan `final` dipakai oleh `stage preview` dan `stage render`.

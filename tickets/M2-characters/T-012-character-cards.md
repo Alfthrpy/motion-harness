@@ -16,4 +16,4 @@ Spec: [SPEC-004 Kartu tokoh](../../specs/M2-characters/SPEC-004-character-cards.
 - [x] Kartu yang disetujui tidak bisa ditimpa
 
 ## Bukti
-- `test_modules.py::test_tokoh` dan `test_shared_character.py`. `stage lembar <id>` membuat lembar. Kartu bawaan dan yang disetujui terkunci.
+- `test_modules.py::test_characters` dan `test_shared_character.py`. `stage sheet <id>` membuat lembar. Kartu bawaan dan yang disetujui terkunci.

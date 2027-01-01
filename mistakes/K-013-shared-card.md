@@ -6,7 +6,7 @@ Kata kunci: DeepSeek, tokoh, suara, konsistensi
 DeepSeek mengganti suara Dimas di kartu bersama saat mengerjakan satu video. Semua video Dimas lain akan ikut berubah suara.
 
 ## Penyebab
-Kartu baru terkunci setelah disetujui pemilik, dan alat `suara pilih` tidak memeriksa kunci sama sekali.
+Kartu baru terkunci setelah disetujui pemilik, dan alat `voice choose` tidak memeriksa kunci sama sekali.
 
 ## Pencegahan
 Kartu bawaan terkunci. Suara yang sudah ada tidak bisa diganti; agen diarahkan menulis suara khusus di arahan videonya. Tes: `tests/py/test_shared_character.py`.

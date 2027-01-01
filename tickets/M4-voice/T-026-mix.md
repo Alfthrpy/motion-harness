@@ -16,4 +16,4 @@ Spec: [SPEC-007 Suara dan waktu](../../specs/M4-voice/SPEC-007-voice-and-timing.
 - [x] Setiap suara punya catatan lisensi
 
 ## Bukti
-- Bunyi gerak lahir dari data telapak dan benda yang sama dengan gambar. `test_campuran_akhir`: kenyaringan -14 LUFS dengan selisih paling besar 0,5. Semua bunyi dibuat kode (`docs/licenses.md`).
+- Bunyi gerak lahir dari data telapak dan benda yang sama dengan gambar. `test_final_mix`: kenyaringan -14 LUFS dengan selisih paling besar 0,5. Semua bunyi dibuat kode (`docs/licenses.md`).

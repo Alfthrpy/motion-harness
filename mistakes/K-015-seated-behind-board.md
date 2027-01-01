@@ -11,5 +11,5 @@ Tokoh adalah kartu datar di tengah kursi, sehingga papan di depannya menang dala
 ## Pencegahan
 - Saat duduk, kedalaman tokoh dimajukan sampai tepi depan kursi; gambarnya tidak bergeser.
 - Titik duduk sebangku berjarak minimal 0,86 m bila kursinya muat.
-- `periksa` melaporkan `kepala_bertabrakan`.
+- `check` melaporkan `kepala_bertabrakan`.
 - Lihat tokoh duduk dari depan dan dua sisi setiap kali kursi baru ditambah.

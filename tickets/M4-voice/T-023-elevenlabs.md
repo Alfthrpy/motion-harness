@@ -11,7 +11,7 @@ status: tinjau
 Spec: [SPEC-007 Suara dan waktu](../../specs/M4-voice/SPEC-007-voice-and-timing.md)
 
 ## Kriteria selesai
-- [x] Pengguna hanya mengisi `.env`; `suara periksa` membedakan kunci kosong, salah, dan kuota habis
+- [x] Pengguna hanya mengisi `.env`; `voice check` membedakan kunci kosong, salah, dan kuota habis
 - [x] Waktu kata dirakit dari waktu per karakter dan diuji pada bahasa Indonesia, angka, serta singkatan
 - [x] Jumlah karakter tampil sebelum panggilan; batas biaya menghentikan proses
 - [x] Tes memastikan nilai kunci tidak muncul di log, galat, cache, atau jawaban alat

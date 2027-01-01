@@ -3,7 +3,7 @@
 Cari kata kunci pekerjaanmu di sini sebelum mulai. Salin [_TEMPLATE.md](_TEMPLATE.md) untuk menambah.
 `terbuka` = belum ada pencegah yang terbukti; `dicegah` = sudah menjadi aturan atau tes.
 
-Dibuat oleh `python3 tools/project.py papan`. Jangan disunting.
+Dibuat oleh `python3 tools/project.py board`. Jangan disunting.
 
 | # | Pelajaran | Kata kunci | Status |
 |---|---|---|---|

@@ -16,4 +16,4 @@ Spec: [SPEC-007 Suara dan waktu](../../specs/M4-voice/SPEC-007-voice-and-timing.
 - [ ] **[pemilik]** Ucapan terlihat sinkron
 
 ## Bukti
-- `test_mulut_tertutup_pada_bibir_dan_hening` dan pemeriksa `subtitle_di_wajah`: tidak ada temuan pada sepuluh cerita uji dan tiga video.
+- `test_mouth_closes_on_lips_and_silence` dan pemeriksa `subtitle_di_wajah`: tidak ada temuan pada sepuluh cerita uji dan tiga video.

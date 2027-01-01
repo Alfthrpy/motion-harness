@@ -13,8 +13,8 @@ cd motion-harness
 uv sync
 npm install
 npx playwright install chromium
-uv run stage lengkap
-uv run stage unduh-model
+uv run stage doctor
+uv run stage download-models
 ```
 `lengkap` menyebut apa yang kurang dan cara memasangnya. `unduh-model` mengambil model suara gratis, sekitar 0,9 GB.
 
@@ -30,11 +30,11 @@ Tanpa kunci LLM, aplikasinya tetap bisa dipakai untuk meninjau pekerjaan agen ya
 
 ## Coba lewat terminal
 ```bash
-uv run stage mulai coba
-uv run stage arahan coba examples/kopi-utang.json
-uv run stage suara buat coba
+uv run stage start coba
+uv run stage direction coba examples/kopi-utang.json
+uv run stage voice create coba
 uv run stage render coba
-uv run stage periksa coba
+uv run stage check coba
 ```
 Hasilnya di `video/coba/draf.mp4`. Untuk 1080 x 1920 dengan blur gerak: `uv run stage render coba --mode final`.
 
@@ -43,7 +43,7 @@ Server MCP lewat stdio, dijalankan dari folder ini:
 ```json
 {"mcpServers": {"stage": {"command": "uv", "args": ["run", "--directory", "/jalur/motion-harness", "stage", "mcp"]}}}
 ```
-Agen memulai dengan `mulai(id)`. Bila ingatannya hilang, ia memanggil `mulai` dengan id yang sama dan melanjutkan dari file.
+Agen memulai dengan `start(id)`. Bila ingatannya hilang, ia memanggil `start` dengan id yang sama dan melanjutkan dari file.
 
 Agen berhenti di titik tinjauan dan menunggu persetujuanmu di aplikasi. Ia tidak bisa menyetujui pekerjaannya sendiri lewat MCP.
 

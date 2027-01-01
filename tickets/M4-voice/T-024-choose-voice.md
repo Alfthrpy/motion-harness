@@ -16,4 +16,4 @@ Spec: [SPEC-007 Suara dan waktu](../../specs/M4-voice/SPEC-007-voice-and-timing.
 - [x] Mengganti penyedia tidak mengubah arahan video
 
 ## Bukti
-- `suara(usul)`, `suara(pilih)`, dan suara per penyedia di kartu. Suara kartu bersama terkunci; pengecualian ditulis di arahan video.
+- `voice(suggest)`, `voice(choose)`, dan suara per penyedia di kartu. Suara kartu bersama terkunci; pengecualian ditulis di arahan video.

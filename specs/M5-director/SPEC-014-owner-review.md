@@ -27,9 +27,9 @@ Agen murah tidak boleh mengakali cacat mesin dengan mengubah cerita.
 Mode per video: `penuh` (tiga tahap), `ringkas` (cerita dan draf, bawaan), `bebas` (tanpa berhenti, hasilnya ditandai belum ditinjau).
 
 ## Cara kerja
-1. Agen memanggil `serahkan(id, tahap)`. Alat menyimpan versinya, lalu agen berhenti.
+1. Agen memanggil `submit(id, stage)`. Alat menyimpan versinya, lalu agen berhenti.
 2. Pemilik membuka aplikasi lokal (SPEC-016): memutar video, memberi catatan pada detik yang sedang tampil, lalu memilih **Setuju** atau **Perbaiki**. Detik diterjemahkan kode menjadi nomor baris.
-3. Agen memanggil `mulai(id)` dan menerima catatan yang masih terbuka. Tiap catatan dijawab dengan perubahan yang dibuat atau alasan tidak bisa.
+3. Agen memanggil `start(id)` dan menerima catatan yang masih terbuka. Tiap catatan dijawab dengan perubahan yang dibuat atau alasan tidak bisa.
 4. Tinjauan berikutnya menandai baris yang berubah dan bisa memutar draf sebelumnya. Baris yang berubah tanpa diminta ditandai.
 
 ## Aturan

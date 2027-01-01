@@ -16,4 +16,4 @@ Spec: [SPEC-003 Kitab gaya](../../specs/M1-style-render/SPEC-003-style-bible.md)
 
 ## Bukti
 - `engine/post.js`: fokus, vinyet, grain, serat, dan cetak bisa dimatikan satu per satu; blur lewat kitab gaya.
-- Uji buta pemilik: `tools/rate.py pasang`.
+- Uji buta pemilik: `tools/rate.py pair`.

@@ -19,11 +19,11 @@ Arahan adalah satu JSON. Kamu menulis siapa, apa, dan pada kata apa. Detik dihit
 ```
 
 ## Urutan kerja
-1. `cari("set")`, `cari("tokoh")`, `cari("aksi")`, `cari("kamera")`. Pakai nama persis dari jawabannya.
-2. Tulis arahan, kirim dengan `tulis_arahan`. Perbaiki semua galat sekaligus.
-3. Memperbaiki satu baris: `tulis_arahan(id, {baris baru}, baris="0.2")`. Arahan yang tersimpan terlihat lewat `mulai(id)`.
-4. `suara("buat")`, lalu `lihat`, lalu `render("draf")`, lalu `periksa`.
-5. Pemilik meninjau di tengah jalan. Ikuti `langkah_berikutnya`: `serahkan(id, tahap)` lalu berhenti. Bila `mulai(id)` memuat `catatan_pemilik`, ubah hanya baris itu, lalu `jawab_catatan(id, no, jawaban)` untuk tiap nomor.
+1. `search("set")`, `search("tokoh")`, `search("aksi")`, `search("kamera")`. Pakai nama persis dari jawabannya.
+2. Tulis arahan, kirim dengan `write_direction`. Perbaiki semua galat sekaligus.
+3. Memperbaiki satu baris: `write_direction(id, {baris baru}, line="0.2")`. Arahan yang tersimpan terlihat lewat `start(id)`.
+4. `voice("create")`, lalu `preview`, lalu `render("draf")`, lalu `check`.
+5. Pemilik meninjau di tengah jalan. Ikuti `langkah_berikutnya`: `submit(id, stage)` lalu berhenti. Bila `start(id)` memuat `catatan_pemilik`, ubah hanya baris itu, lalu `answer_note(id, no, answer)` untuk tiap nomor.
 
 ## Isi satu baris
 | Kunci | Isi |
@@ -42,7 +42,7 @@ Arahan adalah satu JSON. Kamu menulis siapa, apa, dan pada kata apa. Detik dihit
 Waktu aksi: `pada_kata`, `sebelum_kata`, `sesudah_kata`, atau `tunda` (detik dari awal baris). Kata kedua yang sama ditulis `"pulang#2"`.
 
 ## Musik
-- `"musik"` di atas berlaku untuk seluruh video; di dalam satu adegan berlaku mulai adegan itu. Isinya suasana (`lucu`, `santai`, `riang`, `tegang`, `sedih`, `haru`, `misteri`), nama lagu dari `cari("musik")`, atau `tanpa`.
+- `"musik"` di atas berlaku untuk seluruh video; di dalam satu adegan berlaku mulai adegan itu. Isinya suasana (`lucu`, `santai`, `riang`, `tegang`, `sedih`, `haru`, `misteri`), nama lagu dari `search("musik")`, atau `tanpa`.
 - Di satu baris: `henti`, `masuk` (boleh ditambah `"lagu": "haru"`), `naik`, `turun`. Waktunya sama dengan aksi.
 - Pakai `henti` tepat sebelum kalimat paling lucu atau paling penting, lalu `masuk` sesudahnya. Cukup satu kali per video.
 

@@ -16,5 +16,5 @@ Spec: [SPEC-002 Kontrak render](../../specs/M1-style-render/SPEC-002-render-cont
 - [ ] **[lokal]** Kecepatan di PC pemilik tercatat
 
 ## Bukti
-- `test_dimatikan_paksa_lalu_lanjut` (SIGKILL) dan `test_perubahan_sebagian` lolos.
+- `test_killed_then_resumed` (SIGKILL) dan `test_partial_change` lolos.
 - Cloud tanpa GPU: 3,4 sampai 3,8 frame per detik saat mesin sibuk, jadi bukan patokan.

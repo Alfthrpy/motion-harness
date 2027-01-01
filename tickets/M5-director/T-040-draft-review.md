@@ -12,10 +12,10 @@ Spec: [SPEC-014 Tinjauan pemilik di tengah pengerjaan](../../specs/M5-director/S
 
 ## Kriteria selesai
 - [x] Halaman tinjau memutar draf dan menyimpan catatan pada detik yang tampil
-- [x] Catatan sampai ke agen lewat `mulai(id)` dengan nomor baris yang benar
+- [x] Catatan sampai ke agen lewat `start(id)` dengan nomor baris yang benar
 - [ ] **[pemilik]** Memakai halaman itu untuk satu video sampai setuju
 
 ## Bukti
 - Di peramban: catatan pada detik 7,6 menempel ke baris 0.3, teks yang sedang diketik tidak hilang saat halaman menyegarkan diri.
-- `tests/py/test_review.py::test_putaran_catatan`: `mulai(id)` memuat nomor, isi, dan baris yang dicatat.
+- `tests/py/test_review.py::test_note_rounds`: `start(id)` memuat nomor, isi, dan baris yang dicatat.
 - Dipakai pada `tidur-di-warkop` lewat tombol halaman, dua putaran.
