@@ -39,6 +39,7 @@ export class Scene {
     // two passes: initial positions first, so characters can look at each other from the first event
     for (const d of R.tokoh) for (const e of d.kejadian ?? []) if (e.lakukan === 'beri') { const x = R.tokoh.find((o) => o.nama === e.ke); if (x && !(x.kejadian ?? []).some((o) => o.lakukan === '_terima' && o.t === e.t + 0.15)) (x.kejadian ??= []).push({ t: e.t + 0.15, lakukan: '_terima', dari: d.nama }); }
     this.warnings.push(...assignHands(R));
+    for (const d of R.benda ?? []) this.props.get(d.nama).stages[0].sisi = d.sisi;
     for (const d of R.tokoh) { const q = this.placeOf(d.di); this.actors.set(d.nama, { initial: q, card: cards[d.kartu], appearsAt: d.muncul }); }
     for (const d of R.tokoh) { const q = this.actors.get(d.nama).initial;
       const seat = d.duduk ?? (q.jenis === 'duduk' ? { tinggi: q.tinggi } : null);

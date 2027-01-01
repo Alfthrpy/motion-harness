@@ -27,3 +27,8 @@ test('a prop moves from the table to a hand, then to another person', async () =
   const a = await propAt(0), b = await propAt(1.5), c = await propAt(3.8); assert.ok(!a.pegang && Math.abs(a.y - 0.78) < 0.01); assert.ok(b.pegang && c.pegang); assert.ok(c.x - a.x > 0.5);
 });
 test('the server does not serve secret files or files outside the project', async () => { for (const j of ['/.env', '/.git/config', '/%2e%2e/%2e%2e/etc/passwd', '/..%2f..%2fetc/passwd']) assert.equal((await fetch(server.url + j)).status, 404, j); });
+test('two props held from the start sit in different hands', async () => {
+  const { p } = await openPage({ ...R, benda: [...R.benda, { nama: 'kertas', jenis: 'kertas', dipegang: 'sari' }, { nama: 'kabel', jenis: 'kabel', dipegang: 'sari' }] });
+  const q = await p.evaluate(() => { window.A.setTime(0.3); return ['kertas', 'kabel'].map((n) => { const { x, y, z } = window.A.props.get(n).locate(0.3); return [x, y, z]; }); });
+  assert.ok(Math.hypot(...q[0].map((v, i) => v - q[1][i])) > 0.2, JSON.stringify(q));
+});
