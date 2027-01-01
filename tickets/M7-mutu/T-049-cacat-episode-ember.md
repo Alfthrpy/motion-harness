@@ -1,0 +1,22 @@
+---
+id: T-049
+judul: Perbaiki cacat yang lolos dari pemeriksa
+milestone: M7
+spec: SPEC-012
+butuh: T-035
+status: todo
+---
+# T-049: Perbaiki cacat yang lolos dari pemeriksa
+
+Spec: [SPEC-012 Pemeriksaan mutu](../../specs/M7-mutu/SPEC-012-pemeriksaan-mutu.md)
+
+Daftar, penyebab, dan urutannya: [docs/cacat/episode-ember.md](../../docs/cacat/episode-ember.md).
+
+## Kriteria selesai
+- [ ] Pemeriksa menangkap K1 sampai K6, B2, dan B4 pada arahan episode-ember yang sekarang
+- [ ] Arahan baru yang menghapus aksi cerita ditolak (H2)
+- [ ] Semua cacat tingkat A hilang dari render ulang episode yang sama, naskah tidak berubah
+- [ ] Tiap perbaikan mesin punya tes dan baris di `mistakes/`
+
+## Bukti
+Belum ada.

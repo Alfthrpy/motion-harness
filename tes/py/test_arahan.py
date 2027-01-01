@@ -110,3 +110,48 @@ def test_ganti_tempat_membuat_ruang_baru():
     assert [r["set"] for r in R["ruang"]] == ["warkop@1", "taman@1"]
     assert R["ruang"][0]["sampai"] == R["ruang"][1]["mulai"]
     assert [t["nama"] for t in R["ruang"][1]["tokoh"]] == ["raka"]
+
+
+def test_kamera_dua_tanpa_posisi_memberi_saran():
+    from panggung.arahan import urai_kamera
+    assert "posisi" in urai_kamera("dua_raka_ayu", [], [])[1]
+    assert "raka" in urai_kamera("dua_raka_ayu", ["raka"], [])[1]
+
+
+def test_naskah_lewat_nomor():
+    from panggung.arahan import isi_naskah, nomori_naskah
+    N = "ADEGAN 1 - warkop\nRAKA: Bu, kopi.\n(diam)\nBU_SARI: Utang?\nRAKA: Besok.\n"
+    assert nomori_naskah(N).splitlines()[1:4] == ["[1] RAKA: Bu, kopi.", "(diam)", "[2] BU_SARI: Utang?"]
+
+    def coba(*n):
+        A = {"naskah": N, "adegan": [{"baris": [{"naskah": x} for x in n]}]}
+        return isi_naskah(A), A["adegan"][0]["baris"]
+    g, b = coba(1, 2, 3)
+    assert g == [] and b[1] == {"tokoh": "bu_sari", "teks": "Utang?"}
+    assert "2, 3" in coba(1)[0][0]
+    assert "dua kali: 1" in " ".join(coba(1, 1, 2, 3)[0])
+    assert "urutan" in coba(1, 3, 2)[0][0]
+    assert "1 sampai 3" in coba(9)[0][0]
+
+
+def test_naskah_panjang_sampai_utuh_ke_agen():
+    import shutil
+    from panggung import alat, video
+    try:
+        h = alat.mulai("tes-naskah-panjang", "x", "\n".join(f"RAKA: kalimat ke {i} yang cukup panjang supaya naskahnya besar." for i in range(120)))
+        assert "[120]" in h["naskah_pemilik"]
+    finally:
+        shutil.rmtree(video.folder("tes-naskah-panjang"), ignore_errors=True)
+
+
+def test_ganti_isi_satu_adegan():
+    import shutil
+    from panggung import alat, video
+    A = json.loads((AKAR / "contoh/kopi-utang.json").read_text("utf8"))
+    try:
+        alat.tulis_arahan("tes-ganti-adegan", A)
+        alat.tulis_arahan("tes-ganti-adegan", {"benda": {"kopi": {"jenis": "gelas", "dipegang": "bu_sari"}}}, "0")
+        B = video.muat("tes-ganti-adegan")["adegan"][0]
+        assert B["benda"]["kopi"]["dipegang"] == "bu_sari" and len(B["baris"]) == len(A["adegan"][0]["baris"])
+    finally:
+        shutil.rmtree(video.folder("tes-ganti-adegan"), ignore_errors=True)

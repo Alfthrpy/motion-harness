@@ -71,6 +71,7 @@ Dibuat oleh `python3 alat/proyek.py papan`. Jangan disunting; ubah status di fil
 | [T-042](M5-sutradara/T-042-lapor-dan-selera.md) | Antrean cacat mesin dan ingatan selera | SPEC-014 | T-041 | todo |
 | [T-046](M5-sutradara/T-046-aplikasi-lokal.md) | Aplikasi web lokal | SPEC-016 | T-041 | tinjau |
 | [T-047](M5-sutradara/T-047-kartu.md) | Kartu produk dan video promo MALAS | SPEC-017 | T-027 | tinjau |
+| [T-048](M5-sutradara/T-048-ruang-penulis.md) | Cerita berlapis yang ditulis model murah | SPEC-009 | T-027 | tinjau |
 
 ## M6: Kebebasan dan pustaka
 
@@ -86,6 +87,7 @@ Dibuat oleh `python3 alat/proyek.py papan`. Jangan disunting; ubah status di fil
 | [T-035](M7-mutu/T-035-periksa-teknis.md) | Pemeriksaan teknis dan frame acuan | SPEC-012 | T-032 | tinjau |
 | [T-036](M7-mutu/T-036-patokan-selera.md) | Patokan selera pemilik | SPEC-012 | T-032 | tinjau |
 | [T-037](M7-mutu/T-037-penonton.md) | Model sebagai penonton | SPEC-012 | T-036 | tinjau |
+| [T-049](M7-mutu/T-049-cacat-episode-ember.md) | Perbaiki cacat yang lolos dari pemeriksa | SPEC-012 | T-035 | todo |
 
 ## M8: Uji matang dan rilis
 

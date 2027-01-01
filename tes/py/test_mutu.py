@@ -63,3 +63,34 @@ def test_campuran_akhir(m, tmp_path):
     h = bunyi.campur(r, {(0, 0): (bicara, sr, [], [])}, [{"t": 1, "nama": "langkah"}], tmp_path / "a.wav")
     assert (h["musik_saat_dialog_db"] or -19) <= -15 and bool(h["musik"]) == (m != "tanpa")
     assert abs(h["lufs"] + 14) <= 0.5 and h["puncak_db"] <= -0.9
+
+
+def test_benda_dan_serah_terima_dari_jauh():
+    from panggung.mutu import jangkauan
+    def R(ke):
+        return {"baris": [{"di": "adegan[0].baris[0]", "mulai": 0, "selesai": 3, "tokoh": "raka", "teks": "x"}], "ruang": [{"mulai": 0, "sampai": 5, "tokoh": [{"nama": "raka", "kejadian": [{"lakukan": "beri", "benda": "gelas", "ke": "ayu", "t": 1}]}, {"nama": "ayu", "kejadian": []}]}]}, {"galat": ["raka: gelas terlalu jauh (2.1 m) untuk diraih pada detik 2.0; tambahkan jalan lebih dulu"], "layar": [{"t": 1, "tokoh": {"raka": {"letak": [0, 0, 0]}, "ayu": {"letak": [ke, 0, 0]}}}]}
+    h = jangkauan(*R(3.0))
+    assert [x["jenis"] for x in h] == ["benda_terlalu_jauh", "beri_terlalu_jauh"] and h[0]["t"] == 2 and h[0]["baris"]
+    assert len(jangkauan(*R(0.9))) == 1
+
+
+def test_temuan_menunjuk_baris_yang_sedang_berlangsung():
+    R = {"baris": [{"di": "a", "mulai": 0, "selesai": 1}, {"di": "b", "mulai": 1.0, "selesai": 3}]}
+    assert [mutu._baris(R, t) for t in (0.5, 1.2, 3.2, 9)] == ["a", "b", "b", None]
+
+
+def test_rencana_lama_tidak_diperiksa():
+    import os
+    import shutil
+    from panggung import alat, video
+    d = video.folder("tes-rencana-lama")
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+        for n, t in (("rencana.json", 1000), ("arahan.json", 2000)):
+            (d / n).write_text("{}")
+            os.utime(d / n, (t, t))
+        for f in (alat.periksa, alat.render):
+            with pytest.raises(ValueError, match="arahan berubah"):
+                f("tes-rencana-lama")
+    finally:
+        shutil.rmtree(d, ignore_errors=True)

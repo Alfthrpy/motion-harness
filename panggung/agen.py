@@ -55,7 +55,7 @@ def kerjakan(id_: str, langkah: int = 40) -> dict:
                         if nama == "render":
                             isi["tunggu"] = 7200  # menunggu di sini gratis; bertanya berulang lewat LLM tidak
                         h = ALAT[nama](**isi)
-                    except (ValueError, TypeError, RuntimeError, FileNotFoundError, KeyError, AttributeError) as e:
+                    except (ValueError, TypeError, RuntimeError, FileNotFoundError, KeyError, AttributeError, IndexError) as e:
                         h = {"galat": str(e)[:3000]}
                     if isinstance(h, dict) and h.get("galat"):
                         tulis(jenis="galat", alat=nama, isi=h["galat"][:600])

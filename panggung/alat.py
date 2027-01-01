@@ -6,7 +6,7 @@ import sys
 import time
 
 from . import modul, mutu, tinjauan, tokoh, video
-from .arahan import GERAK_KAM, pustaka
+from .arahan import GERAK_KAM, nomori_naskah, pustaka
 from .lingkungan import AKAR
 from .musik import milik
 from .saran import pilihan
@@ -42,16 +42,16 @@ def mulai(id: str, kebutuhan: str = "", naskah: str = "") -> dict:
     video.tulis(c, C)
     ada = {n: (d / f).is_file() for n, f in (("arahan", "arahan.json"), ("suara", "audio.wav"), ("lembar", "lembar.jpg"), ("draf", "draf.mp4"), ("final", "final.mp4"))}
     if not ada["arahan"]:
-        lanjut = "Baca panduan('arahan'), pilih bahan dengan cari(), lalu tulis_arahan()"
+        lanjut = "Baca panduan('arahan'), pilih bahan dengan cari(), lalu tulis_arahan()" + (". Dialog ditulis sebagai nomornya: {\"naskah\": 1, \"emosi\": ..., \"kamera\": ..., \"aksi\": [...]}, tanpa tokoh dan teks; semua nomor dipakai sekali dan berurutan" if (d / "naskah.txt").is_file() else "")
     elif not ada["suara"]:
         lanjut = "suara('buat')"
     elif not ada["draf"]:
-        lanjut = "lihat(), perbaiki yang aneh, lalu render('draf')"
+        lanjut = "periksa() untuk tata letak, perbaiki temuannya, lihat() bila bisa melihat gambar, lalu render('draf')"
     else:
         lanjut = "periksa(), lalu render('final') bila bersih"
     info, dulu = tinjauan.untuk_agen(id)
     lanjut = dulu or lanjut
-    return _jawab({"id": id, "baru": baru, **({"tinjauan": info} if info else {}), "kebutuhan": C["kebutuhan"], "sudah_ada": ada, **({"naskah_pemilik": (d / "naskah.txt").read_text("utf8")[:2500]} if (d / "naskah.txt").is_file() else {}), **({"arahan": json.loads((d / "arahan.json").read_text("utf8"))} if ada["arahan"] else {})}, lanjut, 24000)
+    return _jawab({"id": id, "baru": baru, **({"tinjauan": info} if info else {}), "kebutuhan": C["kebutuhan"], "sudah_ada": ada, **({"naskah_pemilik": nomori_naskah((d / "naskah.txt").read_text("utf8"))[:12000]} if (d / "naskah.txt").is_file() else {}), **({"arahan": json.loads((d / "arahan.json").read_text("utf8"))} if ada["arahan"] else {})}, lanjut, 24000)
 
 
 def panduan(topik: str = "") -> str:
@@ -101,7 +101,7 @@ def cari(jenis: str, kata: str = "") -> dict:
 
 
 def tulis_arahan(id: str, arahan: dict | str, baris: str = "") -> dict:
-    """Simpan dan periksa arahan. Semua galat dikembalikan sekaligus. Untuk mengubah satu baris saja: baris="0.2" dan arahan berisi baris pengganti itu."""
+    """Simpan dan periksa arahan. Semua galat dikembalikan sekaligus. Untuk mengubah satu baris saja: baris="0.2" dan arahan berisi baris pengganti itu. Untuk mengubah posisi, benda, atau musik satu adegan: baris="0" dan arahan berisi kunci yang diganti saja."""
     if isinstance(arahan, str):
         try:
             arahan = json.loads(arahan)
@@ -110,9 +110,12 @@ def tulis_arahan(id: str, arahan: dict | str, baris: str = "") -> dict:
     if baris:
         a, _, b = baris.partition(".")
         A = video.muat(id)
-        if not (a.isdigit() and b.isdigit() and int(a) < len(A["adegan"]) and int(b) < len(A["adegan"][int(a)]["baris"])):
+        if a.isdigit() and not b and int(a) < len(A["adegan"]):  # isi adegan: posisi, benda, musik, dan lainnya; baris yang tidak dikirim tetap
+            A["adegan"][int(a)] = {**A["adegan"][int(a)], **arahan}
+        elif not (a.isdigit() and b.isdigit() and int(a) < len(A["adegan"]) and int(b) < len(A["adegan"][int(a)]["baris"])):
             raise ValueError(f'baris "{baris}" tidak ada. Tulis adegan.baris, misalnya 0.2. Adegan: {[len(s["baris"]) for s in A["adegan"]]} baris, dihitung dari 0')
-        A["adegan"][int(a)]["baris"][int(b)] = arahan
+        else:
+            A["adegan"][int(a)]["baris"][int(b)] = arahan
         arahan = A
     from .cerita import catatan
     A = video.simpan_arahan(id, arahan)
@@ -160,7 +163,7 @@ def suara(aksi: str, id: str = "", penyedia: str = "", tokoh_: str = "", pilih: 
         n, batas, b = video.baris_suara(video.muat(id))
         return _jawab({**S.rencana_biaya(S.penyedia(n), [x for _, x in b]), "batas": batas}, "suara('buat')")
     if aksi == "buat":
-        return _jawab(video.siapkan(id), "lihat() untuk memeriksa gambar")
+        return _jawab(video.siapkan(id), "periksa() sekarang, sebelum render: tata letak sudah bisa diperiksa. Lalu lihat() bila bisa melihat gambar")
     raise ValueError(f'aksi "{aksi}" tidak ada. {pilihan(aksi, ["periksa", "daftar", "usul", "pilih", "biaya", "buat"])}')
 
 
@@ -192,15 +195,25 @@ def buat(jenis: str, isi: dict | str) -> dict:
     raise ValueError(f'jenis "{jenis}" tidak ada. {pilihan(jenis, ["tokoh", "figuran", "gerak", "modul", "set"])}')
 
 
+def _segar(id_: str) -> None:
+    """Rencana lama membuat pemeriksa dan render bekerja pada arahan yang sudah tidak ada."""
+    d = video.folder(id_)
+    if (d / "rencana.json").is_file() and (d / "arahan.json").is_file() and (d / "arahan.json").stat().st_mtime_ns > (d / "rencana.json").stat().st_mtime_ns:
+        raise ValueError("arahan berubah sejak suara('buat') terakhir. Jalankan suara('buat') dulu; kalau tidak, yang diperiksa dan dirender adalah arahan lama")
+
+
 def periksa(id: str) -> dict:
+    _segar(id)
     h = mutu.periksa(id)
-    return _jawab(h, "Perbaiki temuan dari yang paling awal, lalu suara('buat') dan periksa() lagi" if h["jumlah"] else "render('final'), lalu minta pemilik menilai")
+    lanjut = "Perbaiki temuan dari yang paling awal, lalu suara('buat') dan periksa() lagi" if h["jumlah"] else "render('draf')" if h["video"].startswith("belum") else "render('final'), lalu minta pemilik menilai"
+    return _jawab(h, lanjut)
 
 
 def render(id: str, mode: str = "draf", tunggu: int = 50) -> dict:
     """Mulai render di latar. Panggil lagi dengan isi sama untuk menanyakan kemajuan."""
     if mode not in ("draf", "final"):
         raise ValueError(f'mode "{mode}" tidak ada. {pilihan(mode, ["draf", "final"])}')
+    _segar(id)
     video.muat(id, "rencana.json")
     return _latar("render", f"render-{id}-{mode}", ["render", id, "--mode", mode], tunggu)
 

@@ -36,7 +36,7 @@ def main():
         catat.write(json.dumps(k, ensure_ascii=False) + "\n")
         catat.flush()
     for n in range(1, a.langkah + 1):
-        m, u = panggil(a.model, pesan, a.batas, 30000, alat_)
+        m, u = panggil(a.model, pesan, a.batas, 30000, alat_, "medium")
         biaya += u["rupiah"]
         panggilan = m.get("tool_calls") or []
         pesan.append({"role": "assistant", "content": m.get("content") or "", **({"tool_calls": panggilan} if panggilan else {})})
@@ -54,8 +54,10 @@ def main():
                     raise ValueError(f'alat "{nama}" tidak ada. Pilih: {", ".join(t["function"]["name"] for t in alat_)}')
                 if nama == "suara" and "tokoh" in isi:
                     isi["tokoh_"] = isi.pop("tokoh")
+                if nama == "render":
+                    isi["tunggu"] = 7200  # menunggu di sini gratis; bertanya berulang lewat LLM tidak
                 h = fungsi(**isi)
-            except (ValueError, TypeError, RuntimeError, FileNotFoundError, KeyError) as e:
+            except (ValueError, TypeError, RuntimeError, FileNotFoundError, KeyError, AttributeError, IndexError) as e:
                 h = {"galat": str(e)}
             s = h if isinstance(h, str) else json.dumps(h, ensure_ascii=False)
             print(n, nama, c["function"]["arguments"][:80].replace("\n", " "), "->", s[:160].replace("\n", " "), flush=True)

@@ -243,7 +243,7 @@ Pelaku.prototype.raih = function raih(e, t, ambil) {
   const s = e.tangan ?? 'kanan', q = this.dunia.letak(ambil ? e.benda : (e.di ?? `asal:${e.benda}`), t, this.nama), p = this.letak(t);
   if (!q) return this.peringatan.push(`${this.nama}: tidak menemukan ${ambil ? e.benda : e.di ?? e.benda}`);
   const h = this.nilai('hadap', t), d = lipat(Math.atan2(q.x - p.x, q.z - p.z) - h), j = Math.hypot(q.x - p.x, q.z - p.z), b = this.kartu.badan;
-  if (j > this.L + 0.55) this.peringatan.push(`${this.nama}: ${e.benda} terlalu jauh (${j.toFixed(1)} m) untuk diraih; tambahkan jalan lebih dulu`);
+  if (j > this.L + 0.55) this.peringatan.push(`${this.nama}: ${e.benda} terlalu jauh (${j.toFixed(1)} m) untuk diraih pada detik ${t.toFixed(1)}; tambahkan jalan lebih dulu`);
   const sisi = s === 'kiri' ? -1 : 1, y = (q.y - p.y - b.kaki - b.tinggi * 0.84) / this.L;
   this.nengok(ambil ? e.benda : (e.di ?? `asal:${e.benda}`), t - 0.42);
   this.tangan(s, t - 0.3, { samping: jepit((Math.sin(d) * j * sisi - b.lebar * 0.43) / this.L, -0.6, 1), atas: jepit(y, -0.9, 0.9), depan: jepit((Math.cos(d) * j) / this.L, 0, 1) }, { lama: 0.42, lentur: 0.1 });

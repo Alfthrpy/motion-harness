@@ -24,7 +24,7 @@ def panggil(pesan: list, alat: list | None = None, maks: int = 30000) -> tuple[d
     alamat = (kunci("LLM_BASE_URL") or "https://kenari.id/v1").rstrip("/") + "/chat/completions"
     if not alamat.startswith(("https://", "http://localhost", "http://127.0.0.1")):
         raise RuntimeError("LLM_BASE_URL harus https, kecuali untuk localhost")
-    isi = json.dumps({"model": nama, "messages": pesan, "max_tokens": maks, "temperature": 0.7, **({"tools": alat} if alat else {})}).encode()
+    isi = json.dumps({"model": nama, "messages": pesan, "max_tokens": maks, "temperature": 0.7, **({"reasoning_effort": "medium"} if "muse-ember" in nama else {}), **({"tools": alat} if alat else {})}).encode()
     for ke in range(4):
         try:
             r = urllib.request.Request(alamat, data=isi, headers={"Authorization": f"Bearer {kunci('LLM_API_KEY') or 'lokal'}", "Content-Type": "application/json", "User-Agent": "motion-harness"})

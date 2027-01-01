@@ -71,6 +71,8 @@ def urai_kamera(k, tokoh: list[str], benda: list[str]):
     for b in ("dua", "bahu"):
         if k.startswith(b + "_"):
             s = k[len(b) + 1:]
+            if len(tokoh) < 2:
+                return None, f'"{k}" perlu dua tokoh yang hadir di adegan ini; yang punya posisi: {", ".join(tokoh) or "belum ada. Isi posisi di adegan"}'
             for x in tokoh:
                 if s.startswith(x + "_") and s[len(x) + 1:] in tokoh:
                     return {"bidik": b, "siapa": [x, s[len(x) + 1:]]}, None
@@ -382,6 +384,41 @@ def _baku(t: str) -> list[str]:
 def _dialog(naskah: str) -> list[tuple[str, str]]:
     """Naskah pemilik: "NAMA: kalimat" per baris. Baris lain dianggap keterangan."""
     return [(m[1].strip().lower().replace(" ", "_"), " ".join(m[2].split())) for m in re.finditer(r"^\s*([\w .]{1,30}?)\s*(?:\([^)]*\))?\s*:\s*(\S.*)$", naskah, re.M)]
+
+
+_BARIS_DIALOG = re.compile(r"^\s*([\w .]{1,30}?)\s*(?:\([^)]*\))?\s*:\s*(\S.*)$", re.M)
+
+
+def nomori_naskah(naskah: str) -> str:
+    """Naskah untuk agen: tiap dialog diberi nomor, sehingga agen menunjuk baris dan tidak menyalin kalimatnya."""
+    n = iter(range(1, 10 ** 6))
+    return _BARIS_DIALOG.sub(lambda m: f"[{next(n)}] {m[0].strip()}", naskah)
+
+
+def isi_naskah(A: dict) -> list[str]:
+    """Ganti {"naskah": 12} dengan tokoh dan kalimat dari naskah. Mengembalikan galat; yang hilang dan berulang disebut sekaligus."""
+    mau, pakai, g = _dialog(A.get("naskah") or ""), [], []
+    for i, s in enumerate(A.get("adegan") or []):
+        for j, b in enumerate((s.get("baris") or []) if isinstance(s, dict) else []):
+            if not isinstance(b, dict) or "naskah" not in b:
+                continue
+            n = b["naskah"]
+            if not isinstance(n, int) or not 1 <= n <= len(mau):
+                g.append(f"adegan[{i}].baris[{j}].naskah: {n!r} tidak ada. Isi nomor 1 sampai {len(mau)}" if mau else f"adegan[{i}].baris[{j}].naskah: video ini tidak punya naskah pemilik; tulis tokoh dan teks")
+                continue
+            b.pop("naskah")
+            b["tokoh"], b["teks"] = mau[n - 1]
+            pakai.append(n)
+    if pakai and not g and not any(b.get("teks") for s in A["adegan"] for b in s["baris"] if (b.get("tokoh"), b.get("teks")) not in mau):
+        hilang, ganda = sorted(set(range(1, len(mau) + 1)) - set(pakai)), sorted({n for n in pakai if pakai.count(n) > 1})
+        if hilang:
+            g.append(f"nomor naskah yang belum dipakai: {', '.join(map(str, hilang))}")
+        if ganda:
+            g.append(f"nomor naskah yang dipakai dua kali: {', '.join(map(str, ganda))}")
+        if not hilang and not ganda and pakai != sorted(pakai):
+            n = next(b for a, b in zip(pakai, pakai[1:]) if b < a)
+            g.append(f"urutan naskah tidak boleh ditukar: nomor {n} terlambat")
+    return g
 
 
 def banding_naskah(A: dict) -> list[str]:

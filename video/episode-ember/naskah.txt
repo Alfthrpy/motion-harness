@@ -1,0 +1,73 @@
+ADEGAN 1 - warkop@1, pagi - Raka minta WiFi untuk file kantor, Ayu menagih pembayaran, Bu Sari bersiap mengantar Mbah Tun.
+(musik: ceria pagi)
+BU_SARI: Gorengan terakhir buat yang antar Mbah Tun.
+RAKA: Bu, WiFi dulu. File jam sembilan.
+AYU: Password ganti. Yang lama belum lunas.
+RAKA: Lho, kemarin sudah transfer.
+AYU: Masuk warung Bu Sari sebelah.
+BU_SARI: Sebelah mana? Namaku cuma satu, nak.
+AYU: Warung sebelah juga namanya Bu Sari.
+(diam 1 detik)
+RAKA: Santai. Aku transfer ulang sekarang.
+AYU: Bukti masuk dulu. Password menyusul.
+MBAH_TUN: Walah, nduk, jam sepuluh aku periksa mata.
+BU_SARI: Aku antar, Mbah. Warung biar Ayu jaga.
+MBAH_TUN: Tidak usah. Aku bisa jalan sendiri.
+BU_SARI: Oh gitu. Kemarin tangga hampir menang.
+(diam 1,2 detik)
+MBAH_TUN: HP tua itu lowbat. Chargernya di dapur.
+RAKA: Transfer ulang sudah kusebut. Passwordnya, Yu?
+AYU: Minuman pagimu. Huruf kecil semua, jangan sok besar.
+(diam 0,8 detik)
+ADEGAN 2 - kantor@1, tegang - Dimas menekan Raka soal deadline dan Raka menebak petunjuk password dari Ayu.
+(musik: tegang kantor)
+DIMAS: Jam sembilan deadline. Tanda tangan menyusul sinergi.
+RAKA: File di HP. Tinggal kirim lewat WiFi warkop.
+DIMAS: Meja sebelah presentasi jam sembilan seperempat.
+RAKA: Kopi pagi, huruf kecil. Bisa jadi password.
+DIMAS: Kau tebak password warung di kantorku?
+RAKA: Ayu yang kasih petunjuk, Pak. Bukan tebak liar.
+DIMAS: Secepatnya kirim. Atau proyek pindah.
+(diam 1 detik)
+RAKA: Aku balik warkop. Jangan pindah dulu.
+DIMAS: Proyek tidak bisa disuruh menunggu, Raka.
+ADEGAN 3 - warkop@1, tegang - Password baru diterima, tetapi Raka mencabut kabel listrik router dan WiFi warkop mati total.
+(musik: tegang naik)
+RAKA: Kopipagi. Tersambung!
+AYU: Tunggu. Router restart sendiri semenit.
+RAKA: Semenit itu deadline, Yu. Aku restart manual.
+(Bunyi klik, lampu WiFi padam)
+AYU: Kabel listrik kau cabut. WiFi mati total.
+BU_SARI: Nak, kau restart warung orang lain.
+(diam 1,1 detik)
+RAKA: Lho, kirain tombolnya yang itu.
+AYU: Tombolnya di belakang. Kau cabut yang depan.
+MBAH_TUN: Di dapurku ada HP. Kuotanya... eh, lowbat.
+BU_SARI: Ke dapur. Warung kubiarkan terbuka.
+RAKA: Fileku tiga menit lagi sembilan.
+ADEGAN 4 - dapur_nenek@1, pagi - Di dapur Mbah Tun, HP tuanya yang sedang diisi daya mengirim file Raka tepat sebelum deadline.
+(musik: pelan hangat)
+MBAH_TUN: Kartu antrean jam sepuluh. Masih kupakai.
+BU_SARI: Duduk, Mbah. Aku antar tepat waktu.
+MBAH_TUN: Aku takut merepotkan. Kaki masih bisa.
+AYU: Jam delapan lima puluh tujuh. Tiga menit.
+RAKA: HP Mbah bisa kirim file, kan? Buat darurat.
+MBAH_TUN: Cucuku isi kuota besar kemarin. Malu bilang.
+(diam 0,9 detik)
+RAKA: Terkirim! Sebelum jam sembilan!
+BU_SARI: Gorengan terakhir buat yang antar Mbah.
+MBAH_TUN: Berarti yang antar makan berdua yang diantar.
+(diam 1,3 detik)
+AYU: Warung terbuka. Antrean sudah masuk dapur.
+(musik henti)
+RAKA: Aku antar Mbah jam sepuluh. Gantian.
+ADEGAN 5 - warkop@1, sore - Proposal Raka menang, Mbah Tun sudah periksa mata, dan gorengan terakhir dibagi sesuai janji pagi.
+(musik: hangat sore)
+DIMAS: Proposalmu nomor satu. Meja sebelah batal.
+RAKA: Nomor satu? HP Mbah lebih cepat dari router.
+AYU: Transfer salah warung kembali. Utang lunas.
+BU_SARI: Pengantar Mbah mana gorengannya?
+MBAH_TUN: Sudah periksa. Mataku aman, nduk.
+(diam 1 detik)
+RAKA: Aku yang antar. Jadi gorengan buatku.
+MBAH_TUN: Gorengan terakhir buat yang antar Mbah. Buat berdua.

@@ -1,5 +1,6 @@
 """Pemeriksaan teknis (SPEC-012 lapis 1). Hanya cacat yang bisa diukur; bagus atau tidaknya dinilai manusia."""
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -11,7 +12,8 @@ UBIN = 90
 
 
 def _baris(R, t):
-    b = next((b for b in R["baris"] if b["mulai"] - 0.1 <= t <= b["selesai"] + 0.3), None)
+    """Baris yang sedang berlangsung; di jeda antarbaris, yang terdekat. Kamera dan gerak baris berikutnya mulai 0,1 detik lebih awal."""
+    b = next((b for b in reversed(R["baris"]) if b["mulai"] - 0.1 <= t <= b["selesai"] + 0.3), None)
     return b["di"] if b else None
 
 
@@ -123,11 +125,33 @@ def video(R: dict, f: Path) -> list[dict]:
     return _gabung([{"baris": None, **x} for x in h])
 
 
+def jangkauan(R: dict, L: dict) -> list[dict]:
+    """Benda yang diambil atau diserahkan dari jarak yang tidak masuk akal."""
+    h = []
+    for g in L.get("galat") or []:
+        m = re.search(r"(\S+: .*terlalu jauh .*) pada detik (-?[\d.]+)", g)
+        if m:
+            t = float(m[2])
+            h.append({"jenis": "benda_terlalu_jauh", "t": t, "sampai": t, "baris": _baris(R, t), "isi": m[1], "saran": "suruh jalan ke dekatnya lebih dulu, atau pindahkan letak bendanya di adegan.benda. Jangan menghapus aksi yang dibutuhkan cerita"})
+    for r in R["ruang"]:
+        for x in r["tokoh"]:
+            for e in x["kejadian"]:
+                if e["lakukan"] != "beri":
+                    continue
+                f = min((f for f in L["layar"] if r["mulai"] <= f["t"] < r["sampai"]), key=lambda f: abs(f["t"] - e["t"]), default=None)
+                if f and {x["nama"], e["ke"]} <= set(f["tokoh"]):
+                    a, b = f["tokoh"][x["nama"]]["letak"], f["tokoh"][e["ke"]]["letak"]
+                    j = float(np.hypot(a[0] - b[0], a[2] - b[2]))
+                    if j > 1.5:
+                        h.append({"jenis": "beri_terlalu_jauh", "t": e["t"], "sampai": e["t"], "baris": _baris(R, e["t"]), "isi": f"{x['nama']} menyerahkan {e['benda']} ke {e['ke']} dari jarak {j:.1f} m", "saran": "suruh salah satu jalan ke yang lain di baris sebelumnya"})
+    return h
+
+
 def periksa(id_: str) -> dict:
     R, d = muat(id_, "rencana.json"), folder(id_)
     node(d, "--laporan", "--tiap", "0.1")
     L = json.loads((d / "laporan.json").read_text("utf8"))
-    h = tata_letak(R, L) + irama(R)
+    h = tata_letak(R, L) + jangkauan(R, L) + irama(R)
     f = next((d / n for n in ("final.mp4", "draf.mp4") if (d / n).is_file()), None)
     if f:
         h += video(R, f)

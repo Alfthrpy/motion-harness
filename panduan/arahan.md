@@ -58,6 +58,7 @@ Waktu aksi: `pada_kata`, `sebelum_kata`, `sesudah_kata`, atau `tunda` (detik dar
 ## Yang sering salah
 - `suasana` hanya `pagi`, `sore`, `tegang`, `malam`. Siang memakai `pagi`. Untuk emosi santai pakai `netral` atau `tenang`.
 - Menoleh ke lawan bicara, berkedip, mulut, dan langkah kaki sudah otomatis. Jangan ditulis.
-- `ambil` dulu baru `beri` atau `taruh`.
+- `ambil` dulu baru `beri` atau `taruh`. Tokoh hanya meraih benda dalam jarak sekitar 1 m. Benda yang sudah dibawa sejak awal ditulis `"ponsel": {"jenis": "ponsel", "dipegang": "raka"}`.
+- Dua tokoh tidak boleh berdiri di titik yang sama, termasuk tujuan `jalan`.
 - Tokoh harus punya `posisi` sebelum bicara.
-- Naskah pemilik tidak boleh diubah satu kata pun.
+- Naskah pemilik tidak boleh diubah satu kata pun. Jangan menyalinnya: tulis `{"naskah": 12, "emosi": "...", "kamera": "..."}` dan kalimat nomor 12 diisi sendiri.

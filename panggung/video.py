@@ -7,7 +7,7 @@ import sys
 import threading
 from pathlib import Path
 
-from .arahan import GalatArahan, nama_tokoh, periksa, ringkas, susun
+from .arahan import GalatArahan, isi_naskah, nama_tokoh, periksa, ringkas, susun
 from .lingkungan import AKAR, butuh
 
 VIDEO = AKAR / "video"
@@ -39,7 +39,8 @@ def simpan_arahan(id_: str, A: dict) -> dict:
     naskah = folder(id_) / "naskah.txt"
     if naskah.is_file():
         A["naskah"] = naskah.read_text("utf8")
-    g = periksa(A)
+    A = json.loads(json.dumps(A))  # yang diisi salinannya; tulisan agen tidak ikut berubah
+    g = isi_naskah(A) or periksa(A)
     if g:
         raise GalatArahan(g)
     A.pop("naskah", None)

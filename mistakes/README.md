@@ -23,3 +23,5 @@ Dibuat oleh `python3 alat/proyek.py papan`. Jangan disunting.
 | [K-014](K-014-batas-waktu-tunggu.md) | Batas tunggu lebih pendek dari waktu jawab model | llm, kenari, DeepSeek, timeout | dicegah |
 | [K-015](K-015-duduk-di-belakang-papan.md) | Tokoh duduk tampak di belakang papan bangku | duduk, kedalaman, kursi, billboard | dicegah |
 | [K-016](K-016-angka-tanpa-arti.md) | nama parameter tanpa arti membuat agen yakin pada hasil yang terbalik | gerak, wajah, kelopak, tidur, agen | dicegah |
+| [K-017](K-017-berpikir-sampai-habis.md) | model murah bisa berpikir sampai jatah tokennya habis | muse ember, reasoning, token, kenari | dicegah |
+| [K-018](K-018-naskah-terpotong.md) | naskah panjang dipotong diam-diam sebelum sampai ke agen | naskah, agen, batas, mulai | dicegah |

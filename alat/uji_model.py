@@ -34,19 +34,19 @@ class Habis(RuntimeError):
     pass
 
 
-def tanya(model: str, pesan: list, batas: float, maks: int = 12000) -> tuple[str, dict]:
-    m, u = panggil(model, pesan, batas, maks)
+def tanya(model: str, pesan: list, batas: float, maks: int = 12000, usaha: str = "") -> tuple[str, dict]:
+    m, u = panggil(model, pesan, batas, maks, usaha=usaha)
     return m.get("content") or "", u
 
 
-def panggil(model: str, pesan: list, batas: float, maks: int = 12000, alat: list | None = None) -> tuple[dict, dict]:
+def panggil(model: str, pesan: list, batas: float, maks: int = 12000, alat: list | None = None, usaha: str = "") -> tuple[dict, dict]:
     nama, masuk, keluar = MODEL[model]
     f = D / "biaya.json"
     with kunci_biaya:
         b = json.loads(f.read_text()) if f.is_file() else {"rupiah": 0.0, "panggilan": 0}
         if b["rupiah"] > batas - 60:
             raise Habis(f"biaya Rp{b['rupiah']:.0f} mendekati batas Rp{batas:.0f}")
-    isi = {"model": nama, "messages": pesan, "max_tokens": maks, "temperature": 0.7, **({"tools": alat} if alat else {})}
+    isi = {"model": nama, "messages": pesan, "max_tokens": maks, "temperature": 0.7, **({"tools": alat} if alat else {}), **({"reasoning_effort": usaha} if usaha else {})}
     for ke in range(4):
         mulai = time.time()
         try:
