@@ -1,1 +1,1 @@
-"""Pabrik set: denah, benda, dan pemanggangan cahaya."""
+"""Set factory: layout, props, and light baking."""

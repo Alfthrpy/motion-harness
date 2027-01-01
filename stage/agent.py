@@ -1,4 +1,4 @@
-"""Agen bawaan aplikasi: memakai alat yang sama dengan MCP dan berhenti di titik tinjau pemilik. Catatan kerjanya di video/<id>/agen.jsonl."""
+"""The app's built-in agent: uses the same tools as MCP and stops at the owner's review points. Its work log is in video/<id>/agen.jsonl."""
 import asyncio
 import json
 import time
@@ -6,67 +6,67 @@ import time
 from . import llm, review
 from .video import folder
 
-SISTEM = """Kamu membuat video motion dengan alat panggung. Selalu mulai dengan mulai(id), lalu ikuti langkah_berikutnya di setiap jawaban alat.
-Sebelum menulis arahan pertama, baca panduan arahan, cerita, dan kamera, dan lihat bahan lewat cari. Kamu tidak bisa melihat gambar; andalkan periksa.
-Pemilik meninjau pekerjaanmu. Setelah serahkan() berhasil, jawab satu kalimat tanpa memanggil alat. Bila ada catatan pemilik, ubah hanya baris yang dicatat kecuali catatannya untuk seluruh video, lalu jawab tiap nomor dengan jujur."""
-SEBUT = {"mulai": "Melihat keadaan video", "panduan": "Membaca panduan", "cari": "Memilih tokoh, tempat, dan gerak", "tulis_arahan": "Menulis adegan", "periksa": "Memeriksa video", "render": "Merender draf", "buat": "Membuat bahan baru", "serahkan": "Menyiapkan untuk ditinjau", "jawab_catatan": "Menjawab catatanmu"}
+SYSTEM = """Kamu membuat video motion dengan alat panggung. Selalu mulai dengan start(id), lalu ikuti langkah_berikutnya di setiap jawaban alat.
+Sebelum menulis arahan pertama, baca guide direction, story, dan camera, dan lihat bahan lewat search. Kamu tidak bisa melihat gambar; andalkan check.
+Pemilik meninjau pekerjaanmu. Setelah submit() berhasil, jawab satu kalimat tanpa memanggil alat. Bila ada catatan pemilik, ubah hanya baris yang dicatat kecuali catatannya untuk seluruh video, lalu jawab tiap nomor dengan jujur."""
+LABELS = {"start": "Melihat keadaan video", "guide": "Membaca panduan", "search": "Memilih tokoh, tempat, dan gerak", "write_direction": "Menulis adegan", "check": "Memeriksa video", "render": "Merender draf", "create": "Membuat bahan baru", "submit": "Menyiapkan untuk ditinjau", "answer_note": "Menjawab catatanmu"}
 
 
-def kerjakan(id_: str, langkah: int = 40) -> dict:
-    from .server import ALAT, server
+def run_agent(id_: str, steps: int = 40) -> dict:
+    from .server import TOOLS, server
     d = folder(id_)
     C = json.loads((d / "catatan.json").read_text("utf8"))
-    batas, n, hasil, rupiah = C.get("batas_rupiah", 3000), 0, "langkah habis", 0.0
-    daftar = [{"type": "function", "function": {"name": t.name, "description": t.description, "parameters": getattr(t, "input_schema", None) or t.inputSchema}} for t in asyncio.run(server.list_tools()) if t.name in ALAT]
-    pesan = [{"role": "system", "content": SISTEM}, {"role": "user", "content": f"id: {id_}\nKebutuhan: {C.get('kebutuhan') or 'lanjutkan'}"}]
-    lalu = pengeluaran(id_)
+    limit, n, result, rupiah = C.get("batas_rupiah", 3000), 0, "langkah habis", 0.0
+    tool_specs = [{"type": "function", "function": {"name": t.name, "description": t.description, "parameters": getattr(t, "input_schema", None) or t.inputSchema}} for t in asyncio.run(server.list_tools()) if t.name in TOOLS]
+    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": f"id: {id_}\nKebutuhan: {C.get('kebutuhan') or 'lanjutkan'}"}]
+    spent_before = spending(id_)
     with (d / "agen.jsonl").open("a", encoding="utf8") as f:
-        def tulis(**k):
+        def write(**k):
             f.write(json.dumps({"pada": round(time.time(), 1), **k}, ensure_ascii=False) + "\n")
             f.flush()
-        tulis(jenis="mulai", sebut="Agen mulai bekerja", model=llm.model())
+        write(jenis="mulai", sebut="Agen mulai bekerja", model=llm.model())
         try:
-            for n in range(1, langkah + 1):
-                if lalu + rupiah >= batas:
-                    hasil = f"batas biaya Rp{batas} tercapai"
+            for n in range(1, steps + 1):
+                if spent_before + rupiah >= limit:
+                    result = f"batas biaya Rp{limit} tercapai"
                     break
-                tulis(jenis="pikir", sebut="Agen berpikir")
-                m, u = llm.panggil(pesan, daftar)
+                write(jenis="pikir", sebut="Agen berpikir")
+                m, u = llm.call(messages, tool_specs)
                 rupiah += u["rupiah"] or 0
                 P = m.get("tool_calls") or []
-                pesan.append({"role": "assistant", "content": m.get("content") or "", **({"tool_calls": P} if P else {})})
-                tulis(jenis="biaya", **u)
+                messages.append({"role": "assistant", "content": m.get("content") or "", **({"tool_calls": P} if P else {})})
+                write(jenis="biaya", **u)
                 if not P:
-                    if review.menunggu(review.baca(id_)) or ((d / "final.mp4").is_file() and not review.terbuka(review.baca(id_))):
-                        hasil = "diserahkan"
+                    if review.waiting_stage(review.read(id_)) or ((d / "final.mp4").is_file() and not review.open_notes(review.read(id_))):
+                        result = "diserahkan"
                         break
-                    pesan.append({"role": "user", "content": "Jawaban terpotong. Pikirkan lebih singkat dan langsung panggil alat." if u["henti"] == "length" else "Belum ada yang diserahkan. Panggil mulai(id) dan ikuti langkah_berikutnya."})
+                    messages.append({"role": "user", "content": "Jawaban terpotong. Pikirkan lebih singkat dan langsung panggil alat." if u["henti"] == "length" else "Belum ada yang diserahkan. Panggil start(id) dan ikuti langkah_berikutnya."})
                 for c in P:
-                    nama = c["function"]["name"]
-                    tulis(jenis="alat", alat=nama, sebut=SEBUT.get(nama, "Bekerja") if nama != "suara" else "Merekam suara")
+                    name = c["function"]["name"]
+                    write(jenis="alat", alat=name, sebut=LABELS.get(name, "Bekerja") if name != "voice" else "Merekam suara")
                     try:
-                        isi = json.loads(c["function"]["arguments"] or "{}")
-                        if nama not in ALAT:
-                            raise ValueError(f'alat "{nama}" tidak ada. Pilih: {", ".join(ALAT)}')
-                        if nama not in ("panduan", "cari", "buat") and isi.setdefault("id", id_) != id_:
+                        content = json.loads(c["function"]["arguments"] or "{}")
+                        if name not in TOOLS:
+                            raise ValueError(f'alat "{name}" tidak ada. Pilih: {", ".join(TOOLS)}')
+                        if name not in ("guide", "search", "create") and content.setdefault("id", id_) != id_:
                             raise ValueError(f'kamu hanya boleh mengerjakan id "{id_}"')
-                        if nama == "suara" and "tokoh" in isi:
-                            isi["tokoh_"] = isi.pop("tokoh")
-                        if nama == "render":
-                            isi["tunggu"] = 7200  # menunggu di sini gratis; bertanya berulang lewat LLM tidak
-                        h = ALAT[nama](**isi)
+                        if name == "voice" and "tokoh" in content:
+                            content["character"] = content.pop("tokoh")
+                        if name == "render":
+                            content["wait"] = 7200  # waiting here is free; asking repeatedly through the LLM is not
+                        h = TOOLS[name](**content)
                     except (ValueError, TypeError, RuntimeError, FileNotFoundError, KeyError, AttributeError, IndexError) as e:
                         h = {"galat": str(e)[:3000]}
                     if isinstance(h, dict) and h.get("galat"):
-                        tulis(jenis="galat", alat=nama, isi=h["galat"][:600])
-                    pesan.append({"role": "tool", "tool_call_id": c["id"], "content": h if isinstance(h, str) else json.dumps(h, ensure_ascii=False)})
+                        write(jenis="galat", alat=name, isi=h["galat"][:600])
+                    messages.append({"role": "tool", "tool_call_id": c["id"], "content": h if isinstance(h, str) else json.dumps(h, ensure_ascii=False)})
         except RuntimeError as e:
-            hasil = str(e)
-        h = {"id": id_, "langkah": n, "rupiah": round(rupiah, 2), "hasil": hasil}
-        tulis(jenis="selesai", sebut="Agen berhenti" if hasil != "diserahkan" else "Diserahkan kepadamu", **{k: v for k, v in h.items() if k != "id"})
+            result = str(e)
+        h = {"id": id_, "langkah": n, "rupiah": round(rupiah, 2), "hasil": result}
+        write(jenis="selesai", sebut="Agen berhenti" if result != "diserahkan" else "Diserahkan kepadamu", **{k: v for k, v in h.items() if k != "id"})
     return h
 
 
-def pengeluaran(id_: str) -> float:
+def spending(id_: str) -> float:
     f = folder(id_) / "agen.jsonl"
     return sum(json.loads(x).get("rupiah") or 0 for x in f.read_text("utf8").splitlines() if '"biaya"' in x) if f.is_file() else 0.0

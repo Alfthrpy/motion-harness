@@ -1,4 +1,4 @@
-"""Server MCP dijalankan sungguhan lewat stdio, dengan perilaku sama seperti CLI."""
+"""The MCP server is really run over stdio, with the same behaviour as the CLI."""
 import asyncio
 import json
 import shutil
@@ -6,60 +6,60 @@ import sys
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
-from stage.environment import AKAR
+from stage.environment import ROOT
 
 ID = "tes-mcp"
 
 
-async def _sesi(f):
-    async with stdio_client(StdioServerParameters(command=sys.executable, args=["-m", "stage", "mcp"], cwd=str(AKAR))) as (r, w), ClientSession(r, w) as s:
+async def _session(f):
+    async with stdio_client(StdioServerParameters(command=sys.executable, args=["-m", "stage", "mcp"], cwd=str(ROOT))) as (r, w), ClientSession(r, w) as s:
         await s.initialize()
         return await f(s)
 
 
-def _isi(h):
+def _content(h):
     return json.loads(h.content[0].text)
 
 
-def test_alur_dan_ingatan():
-    shutil.rmtree(AKAR / "video" / ID, ignore_errors=True)
-    A = json.loads((AKAR / "examples/kopi-utang.json").read_text("utf8"))
+def test_flow_and_memory():
+    shutil.rmtree(ROOT / "video" / ID, ignore_errors=True)
+    A = json.loads((ROOT / "examples/kopi-utang.json").read_text("utf8"))
 
-    async def awal(s):
-        nama = {t.name for t in (await s.list_tools()).tools}
-        assert {"mulai", "panduan", "cari", "tulis_arahan", "suara", "lihat", "buat", "periksa", "render", "serahkan", "jawab_catatan"} == nama, "persetujuan pemilik tidak boleh ada di MCP"
-        assert _isi(await s.call_tool("mulai", {"id": ID, "kebutuhan": "lucu, 20 detik"}))["baru"]
-        rusak = {**A, "set": "warkop"}
-        h = _isi(await s.call_tool("tulis_arahan", {"id": ID, "arahan": rusak}))
+    async def first(s):
+        name = {t.name for t in (await s.list_tools()).tools}
+        assert {"start", "guide", "search", "write_direction", "voice", "preview", "create", "check", "render", "submit", "answer_note"} == name, "persetujuan pemilik tidak boleh ada di MCP"
+        assert _content(await s.call_tool("start", {"id": ID, "request": "lucu, 20 detik"}))["baru"]
+        corrupt = {**A, "set": "warkop"}
+        h = _content(await s.call_tool("write_direction", {"id": ID, "direction": corrupt}))
         assert "warkop@1" in h["galat"]
-        h = _isi(await s.call_tool("tulis_arahan", {"id": ID, "arahan": json.dumps(A)[:-3]}))
+        h = _content(await s.call_tool("write_direction", {"id": ID, "direction": json.dumps(A)[:-3]}))
         assert "JSON rusak" in h["galat"]
-        assert _isi(await s.call_tool("tulis_arahan", {"id": ID, "arahan": json.dumps(A)}))["baris"] == 11
-        assert "tidak sah" in _isi(await s.call_tool("mulai", {"id": "../luar"}))["galat"]
+        assert _content(await s.call_tool("write_direction", {"id": ID, "direction": json.dumps(A)}))["baris"] == 11
+        assert "tidak sah" in _content(await s.call_tool("start", {"id": "../luar"}))["galat"]
 
-    async def lupa(s):  # agen baru tanpa ingatan
-        h = _isi(await s.call_tool("mulai", {"id": ID}))
+    async def forget(s):  # a new agent without memory
+        h = _content(await s.call_tool("start", {"id": ID}))
         assert h["arahan"]["adegan"] == A["adegan"], "agen yang lupa harus bisa membaca arahannya"
         b = {**A["adegan"][0]["baris"][2], "emosi": "marah"}
-        assert "baris" in _isi(await s.call_tool("tulis_arahan", {"id": ID, "arahan": b, "baris": "0.2"}))
-        assert _isi(await s.call_tool("mulai", {"id": ID}))["arahan"]["adegan"][0]["baris"][2]["emosi"] == "marah"
-        assert "tidak ada" in _isi(await s.call_tool("tulis_arahan", {"id": ID, "arahan": b, "baris": "0.99"}))["galat"]
-        assert h["kebutuhan"] == "lucu, 20 detik" and h["sudah_ada"]["arahan"] and "serahkan" in h["langkah_berikutnya"]
+        assert "baris" in _content(await s.call_tool("write_direction", {"id": ID, "direction": b, "line": "0.2"}))
+        assert _content(await s.call_tool("start", {"id": ID}))["arahan"]["adegan"][0]["baris"][2]["emosi"] == "marah"
+        assert "tidak ada" in _content(await s.call_tool("write_direction", {"id": ID, "direction": b, "line": "0.99"}))["galat"]
+        assert h["kebutuhan"] == "lucu, 20 detik" and h["sudah_ada"]["arahan"] and "submit" in h["langkah_berikutnya"]
     try:
-        asyncio.run(_sesi(awal))
-        asyncio.run(_sesi(lupa))
+        asyncio.run(_session(first))
+        asyncio.run(_session(forget))
     finally:
-        shutil.rmtree(AKAR / "video" / ID, ignore_errors=True)
+        shutil.rmtree(ROOT / "video" / ID, ignore_errors=True)
 
 
-def test_naskah_pemilik_terkunci():
+def test_owner_script_is_locked():
     import pytest
     from stage import tools
     try:
-        tools.mulai("tes-naskah", naskah="RAKA: Halo.")
+        tools.start("tes-naskah", script="RAKA: Halo.")
         with pytest.raises(ValueError, match="tidak boleh diubah"):
-            tools.mulai("tes-naskah", naskah="RAKA: Hai.")
+            tools.start("tes-naskah", script="RAKA: Hai.")
         with pytest.raises(ValueError, match="Halo"):
-            tools.tulis_arahan("tes-naskah", {"tokoh": ["raka@1"], "set": "warkop@1", "adegan": [{"niat": "x", "posisi": {"raka": "kasir"}, "baris": [{"tokoh": "raka", "teks": "Hai."}]}]})
+            tools.write_direction("tes-naskah", {"tokoh": ["raka@1"], "set": "warkop@1", "adegan": [{"niat": "x", "posisi": {"raka": "kasir"}, "baris": [{"tokoh": "raka", "teks": "Hai."}]}]})
     finally:
-        shutil.rmtree(AKAR / "video/tes-naskah", ignore_errors=True)
+        shutil.rmtree(ROOT / "video/tes-naskah", ignore_errors=True)

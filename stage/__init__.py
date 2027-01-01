@@ -1,1 +1,1 @@
-"""Harness video motion."""
+"""Motion video harness."""

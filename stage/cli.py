@@ -1,11 +1,11 @@
-"""Perintah `stage`. Perilakunya sama dengan alat MCP."""
+"""The `stage` command. Behaves the same as the MCP tools."""
 import argparse
 import json
 import sys
 from pathlib import Path
 
 
-def _cetak(d) -> None:
+def _print(d) -> None:
     print(d if isinstance(d, str) else json.dumps(d, ensure_ascii=False))
 
 
@@ -13,114 +13,114 @@ def _json(s: str):
     return json.loads(Path(s[1:]).read_text("utf8") if s.startswith("@") else s)
 
 
-def utama(argumen=None) -> int:
+def run_cli(arguments=None) -> int:
     p = argparse.ArgumentParser(prog="stage", description="Harness video motion: tokoh 2D hidup di ruang 3D")
-    s = p.add_subparsers(dest="perintah", required=True)
+    s = p.add_subparsers(dest="command", required=True)
     b = lambda n, h: s.add_parser(n, help=h)
-    b("lengkap", "periksa kelengkapan PC dan cara memasang yang kurang")
-    b("unduh-model", "unduh model suara (sekitar 0,9 GB)")
+    b("doctor", "periksa kelengkapan PC dan cara memasang yang kurang")
+    b("download-models", "unduh model suara (sekitar 0,9 GB)")
     b("mcp", "jalankan server MCP lewat stdio")
     q = b("app", "buka aplikasi di peramban (localhost)")
-    q.add_argument("--port", type=int, default=4173), q.add_argument("--jangan-buka", action="store_true")
-    q = b("kerjakan", "jalankan agen bawaan untuk satu video; butuh kunci LLM")
-    q.add_argument("id"), q.add_argument("--langkah", type=int, default=40)
-    q = b("mulai", "mulai atau lanjutkan video")
-    q.add_argument("id"), q.add_argument("--kebutuhan", default=""), q.add_argument("--naskah", help="file naskah pemilik")
-    q = b("panduan", "panduan per topik")
-    q.add_argument("topik", nargs="?", default="")
-    q = b("cari", "cari tokoh, set, aksi, emosi, benda, bunyi, modul, gerak, kamera, musik, benda_set")
-    q.add_argument("jenis"), q.add_argument("kata", nargs="*")
-    q = b("arahan", "periksa dan simpan arahan dari file")
-    q.add_argument("id"), q.add_argument("berkas"), q.add_argument("--baris", default="", help="ganti satu baris saja, misalnya 0.2")
-    q = b("suara", "periksa, daftar, usul, pilih, biaya, buat")
-    q.add_argument("aksi"), q.add_argument("id", nargs="?", default=""), q.add_argument("--penyedia", default=""), q.add_argument("--tokoh", default=""), q.add_argument("--pilih", default="")
-    q = b("lihat", "lembar frame")
-    q.add_argument("id"), q.add_argument("--waktu", help="detik dipisah koma"), q.add_argument("--baris", default="", help="misalnya 0.2")
-    q = b("buat", "buat tokoh, figuran, gerak, modul, atau set dari JSON")
-    q.add_argument("jenis"), q.add_argument("isi", help="JSON, atau @file.json"), q.add_argument("--kode", help="file .js untuk modul")
-    q = b("periksa", "pemeriksaan teknis video")
+    q.add_argument("--port", type=int, default=4173), q.add_argument("--no-open", action="store_true")
+    q = b("agent", "jalankan agen bawaan untuk satu video; butuh kunci LLM")
+    q.add_argument("id"), q.add_argument("--steps", type=int, default=40)
+    q = b("start", "mulai atau lanjutkan video")
+    q.add_argument("id"), q.add_argument("--request", default=""), q.add_argument("--script", help="file naskah pemilik")
+    q = b("guide", "panduan per topik")
+    q.add_argument("topic", nargs="?", default="")
+    q = b("search", "cari tokoh, set, aksi, emosi, benda, bunyi, modul, gerak, kamera, musik, benda_set")
+    q.add_argument("kind"), q.add_argument("words", nargs="*")
+    q = b("direction", "periksa dan simpan arahan dari file")
+    q.add_argument("id"), q.add_argument("file"), q.add_argument("--line", default="", help="ganti satu baris saja, misalnya 0.2")
+    q = b("voice", "check, list, suggest, choose, cost, create")
+    q.add_argument("action"), q.add_argument("id", nargs="?", default=""), q.add_argument("--provider", default=""), q.add_argument("--character", default=""), q.add_argument("--choice", default="")
+    q = b("preview", "lembar frame")
+    q.add_argument("id"), q.add_argument("--times", help="detik dipisah koma"), q.add_argument("--line", default="", help="misalnya 0.2")
+    q = b("create", "buat tokoh, figuran, gerak, modul, atau set dari JSON")
+    q.add_argument("kind"), q.add_argument("content", help="JSON, atau @file.json"), q.add_argument("--code", help="file .js untuk modul")
+    q = b("check", "pemeriksaan teknis video")
     q.add_argument("id")
     q = b("render", "buat MP4")
-    q.add_argument("--tanpa-tinjau", action="store_true", help="pemilik melewati persetujuan draf"), q.add_argument("id"), q.add_argument("--mode", default="draf", choices=["draf", "final"]), q.add_argument("--dari", type=float), q.add_argument("--sampai", type=float)
+    q.add_argument("--skip-review", action="store_true", help="pemilik melewati persetujuan draf"), q.add_argument("id"), q.add_argument("--mode", default="draf", choices=["draf", "final"]), q.add_argument("--from", dest="from_", type=float), q.add_argument("--to", type=float)
     q = b("set", "panggang set dari file denah")
-    q.add_argument("denah"), q.add_argument("--sampel", type=int), q.add_argument("--atlas", type=int, default=2048)
-    q = b("foto", "foto set dan denah atas")
+    q.add_argument("layout"), q.add_argument("--samples", type=int), q.add_argument("--atlas", type=int, default=2048)
+    q = b("photo", "foto set dan denah atas")
     q.add_argument("set")
-    q = b("lembar", "lembar tokoh; beberapa id = perbandingan siluet")
-    q.add_argument("tokoh", nargs="+")
-    q = b("setujui", "pemilik menyetujui tokoh, gerak, atau modul (tidak tersedia untuk agen di MCP)")
-    q.add_argument("nama")
-    a = p.parse_args(argumen)
+    q = b("sheet", "lembar tokoh; beberapa id = perbandingan siluet")
+    q.add_argument("characters", nargs="+")
+    q = b("approve", "pemilik menyetujui tokoh, gerak, atau modul (tidak tersedia untuk agen di MCP)")
+    q.add_argument("name")
+    a = p.parse_args(arguments)
     from . import environment
-    c = a.perintah
-    if c == "lengkap":
-        kurang = 0
-        print(environment.mesin())
-        for k in environment.periksa():
-            kurang += k["wajib"] and not k["ada"]
+    c = a.command
+    if c == "doctor":
+        missing = 0
+        print(environment.machine())
+        for k in environment.check():
+            missing += k["wajib"] and not k["ada"]
             print(f"{'ada   ' if k['ada'] else 'KURANG' if k['wajib'] else 'tidak '} {k['nama']}: {k['info'] if k['ada'] else k['cara']}")
-        return 1 if kurang else 0
-    if c == "unduh-model":
-        environment.unduh_model()
+        return 1 if missing else 0
+    if c == "download-models":
+        environment.download_models()
         return 0
     if c == "mcp":
         from .server import server
         server.run()
         return 0
     if c == "app":
-        from .app import jalan
-        jalan(a.port, not a.jangan_buka)
+        from .app import serve
+        serve(a.port, not a.no_open)
         return 0
-    if c == "kerjakan":
-        from .agent import kerjakan
-        _cetak(kerjakan(a.id, a.langkah))
+    if c == "agent":
+        from .agent import run_agent
+        _print(run_agent(a.id, a.steps))
         return 0
     from . import tools
-    if c == "mulai":
-        _cetak(tools.mulai(a.id, a.kebutuhan, Path(a.naskah).read_text("utf8") if a.naskah else ""))
-    elif c == "panduan":
-        _cetak(tools.panduan(a.topik))
-    elif c == "cari":
-        _cetak(tools.cari(a.jenis, " ".join(a.kata)))
-    elif c == "arahan":
-        _cetak(tools.tulis_arahan(a.id, Path(a.berkas).read_text("utf8"), a.baris))
-    elif c == "suara":
-        _cetak(tools.suara(a.aksi, a.id, a.penyedia, a.tokoh, a.pilih))
-    elif c == "lihat":
-        _cetak(tools.lihat(a.id, [float(x) for x in a.waktu.split(",")] if a.waktu else None, a.baris))
-    elif c == "buat":
-        isi = _json(a.isi)
-        if a.kode:
-            isi["kode"] = Path(a.kode).read_text("utf8")
-        _cetak(tools.buat(a.jenis, isi))
-    elif c == "periksa":
-        _cetak(tools.periksa(a.id))
+    if c == "start":
+        _print(tools.start(a.id, a.request, Path(a.script).read_text("utf8") if a.script else ""))
+    elif c == "guide":
+        _print(tools.guide(a.topic))
+    elif c == "search":
+        _print(tools.search(a.kind, " ".join(a.words)))
+    elif c == "direction":
+        _print(tools.write_direction(a.id, Path(a.file).read_text("utf8"), a.line))
+    elif c == "voice":
+        _print(tools.voice(a.action, a.id, a.provider, a.character, a.choice))
+    elif c == "preview":
+        _print(tools.preview(a.id, [float(x) for x in a.times.split(",")] if a.times else None, a.line))
+    elif c == "create":
+        content = _json(a.content)
+        if a.code:
+            content["kode"] = Path(a.code).read_text("utf8")
+        _print(tools.create(a.kind, content))
+    elif c == "check":
+        _print(tools.check(a.id))
     elif c == "render":
         from . import review, video
-        if a.mode == "final" and not a.tanpa_tinjau:
-            review.jaga(a.id, "final")
-        _cetak(video.render(a.id, a.mode, a.dari, a.sampai))
+        if a.mode == "final" and not a.skip_review:
+            review.guard(a.id, "final")
+        _print(video.render(a.id, a.mode, a.from_, a.to))
     elif c == "set":
-        from .factory.set import bangun
-        gpu = next(k["ada"] for k in environment.periksa() if k["nama"] == "GPU NVIDIA") if a.sampel is None else False
-        from .factory.photo import foto
-        denah = json.loads(Path(a.denah).read_text("utf8"))
-        _cetak({**bangun(denah, sampel=a.sampel or (256 if gpu else 24), atlas=a.atlas), **foto(denah["id"])})
-    elif c == "foto":
-        from .factory.photo import foto
-        _cetak(foto(a.set))
-    elif c == "lembar":
+        from .factory.set import build
+        gpu = next(k["ada"] for k in environment.check() if k["nama"] == "GPU NVIDIA") if a.samples is None else False
+        from .factory.photo import photo
+        layout = json.loads(Path(a.layout).read_text("utf8"))
+        _print({**build(layout, samples=a.samples or (256 if gpu else 24), atlas=a.atlas), **photo(layout["id"])})
+    elif c == "photo":
+        from .factory.photo import photo
+        _print(photo(a.set))
+    elif c == "sheet":
         from . import characters
-        _cetak(characters.lembar(*a.tokoh))
-    elif c == "setujui":
+        _print(characters.sheet(*a.characters))
+    elif c == "approve":
         from . import modules, characters
-        _cetak(characters.setujui(a.nama) if "@" in a.nama else modules.setujui(a.nama))
+        _print(characters.approve(a.name) if "@" in a.name else modules.approve(a.name))
     return 0
 
 
 def main() -> None:
     try:
-        raise SystemExit(utama())
+        raise SystemExit(run_cli())
     except (ValueError, RuntimeError, FileNotFoundError) as e:
         print(f"GALAT: {e}", file=sys.stderr)
         raise SystemExit(1) from None

@@ -1,4 +1,4 @@
-"""Aplikasi lokal (SPEC-016): server kecil di 127.0.0.1 untuk membuat dan meninjau video. Halamannya di app/."""
+"""Local app (SPEC-016): a small server on 127.0.0.1 for creating and reviewing videos. Its page is in app/."""
 import json
 import mimetypes
 import os
@@ -13,66 +13,66 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from . import agent, tools, environment, llm, music, review, video
-from .songs import LAGU, SUASANA
-from .environment import AKAR
-from .suggest import pilihan
-from .voice import PENYEDIA
+from .songs import SONGS, MOODS
+from .environment import ROOT
+from .suggest import choices
+from .voice import PROVIDERS
 
-HALAMAN = AKAR / "app"
-CUPLIKAN = AKAR / "out/previews"
-HURUF = {"badan": "atkinson-hyperlegible-next-latin-wght-normal.woff2", "600": "baloo-2-latin-600-normal.woff2", "800": "baloo-2-latin-800-normal.woff2"}
-BOLEH = re.compile(r"(draf|final)\.mp4|audio\.wav|poster\.jpg|versi/\d+\.mp4|versi/\d+-papan/\d+\.jpg")
-KUNCI = ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "ELEVENLABS_API_KEY")
-RAHASIA = ("LLM_API_KEY", "ELEVENLABS_API_KEY")
-_kelengkapan: list = []
-_gembok = threading.Lock()
+PAGES_DIR = ROOT / "app"
+PREVIEWS = ROOT / "out/previews"
+FONTS = {"badan": "atkinson-hyperlegible-next-latin-wght-normal.woff2", "600": "baloo-2-latin-600-normal.woff2", "800": "baloo-2-latin-800-normal.woff2"}
+ALLOWED = re.compile(r"(draf|final)\.mp4|audio\.wav|poster\.jpg|versi/\d+\.mp4|versi/\d+-papan/\d+\.jpg")
+KEYS = ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "ELEVENLABS_API_KEY")
+SECRETS = ("LLM_API_KEY", "ELEVENLABS_API_KEY")
+_requirements: list = []
+_lock_file = threading.Lock()
 
 
-# ------------------------------------------------------------- pekerjaan latar
-def _kerja(id_: str) -> dict:
+# ------------------------------------------------------------- background jobs
+def _job(id_: str) -> dict:
     f = video.folder(id_) / "kerja.json"
     K = json.loads(f.read_text("utf8")) if f.is_file() else {}
-    return K if K and tools._hidup(K["pid"]) else {}
+    return K if K and tools._alive(K["pid"]) else {}
 
 
-def _jalankan(id_: str, apa: str, *perintah: str) -> None:
-    with _gembok:
-        if _kerja(id_):
+def _launch(id_: str, apa: str, *command: str) -> None:
+    with _lock_file:
+        if _job(id_):
             raise ValueError("video ini masih dikerjakan")
         d = video.folder(id_)
         with (d / "kerja.log").open("w", encoding="utf8") as f:
-            p = subprocess.Popen([sys.executable, "-m", "stage", *perintah], stdout=f, stderr=subprocess.STDOUT, cwd=AKAR, start_new_session=os.name != "nt", env={**os.environ, "PYTHONIOENCODING": "utf8"})
-        tools._ANAK[p.pid] = p
-        video.tulis(d / "kerja.json", {"pid": p.pid, "apa": apa, "mulai": time.time()})
+            p = subprocess.Popen([sys.executable, "-m", "stage", *command], stdout=f, stderr=subprocess.STDOUT, cwd=ROOT, start_new_session=os.name != "nt", env={**os.environ, "PYTHONIOENCODING": "utf8"})
+        tools._CHILDREN[p.pid] = p
+        video.write(d / "kerja.json", {"pid": p.pid, "apa": apa, "mulai": time.time()})
 
 
-def _hentikan(id_: str) -> None:
-    K = _kerja(id_)
-    p = tools._ANAK.get(K.get("pid"))
+def _stop(id_: str) -> None:
+    K = _job(id_)
+    p = tools._CHILDREN.get(K.get("pid"))
     if not K:
         return
-    if not p and not (os.name != "nt" and "stage" in _perintah(K["pid"]) and id_ in _perintah(K["pid"])):
+    if not p and not (os.name != "nt" and "stage" in _command_line(K["pid"]) and id_ in _command_line(K["pid"])):
         raise ValueError("pekerjaan ini dimulai sebelum aplikasi dibuka ulang. Tunggu sampai selesai")
     if os.name == "nt":
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(K["pid"])], capture_output=True)
     else:
         import signal
-        os.killpg(K["pid"], signal.SIGTERM)  # grup sendiri: agen, node, dan peramban rendernya
+        os.killpg(K["pid"], signal.SIGTERM)  # its own group: the agent, node, and its render browser
     if p:
         p.wait(20)
-    r = tools.AKAR / "out/jobs" / f"render-{id_}-draf.json"  # render agen berjalan di grup terpisah
+    r = tools.ROOT / "out/jobs" / f"render-{id_}-draf.json"  # the agent's render runs in a separate group
     if r.is_file():
         q = json.loads(r.read_text("utf8"))
-        if os.name != "nt" and tools._hidup(q["pid"]) and id_ in _perintah(q["pid"]):
+        if os.name != "nt" and tools._alive(q["pid"]) and id_ in _command_line(q["pid"]):
             os.killpg(q["pid"], signal.SIGTERM)
         r.unlink(missing_ok=True)
 
 
-def _perintah(pid: int) -> str:
+def _command_line(pid: int) -> str:
     return subprocess.run(["ps", "-o", "args=", "-p", str(pid)], capture_output=True, text=True).stdout
 
 
-def _catatan_agen(id_: str) -> list[dict]:
+def _agent_log(id_: str) -> list[dict]:
     f = video.folder(id_) / "agen.jsonl"
     L = []
     for x in f.read_text("utf8").splitlines() if f.is_file() else []:
@@ -83,278 +83,278 @@ def _catatan_agen(id_: str) -> list[dict]:
     return L
 
 
-def _kemajuan(f: Path) -> float | None:
+def _progress(f: Path) -> float | None:
     m = re.findall(r"(\d+)/(\d+) frame", f.read_text("utf8", "replace")) if f.is_file() else []
     return int(m[-1][0]) / int(m[-1][1]) if m else None
 
 
-# ------------------------------------------------------------- keadaan video
-def ringkas(id_: str) -> dict:
-    d, T = video.folder(id_), review.baca(id_)
-    K, m = _kerja(id_), review.menunggu(T)
+# ------------------------------------------------------------- video state
+def summary(id_: str) -> dict:
+    d, T = video.folder(id_), review.read(id_)
+    K, m = _job(id_), review.waiting_stage(T)
     A = json.loads((d / "arahan.json").read_text("utf8")) if (d / "arahan.json").is_file() else {}
     C = json.loads((d / "catatan.json").read_text("utf8")) if (d / "catatan.json").is_file() else {}
-    ada = {n: (d / n).is_file() for n in ("draf.mp4", "final.mp4")}
-    final_baru = ada["final.mp4"] and (d / "final.mp4").stat().st_mtime >= max((d / n).stat().st_mtime for n in ("rencana.json", "arahan.json") if (d / n).is_file())
+    found = {n: (d / n).is_file() for n in ("draf.mp4", "final.mp4")}
+    final_is_fresh = found["final.mp4"] and (d / "final.mp4").stat().st_mtime >= max((d / n).stat().st_mtime for n in ("rencana.json", "arahan.json") if (d / n).is_file())
     if K:
-        status, kata = "bekerja", "Membuat video final" if K["apa"] == "final" else "Agen sedang bekerja"
+        status, label = "bekerja", "Membuat video final" if K["apa"] == "final" else "Agen sedang bekerja"
     elif m:
-        status, kata = "menunggu", f"{review.TAHAP[m]} menunggu kamu"
-    elif final_baru and (review.sah(id_, T) or T["mode"] == "bebas"):
-        status, kata = "jadi", "Siap tayang" if T["mode"] != "bebas" else "Jadi, belum ditinjau"
-    elif ada["draf.mp4"] and review.sah(id_, T):
-        status, kata = "berhenti", "Draf disetujui, final belum dibuat"
-    elif review.terbuka(T):
-        status, kata = "berhenti", "Catatanmu belum dikerjakan"
-    elif ada["draf.mp4"]:
-        status, kata = "berhenti", "Ada draf, belum diserahkan"
+        status, label = "menunggu", f"{review.STAGES[m]} menunggu kamu"
+    elif final_is_fresh and (review.is_valid(id_, T) or T["mode"] == "bebas"):
+        status, label = "jadi", "Siap tayang" if T["mode"] != "bebas" else "Jadi, belum ditinjau"
+    elif found["draf.mp4"] and review.is_valid(id_, T):
+        status, label = "berhenti", "Draf disetujui, final belum dibuat"
+    elif review.open_notes(T):
+        status, label = "berhenti", "Catatanmu belum dikerjakan"
+    elif found["draf.mp4"]:
+        status, label = "berhenti", "Ada draf, belum diserahkan"
     else:
-        status, kata = "berhenti", "Belum selesai"
-    return {"id": id_, "judul": C.get("judul") or A.get("judul") or id_.replace("-", " ").capitalize(), "status": status, "kata": kata, "mode": T["mode"], "poster": ada["draf.mp4"] or ada["final.mp4"], "diubah": max((f.stat().st_mtime for f in d.iterdir() if f.is_file()), default=0)}
+        status, label = "berhenti", "Belum selesai"
+    return {"id": id_, "judul": C.get("judul") or A.get("judul") or id_.replace("-", " ").capitalize(), "status": status, "kata": label, "mode": T["mode"], "poster": found["draf.mp4"] or found["final.mp4"], "diubah": max((f.stat().st_mtime for f in d.iterdir() if f.is_file()), default=0)}
 
 
-def daftar() -> list[dict]:
-    L = [ringkas(d.name) for d in video.VIDEO.iterdir() if d.is_dir() and re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,60}", d.name) and not d.name.startswith(("uji-", "tes-"))] if video.VIDEO.is_dir() else []
+def list_videos() -> list[dict]:
+    L = [summary(d.name) for d in video.VIDEO.iterdir() if d.is_dir() and re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,60}", d.name) and not d.name.startswith(("uji-", "tes-"))] if video.VIDEO.is_dir() else []
     return sorted(L, key=lambda v: (("menunggu", "bekerja", "berhenti", "jadi").index(v["status"]), -v["diubah"]))
 
 
-def _sebut_aksi(a: dict, b: dict, kartu: dict) -> str:
-    """Satu aksi dalam kata biasa: "Raka jalan ke depan etalase"."""
-    rapi = lambda x: kartu.get(x, str(x or "").split("@")[0].replace("_", " "))
-    siapa, apa = rapi(a.get("siapa") or b.get("tokoh")), a.get("lakukan", "")
+def _describe_action(a: dict, b: dict, card: dict) -> str:
+    """One action in plain words: "Raka jalan ke depan etalase"."""
+    tidy = lambda x: card.get(x, str(x or "").split("@")[0].replace("_", " "))
+    who, apa = tidy(a.get("siapa") or b.get("tokoh")), a.get("lakukan", "")
     if apa == "emosi":
-        return f"{siapa} jadi {rapi(a.get('jadi'))}"
-    benda, ke = a.get("benda"), a.get("ke")
-    return " ".join(x for x in (siapa, rapi(apa), rapi(benda) if benda else "", f"ke {rapi(ke)}" if isinstance(ke, str) else "") if x)
+        return f"{who} jadi {tidy(a.get('jadi'))}"
+    props, ke = a.get("benda"), a.get("ke")
+    return " ".join(x for x in (who, tidy(apa), tidy(props) if props else "", f"ke {tidy(ke)}" if isinstance(ke, str) else "") if x)
 
 
-def _naskah(id_: str) -> list[dict]:
-    """Semua baris dengan waktunya bila suara sudah ada."""
+def _script(id_: str) -> list[dict]:
+    """All lines, with their timing when the voice exists."""
     d = video.folder(id_)
     if not (d / "arahan.json").is_file():
         return []
-    A = video.muat(id_)
-    R = video.muat(id_, "rencana.json") if (d / "rencana.json").is_file() and (d / "rencana.json").stat().st_mtime >= (d / "arahan.json").stat().st_mtime else None
+    A = video.load(id_)
+    R = video.load(id_, "rencana.json") if (d / "rencana.json").is_file() and (d / "rencana.json").stat().st_mtime >= (d / "arahan.json").stat().st_mtime else None
     w = {x["di"]: x for x in R["baris"]} if R and "baris" in R else {}
-    kartu = {}
+    card = {}
     for t in A["tokoh"]:
-        n, k = video.nama_tokoh(t)
-        f = AKAR / "characters" / f"{k}.json"
-        kartu[n] = json.loads(f.read_text("utf8")).get("nama", n) if f.is_file() else n
-    hasil = []
+        n, k = video.character_name(t)
+        f = ROOT / "characters" / f"{k}.json"
+        card[n] = json.loads(f.read_text("utf8")).get("nama", n) if f.is_file() else n
+    result = []
     for i, s in enumerate(A["adegan"]):
         for j, b in enumerate(s["baris"]):
             x = w.get(f"adegan[{i}].baris[{j}]")
-            aksi = [_sebut_aksi(a, b, kartu) for a in b.get("aksi") or []]
-            hasil.append({"baris": f"{i}.{j}", "adegan": i, "tempat": s.get("set") or A.get("set"), "niat": s.get("niat", ""), "tokoh": b.get("tokoh"), "nama": kartu.get(b.get("tokoh"), ""), "teks": b.get("teks") or "", "emosi": b.get("emosi") or "", "aksi": aksi, "mulai": x and x["mulai"], "selesai": x and x["selesai"]})
-    return hasil
+            action = [_describe_action(a, b, card) for a in b.get("aksi") or []]
+            result.append({"baris": f"{i}.{j}", "adegan": i, "tempat": s.get("set") or A.get("set"), "niat": s.get("niat", ""), "tokoh": b.get("tokoh"), "nama": card.get(b.get("tokoh"), ""), "teks": b.get("teks") or "", "emosi": b.get("emosi") or "", "aksi": action, "mulai": x and x["mulai"], "selesai": x and x["selesai"]})
+    return result
 
 
-def _musik(id_: str) -> str:
-    """Nama musik yang dipakai, dalam kata biasa."""
+def _music(id_: str) -> str:
+    """Name of the music in use, in plain words."""
     if not (video.folder(id_) / "arahan.json").is_file():
         return ""
-    A = video.muat(id_)
+    A = video.load(id_)
     L = dict.fromkeys(x for x in (A.get("musik", "tanpa"), *(s.get("musik") for s in A["adegan"])) if x)
     return ", ".join(x.split("/", 1)[-1].replace("_", " ") for x in L if x != "tanpa" or len(L) == 1)
 
 
-def rinci(id_: str) -> dict:
+def details(id_: str) -> dict:
     if not video.folder(id_).is_dir():
         raise LookupError(f'video "{id_}" tidak ada')
-    d, T, L, K = video.folder(id_), review.baca(id_), _catatan_agen(id_), _kerja(id_)
+    d, T, L, K = video.folder(id_), review.read(id_), _agent_log(id_), _job(id_)
     C = json.loads((d / "catatan.json").read_text("utf8")) if (d / "catatan.json").is_file() else {}
-    putaran = max((i for i, x in enumerate(L) if x["jenis"] == "mulai"), default=0)  # hanya pekerjaan terakhir yang ditampilkan
-    maju = None
+    latest_run = max((i for i, x in enumerate(L) if x["jenis"] == "mulai"), default=0)  # only the latest job is shown
+    progress = None
     if K:
-        maju = _kemajuan(d / "kerja.log") if K["apa"] == "final" else _kemajuan(AKAR / "out/jobs" / f"render-{id_}-draf.log") if L and L[-1].get("alat") == "render" else None
-    awal = L[-1]["pada"] if L and K.get("apa") == "agen" else K.get("mulai", 0)
-    sisa = round((time.time() - awal) * (1 - maju) / maju) if maju else None
-    galat = ""
+        progress = _progress(d / "kerja.log") if K["apa"] == "final" else _progress(ROOT / "out/jobs" / f"render-{id_}-draf.log") if L and L[-1].get("alat") == "render" else None
+    started = L[-1]["pada"] if L and K.get("apa") == "agen" else K.get("mulai", 0)
+    remaining = round((time.time() - started) * (1 - progress) / progress) if progress else None
+    error = ""
     if not K and (d / "kerja.json").is_file():
-        akhir = L[-1] if L else {}
+        last = L[-1] if L else {}
         apa = json.loads((d / "kerja.json").read_text("utf8"))["apa"]
         if apa == "agen":
-            galat = "" if akhir.get("hasil") == "diserahkan" else akhir.get("hasil") or "Agen berhenti sebelum selesai"
-        elif "GALAT:" in (isi := (d / "kerja.log").read_text("utf8", "replace")):
-            galat = isi.split("GALAT:")[-1].strip()[:400]
-    m = review.menunggu(T)
-    return {**ringkas(id_), "kebutuhan": C.get("kebutuhan", ""), "milik_naskah": (d / "naskah.txt").is_file(), "tahap": m, "urutan": [{"id": n, "nama": review.TAHAP[n], "status": T["tahap"].get(n, {}).get("status", "")} for n in review.MODE.get(T["mode"], [])],
-            "catatan": T["catatan"], "versi": T["versi"], "naskah": _naskah(id_), "musik": _musik(id_), "ada": {n: int((d / n).stat().st_mtime) if (d / n).is_file() else 0 for n in ("draf.mp4", "final.mp4", "audio.wav")},
-            "kerja": K.get("apa", ""), "kemajuan": maju, "sisa": sisa, "galat": galat, "langkah": [{k: x.get(k) for k in ("pada", "jenis", "sebut", "isi", "hasil")} for x in L[putaran:] if x["jenis"] in ("mulai", "alat", "galat", "selesai")][-40:], "sebut": next((x["sebut"] for x in reversed(L) if x.get("sebut")), ""), "biaya": round(agent.pengeluaran(id_)), "batas": C.get("batas_rupiah", 3000), "llm": llm.siap()}
+            error = "" if last.get("hasil") == "diserahkan" else last.get("hasil") or "Agen berhenti sebelum selesai"
+        elif "GALAT:" in (content := (d / "kerja.log").read_text("utf8", "replace")):
+            error = content.split("GALAT:")[-1].strip()[:400]
+    m = review.waiting_stage(T)
+    return {**summary(id_), "kebutuhan": C.get("kebutuhan", ""), "milik_naskah": (d / "naskah.txt").is_file(), "tahap": m, "urutan": [{"id": n, "nama": review.STAGES[n], "status": T["tahap"].get(n, {}).get("status", "")} for n in review.MODE.get(T["mode"], [])],
+            "catatan": T["catatan"], "versi": T["versi"], "naskah": _script(id_), "musik": _music(id_), "ada": {n: int((d / n).stat().st_mtime) if (d / n).is_file() else 0 for n in ("draf.mp4", "final.mp4", "audio.wav")},
+            "kerja": K.get("apa", ""), "kemajuan": progress, "sisa": remaining, "galat": error, "langkah": [{k: x.get(k) for k in ("pada", "jenis", "sebut", "isi", "hasil")} for x in L[latest_run:] if x["jenis"] in ("mulai", "alat", "galat", "selesai")][-40:], "sebut": next((x["sebut"] for x in reversed(L) if x.get("sebut")), ""), "biaya": round(agent.spending(id_)), "batas": C.get("batas_rupiah", 3000), "llm": llm.is_ready()}
 
 
-# ------------------------------------------------------------- perintah pemilik
-def baru(j: dict) -> dict:
-    judul, isi = str(j.get("judul") or "").strip(), str(j.get("isi") or "").strip()
-    if not isi:
+# ------------------------------------------------------------- owner commands
+def create_video(j: dict) -> dict:
+    title, content = str(j.get("judul") or "").strip(), str(j.get("isi") or "").strip()
+    if not content:
         raise ValueError("isi idenya dulu, satu kalimat cukup" if j.get("jenis") != "naskah" else "tempel naskahnya dulu")
-    if len(isi) > 8000:
+    if len(content) > 8000:
         raise ValueError("terlalu panjang. Batasnya 8.000 huruf")
-    judul = judul or " ".join(isi.split()[:5]).strip(".,!?")
-    dasar = re.sub(r"[^a-z0-9]+", "-", judul.lower()).strip("-")[:48] or "video"
-    if dasar.startswith(("uji-", "tes-")):
-        dasar = "video-" + dasar
-    id_, n = dasar, 2
+    title = title or " ".join(content.split()[:5]).strip(".,!?")
+    base = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:48] or "video"
+    if base.startswith(("uji-", "tes-")):
+        base = "video-" + base
+    id_, n = base, 2
     while video.folder(id_).exists():
-        id_, n = f"{dasar}-{n}", n + 1
-    gaya = j.get("gaya") or "utama@1"
-    ada = [f.stem for f in (AKAR / "styles").glob("*.json")]
-    if gaya not in ada:
-        raise ValueError(f'gaya "{gaya}" tidak ada. {pilihan(gaya, ada)}')
-    suara = j.get("suara") if j.get("suara") in PENYEDIA else "dalang"
+        id_, n = f"{base}-{n}", n + 1
+    style = j.get("gaya") or "utama@1"
+    found = [f.stem for f in (ROOT / "styles").glob("*.json")]
+    if style not in found:
+        raise ValueError(f'gaya "{style}" tidak ada. {choices(style, found)}')
+    voice = j.get("suara") if j.get("suara") in PROVIDERS else "dalang"
     mode = j.get("mode") or "ringkas"
     if mode not in review.MODE:
-        raise ValueError(f'mode "{mode}" tidak ada. {pilihan(mode, review.MODE)}')
-    naskah = j.get("jenis") == "naskah"
-    lagu = j.get("musik") or ""
-    if lagu and lagu not in music.nama_musik():
-        raise ValueError(f'musik "{lagu}" tidak ada. {pilihan(lagu, ["tanpa", *SUASANA])}')
-    lama = "" if naskah else f" Panjang sekitar {max(10, min(120, int(j.get('durasi') or 30)))} detik."
-    minta = (f"Pakai naskah pemilik kata demi kata." if naskah else isi) + f'{lama} Judul: "{judul}". Di arahan isi "gaya": "{gaya}"' + (f' dan "suara": "{suara}"' if suara != "dalang" else "") + (f' dan "musik": "{lagu}"' if lagu else "") + "."
-    tools.mulai(id_, minta, isi if naskah else "")
+        raise ValueError(f'mode "{mode}" tidak ada. {choices(mode, review.MODE)}')
+    script = j.get("jenis") == "naskah"
+    song = j.get("musik") or ""
+    if song and song not in music.music_names():
+        raise ValueError(f'musik "{song}" tidak ada. {choices(song, ["tanpa", *MOODS])}')
+    length_hint = "" if script else f" Panjang sekitar {max(10, min(120, int(j.get('durasi') or 30)))} detik."
+    request_text = (f"Pakai naskah pemilik kata demi kata." if script else content) + f'{length_hint} Judul: "{title}". Di arahan isi "gaya": "{style}"' + (f' dan "suara": "{voice}"' if voice != "dalang" else "") + (f' dan "musik": "{song}"' if song else "") + "."
+    tools.start(id_, request_text, content if script else "")
     f = video.folder(id_) / "catatan.json"
-    video.tulis(f, {**json.loads(f.read_text("utf8")), "judul": judul, "batas_rupiah": 3000})
-    review.pastikan(id_, mode)
-    if llm.siap():
-        _jalankan(id_, "agen", "kerjakan", id_)
-    return {"id": id_, "agen": llm.siap()}
+    video.write(f, {**json.loads(f.read_text("utf8")), "judul": title, "batas_rupiah": 3000})
+    review.ensure(id_, mode)
+    if llm.is_ready():
+        _launch(id_, "agen", "agent", id_)
+    return {"id": id_, "agen": llm.is_ready()}
 
 
-def putuskan(id_: str, j: dict) -> dict:
-    if _kerja(id_):
+def decide(id_: str, j: dict) -> dict:
+    if _job(id_):
         raise ValueError("agen masih bekerja")
-    m = review.menunggu(review.baca(id_))
-    review.putuskan(id_, bool(j.get("setuju")))
+    m = review.waiting_stage(review.read(id_))
+    review.decide(id_, bool(j.get("setuju")))
     if j.get("setuju") and m == "draf":
-        _jalankan(id_, "final", "render", id_, "--mode", "final")
-    elif llm.siap():
-        _jalankan(id_, "agen", "kerjakan", id_)
+        _launch(id_, "final", "render", id_, "--mode", "final")
+    elif llm.is_ready():
+        _launch(id_, "agen", "agent", id_)
     return {"ok": True}
 
 
-def atur_agen(id_: str, j: dict) -> dict:
+def control_agent(id_: str, j: dict) -> dict:
     if j.get("aksi") == "henti":
-        _hentikan(id_)
+        _stop(id_)
         return {"ok": True}
     if j.get("aksi") == "tinjau":
-        if _kerja(id_):
+        if _job(id_):
             raise ValueError("agen masih bekerja")
-        review.buka_draf(id_)
+        review.open_draft(id_)
         return {"ok": True}
     if j.get("aksi") == "final":
-        _jalankan(id_, "final", "render", id_, "--mode", "final")
+        _launch(id_, "final", "render", id_, "--mode", "final")
         return {"ok": True}
-    if not llm.siap():
+    if not llm.is_ready():
         raise ValueError("kunci LLM belum diisi. Buka Pengaturan")
-    review.pastikan(id_)
+    review.ensure(id_)
     f = video.folder(id_) / "catatan.json"
     C = json.loads(f.read_text("utf8")) if f.is_file() else {"kebutuhan": "", "percobaan": {}}
-    if agent.pengeluaran(id_) >= C.get("batas_rupiah", 3000):
+    if agent.spending(id_) >= C.get("batas_rupiah", 3000):
         if not j.get("tambah"):
             raise ValueError("batas biaya video ini sudah tercapai")
-        C["batas_rupiah"] = round(agent.pengeluaran(id_)) + 2000
-    video.tulis(f, C)
-    _jalankan(id_, "agen", "kerjakan", id_)
+        C["batas_rupiah"] = round(agent.spending(id_)) + 2000
+    video.write(f, C)
+    _launch(id_, "agen", "agent", id_)
     return {"ok": True}
 
 
-def daftar_musik() -> dict:
-    return {"suasana": [{"id": k, "guna": v, "lagu": [{"id": n, "nama": n.replace("_", " ").capitalize(), "rasa": L["rasa"]} for n, L in LAGU.items() if L["suasana"] == k]} for k, v in SUASANA.items()],
-            "sendiri": [{"id": n, "nama": n.split("/", 1)[1]} for n in music.milik()]}
+def music_list() -> dict:
+    return {"suasana": [{"id": k, "guna": v, "lagu": [{"id": n, "nama": n.replace("_", " ").capitalize(), "rasa": L["rasa"]} for n, L in SONGS.items() if L["suasana"] == k]} for k, v in MOODS.items()],
+            "sendiri": [{"id": n, "nama": n.split("/", 1)[1]} for n in music.owned()]}
 
 
-def cuplikan(nama: str) -> Path:
-    if nama not in music.nama_musik() or nama == "tanpa":
+def preview(name: str) -> Path:
+    if name not in music.music_names() or name == "tanpa":
         raise LookupError("musik itu tidak ada")
-    sumber = [AKAR / "stage/songs.py", AKAR / "stage/music.py", *(f for f in music.SENDIRI.glob("*") if nama.startswith("sendiri/") and f.stem == nama.split("/", 1)[1])]
-    f = CUPLIKAN / (nama.replace("/", "-") + ".wav")
-    with _gembok:
-        if not f.is_file() or f.stat().st_mtime < max(s.stat().st_mtime for s in sumber):
-            music.contoh(nama, f)
+    sources = [ROOT / "stage/songs.py", ROOT / "stage/music.py", *(f for f in music.OWN_DIR.glob("*") if name.startswith("sendiri/") and f.stem == name.split("/", 1)[1])]
+    f = PREVIEWS / (name.replace("/", "-") + ".wav")
+    with _lock_file:
+        if not f.is_file() or f.stat().st_mtime < max(s.stat().st_mtime for s in sources):
+            music.sample(name, f)
     return f
 
 
-def ganti_musik(id_: str, j: dict) -> dict:
-    with _gembok:
-        if _kerja(id_):
+def change_music(id_: str, j: dict) -> dict:
+    with _lock_file:
+        if _job(id_):
             raise ValueError("agen masih bekerja")
-        return review.ganti_musik(id_, str(j.get("lagu") or ""))
+        return review.change_music(id_, str(j.get("lagu") or ""))
 
 
-def simpan_kunci(j: dict) -> dict:
-    """Tulis ke .env. Nilainya tidak pernah dikembalikan."""
-    nama, nilai = j.get("nama"), str(j.get("nilai") or "").strip()
-    if nama not in KUNCI:
+def save_key(j: dict) -> dict:
+    """Write to .env. The value is never returned."""
+    name, value = j.get("nama"), str(j.get("nilai") or "").strip()
+    if name not in KEYS:
         raise ValueError("nama kunci tidak dikenal")
-    if re.search(r"[\s\"'#]", nilai) or len(nilai) > 400:
+    if re.search(r"[\s\"'#]", value) or len(value) > 400:
         raise ValueError("isinya tidak boleh memuat spasi, kutip, atau tanda #")
-    if nama == "LLM_BASE_URL" and nilai and not nilai.startswith(("https://", "http://localhost", "http://127.0.0.1")):
+    if name == "LLM_BASE_URL" and value and not value.startswith(("https://", "http://localhost", "http://127.0.0.1")):
         raise ValueError("alamat harus https, kecuali localhost")
-    with _gembok:
-        f = AKAR / ".env"
-        L = [x for x in (f.read_text("utf8").splitlines() if f.is_file() else []) if x.partition("=")[0].strip() != nama]
-        if nilai:
-            L.append(f"{nama}={nilai}")
+    with _lock_file:
+        f = ROOT / ".env"
+        L = [x for x in (f.read_text("utf8").splitlines() if f.is_file() else []) if x.partition("=")[0].strip() != name]
+        if value:
+            L.append(f"{name}={value}")
         t = f.with_name(".env.tmp")
         t.touch(mode=0o600)
         t.write_text("\n".join(L) + "\n", "utf8")
         os.replace(t, f)
-    return keadaan_kunci()
+    return key_state()
 
 
-def keadaan_kunci() -> dict:
-    return {n: bool(environment.kunci(n)) if n in RAHASIA else environment.kunci(n) for n in KUNCI} | {"model_bawaan": llm.BAWAAN}
+def key_state() -> dict:
+    return {n: bool(environment.env_key(n)) if n in SECRETS else environment.env_key(n) for n in KEYS} | {"model_bawaan": llm.DEFAULT}
 
 
-def lengkap(ulang: bool) -> dict:
-    with _gembok:
-        if ulang or not _kelengkapan:
-            _kelengkapan[:] = [k for k in environment.periksa() if k["nama"] != "Kunci ElevenLabs"]
-    return {"mesin": environment.mesin(), "program": _kelengkapan, "kunci": keadaan_kunci()}
+def requirements(repeat: bool) -> dict:
+    with _lock_file:
+        if repeat or not _requirements:
+            _requirements[:] = [k for k in environment.check() if k["nama"] != "Kunci ElevenLabs"]
+    return {"mesin": environment.machine(), "program": _requirements, "kunci": key_state()}
 
 
 def poster(id_: str) -> Path:
     d = video.folder(id_)
-    sumber = next((d / n for n in ("draf.mp4", "final.mp4") if (d / n).is_file()), None)
+    sources = next((d / n for n in ("draf.mp4", "final.mp4") if (d / n).is_file()), None)
     f = d / "poster.jpg"
-    if sumber and (not f.is_file() or f.stat().st_mtime < sumber.stat().st_mtime):
-        subprocess.run([environment.butuh("ffmpeg"), "-v", "error", "-y", "-ss", "4", "-i", str(sumber), "-frames:v", "1", "-vf", "scale=360:-2", str(f)], check=False)
+    if sources and (not f.is_file() or f.stat().st_mtime < sources.stat().st_mtime):
+        subprocess.run([environment.require("ffmpeg"), "-v", "error", "-y", "-ss", "4", "-i", str(sources), "-frames:v", "1", "-vf", "scale=360:-2", str(f)], check=False)
     return f
 
 
-class Penangan(BaseHTTPRequestHandler):
+class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, *a):
         pass
 
-    def _aman(self) -> bool:
-        """Tolak DNS rebinding dan permintaan dari situs lain."""
+    def _is_safe(self) -> bool:
+        """Reject DNS rebinding and requests from other sites."""
         p = self.server.server_address[1]
-        rumah = {f"127.0.0.1:{p}", f"localhost:{p}"}
-        if self.headers.get("Host") not in rumah:
+        own_hosts = {f"127.0.0.1:{p}", f"localhost:{p}"}
+        if self.headers.get("Host") not in own_hosts:
             return False
-        asal = self.headers.get("Origin")
-        if asal and asal not in {f"http://{r}" for r in rumah}:
+        origin = self.headers.get("Origin")
+        if origin and origin not in {f"http://{r}" for r in own_hosts}:
             return False
-        return self.command in ("GET", "HEAD") or (self.headers.get("X-Panggung") == "1" and (self.headers.get("Content-Type") or "").startswith("application/json"))
+        return self.command in ("GET", "HEAD") or (self.headers.get("X-Stage") == "1" and (self.headers.get("Content-Type") or "").startswith("application/json"))
 
-    def _kirim(self, kode: int, isi: bytes, jenis: str, **lain) -> None:
-        self.send_response(kode)
-        self.send_header("Content-Type", jenis)
-        self.send_header("Content-Length", str(len(isi)))
-        for k, v in {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'", **lain}.items():
+    def _send(self, code: int, content: bytes, kind: str, **extra) -> None:
+        self.send_response(code)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(content)))
+        for k, v in {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'", **extra}.items():
             self.send_header(k.replace("_", "-"), v)
         self.end_headers()
         if self.command != "HEAD":
-            self.wfile.write(isi)
+            self.wfile.write(content)
 
-    def _json(self, d, kode=200):
-        self._kirim(kode, json.dumps(d, ensure_ascii=False).encode(), "application/json; charset=utf-8")
+    def _json(self, d, code=200):
+        self._send(code, json.dumps(d, ensure_ascii=False).encode(), "application/json; charset=utf-8")
 
-    def _berkas(self, f: Path, unduh=""):
-        """Berkas dengan Range, supaya video bisa digeser."""
+    def _file(self, f: Path, download=""):
+        """A file with Range support, so the video can be scrubbed."""
         if not f.is_file():
             return self._json({"galat": "berkas belum ada"}, 404)
         n, m = f.stat().st_size, re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range") or "")
@@ -363,7 +363,7 @@ class Penangan(BaseHTTPRequestHandler):
             a = int(m[1]) if m[1] else max(0, n - int(m[2]))
             b = min(int(m[2]), n - 1) if m[1] and m[2] else n - 1
             if a > b or a >= n:
-                return self._kirim(416, b"", "text/plain", Content_Range=f"bytes */{n}")
+                return self._send(416, b"", "text/plain", Content_Range=f"bytes */{n}")
         self.send_response(206 if m else 200)
         self.send_header("Content-Type", mimetypes.guess_type(f.name)[0] or "application/octet-stream")
         self.send_header("Content-Length", str(b - a + 1))
@@ -372,21 +372,21 @@ class Penangan(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         if m:
             self.send_header("Content-Range", f"bytes {a}-{b}/{n}")
-        if unduh:
-            self.send_header("Content-Disposition", f'attachment; filename="{unduh}"')
+        if download:
+            self.send_header("Content-Disposition", f'attachment; filename="{download}"')
         self.end_headers()
         if self.command == "HEAD":
             return
         with f.open("rb") as h:
             h.seek(a)
-            sisa = b - a + 1
-            while sisa > 0 and (x := h.read(min(262144, sisa))):
+            remaining = b - a + 1
+            while remaining > 0 and (x := h.read(min(262144, remaining))):
                 self.wfile.write(x)
-                sisa -= len(x)
+                remaining -= len(x)
 
-    def _layani(self, f):
+    def _serve(self, f):
         try:
-            if not self._aman():
+            if not self._is_safe():
                 self.close_connection = True
                 return self._json({"galat": "permintaan ditolak"}, 403)
             f()
@@ -398,41 +398,41 @@ class Penangan(BaseHTTPRequestHandler):
             self.close_connection = True
 
     def do_GET(self):
-        self._layani(self._ambil)
+        self._serve(self._get)
 
     do_HEAD = do_GET
 
-    def _ambil(self):
+    def _get(self):
         u = urlsplit(self.path)
         j = unquote(u.path)
         if j in ("/", "/app.js", "/app.css"):
-            f = HALAMAN / (j[1:] or "index.html")
-            return self._kirim(200, f.read_bytes(), {".html": "text/html", ".js": "text/javascript", ".css": "text/css"}[f.suffix] + "; charset=utf-8")
+            f = PAGES_DIR / (j[1:] or "index.html")
+            return self._send(200, f.read_bytes(), {".html": "text/html", ".js": "text/javascript", ".css": "text/css"}[f.suffix] + "; charset=utf-8")
         if m := re.fullmatch(r"/huruf/(600|800|badan)", j):
-            return self._berkas(AKAR / "assets/fonts" / HURUF[m[1]])
+            return self._file(ROOT / "assets/fonts" / FONTS[m[1]])
         if m := re.fullmatch(r"/gambar/([a-z-]+)\.jpg", j):
-            return self._berkas(HALAMAN / f"{m[1]}.jpg")
+            return self._file(PAGES_DIR / f"{m[1]}.jpg")
         if j == "/api/musik":
-            return self._json(daftar_musik())
+            return self._json(music_list())
         if m := re.fullmatch(r"/cuplikan/([a-z_]+|sendiri/[^/]+)", j):
-            return self._berkas(cuplikan(m[1]))
+            return self._file(preview(m[1]))
         if j == "/api/video":
-            return self._json({"video": daftar(), "llm": llm.siap()})
+            return self._json({"video": list_videos(), "llm": llm.is_ready()})
         if j == "/api/lengkap":
-            return self._json(lengkap("ulang" in u.query))
+            return self._json(requirements("ulang" in u.query))
         if m := re.fullmatch(r"/api/video/([^/]+)", j):
-            return self._json(rinci(m[1]))
+            return self._json(details(m[1]))
         if m := re.fullmatch(r"/berkas/([^/]+)/(.+)", j):
-            if not BOLEH.fullmatch(m[2]):
+            if not ALLOWED.fullmatch(m[2]):
                 raise LookupError("berkas tidak tersedia")
             f = poster(m[1]) if m[2] == "poster.jpg" else video.folder(m[1]) / m[2]
-            return self._berkas(f, f"{m[1]}.mp4" if "unduh" in u.query else "")
+            return self._file(f, f"{m[1]}.mp4" if "unduh" in u.query else "")
         raise LookupError("halaman tidak ada")
 
     def do_POST(self):
-        self._layani(self._ubah)
+        self._serve(self._edit)
 
-    def _ubah(self):
+    def _edit(self):
         n = int(self.headers.get("Content-Length") or 0)
         if n > 100_000:
             self.close_connection = True
@@ -441,9 +441,9 @@ class Penangan(BaseHTTPRequestHandler):
         if not isinstance(j, dict):
             raise ValueError("isi harus berupa objek")
         if self.path == "/api/video":
-            return self._json(baru(j))
+            return self._json(create_video(j))
         if self.path == "/api/kunci":
-            return self._json(simpan_kunci(j))
+            return self._json(save_key(j))
         m = re.fullmatch(r"/api/video/([^/]+)/(catatan|hapus|ulangi|putuskan|agen|musik)", self.path)
         if not m:
             raise LookupError("perintah tidak ada")
@@ -451,30 +451,30 @@ class Penangan(BaseHTTPRequestHandler):
         if not video.folder(id_).is_dir():
             raise LookupError(f'video "{id_}" tidak ada')
         t = j.get("t")
-        h = {"catatan": lambda: review.catat(id_, j.get("isi", ""), j.get("baris", ""), round(float(t), 2) if t is not None else None), "hapus": lambda: review.hapus(id_, int(j["no"])), "ulangi": lambda: review.ulangi(id_, int(j["no"]), j.get("isi", "")),
-             "putuskan": lambda: putuskan(id_, j), "agen": lambda: atur_agen(id_, j), "musik": lambda: ganti_musik(id_, j)}[apa]()
+        h = {"catatan": lambda: review.add_note(id_, j.get("isi", ""), j.get("baris", ""), round(float(t), 2) if t is not None else None), "hapus": lambda: review.delete(id_, int(j["no"])), "ulangi": lambda: review.reopen(id_, int(j["no"]), j.get("isi", "")),
+             "putuskan": lambda: decide(id_, j), "agen": lambda: control_agent(id_, j), "musik": lambda: change_music(id_, j)}[apa]()
         self._json(h)
 
 
-def buat_server(port: int) -> ThreadingHTTPServer:
+def create_server(port: int) -> ThreadingHTTPServer:
     ThreadingHTTPServer.daemon_threads = True
-    return ThreadingHTTPServer(("127.0.0.1", port), Penangan)
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
 
 
-def jalan(port: int = 4173, buka: bool = True) -> None:
+def serve(port: int = 4173, open_: bool = True) -> None:
     s = None
     for p in range(port, port + 20):
         try:
-            s = buat_server(p)
+            s = create_server(p)
             break
         except OSError:
             continue
     if not s:
         raise RuntimeError(f"port {port} sampai {port + 19} sedang dipakai. Coba --port lain")
-    alamat = f"http://localhost:{s.server_address[1]}"
-    print(f"Aplikasi: {alamat}\nTekan Ctrl+C untuk menutup", flush=True)
-    if buka:
-        threading.Timer(0.4, webbrowser.open, [alamat]).start()
+    address = f"http://localhost:{s.server_address[1]}"
+    print(f"Aplikasi: {address}\nTekan Ctrl+C untuk menutup", flush=True)
+    if open_:
+        threading.Timer(0.4, webbrowser.open, [address]).start()
     try:
         s.serve_forever()
     except KeyboardInterrupt:

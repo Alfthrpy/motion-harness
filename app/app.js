@@ -23,7 +23,7 @@ function h(nama, sifat, ...anak) {
 function kabar(t, galat) { kabarEl.textContent = t; kabarEl.className = 'ada' + (galat ? ' galat' : ''); clearTimeout(kabar.t); kabar.t = setTimeout(() => (kabarEl.className = ''), galat ? 7000 : 3500); }
 async function minta(j, data) {
   let r;
-  try { r = await fetch(j, data === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Panggung': '1' }, body: JSON.stringify(data) }); } catch { throw new Error('Aplikasi tidak menjawab. Periksa apakah panggung app masih berjalan'); }
+  try { r = await fetch(j, data === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Stage': '1' }, body: JSON.stringify(data) }); } catch { throw new Error('Aplikasi tidak menjawab. Periksa apakah stage app masih berjalan'); }
   const d = await r.json(); if (!r.ok) throw new Error(d.galat || 'Gagal'); return d;
 }
 const coba = (f) => async (e) => { const t = e?.currentTarget; if (e?.preventDefault) e.preventDefault(); if (t?.tagName === 'BUTTON') t.disabled = true; try { await f(e); } catch (x) { kabar(x.message, true); } finally { if (t?.isConnected && t.tagName === 'BUTTON') t.disabled = false; } };
@@ -144,7 +144,7 @@ async function tinjau(id) {
     else if (D.status !== 'jadi') {
       if (D.ada['draf.mp4'] && !D.catatan.some((c) => c.status === 'terbuka')) T.push(h('button', { class: 'tombol utama', onclick: coba(() => kirim('agen', { aksi: 'tinjau' })) }, 'Tinjau draf ini'));
       if (D.llm) T.push(h('button', { class: 'tombol', onclick: coba(() => kirim('agen', { aksi: 'mulai', tambah: habis })) }, habis ? 'Lanjutkan, tambah batas Rp2.000' : 'Lanjutkan dengan agen'));
-      else T.push(h('div', { class: 'salin' }, h('p', { class: 'pudar' }, 'Kunci LLM belum diisi. Agenmu sendiri bisa melanjutkan lewat MCP dengan pesan ini:'), h('code', {}, `Lanjutkan video ${id} dengan alat panggung. Mulai dengan mulai("${id}") dan ikuti langkah berikutnya.`), h('a', { href: '#/pengaturan' }, 'Isi kunci LLM')));
+      else T.push(h('div', { class: 'salin' }, h('p', { class: 'pudar' }, 'Kunci LLM belum diisi. Agenmu sendiri bisa melanjutkan lewat MCP dengan pesan ini:'), h('code', {}, `Lanjutkan video ${id} dengan alat panggung. Mulai dengan start("${id}") dan ikuti langkah berikutnya.`), h('a', { href: '#/pengaturan' }, 'Isi kunci LLM')));
     }
     return h('div', { class: 'kendali' }, T);
   }

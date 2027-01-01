@@ -1,11 +1,11 @@
-"""Pesan galat yang bisa langsung diperbaiki model kecil: letak, masalah, pilihan terdekat."""
+"""Error messages a small model can fix right away: place, problem, nearest choices."""
 from difflib import get_close_matches
 
 
-def pilihan(nilai: str, ada, apa: str = "Pilih", batas: int = 12) -> str:
-    ada = list(ada)
-    dekat = get_close_matches(str(nilai), ada, 1, 0.55)
-    if dekat:
-        return f'Maksudmu "{dekat[0]}"?'
-    lain = f", dan {len(ada) - batas} lainnya" if len(ada) > batas else ""
-    return f"{apa}: {', '.join(ada[:batas])}{lain}" if ada else "Belum ada pilihan yang tersedia"
+def choices(value: str, options, label: str = "Pilih", limit: int = 12) -> str:
+    options = list(options)
+    closest = get_close_matches(str(value), options, 1, 0.55)
+    if closest:
+        return f'Maksudmu "{closest[0]}"?'
+    others = f", dan {len(options) - limit} lainnya" if len(options) > limit else ""
+    return f"{label}: {', '.join(options[:limit])}{others}" if options else "Belum ada pilihan yang tersedia"

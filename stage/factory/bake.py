@@ -1,6 +1,6 @@
-"""Dijalankan oleh Python milik Blender (bpy atau `blender -b -P`). Hanya memanggang cahaya; tidak tahu apa pun soal set.
+"""Run by Blender's Python (bpy or `blender -b -P`). Only bakes light; knows nothing about sets.
 
-Masukan npz: P, N, uc, F, B, warna, lampu, matahari, isi. Keluaran: satu .npy per sumber cahaya (linear, putih).
+npz input: P, N, uc, F, B, warna, lampu, matahari, isi. Output: one .npy per light source (linear, white).
 """
 import json
 import math
@@ -11,8 +11,8 @@ import bpy
 import numpy as np
 
 
-def utama(jalur, keluar, ukuran, sampel, gpu):
-    D = np.load(jalur)
+def main(path, output, size, samples, gpu):
+    D = np.load(path)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     try:
         import addon_utils
@@ -21,72 +21,72 @@ def utama(jalur, keluar, ukuran, sampel, gpu):
         pass
     S = bpy.context.scene
     S.render.engine = "CYCLES"
-    S.cycles.samples, S.cycles.device = sampel, "CPU"
+    S.cycles.samples, S.cycles.device = samples, "CPU"
     S.cycles.max_bounces, S.cycles.diffuse_bounces = 5, 4
     S.cycles.use_adaptive_sampling = False
     S.cycles.seed = 7
-    alat = "CPU"
+    device = "CPU"
     if gpu:
-        alat = pakai_gpu(S)
+        device = use_gpu(S)
 
-    P, N, bahan = D["P"], D["N"], []
-    gambar = bpy.data.images.new("peta", ukuran, ukuran, alpha=True, float_buffer=True)
-    for c, tembus in zip(D["warna"], D["tembus"]):
+    P, N, material = D["P"], D["N"], []
+    image = bpy.data.images.new("peta", size, size, alpha=True, float_buffer=True)
+    for c, passable in zip(D["warna"], D["tembus"]):
         m = bpy.data.materials.new("b")
         m.use_nodes = True
         m.node_tree.nodes.clear()
         d, o, t = (m.node_tree.nodes.new(n) for n in ("ShaderNodeBsdfDiffuse", "ShaderNodeOutputMaterial", "ShaderNodeTexImage"))
         d.inputs["Color"].default_value = (*map(float, c), 1)
-        if tembus:  # bola lampu tidak boleh mengurung cahayanya sendiri
-            jalur, campur, bening = (m.node_tree.nodes.new(n) for n in ("ShaderNodeLightPath", "ShaderNodeMixShader", "ShaderNodeBsdfTransparent"))
-            m.node_tree.links.new(jalur.outputs["Is Shadow Ray"], campur.inputs[0])
-            m.node_tree.links.new(d.outputs[0], campur.inputs[1])
-            m.node_tree.links.new(bening.outputs[0], campur.inputs[2])
-            m.node_tree.links.new(campur.outputs[0], o.inputs["Surface"])
+        if passable:  # a light bulb must not trap its own light
+            path, mixer, transparent = (m.node_tree.nodes.new(n) for n in ("ShaderNodeLightPath", "ShaderNodeMixShader", "ShaderNodeBsdfTransparent"))
+            m.node_tree.links.new(path.outputs["Is Shadow Ray"], mixer.inputs[0])
+            m.node_tree.links.new(d.outputs[0], mixer.inputs[1])
+            m.node_tree.links.new(transparent.outputs[0], mixer.inputs[2])
+            m.node_tree.links.new(mixer.outputs[0], o.inputs["Surface"])
         else:
             m.node_tree.links.new(d.outputs[0], o.inputs["Surface"])
-        t.image = gambar
+        t.image = image
         m.node_tree.nodes.active = t
-        bahan.append(m)
-    for bagian in (False, True):
-        pilih = D["depan"] == bagian
-        if not pilih.any():
+        material.append(m)
+    for is_front in (False, True):
+        mask = D["depan"] == is_front
+        if not mask.any():
             continue
-        pakai, F = np.unique(D["F"][pilih], return_inverse=True)
+        used, F = np.unique(D["F"][mask], return_inverse=True)
         F = F.reshape(-1, 3)
-        jala = bpy.data.meshes.new("set")
-        jala.from_pydata([(float(x), float(-z), float(y)) for x, y, z in P[pakai]], [], F.tolist())
-        jala.polygons.foreach_set("use_smooth", [True] * len(F))
-        jala.normals_split_custom_set_from_vertices([(float(x), float(-z), float(y)) for x, y, z in N[pakai]])
-        uv = jala.uv_layers.new(name="cahaya")
-        u = D["uc"][pakai][F.reshape(-1)].copy()
+        mesh = bpy.data.meshes.new("set")
+        mesh.from_pydata([(float(x), float(-z), float(y)) for x, y, z in P[used]], [], F.tolist())
+        mesh.polygons.foreach_set("use_smooth", [True] * len(F))
+        mesh.normals_split_custom_set_from_vertices([(float(x), float(-z), float(y)) for x, y, z in N[used]])
+        uv = mesh.uv_layers.new(name="cahaya")
+        u = D["uc"][used][F.reshape(-1)].copy()
         u[:, 1] = 1 - u[:, 1]
         uv.data.foreach_set("uv", u.astype(np.float32).reshape(-1))
-        for m in bahan:
-            jala.materials.append(m)
-        jala.polygons.foreach_set("material_index", D["B"][pilih].astype(np.int32))
-        jala.update()
-        ob = bpy.data.objects.new("depan" if bagian else "set", jala)
+        for m in material:
+            mesh.materials.append(m)
+        mesh.polygons.foreach_set("material_index", D["B"][mask].astype(np.int32))
+        mesh.update()
+        ob = bpy.data.objects.new("depan" if is_front else "set", mesh)
         S.collection.objects.link(ob)
         bpy.context.view_layer.objects.active = ob
         ob.select_set(True)
-        if bagian:  # dinding depan menerima cahaya, tetapi tidak menghalangi cahaya yang masuk dari sisi kamera
+        if is_front:  # the front wall receives light but does not block light coming from the camera side
             ob.visible_shadow = ob.visible_diffuse = False
 
     W = bpy.data.worlds.new("langit")
     S.world = W
     W.use_nodes = True
-    latar = next(n for n in W.node_tree.nodes if n.type == "BACKGROUND")
-    latar.inputs["Color"].default_value = (1, 1, 1, 1)
-    latar.inputs["Strength"].default_value = 0
-    sumber = {"langit": [], "matahari": [], "isi": [], "lampu": []}
+    background = next(n for n in W.node_tree.nodes if n.type == "BACKGROUND")
+    background.inputs["Color"].default_value = (1, 1, 1, 1)
+    background.inputs["Strength"].default_value = 0
+    sources = {"langit": [], "matahari": [], "isi": [], "lampu": []}
 
-    def cahaya(jenis, kuat, pos, ke=None, **lain):
-        L = bpy.data.lights.new(jenis, jenis)
-        L.energy = kuat
-        for k, v in lain.items():
+    def light(kind, strength, pos, ke=None, **extra):
+        L = bpy.data.lights.new(kind, kind)
+        L.energy = strength
+        for k, v in extra.items():
             setattr(L, k, v)
-        o = bpy.data.objects.new(jenis, L)
+        o = bpy.data.objects.new(kind, L)
         o.location = (pos[0], -pos[2], pos[1])
         if ke is not None:
             from mathutils import Vector
@@ -95,35 +95,35 @@ def utama(jalur, keluar, ukuran, sampel, gpu):
         S.collection.objects.link(o)
         return o
 
-    sumber["matahari"].append(cahaya("SUN", 3.0, D["matahari"], (0, 0, 0), angle=math.radians(2.5)))
+    sources["matahari"].append(light("SUN", 3.0, D["matahari"], (0, 0, 0), angle=math.radians(2.5)))
     if len(D["isi"]):
         x, y, z, w = map(float, D["isi"])
-        sumber["isi"].append(cahaya("AREA", 300, (x, y, z), (0, 0.9, -0.5), size=w))
+        sources["isi"].append(light("AREA", 300, (x, y, z), (0, 0.9, -0.5), size=w))
     for x, y, z, k in D["lampu"]:
-        sumber["lampu"].append(cahaya("POINT", 60 * float(k), (float(x), float(y), float(z)), shadow_soft_size=0.09))
-    waktu = {}
-    for nama, daftar in sumber.items():
-        if nama != "langit" and not daftar:
+        sources["lampu"].append(light("POINT", 60 * float(k), (float(x), float(y), float(z)), shadow_soft_size=0.09))
+    timings = {}
+    for name, items in sources.items():
+        if name != "langit" and not items:
             continue
-        mulai = time.time()
-        latar.inputs["Strength"].default_value = 1.0 if nama == "langit" else 0.0
-        for n, d in sumber.items():
+        started = time.time()
+        background.inputs["Strength"].default_value = 1.0 if name == "langit" else 0.0
+        for n, d in sources.items():
             for o in d:
-                o.hide_render = n != nama
+                o.hide_render = n != name
         bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, margin=4, use_clear=True)
-        a = np.empty(ukuran * ukuran * 4, np.float32)
-        gambar.pixels.foreach_get(a)
-        np.save(f"{keluar}/{nama}.npy", a.reshape(ukuran, ukuran, 4)[::-1, :, :3])
-        waktu[nama] = round(time.time() - mulai, 1)
-    print("HASIL " + json.dumps({"waktu": waktu, "alat": alat, "blender": bpy.app.version_string}), flush=True)
+        a = np.empty(size * size * 4, np.float32)
+        image.pixels.foreach_get(a)
+        np.save(f"{output}/{name}.npy", a.reshape(size, size, 4)[::-1, :, :3])
+        timings[name] = round(time.time() - started, 1)
+    print("HASIL " + json.dumps({"waktu": timings, "alat": device, "blender": bpy.app.version_string}), flush=True)
 
 
-def bersihkan(keluar, daftar, ukuran):
-    """Peredam derau OpenImageDenoise lewat kompositor. Bila versi Blender ini berbeda, hasil mentah tetap dipakai."""
+def denoise(output, items, size):
+    """OpenImageDenoise through the compositor. If this Blender version differs, the raw result is still used."""
     S = bpy.data.scenes.new("bersih")
     S.render.engine = "CYCLES"
     S.cycles.samples, S.cycles.use_denoising = 1, False
-    S.render.resolution_x = S.render.resolution_y = ukuran
+    S.render.resolution_x = S.render.resolution_y = size
     S.render.resolution_percentage = 100
     S.view_settings.view_transform = "Raw"
     S.camera = bpy.data.objects.new("k", bpy.data.cameras.new("k"))
@@ -136,59 +136,59 @@ def bersihkan(keluar, daftar, ukuran):
         T = bpy.data.node_groups.new("bersih", "CompositorNodeTree")
         S.compositing_node_group = T
         T.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-        akhir = T.nodes.new("NodeGroupOutput")
+        last = T.nodes.new("NodeGroupOutput")
     else:
         S.use_nodes = True
         T = S.node_tree
         T.nodes.clear()
-        akhir = T.nodes.new("CompositorNodeComposite")
-    masuk, redam = T.nodes.new("CompositorNodeImage"), T.nodes.new("CompositorNodeDenoise")
-    T.links.new(masuk.outputs[0], redam.inputs[0])
-    T.links.new(redam.outputs[0], akhir.inputs[0])
-    mentah = {n: np.load(f"{keluar}/{n}.npy") for n in daftar}
-    terisi = sum(a.sum(-1) for a in mentah.values()) > 1e-7  # gelap bukan berarti kosong: piksel dianggap kosong hanya bila semua cahaya nol
-    for nama in daftar:
-        a = np.load(f"{keluar}/{nama}.npy")
-        im = bpy.data.images.new(nama, ukuran, ukuran, float_buffer=True, alpha=False)
-        penuh = np.ones((ukuran, ukuran, 4), np.float32)
-        isi = a.copy()  # bagian kosong diisi tetangganya supaya hitamnya tidak ikut tercampur saat diredam
-        ada = terisi.copy()
+        last = T.nodes.new("CompositorNodeComposite")
+    source, denoise = T.nodes.new("CompositorNodeImage"), T.nodes.new("CompositorNodeDenoise")
+    T.links.new(source.outputs[0], denoise.inputs[0])
+    T.links.new(denoise.outputs[0], last.inputs[0])
+    raw = {n: np.load(f"{output}/{n}.npy") for n in items}
+    filled = sum(a.sum(-1) for a in raw.values()) > 1e-7  # dark does not mean empty: a pixel counts as empty only when every light is zero
+    for name in items:
+        a = np.load(f"{output}/{name}.npy")
+        im = bpy.data.images.new(name, size, size, float_buffer=True, alpha=False)
+        full = np.ones((size, size, 4), np.float32)
+        filled_image = a.copy()  # empty parts are filled from their neighbours so their black does not bleed in while denoising
+        known = filled.copy()
         for _ in range(6):
             for g in ((0, 1), (1, 0), (0, -1), (-1, 0)):
-                q = np.roll(ada, g, (0, 1)) & ~ada
-                isi = np.where(q[..., None], np.roll(isi, g, (0, 1)), isi)
-                ada |= q
-        penuh[..., :3] = isi[::-1]
-        im.pixels.foreach_set(penuh.reshape(-1))
-        im.filepath_raw, im.file_format = f"{keluar}/{nama}_m.exr", "OPEN_EXR"
+                q = np.roll(known, g, (0, 1)) & ~known
+                filled_image = np.where(q[..., None], np.roll(filled_image, g, (0, 1)), filled_image)
+                known |= q
+        full[..., :3] = filled_image[::-1]
+        im.pixels.foreach_set(full.reshape(-1))
+        im.filepath_raw, im.file_format = f"{output}/{name}_m.exr", "OPEN_EXR"
         im.save()
-        masuk.image = bpy.data.images.load(im.filepath_raw)
-        S.render.filepath = f"{keluar}/{nama}_b.exr"
+        source.image = bpy.data.images.load(im.filepath_raw)
+        S.render.filepath = f"{output}/{name}_b.exr"
         bpy.ops.render.render(write_still=True, scene=S.name)
         h = bpy.data.images.load(S.render.filepath)
-        b = np.empty(ukuran * ukuran * 4, np.float32)
+        b = np.empty(size * size * 4, np.float32)
         h.pixels.foreach_get(b)
-        b = b.reshape(ukuran, ukuran, 4)[::-1, :, :3]
-        if abs(float(b.mean()) - float(isi.mean())) > 0.3 * float(isi.mean()) + 1e-4:
-            raise RuntimeError(f"hasil redam {nama} menyimpang")
-        np.save(f"{keluar}/{nama}.npy", b)
+        b = b.reshape(size, size, 4)[::-1, :, :3]
+        if abs(float(b.mean()) - float(filled_image.mean())) > 0.3 * float(filled_image.mean()) + 1e-4:
+            raise RuntimeError(f"hasil redam {name} menyimpang")
+        np.save(f"{output}/{name}.npy", b)
 
 
-def pakai_gpu(S):
+def use_gpu(S):
     try:
         p = bpy.context.preferences.addons["cycles"].preferences
-        for jenis in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
+        for kind in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
             try:
-                p.compute_device_type = jenis
+                p.compute_device_type = kind
             except TypeError:
                 continue
             p.get_devices()
-            ada = [d for d in p.devices if d.type == jenis]
-            if ada:
+            known = [d for d in p.devices if d.type == kind]
+            if known:
                 for d in p.devices:
-                    d.use = d.type == jenis
+                    d.use = d.type == kind
                 S.cycles.device = "GPU"
-                return f"{jenis}: {ada[0].name}"
+                return f"{kind}: {known[0].name}"
     except Exception as e:
         print("GPU tidak dipakai:", e)
     return "CPU"
@@ -196,8 +196,8 @@ def pakai_gpu(S):
 
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
-    if a[0] == "redam":  # proses terpisah: bila Blender gagal di sini, hasil panggangan tetap aman
-        bersihkan(a[1], a[2].split(","), int(a[3]))
+    if a[0] == "redam":  # separate process: if Blender fails here, the baked result is still safe
+        denoise(a[1], a[2].split(","), int(a[3]))
         print("HASIL {}", flush=True)
     else:
-        utama(a[0], a[1], int(a[2]), int(a[3]), a[4] == "1")
+        main(a[0], a[1], int(a[2]), int(a[3]), a[4] == "1")

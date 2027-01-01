@@ -1,45 +1,45 @@
-"""Contoh di panduan harus benar-benar lolos pemeriksa; panduan yang salah menyesatkan model murah."""
+"""Examples in the guides must really pass the checker; a wrong guide misleads cheap models."""
 import json
 import re
 
 import pytest
-from stage.tools import BATAS, cari, panduan
-from stage.direction import _periksa_rangkaian, periksa
-from stage.environment import AKAR
-from stage.modules import periksa_kode
+from stage.tools import LIMIT, search, guide
+from stage.direction import _check_sequence, check
+from stage.environment import ROOT
+from stage.modules import check_code
 
 
-def blok(topik, jenis):
-    return re.findall(rf"```{jenis}\n(.*?)```", panduan(topik), re.S)
+def blok(topic, kind):
+    return re.findall(rf"```{kind}\n(.*?)```", guide(topic), re.S)
 
 
-def test_contoh_arahan():
-    assert periksa({"id": "x", **json.loads(blok("direction", "json")[0])}) == []
+def test_direction_example():
+    assert check({"id": "x", **json.loads(blok("direction", "json")[0])}) == []
 
 
-def test_contoh_buat():
-    from stage.factory.set import rakit
-    gerak, set_ = map(json.loads, blok("create", "json"))
-    assert _periksa_rangkaian("gerak", gerak) == []
-    titik = rakit(set_)[2]
-    assert {"kanan_meja", "depan", "duduk", "atas_meja"} <= set(titik)
-    assert periksa_kode(blok("create", "js")[0]) == []
+def test_create_example():
+    from stage.factory.set import assemble
+    gesture, set_ = map(json.loads, blok("create", "json"))
+    assert _check_sequence("gerak", gesture) == []
+    points = assemble(set_)[2]
+    assert {"kanan_meja", "depan", "duduk", "atas_meja"} <= set(points)
+    assert check_code(blok("create", "js")[0]) == []
 
 
 @pytest.mark.parametrize("j", ["tokoh", "set", "aksi", "emosi", "benda", "bunyi", "modul", "gerak", "kamera", "musik", "benda_set"])
-def test_jawaban_cari_dibatasi(j):
-    h = cari(j)
+def test_search_answers_are_limited(j):
+    h = search(j)
     assert j in h, "jawaban terpotong"
-    assert len(json.dumps(h, ensure_ascii=False)) <= BATAS
+    assert len(json.dumps(h, ensure_ascii=False)) <= LIMIT
 
 
-def test_panduan_pendek():
-    for f in (AKAR / "guides").glob("*.md"):
+def test_guides_are_short():
+    for f in (ROOT / "guides").glob("*.md"):
         assert len(f.read_text("utf8")) < 6000, f.name
 
 
-def test_arti_wajah_dijelaskan():
-    """K-016: agen tidak bisa menebak bahwa kelopak 0 berarti terpejam."""
-    from stage.direction import BAGIAN
-    isi = (AKAR / "guides/create.md").read_text("utf8").split("Arti `wajah`")[1].split("\n\n")[0]
-    assert [k for k in BAGIAN["wajah"] if f"`{k}`" not in isi] == []
+def test_face_values_are_explained():
+    """K-016: an agent cannot guess that kelopak 0 means closed."""
+    from stage.direction import BODY_PARTS
+    content = (ROOT / "guides/create.md").read_text("utf8").split("Arti `wajah`")[1].split("\n\n")[0]
+    assert [k for k in BODY_PARTS["wajah"] if f"`{k}`" not in content] == []

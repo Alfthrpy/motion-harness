@@ -1,10 +1,10 @@
-"""Penyedia bawaan: dalang, lokal dan gratis."""
+"""Default provider: dalang, local and free."""
 import os
 
 from ..environment import MODEL
-from .timing import selaraskan
+from .timing import align
 
-# dalang membaca letak model saat diimpor, jadi ini harus lebih dulu
+# dalang reads the model location on import, so this must come first
 os.environ.setdefault("DALANG_MODEL_DIR", str(MODEL / "supertonic-3"))
 os.environ.setdefault("DALANG_STT_DIR", str(MODEL / "whisper-base"))
 os.environ.setdefault("DALANG_STT2_DIR", str(MODEL / "whisper-small"))
@@ -13,45 +13,45 @@ os.environ.setdefault("DALANG_STEPS", "16")
 
 
 class Dalang:
-    nama, berbayar = "dalang", False
-    kemampuan = {"waktu_kata": "whisper", "emosi": [], "bahasa": ["id"], "lokal": True}
-    _mesin = _juri = None
+    name, paid = "dalang", False
+    capabilities = {"waktu_kata": "whisper", "emosi": [], "bahasa": ["id"], "lokal": True}
+    _engine = _judge = None
 
-    def versi(self) -> str:
+    def version(self) -> str:
         return "supertonic-3/polos-16"
 
-    def suara(self) -> dict[str, str]:
+    def voices(self) -> dict[str, str]:
         from dalang.engine import VOICES
         return dict(VOICES)
 
-    def periksa(self) -> dict:
-        ada = (MODEL / "supertonic-3").is_dir() and (MODEL / "whisper-base/model.bin").is_file()
-        return {"siap": ada, "pesan": "siap, gratis, berjalan di komputer ini" if ada else "model belum diunduh. Jalankan: uv run stage unduh-model"}
+    def check(self) -> dict:
+        found = (MODEL / "supertonic-3").is_dir() and (MODEL / "whisper-base/model.bin").is_file()
+        return {"siap": found, "pesan": "siap, gratis, berjalan di komputer ini" if found else "model belum diunduh. Jalankan: uv run stage download-models"}
 
-    def buat(self, baris: list[dict]):
-        if not baris:
+    def create(self, lines: list[dict]):
+        if not lines:
             return []
-        if not self.periksa()["siap"]:
-            from . import GalatSuara
-            raise GalatSuara("dalang: " + self.periksa()["pesan"])
+        if not self.check()["siap"]:
+            from . import VoiceError
+            raise VoiceError("dalang: " + self.check()["pesan"])
         from dalang.engine import Supertonic
         from dalang.judge import Judge
         from dalang.render import best_versions
         from dalang.script import PACES, Spoken
-        Dalang._mesin = Dalang._mesin or Supertonic()
-        Dalang._juri = Dalang._juri or Judge()
-        # Tanpa emosi dan penekanan dalang: keduanya mengolah ulang suara dengan vocoder dan terdengar rusak (K-005, K-019).
-        ucap = [Spoken(b["teks"], b["suara"], PACES.get(b.get("tempo"), PACES["normal"]), 0, b.get("ejaan") or {}, i, "netral", ()) for i, b in enumerate(baris)]
-        hasil = best_versions(self._mesin, ucap, "F1", self._juri, 3)
-        for b, h in zip(baris, hasil):
+        Dalang._engine = Dalang._engine or Supertonic()
+        Dalang._judge = Dalang._judge or Judge()
+        # No dalang emotion or emphasis: both reprocess the voice with a vocoder and sound broken (K-005, K-019).
+        spoken = [Spoken(b["teks"], b["suara"], PACES.get(b.get("tempo"), PACES["normal"]), 0, b.get("ejaan") or {}, i, "netral", ()) for i, b in enumerate(lines)]
+        result = best_versions(self._engine, spoken, "F1", self._judge, 3)
+        for b, h in zip(lines, result):
             if isinstance(h, Exception):
-                from . import GalatSuara
-                raise GalatSuara(f'dalang gagal membuat "{b["teks"][:40]}": {h}')
-        sr = self._mesin.sample_rate
-        dengar = self._juri.transcribe_all([(h[0], sr) for h in hasil], self._juri.model_dir)
-        jadi = []
-        for b, (x, masalah, catatan), d in zip(baris, hasil, dengar):
-            kata, cocok = selaraskan(b["teks"], d, x, sr, b.get("ejaan"))
-            p = [*masalah, *catatan] + ([f"waktu kata kurang pasti ({cocok:.0%} huruf cocok)"] if cocok < 0.6 else [])
-            jadi.append((x, sr, kata, p))
-        return jadi
+                from . import VoiceError
+                raise VoiceError(f'dalang gagal membuat "{b["teks"][:40]}": {h}')
+        sr = self._engine.sample_rate
+        heard = self._judge.transcribe_all([(h[0], sr) for h in result], self._judge.model_dir)
+        done = []
+        for b, (x, problems, notes), d in zip(lines, result, heard):
+            words, matched = align(b["teks"], d, x, sr, b.get("ejaan"))
+            p = [*problems, *notes] + ([f"waktu kata kurang pasti ({matched:.0%} huruf cocok)"] if matched < 0.6 else [])
+            done.append((x, sr, words, p))
+        return done

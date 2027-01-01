@@ -2,40 +2,40 @@ import copy
 import json
 
 import pytest
-from stage.environment import AKAR
-from stage.factory.layout import susun, tindih
-from stage.factory.catalog import KATALOG
-from stage.factory.set import GalatSet, rakit
+from stage.environment import ROOT
+from stage.factory.layout import arrange, overlap
+from stage.factory.catalog import CATALOG
+from stage.factory.set import SetError, assemble
 
-DENAH = {f.stem: json.loads(f.read_text("utf8")) for f in (AKAR / "library/layouts").glob("*.json")}
+LAYOUT = {f.stem: json.loads(f.read_text("utf8")) for f in (ROOT / "library/layouts").glob("*.json")}
 
 
-@pytest.mark.parametrize("n", DENAH)
-def test_denah_tersusun_tanpa_tabrakan(n):
-    letak, titik, galat = susun(DENAH[n])
-    assert galat == []
-    k = [q for q in letak.values() if not KATALOG[q.isi["jenis"]].get("tembus") and "alas" not in KATALOG[q.isi["jenis"]] and q.isi["letak"]["hub"] not in ("di_atas", "di_dinding")]
+@pytest.mark.parametrize("n", LAYOUT)
+def test_layout_is_arranged_without_collisions(n):
+    placement, points, errors = arrange(LAYOUT[n])
+    assert errors == []
+    k = [q for q in placement.values() if not CATALOG[q.content["jenis"]].get("tembus") and "alas" not in CATALOG[q.content["jenis"]] and q.content["letak"]["hub"] not in ("di_atas", "di_dinding")]
     for i, a in enumerate(k):
         for b in k[i + 1:]:
             if a.y < b.y + b.h and b.y < a.y + a.h:
-                assert tindih(a, b) < 0.06, (a.isi["nama"], b.isi["nama"])
-    assert susun(DENAH[n])[0]["_" if "_" in letak else next(iter(letak))].x == letak[next(iter(letak))].x
+                assert overlap(a, b) < 0.06, (a.content["nama"], b.content["nama"])
+    assert arrange(LAYOUT[n])[0]["_" if "_" in placement else next(iter(placement))].x == placement[next(iter(placement))].x
 
 
-def test_mustahil_disebut_sebabnya():
-    d = copy.deepcopy(DENAH["warkop"])
+def test_impossible_layout_names_its_cause():
+    d = copy.deepcopy(LAYOUT["warkop"])
     d["ukuran"] = [2.0, 1.6, 2.8]
-    with pytest.raises(GalatSet) as e:
-        rakit(d)
+    with pytest.raises(SetError) as e:
+        assemble(d)
     assert "etalase" in str(e.value) or "meja" in str(e.value)
 
 
-def test_saran_nama():
-    d = copy.deepcopy(DENAH["warkop"])
+def test_name_suggestion():
+    d = copy.deepcopy(LAYOUT["warkop"])
     d["benda"][0]["jenis"] = "jendla"
-    with pytest.raises(GalatSet, match='Maksudmu "jendela"'):
-        rakit(d)
+    with pytest.raises(SetError, match='Maksudmu "jendela"'):
+        assemble(d)
 
 
-def test_katalog_cukup():
-    assert len(KATALOG) >= 40
+def test_catalog_is_large_enough():
+    assert len(CATALOG) >= 40

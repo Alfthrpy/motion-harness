@@ -1,4 +1,4 @@
-"""Setiap cacat punya contoh yang sengaja dirusak (SPEC-012)."""
+"""Every defect has an example broken on purpose (SPEC-012)."""
 import copy
 import subprocess
 
@@ -6,21 +6,21 @@ import numpy as np
 import pytest
 from stage import sound, quality
 
-ORANG = {"kepala": [0.5, 0.35], "jari": 0.18, "jarak": 3.0, "putar": 0.2, "tangan": [[0.3, 0.8], [0.7, 0.8]], "tapak": [{"x": 0.0, "menapak": True}, {"x": 0.2, "menapak": True}], "letak": [0, 0, 0]}
+PEOPLE = {"kepala": [0.5, 0.35], "jari": 0.18, "jarak": 3.0, "putar": 0.2, "tangan": [[0.3, 0.8], [0.7, 0.8]], "tapak": [{"x": 0.0, "menapak": True}, {"x": 0.2, "menapak": True}], "letak": [0, 0, 0]}
 R = {"ukuran": [1080, 1920], "durasi": 6.0, "baris": [{"di": "adegan[0].baris[0]", "mulai": 0, "selesai": 5, "tokoh": "a", "teks": "Halo."}],
      "ruang": [{"mulai": 0, "sampai": 6.0, "subtitle": [{"t": 0, "sampai": 5, "teks": "Halo."}], "kamera": [{"t": 0, "bidik": "dekat", "siapa": "a"}], "tokoh": [{"nama": "a", "kejadian": [{"t": 1, "lakukan": "angguk"}]}]}]}
-L = {"layar": [{"ruang": 0, "t": i * 0.05, "kamera": [0, 1, 3], "tokoh": {"a": copy.deepcopy(ORANG), "b": {**copy.deepcopy(ORANG), "kepala": [1.4, 0.3]}}} for i in range(20)]}
+L = {"layar": [{"ruang": 0, "t": i * 0.05, "kamera": [0, 1, 3], "tokoh": {"a": copy.deepcopy(PEOPLE), "b": {**copy.deepcopy(PEOPLE), "kepala": [1.4, 0.3]}}} for i in range(20)]}
 
 
-def jenis(r, l):
-    return {x["jenis"] for x in quality.tata_letak(r, l) + quality.irama(r)}
+def kind(r, l):
+    return {x["jenis"] for x in quality.check_layout(r, l) + quality.check_rhythm(r)}
 
 
-def test_bersih():
-    assert jenis(R, L) == set()
+def test_clean():
+    assert kind(R, L) == set()
 
 
-@pytest.mark.parametrize("cacat,ubah", [
+@pytest.mark.parametrize("defect,changes", [
     ("wajah_terpotong", lambda r, l: [f["tokoh"]["a"].update(kepala=[1.05, 0.3]) for f in l["layar"]]),
     ("wajah_membelakangi", lambda r, l: [f["tokoh"]["a"].update(putar=-3) for f in l["layar"]]),
     ("subtitle_di_wajah", lambda r, l: [f["tokoh"]["a"].update(kepala=[0.5, 0.68]) for f in l["layar"]]),
@@ -29,57 +29,57 @@ def test_bersih():
     ("potongan_kilat", lambda r, l: r["ruang"][0]["kamera"].append({"t": 5.8, "bidik": "lebar"})),
     ("bidikan_mati", lambda r, l: (r["ruang"][0].update(sampai=12), r["ruang"][0]["tokoh"][0].update(kejadian=[]))),
 ])
-def test_cacat_tertangkap(cacat, ubah):
+def test_defects_are_caught(defect, changes):
     r, l = copy.deepcopy(R), copy.deepcopy(L)
-    ubah(r, l)
-    assert cacat in jenis(r, l)
+    changes(r, l)
+    assert defect in kind(r, l)
 
 
-def _mp4(f, gambar, suara):
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", gambar, *(["-f", "lavfi", "-i", suara] if suara else []), "-t", "4", "-pix_fmt", "yuv420p", *(["-shortest"] if suara else []), str(f)], check=True)
+def _mp4(f, image, voice):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", image, *(["-f", "lavfi", "-i", voice] if voice else []), "-t", "4", "-pix_fmt", "yuv420p", *(["-shortest"] if voice else []), str(f)], check=True)
     return {x["jenis"] for x in quality.video({**R, "durasi": 4}, f)}
 
 
-def test_cacat_video(tmp_path):
+def test_video_defects(tmp_path):
     f = tmp_path / "a.mp4"
     assert {"frame_kosong", "gambar_macet", "tanpa_suara"} <= _mp4(f, "color=black:s=90x160:r=15", None)
     h = _mp4(f, "testsrc2=s=90x160:r=15", "sine=frequency=300:sample_rate=44100,volume=0.02")
     assert "kenyaringan" in h and "frame_kosong" not in h and "gambar_macet" not in h
 
 
-def test_semua_bunyi_sehat():
-    for n, (f, _) in sound.BUNYI.items():
+def test_all_sounds_are_healthy():
+    for n, (f, _) in sound.SOUNDS.items():
         x = f(np.random.default_rng(1))
         assert np.isfinite(x).all() and 0.05 < np.abs(x).max() < 8, n
         assert np.array_equal(x, f(np.random.default_rng(1))), n
 
 
 @pytest.mark.parametrize("m", ["tanpa", "lucu", "sedih"])
-def test_campuran_akhir(m, tmp_path):
+def test_final_mix(m, tmp_path):
     sr = 44100
     t = np.arange(sr * 2) / sr
-    bicara = (np.sin(2 * np.pi * 180 * t) * (np.sin(2 * np.pi * 4 * t) > 0) * 0.2).astype(np.float32)
+    speech = (np.sin(2 * np.pi * 180 * t) * (np.sin(2 * np.pi * 4 * t) > 0) * 0.2).astype(np.float32)
     r = {"id": "x", "durasi": 8.0, "musik": m, "klip": [{"t": 3, "kunci": [0, 0]}], "bunyi": [], "ruang": [{"set": "warkop@1", "suasana": "malam", "mulai": 0, "sampai": 8.0}]}
-    h = sound.campur(r, {(0, 0): (bicara, sr, [], [])}, [{"t": 1, "nama": "langkah"}], tmp_path / "a.wav")
+    h = sound.mix(r, {(0, 0): (speech, sr, [], [])}, [{"t": 1, "nama": "langkah"}], tmp_path / "a.wav")
     assert (h["musik_saat_dialog_db"] or -19) <= -15 and bool(h["musik"]) == (m != "tanpa")
     assert abs(h["lufs"] + 14) <= 0.5 and h["puncak_db"] <= -0.9
 
 
-def test_benda_dan_serah_terima_dari_jauh():
-    from stage.quality import jangkauan
+def test_prop_and_handover_from_too_far():
+    from stage.quality import check_reach
     def R(ke):
         return {"baris": [{"di": "adegan[0].baris[0]", "mulai": 0, "selesai": 3, "tokoh": "raka", "teks": "x"}], "ruang": [{"mulai": 0, "sampai": 5, "tokoh": [{"nama": "raka", "kejadian": [{"lakukan": "beri", "benda": "gelas", "ke": "ayu", "t": 1}]}, {"nama": "ayu", "kejadian": []}]}]}, {"galat": ["raka: gelas terlalu jauh (2.1 m) untuk diraih pada detik 2.0; tambahkan jalan lebih dulu"], "layar": [{"t": 1, "tokoh": {"raka": {"letak": [0, 0, 0], "tangan": [[0.5, 0.6]]}, "ayu": {"letak": [ke, 0, 0]}}}]}
-    h = jangkauan(*R(3.0))
+    h = check_reach(*R(3.0))
     assert [x["jenis"] for x in h] == ["benda_terlalu_jauh", "beri_terlalu_jauh"] and h[0]["t"] == 2 and h[0]["baris"]
-    assert len(jangkauan(*R(0.9))) == 1
+    assert len(check_reach(*R(0.9))) == 1
 
 
-def test_temuan_menunjuk_baris_yang_sedang_berlangsung():
+def test_finding_points_to_the_current_line():
     R = {"baris": [{"di": "a", "mulai": 0, "selesai": 1}, {"di": "b", "mulai": 1.0, "selesai": 3}]}
-    assert [quality._baris(R, t) for t in (0.5, 1.2, 3.2, 9)] == ["a", "b", "b", None]
+    assert [quality._line_at(R, t) for t in (0.5, 1.2, 3.2, 9)] == ["a", "b", "b", None]
 
 
-def test_rencana_lama_tidak_diperiksa():
+def test_old_plan_is_not_checked():
     import os
     import shutil
     from stage import tools, video
@@ -89,25 +89,25 @@ def test_rencana_lama_tidak_diperiksa():
         for n, t in (("rencana.json", 1000), ("arahan.json", 2000)):
             (d / n).write_text("{}")
             os.utime(d / n, (t, t))
-        for f in (tools.periksa, tools.render):
+        for f in (tools.check, tools.render):
             with pytest.raises(ValueError, match="arahan berubah"):
                 f("tes-rencana-lama")
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
 
-def test_wajah_kecil_punggung_dan_bidikan_berulang():
+def test_small_face_back_view_and_repeated_shot():
     r, l = copy.deepcopy(R), copy.deepcopy(L)
     r["ruang"][0]["kamera"] = [{"t": 0, "bidik": "lebar"}]
     l["layar"] = [{**copy.deepcopy(l["layar"][0]), "t": i * 0.1} for i in range(30)]
     for f in l["layar"]:
         f["tokoh"]["a"].update(jari=0.06, putar=2.8)
-    assert {"wajah_kecil", "pembicara_membelakangi"} <= jenis(r, l)
+    assert {"wajah_kecil", "pembicara_membelakangi"} <= kind(r, l)
     r["ruang"][0]["kamera"] = [{"t": i, "bidik": "sedang", "siapa": "a"} for i in range(5)]
-    assert "bidikan_berulang" in {x["jenis"] for x in quality.irama(r)}
+    assert "bidikan_berulang" in {x["jenis"] for x in quality.check_rhythm(r)}
 
 
-def test_terlalu_rapat():
+def test_too_close():
     r, l = copy.deepcopy(R), copy.deepcopy(L)
     l["layar"] = [{**f, "t": i * 0.1, "tokoh": {"a": {**f["tokoh"]["a"], "kepala": [0.3, 0.35]}, "b": {**f["tokoh"]["b"], "kepala": [0.8, 0.35], "letak": [0.6, 0, 0]}}} for i, f in enumerate(l["layar"])]
-    assert "terlalu_rapat" in jenis(r, l)
+    assert "terlalu_rapat" in kind(r, l)

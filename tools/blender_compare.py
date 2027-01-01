@@ -1,7 +1,7 @@
-"""Merender shot hasil export_shot.mjs langsung di Blender, dengan set dan tokoh yang sama (T-003).
+"""Renders a shot exported by export_shot.mjs directly in Blender, with the same set and characters (T-003).
 
-  python tools/blender_compare.py <folder ekspor> [--mesin EEVEE|CYCLES] [--sampel 32] [--skala 100] [--frame 0,10]
-Memakai bpy, atau: blender -b -P tools/blender_compare.py -- <folder ekspor> ...
+  python tools/blender_compare.py <export folder> [--engine EEVEE|CYCLES] [--samples 32] [--scale 100] [--frame 0,10]
+Uses bpy, or: blender -b -P tools/blender_compare.py -- <export folder> ...
 """
 import argparse
 import json
@@ -13,9 +13,9 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
-AKAR = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(AKAR))
-LAMPU = {"pagi": 0.1, "sore": 0.3, "tegang": 0.6, "malam": 1.0}
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+LAMPS = {"pagi": 0.1, "sore": 0.3, "tegang": 0.6, "malam": 1.0}
 
 
 def rgb(h):
@@ -28,18 +28,18 @@ def v(x, y, z):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("folder"), a.add_argument("--mesin", default="EEVEE", choices=["EEVEE", "CYCLES"]), a.add_argument("--sampel", type=int, default=32), a.add_argument("--skala", type=int, default=100), a.add_argument("--frame", default="")
+    a.add_argument("folder"), a.add_argument("--engine", default="EEVEE", choices=["EEVEE", "CYCLES"]), a.add_argument("--samples", type=int, default=32), a.add_argument("--scale", type=int, default=100), a.add_argument("--frame", default="")
     a = a.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
     d = Path(a.folder).resolve()
     J = json.loads((d / "shot.json").read_text())
     B0 = J["bingkai"][0]
-    T = json.loads((AKAR / "set" / B0["set"] / "set.json").read_text("utf8"))
-    G = json.loads((AKAR / "styles" / f"{B0['gaya']}.json").read_text("utf8"))["suasana"][B0["suasana"]]
+    T = json.loads((ROOT / "set" / B0["set"] / "set.json").read_text("utf8"))
+    G = json.loads((ROOT / "styles" / f"{B0['gaya']}.json").read_text("utf8"))["suasana"][B0["suasana"]]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     import addon_utils
     addon_utils.enable("io_scene_gltf2")
     addon_utils.enable("cycles")
-    bpy.ops.import_scene.gltf(filepath=str(AKAR / "set" / B0["set"] / "set.glb"))
+    bpy.ops.import_scene.gltf(filepath=str(ROOT / "set" / B0["set"] / "set.glb"))
     S = bpy.context.scene
     for o in list(S.objects):
         if o.name.startswith("depan"):
@@ -53,32 +53,32 @@ def main():
             p.inputs["Metallic"].default_value = 0
     W = S.world = bpy.data.worlds.new("w")
     W.use_nodes = True
-    latar = next(n for n in W.node_tree.nodes if n.type == "BACKGROUND")
-    latar.inputs["Color"].default_value = (*rgb(G["langit"]), 1)
-    latar.inputs["Strength"].default_value = 0.5 * G["isi"]
+    background = next(n for n in W.node_tree.nodes if n.type == "BACKGROUND")
+    background.inputs["Color"].default_value = (*rgb(G["langit"]), 1)
+    background.inputs["Strength"].default_value = 0.5 * G["isi"]
 
-    def cahaya(jenis, kuat, pos, warna, ke=(0, 0, 0), **k):
-        L = bpy.data.lights.new(jenis, jenis)
-        L.energy, L.color = kuat, warna
+    def light(kind, strength, pos, color, ke=(0, 0, 0), **k):
+        L = bpy.data.lights.new(kind, kind)
+        L.energy, L.color = strength, color
         for n, x in k.items():
             setattr(L, n, x)
-        o = bpy.data.objects.new(jenis, L)
+        o = bpy.data.objects.new(kind, L)
         o.location = v(*pos)
         o.rotation_euler = (Vector(v(*ke)) - Vector(v(*pos))).to_track_quat("-Z", "Y").to_euler()
         S.collection.objects.link(o)
-    cahaya("SUN", 2.6 * G["kuat"], T["matahari"], rgb(G["matahari"]), angle=math.radians(2.5))
+    light("SUN", 2.6 * G["kuat"], T["matahari"], rgb(G["matahari"]), angle=math.radians(2.5))
     if T["jenis"] != "luar":
-        cahaya("AREA", 260 * G["isi"], (0.3, 2.3, T["batas"][3] - 0.9), rgb(G["matahari"]), (0, 0.9, -0.5), size=2.6)
-    from stage.factory.set import rakit
-    for x, y, z, k in rakit(json.loads((AKAR / "set" / B0["set"] / "layout.json").read_text("utf8")))[3]:
-        cahaya("POINT", 40 * k * LAMPU.get(B0["suasana"], 0.3), (x, y, z), rgb("#ffca85"), shadow_soft_size=0.09)
+        light("AREA", 260 * G["isi"], (0.3, 2.3, T["batas"][3] - 0.9), rgb(G["matahari"]), (0, 0.9, -0.5), size=2.6)
+    from stage.factory.set import assemble
+    for x, y, z, k in assemble(json.loads((ROOT / "set" / B0["set"] / "layout.json").read_text("utf8")))[3]:
+        light("POINT", 40 * k * LAMPS.get(B0["suasana"], 0.3), (x, y, z), rgb("#ffca85"), shadow_soft_size=0.09)
 
     K = bpy.data.cameras.new("k")
     K.sensor_fit, kam = "VERTICAL", bpy.data.objects.new("k", K)
     S.collection.objects.link(kam)
     S.camera = kam
     K.dof.use_dof, K.dof.aperture_fstop = True, 2.8
-    lembar = {}
+    sheet = {}
     for q in B0["lembar"]:
         x0, y0, x1, y1 = q["kotak"]
         me = bpy.data.meshes.new(q["nama"])
@@ -95,45 +95,45 @@ def main():
         ob = bpy.data.objects.new(q["nama"], me)
         ob.visible_diffuse = False
         S.collection.objects.link(ob)
-        lembar[q["nama"]] = (ob, g, w)
-    if a.mesin == "CYCLES":
+        sheet[q["nama"]] = (ob, g, w)
+    if a.engine == "CYCLES":
         S.render.engine = "CYCLES"
-        S.cycles.samples, S.cycles.use_denoising = a.sampel, True
-        sys.path.insert(0, str(AKAR / "stage/factory"))
+        S.cycles.samples, S.cycles.use_denoising = a.samples, True
+        sys.path.insert(0, str(ROOT / "stage/factory"))
         from bake import pakai_gpu
         print("alat:", pakai_gpu(S))
     else:
         S.render.engine = next(x for x in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT") if x in {i.identifier for i in S.render.bl_rna.properties["engine"].enum_items} | {"BLENDER_EEVEE"})
-        S.eevee.taa_render_samples = a.sampel
+        S.eevee.taa_render_samples = a.samples
         if hasattr(S.eevee, "use_raytracing"):
             S.eevee.use_raytracing = True
     S.view_settings.view_transform = "Standard"
     S.render.resolution_x, S.render.resolution_y = J["ukuran"]
-    S.render.resolution_percentage = a.skala
+    S.render.resolution_percentage = a.scale
     S.render.image_settings.file_format = "PNG"
-    pilih = [int(x) for x in a.frame.split(",")] if a.frame else range(len(J["bingkai"]))
-    mulai = time.time()
-    for i in pilih:
+    choose = [int(x) for x in a.frame.split(",")] if a.frame else range(len(J["bingkai"]))
+    start = time.time()
+    for i in choose:
         b = J["bingkai"][i]
         px, py, pz, tx, ty, tz, fov = b["kamera"]
         kam.location = v(px, py, pz)
         kam.rotation_euler = (Vector(v(tx, ty, tz)) - Vector(v(px, py, pz))).to_track_quat("-Z", "Y").to_euler()
         K.angle = math.radians(fov)
         K.dof.focus_distance = (Vector((tx, ty, tz)) - Vector((px, py, pz))).length
-        ada = {q["nama"]: q for q in b["lembar"]}
-        for n, (ob, g, w) in lembar.items():
-            ob.hide_render = n not in ada
-            if n in ada:
-                q = ada[n]
+        found = {q["nama"]: q for q in b["lembar"]}
+        for n, (ob, g, w) in sheet.items():
+            ob.hide_render = n not in found
+            if n in found:
+                q = found[n]
                 ob.location, ob.rotation_euler = v(*q["pos"]), (0, 0, q["putar"])
-                lama, g.image = g.image, bpy.data.images.load(str(d / q["png"]))
+                duration, g.image = g.image, bpy.data.images.load(str(d / q["png"]))
                 w.inputs[1].default_value = q["warna"]
-                if lama:
-                    bpy.data.images.remove(lama)
-        S.render.filepath = str(d / f"blender-{a.mesin}-{i:04d}.png")
+                if duration:
+                    bpy.data.images.remove(duration)
+        S.render.filepath = str(d / f"blender-{a.engine}-{i:04d}.png")
         bpy.ops.render.render(write_still=True)
-    n = len(pilih)
-    print(json.dumps({"mesin": S.render.engine, "frame": n, "detik": round(time.time() - mulai, 1), "detik_per_frame": round((time.time() - mulai) / n, 2), "hasil": str(d / f"blender-{a.mesin}-%04d.png")}))
+    n = len(choose)
+    print(json.dumps({"mesin": S.render.engine, "frame": n, "detik": round(time.time() - start, 1), "detik_per_frame": round((time.time() - start) / n, 2), "hasil": str(d / f"blender-{a.engine}-%04d.png")}))
 
 
 if __name__ == "__main__":

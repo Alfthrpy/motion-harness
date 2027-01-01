@@ -1,13 +1,13 @@
-"""Lagu latar, ditulis tangan sebagai data. Yang memainkannya music.py.
+"""Background songs, hand-written as data. music.py plays them.
 
-Melodi: "nada:ketukan", r berarti diam. Akor: satu per birama. Pola iringan: satu huruf per setengah ketukan;
-angka = nada ke-n dari akor, x = seluruh akor, - = ditahan, . = diam. Pola bas: 1 dasar, 3 terts, 5 kuin, 8 oktaf. Pola pukul: x keras, o pelan.
-Iringan: (alat, jenis, pola, kuat, bagian tempat ia main; "" berarti semua, "i" pembuka).
+Melody: "pitch:beats", r means a rest. Chords: one per bar. Accompaniment pattern: one letter per half beat;
+digit = n-th note of the chord, x = the whole chord, - = held, . = silent. Bass pattern: 1 root, 3 third, 5 fifth, 8 octave. Drum pattern: x loud, o soft.
+Accompaniment: (instrument, kind, pattern, strength, sections it plays in; "" means all, "i" the intro).
 """
-SUASANA = {"lucu": "konyol, salah paham, akal-akalan", "santai": "obrolan ringan, sehari-hari", "riang": "semangat, pamer, kabar baik", "tegang": "ancaman, hitungan mundur, hampir ketahuan",
+MOODS = {"lucu": "konyol, salah paham, akal-akalan", "santai": "obrolan ringan, sehari-hari", "riang": "semangat, pamer, kabar baik", "tegang": "ancaman, hitungan mundur, hampir ketahuan",
            "sedih": "kehilangan, menyesal", "haru": "berdamai, pulang, perhatian kecil", "misteri": "mengendap-endap, curiga, mencari tahu"}
 
-LAGU = {
+SONGS = {
     "akal_bulus": {"suasana": "lucu", "rasa": "tuba dan klarinet, seperti sulap gagal", "tempo": 112, "alat": "klarinet", "bagian": {
         "A": ("C C G7 G7 G7 G7 C C", "g4:.5 a4:.5 g4:.5 e4:.5 c5:1 r:1 | g4:.5 a4:.5 g4:.5 e4:.5 c4:1 r:1 | f4:.5 g4:.5 f4:.5 d4:.5 b4:1 r:1 | f4:.5 g4:.5 a4:.5 b4:.5 g4:1 r:1 | f4:.5 g4:.5 f4:.5 d4:.5 b4:1 r:.5 b4:.5 | d5:.5 c5:.5 b4:.5 a4:.5 g4:1 r:1 | e5:.5 d#5:.5 e5:.5 c5:.5 g4:1 a4:.5 b4:.5 | c5:1 g4:1 c5:1 r:1"),
         "B": ("F F C C D7 D7 G7 G7", "a4:1 c5:1 f5:1.5 e5:.5 | d5:.5 c5:.5 a4:1 r:2 | g4:1 c5:1 e5:1.5 d5:.5 | c5:.5 a4:.5 g4:1 r:2 | f#4:.5 a4:.5 d5:1 c5:.5 a4:.5 f#4:1 | a4:.5 c5:.5 a4:.5 f#4:.5 d4:1 r:1 | g4:.5 g#4:.5 a4:.5 a#4:.5 b4:1 d5:1 | g5:1 r:1 g4:1 r:1"),

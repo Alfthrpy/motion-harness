@@ -1,4 +1,4 @@
-"""Memainkan songs.py dengan sampel alat asli, dan menempatkannya di cerita: mulai di ketukan pertama, berhenti di kata, ditutup dengan akor penutup."""
+"""Plays songs.py with samples of real instruments and places it in the story: starts on the first beat, stops on a word, ends with a closing chord."""
 import functools
 import json
 import subprocess
@@ -8,32 +8,32 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from .songs import LAGU, SUASANA
-from .environment import AKAR
+from .songs import SONGS, MOODS
+from .environment import ROOT
 from .voice import SR
 
-SAMPEL = AKAR / "assets/music"
-SENDIRI = AKAR / "music"
-PERINTAH = ("masuk", "henti", "naik", "turun")
-NADA = {n: i for i, n in enumerate("C C# D D# E F F# G G# A A# B".split())}
-AKOR = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10), "m7": (0, 3, 7, 10), "maj7": (0, 4, 7, 11), "dim": (0, 3, 6)}
-# kuat, posisi kiri-kanan, ekor setelah nada dilepas (detik), nada tengah untuk akor
-ALAT = {"petik": (1, -0.35, 0.5, 67), "petik_selo": (1, 0.3, 0.6, 50), "bas": (1.1, 0.1, 0.35, 40), "tuba": (0.9, 0.25, 0.12, 43), "fagot": (0.85, 0.2, 0.1, 55), "fagot_panjang": (0.8, 0.2, 0.15, 55),
+SAMPLES_DIR = ROOT / "assets/music"
+OWN_DIR = ROOT / "music"
+COMMANDS = ("masuk", "henti", "naik", "turun")
+PITCHES = {n: i for i, n in enumerate("C C# D D# E F F# G G# A A# B".split())}
+CHORDS = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10), "m7": (0, 3, 7, 10), "maj7": (0, 4, 7, 11), "dim": (0, 3, 6)}
+# strength, left-right position, tail after the note is released (seconds), centre pitch for chords
+TOOLS = {"petik": (1, -0.35, 0.5, 67), "petik_selo": (1, 0.3, 0.6, 50), "bas": (1.1, 0.1, 0.35, 40), "tuba": (0.9, 0.25, 0.12, 43), "fagot": (0.85, 0.2, 0.1, 55), "fagot_panjang": (0.8, 0.2, 0.15, 55),
         "klarinet": (0.8, -0.1, 0.1, 64), "klarinet_panjang": (0.7, -0.1, 0.18, 64), "suling": (0.75, 0.12, 0.1, 76), "suling_panjang": (0.65, 0.12, 0.2, 76), "gesek": (0.65, -0.3, 0.35, 70),
         "gesek_viola": (0.7, 0.1, 0.4, 62), "gesek_selo": (0.75, 0.3, 0.35, 48), "getar": (0.8, -0.2, 0.3, 62), "harpa": (0.9, -0.25, 1.6, 62), "lonceng": (0.7, 0.4, 1.4, 86), "marimba": (0.95, -0.15, 0.9, 67),
         "vibra": (0.85, 0.15, 0.9, 67), "piano": (0.9, 0, 0.5, 60), "dawai": (0.85, -0.3, 0.7, 64)}
 
 
 @functools.cache
-def _indeks() -> dict:
-    return json.loads((SAMPEL / "index.json").read_text("utf8"))
+def _index() -> dict:
+    return json.loads((SAMPLES_DIR / "index.json").read_text("utf8"))
 
 
 @functools.cache
-def _rekaman(alat: str) -> np.ndarray:
-    """Seluruh sampel satu alat; kenyaringan antarnada diratakan karena pemain aslinya tidak memukul sama keras."""
-    x = sf.read(SAMPEL / f"{alat}.ogg", dtype="float32")[0].astype(np.float64)
-    L = [(a, n) for m, _, a, n in _indeks()[alat] if m >= 0]
+def _recording(instrument: str) -> np.ndarray:
+    """All samples of one instrument; loudness is evened out between notes because the original player did not strike equally hard."""
+    x = sf.read(SAMPLES_DIR / f"{instrument}.ogg", dtype="float32")[0].astype(np.float64)
+    L = [(a, n) for m, _, a, n in _index()[instrument] if m >= 0]
     k = [np.sqrt(np.mean(x[a:a + min(n, SR // 2)] ** 2)) for a, n in L]
     for (a, n), v in zip(L, k):
         x[a:a + n] *= (np.median(k) / v) ** 0.75
@@ -41,18 +41,18 @@ def _rekaman(alat: str) -> np.ndarray:
 
 
 @functools.lru_cache(600)
-def _bunyi(alat: str, nada: int, giliran: int) -> np.ndarray:
-    """Sampel terdekat, digeser ke nada yang diminta."""
-    L = _indeks()[alat]
-    if nada < 0:
-        m, c, a, n = L[giliran % len(L)]
-        return _rekaman(alat)[a:a + n]
-    dekat = min(abs(m + c - nada) for m, c, *_ in L)
-    L = [x for x in L if abs(x[0] + x[1] - nada) <= dekat + 0.9]
-    m, c, a, n = L[giliran % len(L)]
-    x = _rekaman(alat)[a:a + n]
-    laju = 2 ** ((nada - m - c) / 12)
-    p = np.arange(1, int((n - 3) / laju)) * laju  # interpolasi Hermite empat titik
+def _note(instrument: str, pitch: int, turn: int) -> np.ndarray:
+    """The nearest sample, shifted to the requested pitch."""
+    L = _index()[instrument]
+    if pitch < 0:
+        m, c, a, n = L[turn % len(L)]
+        return _recording(instrument)[a:a + n]
+    nearest = min(abs(m + c - pitch) for m, c, *_ in L)
+    L = [x for x in L if abs(x[0] + x[1] - pitch) <= nearest + 0.9]
+    m, c, a, n = L[turn % len(L)]
+    x = _recording(instrument)[a:a + n]
+    rate = 2 ** ((pitch - m - c) / 12)
+    p = np.arange(1, int((n - 3) / rate)) * rate  # four-point Hermite interpolation
     i = p.astype(int)
     f = p - i
     w, x0, x1, y = x[i - 1], x[i], x[i + 1], x[i + 2]
@@ -60,137 +60,137 @@ def _bunyi(alat: str, nada: int, giliran: int) -> np.ndarray:
     return ((c3 * f + c2) * f + c1) * f + x0
 
 
-def nada(n: str) -> int:
-    return NADA[n[:-1].upper()] + 12 * (int(n[-1]) + 1)
+def pitch(n: str) -> int:
+    return PITCHES[n[:-1].upper()] + 12 * (int(n[-1]) + 1)
 
 
-def akor(n: str) -> tuple[int, tuple]:
+def chord(n: str) -> tuple[int, tuple]:
     k = n[:2] if n[1:2] == "#" else n[:1]
-    return NADA[k], AKOR[n[len(k):]]
+    return PITCHES[k], CHORDS[n[len(k):]]
 
 
-def melodi(teks: str) -> list[list[tuple]]:
-    """Per birama: (ketukan mulai, nada atau None, lama)."""
+def melody(text: str) -> list[list[tuple]]:
+    """Per bar: (starting beat, pitch or None, duration)."""
     H = []
-    for b in teks.split("|"):
+    for b in text.split("|"):
         t, L = 0.0, []
         for x in b.split():
             n, d = x.split(":")
-            L.append((t, None if n == "r" else nada(n), float(d)))
+            L.append((t, None if n == "r" else pitch(n), float(d)))
             t += float(d)
         H.append(L)
     return H
 
 
-def _susunan(n: int) -> list[tuple[str, int]]:
-    """Bagian dan birama ke berapa, untuk n birama termasuk dua birama penutup."""
-    isi = max(0, n - 2)
-    buka = 2 if isi >= 10 else 0
-    L = [("i", k) for k in range(buka)]
-    urut = ("A", "B", "A", "B")
-    while len(L) < isi:
-        q = (len(L) - buka) // 8
-        L.append((urut[q % 4], (len(L) - buka) % 8))
+def _arrangement(n: int) -> list[tuple[str, int]]:
+    """Which section and bar, for n bars including two closing bars."""
+    body = max(0, n - 2)
+    intro = 2 if body >= 10 else 0
+    L = [("i", k) for k in range(intro)]
+    order = ("A", "B", "A", "B")
+    while len(L) < body:
+        q = (len(L) - intro) // 8
+        L.append((order[q % 4], (len(L) - intro) % 8))
     return L + [("akhir", 0), ("akhir", 1)][-min(n, 2):]
 
 
-def mainkan(nama: str, lama: float, penutup: bool, seed: int) -> tuple[np.ndarray, dict]:
-    """Stereo sepanjang lama detik (ditambah ekor). Tempo digeser sedikit supaya akhir jatuh tepat di ketukan."""
-    G = LAGU[nama]
-    ketuk, acakan = G.get("ketuk", 4), {}
-    ket = 60 / G["tempo"]
-    if penutup:  # ketukan pertama birama terakhir jatuh sebelum video habis, lalu berdering
-        dering = min(1.9, lama * 0.3)
-        calon = range(1, max(3, int(lama / (ket * ketuk)) + 3))
-        ubah = lambda n: (lama - dering) / ((n - 1) * ketuk * ket) if n > 1 else 1.0
-        birama = min(calon, key=lambda n: abs(np.log(ubah(n))) + (0.03 if n % 2 else 0) + (0.02 if (n - 2) % 4 else 0) + (9 if n == 1 and lama > 3 else 0))
-        ket *= min(1.22, max(0.82, ubah(birama)))
-        susun = _susunan(birama)
+def play(name: str, duration: float, ending: bool, seed: int) -> tuple[np.ndarray, dict]:
+    """Stereo over duration seconds (plus the tail). The tempo shifts slightly so the end falls exactly on a beat."""
+    G = SONGS[name]
+    beats, randoms = G.get("ketuk", 4), {}
+    beat = 60 / G["tempo"]
+    if ending:  # the first beat of the last bar falls before the video ends, then rings out
+        ringing = min(1.9, duration * 0.3)
+        candidates = range(1, max(3, int(duration / (beat * beats)) + 3))
+        stretch = lambda n: (duration - ringing) / ((n - 1) * beats * beat) if n > 1 else 1.0
+        measure = min(candidates, key=lambda n: abs(np.log(stretch(n))) + (0.03 if n % 2 else 0) + (0.02 if (n - 2) % 4 else 0) + (9 if n == 1 and duration > 3 else 0))
+        beat *= min(1.22, max(0.82, stretch(measure)))
+        sections = _arrangement(measure)
     else:
-        n = max(1, round(lama / ket))
-        ket = lama / n if 0.8 < lama / n / ket < 1.25 else ket
-        birama = -(-n // ketuk)
-        susun = _susunan(birama + 2)[:-2]
-    N = int((lama + 3) * SR)
-    kering, basah = np.zeros((N, 2)), np.zeros((N, 2))
-    ayun, giliran = G.get("ayun", 0), {}
-    bagian = {k: (a.split(), melodi(m)) for k, (a, m) in G["bagian"].items()}
-    batas = lama if not penutup else N / SR
+        n = max(1, round(duration / beat))
+        beat = duration / n if 0.8 < duration / n / beat < 1.25 else beat
+        measure = -(-n // beats)
+        sections = _arrangement(measure + 2)[:-2]
+    N = int((duration + 3) * SR)
+    dry, wet = np.zeros((N, 2)), np.zeros((N, 2))
+    swing, turn = G.get("ayun", 0), {}
+    sections_ = {k: (a.split(), melody(m)) for k, (a, m) in G["bagian"].items()}
+    limit = duration if not ending else N / SR
 
-    def bunyikan(alat, q0, q, d, n, kuat, acak=0.008, peran="iring"):
-        """q ketukan di dalam birama; d lama dalam ketukan."""
-        r = acakan.setdefault((alat, peran), np.random.default_rng([seed, zlib.crc32(f"{alat}{peran}".encode())]))
-        q += ayun if abs(q % 1 - 0.5) < 1e-6 else 0
-        t = max(0.0, (q0 + q) * ket + r.normal(0, acak / 2))
-        if t >= batas - 0.03:
+    def play_note(instrument, q0, q, d, n, strength, jitter=0.008, role="iring"):
+        """q is the beat within the bar; d is the duration in beats."""
+        r = randoms.setdefault((instrument, role), np.random.default_rng([seed, zlib.crc32(f"{instrument}{role}".encode())]))
+        q += swing if abs(q % 1 - 0.5) < 1e-6 else 0
+        t = max(0.0, (q0 + q) * beat + r.normal(0, jitter / 2))
+        if t >= limit - 0.03:
             return
-        g, pan, ekor, _ = ALAT.get(alat, (1, 0.05, 2, 0))
-        k = giliran[alat, peran] = giliran.get((alat, peran), int(r.integers(4))) + 1
-        x = _bunyi(alat, n, k)
+        g, pan, tail, _ = TOOLS.get(instrument, (1, 0.05, 2, 0))
+        k = turn[instrument, role] = turn.get((instrument, role), int(r.integers(4))) + 1
+        x = _note(instrument, n, k)
         if n >= 0:
-            e = int(ekor * SR)
-            lepas = d * ket
-            if penutup and t + lepas > lama - 0.55 * dering:  # nada penutup dilepas sebelum video habis
-                lepas, e = max(0.15, lama - 0.55 * dering - t), int(max(ekor, 0.5 * dering) * SR)
-            p = min(len(x), int(lepas * SR) + e)
+            e = int(tail * SR)
+            release = d * beat
+            if ending and t + release > duration - 0.55 * ringing:  # the closing note is released before the video ends
+                release, e = max(0.15, duration - 0.55 * ringing - t), int(max(tail, 0.5 * ringing) * SR)
+            p = min(len(x), int(release * SR) + e)
             x = x[:p].copy()
             e = min(e, p)
             x[-e:] *= np.cos(np.linspace(0, np.pi / 2, e)) ** 2
         a = int(t * SR)
-        x = x[:N - a] * g * kuat * r.uniform(0.88, 1.08)
+        x = x[:N - a] * g * strength * r.uniform(0.88, 1.08)
         y = x[:, None] * np.array([np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)]) * 1.41
-        kering[a:a + len(y)] += y
-        basah[a:a + len(y)] += y * (0.35 if alat in ("bas", "tuba", "bedug", "kajon_rendah", "timpani") else 1)
+        dry[a:a + len(y)] += y
+        wet[a:a + len(y)] += y * (0.35 if instrument in ("bas", "tuba", "bedug", "kajon_rendah", "timpani") else 1)
 
-    for b, (bag, k) in enumerate(susun):
-        A, M = bagian["A" if bag == "i" else bag]
-        dasar, selang = akor(A[k])
-        q0, tutup = b * ketuk, bag == "akhir" and k == 1
-        for alat, jenis, pola, kuat, di in G["iring"]:
-            if di and bag != "akhir" and bag not in di:
+    for b, (part, k) in enumerate(sections):
+        A, M = sections_["A" if part == "i" else part]
+        root, intervals = chord(A[k])
+        q0, closing = b * beats, part == "akhir" and k == 1
+        for instrument, kind, pattern, strength, where in G["iring"]:
+            if where and part != "akhir" and part not in where:
                 continue
-            if bag == "akhir" and di == "B":
+            if part == "akhir" and where == "B":
                 continue
-            langkah = ketuk / len(pola)
-            if tutup:  # semua berhenti bersama di satu pukulan
-                pola = ("1" if jenis == "bas" else "x") + "-" * (len(pola) - 1)
-            for i, h in enumerate(pola):
+            step = beats / len(pattern)
+            if closing:  # everything stops together on one hit
+                pattern = ("1" if kind == "bas" else "x") + "-" * (len(pattern) - 1)
+            for i, h in enumerate(pattern):
                 if h in ".-":
                     continue
-                d = langkah * (1 + len(pola[i + 1:]) - len(pola[i + 1:].lstrip("-")))
-                tekan = kuat * (1.0 if i == 0 else 0.88 if i * langkah % 1 == 0 else 0.76) * (1.1 if tutup else 1)
-                if jenis == "pukul":
-                    bunyikan(alat, q0, i * langkah, d, -1, tekan * (0.55 if h == "o" else 1), 0.006)
-                elif jenis == "bas":
-                    n = 28 + (dasar - 4) % 12 + {"1": 0, "3": selang[1], "5": selang[2], "8": 12}[h] + (12 if ALAT[alat][3] > 45 else 0)
-                    bunyikan(alat, q0, i * langkah, d, n, tekan)
+                d = step * (1 + len(pattern[i + 1:]) - len(pattern[i + 1:].lstrip("-")))
+                accent = strength * (1.0 if i == 0 else 0.88 if i * step % 1 == 0 else 0.76) * (1.1 if closing else 1)
+                if kind == "pukul":
+                    play_note(instrument, q0, i * step, d, -1, accent * (0.55 if h == "o" else 1), 0.006)
+                elif kind == "bas":
+                    n = 28 + (root - 4) % 12 + {"1": 0, "3": intervals[1], "5": intervals[2], "8": 12}[h] + (12 if TOOLS[instrument][3] > 45 else 0)
+                    play_note(instrument, q0, i * step, d, n, accent)
                 else:
-                    pusat = ALAT[alat][3]
-                    S = sorted(pusat - 5 + (dasar + s - pusat + 5) % 12 for s in selang)
+                    center = TOOLS[instrument][3]
+                    S = sorted(center - 5 + (root + s - center + 5) % 12 for s in intervals)
                     for j, n in enumerate(S if h == "x" else [S[int(h) % len(S)] + 12 * (int(h) // len(S))]):
-                        bunyikan(alat, q0, i * langkah + (j * 0.012 / ket if h == "x" and alat in ("dawai", "harpa", "piano") else 0), d, n, tekan * (0.62 if h == "x" else 1))
-        if bag != "i":
-            alat = G.get("alat_B", G["alat"]) if bag == "B" else G["alat"]
+                        play_note(instrument, q0, i * step + (j * 0.012 / beat if h == "x" and instrument in ("dawai", "harpa", "piano") else 0), d, n, accent * (0.62 if h == "x" else 1))
+        if part != "i":
+            instrument = G.get("alat_B", G["alat"]) if part == "B" else G["alat"]
             for q, n, d in M[k]:
                 if n is not None:
-                    bunyikan(alat, q0, q, d * (0.95 if d > 0.5 else 0.8), n, 0.95 if q % 2 == 0 else 0.85, 0.012, "melodi")
+                    play_note(instrument, q0, q, d * (0.95 if d > 0.5 else 0.8), n, 0.95 if q % 2 == 0 else 0.85, 0.012, "melodi")
                     if G.get("tebal"):
-                        bunyikan(G["tebal"], q0, q, d, n + 12, 0.16, peran="melodi")
-    x = kering + _gema(basah) * 0.24
-    if penutup:
-        a, e = int((lama - 0.3 * dering) * SR), int(0.3 * dering * SR)
+                        play_note(G["tebal"], q0, q, d, n + 12, 0.16, role="melodi")
+    x = dry + _reverb(wet) * 0.24
+    if ending:
+        a, e = int((duration - 0.3 * ringing) * SR), int(0.3 * ringing * SR)
         x[a:a + e] *= (np.cos(np.linspace(0, np.pi / 2, e)) ** 2)[:, None]
         x[a + e:] = 0
     else:
-        a, e = int(lama * SR), int(0.22 * SR)
+        a, e = int(duration * SR), int(0.22 * SR)
         x[a:a + e] *= (np.cos(np.linspace(0, np.pi / 2, e)) ** 2)[:, None]
         x[a + e:] = 0
-    return x, {"tempo": round(60 / ket, 1), "birama": len(susun), "ketukan": ket}
+    return x, {"tempo": round(60 / beat, 1), "birama": len(sections), "ketukan": beat}
 
 
 @functools.cache
-def _ruang() -> np.ndarray:
-    """Gema ruangan kecil: pantulan awal lalu ekor yang makin redup nada tingginya."""
+def _room_impulse() -> np.ndarray:
+    """Small room reverb: early reflections, then a tail whose high tones fade sooner."""
     r, n = np.random.default_rng(7), int(1.1 * SR)
     t = np.arange(n) / SR
     y = np.zeros((n, 2))
@@ -205,95 +205,95 @@ def _ruang() -> np.ndarray:
     return y
 
 
-def _gema(x: np.ndarray) -> np.ndarray:
-    h = _ruang()
+def _reverb(x: np.ndarray) -> np.ndarray:
+    h = _room_impulse()
     n = 2 ** int(np.ceil(np.log2(len(x) + len(h))))
     return np.stack([np.fft.irfft(np.fft.rfft(x[:, c], n) * np.fft.rfft(h[:, c], n), n)[:len(x)] for c in (0, 1)], 1)
 
 
-# ------------------------------------------------------------- musik milik pemilik
-def milik() -> list[str]:
-    return sorted(f"sendiri/{f.stem}" for f in SENDIRI.glob("*") if f.suffix.lower() in (".mp3", ".wav", ".ogg", ".flac", ".m4a")) if SENDIRI.is_dir() else []
+# ------------------------------------------------------------- the owner's own music
+def owned() -> list[str]:
+    return sorted(f"sendiri/{f.stem}" for f in OWN_DIR.glob("*") if f.suffix.lower() in (".mp3", ".wav", ".ogg", ".flac", ".m4a")) if OWN_DIR.is_dir() else []
 
 
-def _putar_milik(nama: str, lama: float, penutup: bool) -> tuple[np.ndarray, dict]:
-    f = next((f for f in SENDIRI.glob("*") if f.stem == nama.split("/", 1)[1]), None)
+def _play_owned(name: str, duration: float, ending: bool) -> tuple[np.ndarray, dict]:
+    f = next((f for f in OWN_DIR.glob("*") if f.stem == name.split("/", 1)[1]), None)
     if not f:
-        raise ValueError(f'musik "{nama}" tidak ada lagi di folder music/')
+        raise ValueError(f'musik "{name}" tidak ada lagi di folder music/')
     p = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True)
     x = np.frombuffer(p.stdout, np.float32).reshape(-1, 2).astype(np.float64)
     if len(x) < SR:
         raise ValueError(f"{f.name} tidak bisa dibaca sebagai musik")
-    n, s = int((lama + 3) * SR), int(1.5 * SR)
+    n, s = int((duration + 3) * SR), int(1.5 * SR)
     y = x[:n].copy()
-    while len(y) < n and len(x) > 2 * s:  # diulang dengan sambungan halus
+    while len(y) < n and len(x) > 2 * s:  # repeated with a smooth seam
         u = np.linspace(0, 1, s)[:, None]
         y = np.concatenate([y[:-s], y[-s:] * np.sqrt(1 - u) + x[:s] * np.sqrt(u), x[s:]])[:n]
     y = np.pad(y, ((0, n - len(y)), (0, 0)))
-    a, e = int(lama * SR), int((1.6 if penutup else 0.22) * SR)
-    a = a - e if penutup else a
+    a, e = int(duration * SR), int((1.6 if ending else 0.22) * SR)
+    a = a - e if ending else a
     y[a:a + e] *= np.linspace(1, 0, e)[:, None] ** 2
     y[a + e:] = 0
     return y, {"tempo": None, "birama": None, "ketukan": None}
 
 
-# ------------------------------------------------------------- pilihan dan penempatan
-def nama_musik() -> list[str]:
-    return ["tanpa", *SUASANA, *LAGU, *milik()]
+# ------------------------------------------------------------- choice and placement
+def music_names() -> list[str]:
+    return ["tanpa", *MOODS, *SONGS, *owned()]
 
 
-def pilih(nama: str, vid: str) -> str:
-    """Nama suasana menjadi satu lagu, tetap untuk video yang sama."""
-    if nama in SUASANA:
-        L = [k for k, v in LAGU.items() if v["suasana"] == nama]
-        return L[zlib.crc32(f"{vid}/{nama}".encode()) % len(L)]
-    return nama
+def pick_song(name: str, vid: str) -> str:
+    """A mood name becomes one song, fixed for the same video."""
+    if name in MOODS:
+        L = [k for k, v in SONGS.items() if v["suasana"] == name]
+        return L[zlib.crc32(f"{vid}/{name}".encode()) % len(L)]
+    return name
 
 
-def potongan(R: dict) -> list[dict]:
-    """Bagian-bagian musik sepanjang video: dari perintah per adegan dan per kata."""
+def segments(R: dict) -> list[dict]:
+    """The music segments across the video: from commands per scene and per word."""
     D = R["durasi"]
     A = R.get("musik") or []
-    if isinstance(A, str):  # rencana lama
+    if isinstance(A, str):  # old plan
         A = [{"t": 0.0, "lagu": A}]
-    L, kini = [], None
+    L, current = [], None
     for e in sorted(A, key=lambda e: e["t"]):
         t = min(max(0.0, e["t"]), D)
         if "lagu" in e or e.get("lakukan") == "masuk":
-            lagu = pilih(e.get("lagu") or (L[-1]["lagu"] if L else "tanpa"), R["id"])
-            if kini and kini["lagu"] == lagu:
+            song = pick_song(e.get("lagu") or (L[-1]["lagu"] if L else "tanpa"), R["id"])
+            if current and current["lagu"] == song:
                 continue
-            if kini:
-                kini["sampai"], kini["penutup"] = t, True
-            kini = {"lagu": lagu, "dari": t, "sampai": D, "penutup": True, "tahap": []} if lagu != "tanpa" else None
-            if kini:
-                L.append(kini)
-        elif e["lakukan"] == "henti" and kini:
-            kini["sampai"], kini["penutup"], kini = t, False, None
-        elif kini and e["lakukan"] in ("naik", "turun"):
-            kini["tahap"].append([t, e["lakukan"]])
+            if current:
+                current["sampai"], current["penutup"] = t, True
+            current = {"lagu": song, "dari": t, "sampai": D, "penutup": True, "tahap": []} if song != "tanpa" else None
+            if current:
+                L.append(current)
+        elif e["lakukan"] == "henti" and current:
+            current["sampai"], current["penutup"], current = t, False, None
+        elif current and e["lakukan"] in ("naik", "turun"):
+            current["tahap"].append([t, e["lakukan"]])
     return [x for x in L if x["sampai"] - x["dari"] > 0.4]
 
 
-def _keras(x: np.ndarray) -> float:
-    """Kenyaringan di atas 150 Hz; bas tidak terdengar di pengeras suara ponsel."""
+def _loudness(x: np.ndarray) -> float:
+    """Loudness above 150 Hz; bass is not audible on a phone speaker."""
     F = np.fft.rfft(x, axis=0)
     f = np.fft.rfftfreq(len(x), 1 / SR)
     F *= (f / np.sqrt(f ** 2 + 150 ** 2))[:, None]
     return float(np.sqrt((np.abs(F) ** 2).sum() * 2 / len(x) ** 2 / x.shape[1])) + 1e-9
 
 
-def musik(R: dict) -> tuple[np.ndarray, list[dict]]:
-    """Musik seluruh video, stereo, kenyaringannya sudah disamakan antarlagu."""
+def build_music(R: dict) -> tuple[np.ndarray, list[dict]]:
+    """Music for the whole video, stereo, with loudness already matched between songs."""
     N = int(R["durasi"] * SR) + 1
-    X, L = np.zeros((N, 2)), potongan(R)
+    X, L = np.zeros((N, 2)), segments(R)
     for p in L:
         d = p["sampai"] - p["dari"]
-        x, info = _putar_milik(p["lagu"], d, p["penutup"]) if p["lagu"].startswith("sendiri/") else mainkan(p["lagu"], d, p["penutup"], zlib.crc32(f"{R['id']}/{p['dari']}".encode()))
-        x *= 0.1 / _keras(x[:max(SR, int(d * SR))])
-        x = np.tanh(x * 1.2) / 1.2  # puncak tajam dibulatkan
+        x, info = _play_owned(p["lagu"], d, p["penutup"]) if p["lagu"].startswith("sendiri/") else play(p["lagu"], d, p["penutup"], zlib.crc32(f"{R['id']}/{p['dari']}".encode()))
+        x *= 0.1 / _loudness(x[:max(SR, int(d * SR))])
+        x = np.tanh(x * 1.2) / 1.2  # sharp peaks are rounded off
         a = int(p["dari"] * SR)
-        if p["sampai"] < R["durasi"] - 0.1 and p["penutup"]:  # lagu berikutnya masuk; ekor lagu ini jangan menumpuk
+        if p["sampai"] < R["durasi"] - 0.1 and p["penutup"]:  # the next song enters; this song's tail must not pile up on it
             e, s = int(d * SR), int(0.5 * SR)
             x[e:e + s] *= np.linspace(1, 0, s)[:, None]
             x[e + s:] = 0
@@ -310,8 +310,8 @@ def musik(R: dict) -> tuple[np.ndarray, list[dict]]:
     return X, L
 
 
-def contoh(nama: str, keluar: Path, lama: float = 20) -> None:
-    """Cuplikan untuk didengarkan di aplikasi."""
-    x, _ = musik({"id": "contoh", "durasi": lama, "musik": [{"t": 0, "lagu": nama}]})
-    keluar.parent.mkdir(parents=True, exist_ok=True)
-    sf.write(keluar, (x / (np.abs(x).max() + 1e-9) * 0.7).astype(np.float32), SR, subtype="PCM_16")
+def sample(name: str, output: Path, duration: float = 20) -> None:
+    """A sample to listen to in the app."""
+    x, _ = build_music({"id": "contoh", "durasi": duration, "musik": [{"t": 0, "lagu": name}]})
+    output.parent.mkdir(parents=True, exist_ok=True)
+    sf.write(output, (x / (np.abs(x).max() + 1e-9) * 0.7).astype(np.float32), SR, subtype="PCM_16")

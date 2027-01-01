@@ -2,43 +2,43 @@ import json
 
 import pytest
 from stage import modules
-from stage.direction import periksa
-from stage.environment import AKAR
+from stage.direction import check
+from stage.environment import ROOT
 
 N = "tes_kotak_naik"
-KODE = "export function bangun(alat, isi) { const { THREE, grup } = alat; const m = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshBasicMaterial({color:'#f00'})); grup.add(m); return { gambar(t) { m.position.set(0, 1 + Math.sin(t) * 0.3, 0); } }; }"
+CODE = "export function bangun(alat, isi) { const { THREE, grup } = alat; const m = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshBasicMaterial({color:'#f00'})); grup.add(m); return { gambar(t) { m.position.set(0, 1 + Math.sin(t) * 0.3, 0); } }; }"
 M = {"guna": "kotak merah bergoyang untuk pengujian otomatis", "isi": {}, "contoh": {}}
 
 
 @pytest.fixture
-def bersih():
+def clean():
     yield
-    for f in [*(AKAR / "modules").glob("tes_*"), *(AKAR / "library/gestures").glob("tes_*")]:
+    for f in [*(ROOT / "modules").glob("tes_*"), *(ROOT / "library/gestures").glob("tes_*")]:
         f.unlink()
 
 
-def test_karantina_sampai_pustaka(bersih):
-    h = modules.buat_modul(N, KODE, M)
+def test_quarantine_to_library(clean):
+    h = modules.create_module(N, CODE, M)
     assert h["status"] == "karantina"
-    a = {"id": "x", **json.loads((AKAR / "examples/kopi-utang.json").read_text("utf8"))}
+    a = {"id": "x", **json.loads((ROOT / "examples/kopi-utang.json").read_text("utf8"))}
     a["adegan"][0]["modul"] = [{"nama": N, "isi": {}}]
-    assert periksa(a) == []
-    with pytest.raises(modules.GalatModul, match=f'mirip dengan "{N}"'):  # kembar terdeteksi sebelum diterima
-        modules.buat_modul("tes_kotak_lain", KODE, M)
-    f = AKAR / "modules" / f"{N}.js"
-    f.write_text(KODE + "\n//ubah", "utf8")
-    with pytest.raises(modules.GalatModul, match="berubah sejak diuji"):
-        modules.setujui(N)
-    f.write_text(KODE, "utf8")
-    assert modules.setujui(N)["status"] == "pustaka"
-    with pytest.raises(modules.GalatModul, match="Pakai nama baru"):  # video lama tetap memakai versi lama
-        modules.buat_modul(N, KODE.replace("0.3", "0.4"), M, ganti=True)
-    assert f.read_text("utf8") == KODE
+    assert check(a) == []
+    with pytest.raises(modules.ModuleError, match=f'mirip dengan "{N}"'):  # twins are detected before they are accepted
+        modules.create_module("tes_kotak_lain", CODE, M)
+    f = ROOT / "modules" / f"{N}.js"
+    f.write_text(CODE + "\n//ubah", "utf8")
+    with pytest.raises(modules.ModuleError, match="berubah sejak diuji"):
+        modules.approve(N)
+    f.write_text(CODE, "utf8")
+    assert modules.approve(N)["status"] == "pustaka"
+    with pytest.raises(modules.ModuleError, match="Pakai nama baru"):  # old videos keep using the old version
+        modules.create_module(N, CODE.replace("0.3", "0.4"), M, replace=True)
+    assert f.read_text("utf8") == CODE
 
 
-def test_gerak_pustaka_terkunci(bersih):
+def test_library_gesture_is_locked(clean):
     L = [{"lama": 0.3, "badan": {"miring": 10}}]
-    modules.buat_gerak("tes_goyang", L, "goyang kecil untuk pengujian otomatis")
-    modules.setujui("tes_goyang")
-    with pytest.raises(modules.GalatModul, match="sudah di pustaka"):
-        modules.buat_gerak("tes_goyang", L, "goyang kecil untuk pengujian otomatis")
+    modules.create_gesture("tes_goyang", L, "goyang kecil untuk pengujian otomatis")
+    modules.approve("tes_goyang")
+    with pytest.raises(modules.ModuleError, match="sudah di pustaka"):
+        modules.create_gesture("tes_goyang", L, "goyang kecil untuk pengujian otomatis")
