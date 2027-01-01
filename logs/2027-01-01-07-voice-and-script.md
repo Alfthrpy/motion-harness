@@ -11,7 +11,7 @@
 - Dalang sekarang polos dengan 16 langkah. Subtitle per frasa. Panduan cerita meminta kalimat lisan yang utuh.
 - Kalimat Ember naik dari 3,5 ke 7-11 kata, tetapi logika dan leluconnya masih lemah: ia membocorkan pembalikan dan menaruh petunjuk yang tidak masuk akal. Naskah yang dipakai ditulis agen pengembang, bukan Ember.
 - Penyedia `kenari` ditulis, belum pernah menghasilkan suara: Kenari menjawab 402 saldo tidak cukup. TTS tidak termasuk paket.
-- Bobot `latarDepan` 11 membuat kamera pasar memotret dari belakang dan tidak menolong warkop; kembali ke 5.
+- Bobot `foreground` 11 membuat kamera pasar memotret dari belakang dan tidak menolong warkop; kembali ke 5.
 
 - Edge TTS dicoba atas permintaan pemilik: jalan tanpa kunci, tetapi suara Ardi sering menggantung dari cloud. Tidak dipasang.
 - Ember menyutradarai `episode-dua`; agen pengembang memoles posisi, bidikan, dan gerak sesudahnya.

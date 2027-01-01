@@ -14,7 +14,7 @@
 - Kesimpulan sementara: Ember cukup untuk ide mentah dan penyutradaraan awal, belum cukup untuk pukulan lucu.
 - Ember menyutradarai sampai pemeriksa bersih. Dipoles sesudahnya: bos berdiri di pintu dan mendengar rencana Raka, keluar lewat pintu di akhir, bidikan dan gerak ditambah.
 - `characters/ayu@3`: rambut sebahu; `ayu@2` terbaca sebagai laki-laki berambut cepak.
-- Rangkaian gerak bebas memakai tangan yang memegang tas sehingga tas menutup wajah. `pindahTangan` di `engine/props.js` mencerminkannya ke tangan kosong; `tangan` di aksi memaksa sisi.
+- Rangkaian gerak bebas memakai tangan yang memegang tas sehingga tas menutup wajah. `switchHand` di `engine/props.js` mencerminkannya ke tangan kosong; `tangan` di aksi memaksa sisi.
 - Temuan yang dibiarkan: wajah Dimas kecil pada 10,5 sampai 12,6 detik, karena ia sedang berjalan masuk.
 - Ayu dirombak di `characters/ayu@3`. Penyebab aslinya: mesin wajah tidak punya ciri perempuan, jadi mengganti rambut saja tidak cukup. Ditambah bulu mata, bibir, rona pipi, dan anting (SPEC-004).
 

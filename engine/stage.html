@@ -2,14 +2,14 @@
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 <canvas id="layar"></canvas>
 <script type="module">
-import { Adegan } from '/engine/scene.js';
-const layar = document.getElementById('layar'), ruang = new Map(); let R, O;
-/** rencana boleh satu adegan (punya "tokoh") atau satu video dengan beberapa "ruang". */
-window.siapkan = async (rencana, opsi) => { R = rencana.ruang ? rencana : { ruang: [{ mulai: 0, sampai: rencana.durasi, ...rencana }] }; O = opsi; const A = await buka(opsi.mulai ?? 0); window.A = A; return { galat: A.galat }; };
-const di = (t) => { const i = R.ruang.findIndex((r) => t < r.sampai - 1e-6); return i < 0 ? R.ruang.length - 1 : i; };
-async function buka(t) { const i = di(t); if (!ruang.has(i)) { for (const [k, a] of ruang) { a.r.dispose(); a.r.forceContextLoss(); ruang.delete(k); } ruang.set(i, await Adegan.buat(R.ruang[i], { ...O, kanvas: layar })); } return (window.A = ruang.get(i)); }
-window.ambilGambar = async (t, jenis = 'image/png', mutu = 0.95) => { const A = await buka(t); A.gambar(t); return A.kanvas.toDataURL(jenis, mutu).split(',')[1]; };
-window.laporan = async (waktu) => { const hasil = []; for (const t of waktu) hasil.push({ ruang: di(t), ...(await buka(t)).laporan(t) }); return hasil; };
-window.bunyi = async () => { const B = [], galat = []; for (const r of R.ruang) { const A = await buka(r.mulai); B.push(...A.bunyi()); galat.push(...A.galat); } return { bunyi: B, galat }; };
+import { Scene } from '/engine/scene.js';
+const canvas = document.getElementById('layar'), rooms = new Map(); let R, O;
+/** plan may be one scene (has "tokoh") or one video with several "ruang". */
+window.prepare = async (plan, options) => { R = plan.ruang ? plan : { ruang: [{ mulai: 0, sampai: plan.durasi, ...plan }] }; O = options; const A = await openRoom(options.start ?? 0); window.A = A; return { galat: A.warnings }; };
+const roomAt = (t) => { const i = R.ruang.findIndex((r) => t < r.sampai - 1e-6); return i < 0 ? R.ruang.length - 1 : i; };
+async function openRoom(t) { const i = roomAt(t); if (!rooms.has(i)) { for (const [k, a] of rooms) { a.r.dispose(); a.r.forceContextLoss(); rooms.delete(k); } rooms.set(i, await Scene.create(R.ruang[i], { ...O, canvas })); } return (window.A = rooms.get(i)); }
+window.captureFrame = async (t, type = 'image/png', quality = 0.95) => { const A = await openRoom(t); A.draw(t); return A.canvas.toDataURL(type, quality).split(',')[1]; };
+window.report = async (times) => { const result = []; for (const t of times) result.push({ ruang: roomAt(t), ...(await openRoom(t)).report(t) }); return result; };
+window.sounds = async () => { const B = [], errors = []; for (const r of R.ruang) { const A = await openRoom(r.mulai); B.push(...A.sounds()); errors.push(...A.warnings); } return { bunyi: B, galat: errors }; };
 document.title = 'ok';
 </script>

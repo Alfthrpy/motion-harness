@@ -7,7 +7,7 @@ Penilaian pemilik: "masih jelek, naskahnya gaje, positioning jelek, animasi juga
 |---|---|---|
 | N1 | Tokoh kunci premis hilang. Puncak ceritanya "pelanggan asli datang", tetapi daftar tokoh premis hanya berisi dua orang dan penulis dilarang memakai tokoh lain. Tidak ada yang memeriksa | `premise-episode-empat.json` nomor 0; naskah akhir tanpa pelanggan |
 | N2 | Tidak ada ambang lulus. Premis terbaik hanya 9,0 dari 20 (logis 4 dari 10), naskah terpilih bernilai 32,5 padahal target di bawah 6, tetap lanjut | `premise.py` dan `script.py` selalu mengambil yang terbaik dari yang ada |
-| N3 | Nilai menghukum kalimat pendek. Perbaikan K-019 berlebihan: naskah `episode-tiga` yang disukai pemilik justru terkena hukuman, `episode-empat` tidak | `nilai()`, lihat angka di log |
+| N3 | Nilai menghukum kalimat pendek. Perbaikan K-019 berlebihan: naskah `episode-tiga` yang disukai pemilik justru terkena hukuman, `episode-empat` tidak | `score()`, lihat angka di log |
 | N4 | Pembaca uji mencari lubang logika, tidak menilai lucu, wajar, atau maju. Diminta menilai itu, Ember membedakan dengan tegas: episode empat 3/3/2, episode dua dan tiga 5 sampai 9, sama di tiga urutan | uji buta 3 naskah; baru 3 naskah, jadi petunjuk, belum bukti kuat |
 | N5 | Aturan penulis terlalu menyetir. Premis yang sama dengan perintah satu kalimat menghasilkan dialog yang lebih wajar dan memunculkan pelanggan aslinya sendiri | uji perintah polos, satu kali |
 
@@ -16,7 +16,7 @@ Penilaian pemilik: "masih jelek, naskahnya gaje, positioning jelek, animasi juga
 |---|---|---|
 | P1 | Jarak antartokoh tidak diperiksa kecuali kepala sudah saling menembus | median 0,66 m; 50% waktu di bawah 0,75 m. `episode-dua`: 2,1 m dan 4% |
 | P2 | Set tidak punya titik berdiri untuk melayani orang yang duduk. Di 5 dari 8 set yang dicek ada meja yang tidak terjangkau dari titik berdiri mana pun | warkop, kantor, ruang tamu, pos ronda, taman |
-| P3 | `buatPijakan` yang baru memperbolehkan 0,6 m dari orang lain. Terlalu dekat untuk kepala sebesar ini | `engine/route.js` |
+| P3 | `createFoothold` yang baru memperbolehkan 0,6 m dari orang lain. Terlalu dekat untuk kepala sebesar ini | `engine/route.js` |
 | P4 | Ember tidak melihat gambar, hanya daftar temuan. Ia membuang aksi jalan dan menaruh kopi di meja sejak awal agar temuan hilang | `dibuang.jsonl`; sama dengan H3 |
 
 ## Animasi

@@ -15,20 +15,20 @@ Arti `wajah`: `kelopak` 1 terbuka dan **0 terpejam**; `belalak` 1 melotot; `sipi
 
 ## Modul: kode untuk hujan, kendaraan, grafik, efek
 ```js
-export function bangun(alat, isi) {
-  const { THREE, grup, seed, acak } = alat, n = isi.jumlah ?? 200;
+export function build(api, data) {
+  const { THREE, group, seed, random } = api, n = data.jumlah ?? 200;
   const m = new THREE.InstancedMesh(new THREE.BoxGeometry(0.01, 0.18, 0.01), new THREE.MeshBasicMaterial({ color: '#bcd3e6', transparent: true, opacity: 0.6 }), n);
-  grup.add(m); const M = new THREE.Matrix4();
-  return { gambar(t) {
-    for (let i = 0; i < n; i++) { const y = 4 - ((acak(seed, i, 'y') * 4 + t * 7) % 4); M.setPosition(acak(seed, i, 'x') * 8 - 4, y, acak(seed, i, 'z') * 6 - 3); m.setMatrixAt(i, M); }
+  group.add(m); const M = new THREE.Matrix4();
+  return { draw(t) {
+    for (let i = 0; i < n; i++) { const y = 4 - ((random(seed, i, 'y') * 4 + t * 7) % 4); M.setPosition(random(seed, i, 'x') * 8 - 4, y, random(seed, i, 'z') * 6 - 3); m.setMatrixAt(i, M); }
     m.instanceMatrix.needsUpdate = true;
   } };
 }
 ```
 - Kirim `{"nama", "guna", "isi", "contoh", "kode"}` dengan `create("modul", ...)`. `isi` menjelaskan masukan, `contoh` nilai siap pakai.
-- Kode hanya berisi `export function bangun`. `create(...)` adalah alat, jangan ditulis di dalam kode.
-- Semua dihitung dari `t`. Tanpa `Date`, `Math.random`, impor, jaringan, atau `document`. Kanvas: `alat.kanvas(w, h)`.
-- `alat`: THREE, grup, gaya, suasana, set, seed, letak(nama, t), kanvas, acak, derau, pegas, halus, jepit, campur, gunduk.
+- Kode hanya berisi `export function build`. `create(...)` adalah alat, jangan ditulis di dalam kode.
+- Semua dihitung dari `t`. Tanpa `Date`, `Math.random`, impor, jaringan, atau `document`. Kanvas: `api.canvas(w, h)`.
+- `api`: THREE, group, style, mood, set, seed, locate(nama, t), canvas, random, noise, spring, smooth, clamp, mix, bump.
 - Sumbu: x kanan, y atas, z ke arah kamera. Satuan meter. Tokoh setinggi sekitar 1,6.
 
 ## Set: hubungan, bukan koordinat

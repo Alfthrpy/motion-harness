@@ -14,13 +14,13 @@ from .suggest import choices
 NAME = re.compile(r"[a-z][a-z0-9_]{1,40}")
 # The browser is already cut off from the network. This list gives a clear message and closes shortcuts that break repeatability.
 FORBIDDEN = {
-    r"\bimport\b": "modul tidak boleh mengimpor. Three.js ada di alat.THREE",
+    r"\bimport\b": "modul tidak boleh mengimpor. Three.js ada di api.THREE",
     r"\b(fetch|XMLHttpRequest|WebSocket|WebTransport|EventSource|RTCPeerConnection|sendBeacon|Worker|SharedWorker)\b": "modul tidak boleh memakai jaringan atau pekerja",
-    r"\bDate\b|performance\s*\.\s*now": "waktu hanya dari t di gambar(t)",
-    r"Math\s*\.\s*random|\bcrypto\b": "pakai alat.acak(alat.seed, nomor), supaya hasilnya selalu sama",
+    r"\bDate\b|performance\s*\.\s*now": "waktu hanya dari t di draw(t)",
+    r"Math\s*\.\s*random|\bcrypto\b": "pakai api.random(api.seed, nomor), supaya hasilnya selalu sama",
     r"\b(eval|Function|constructor)\b": "kode tidak boleh dibuat saat berjalan",
     r"\b(setTimeout|setInterval|requestAnimationFrame|queueMicrotask)\b": "gambar hanya dari t; tanpa pewaktu",
-    r"\b(window|globalThis|self|document|navigator|location|localStorage|sessionStorage|indexedDB|parent|top|frames)\b": "modul hanya memakai yang ada di alat. Kanvas: alat.kanvas(lebar, tinggi)",
+    r"\b(window|globalThis|self|document|navigator|location|localStorage|sessionStorage|indexedDB|parent|top|frames)\b": "modul hanya memakai yang ada di api. Kanvas: api.canvas(lebar, tinggi)",
 }
 MANIFEST = ("guna", "isi", "contoh")
 
@@ -37,8 +37,8 @@ def check_code(code: str) -> list[str]:
     g, k = [], _strip_comments(code)
     if len(code) > 20000:
         g.append(f"{len(code)} huruf; maksimal 20000")
-    if not re.search(r"export\s+(async\s+)?function\s+bangun\s*\(|export\s+const\s+bangun\b", k):
-        g.append("tulis: export function bangun(alat, isi) { ...; return { gambar(t) { ... } }; }")
+    if not re.search(r"export\s+(async\s+)?function\s+build\s*\(|export\s+const\s+build\b", k):
+        g.append("tulis: export function build(api, data) { ...; return { draw(t) { ... } }; }")
     for pattern, cause in FORBIDDEN.items():
         m = re.search(pattern, k)
         if m:

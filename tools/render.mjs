@@ -1,7 +1,7 @@
-// Merender rencana.json. Dipakai lewat `stage render`, bisa juga langsung:
-//   node tools/render.mjs <folder video> [--mode draf|final] [--from 0 --to 5] [--workers 3] [--samples 1 = tanpa blur gerak, 5x lebih cepat] [--force]
-//   node tools/render.mjs <folder video> --stills 0.5,1.2,3 [--mode lihat]
-// Frame disimpan dengan sidik isi yang memengaruhinya, sehingga render bisa dilanjutkan dan hanya bagian berubah yang diulang.
+// Renders rencana.json. Used through `stage render`, or directly:
+//   node tools/render.mjs <video folder> [--mode draf|final] [--from 0 --to 5] [--workers 3] [--samples 1 = no motion blur, 5x faster] [--force]
+//   node tools/render.mjs <video folder> --stills 0.5,1.2,3 [--mode lihat]
+// Frames are stored under a fingerprint of the content that affects them, so a render can resume and only changed parts are redone.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -9,71 +9,71 @@ import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promise
 import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { AKAR, layani, TERPUTUS } from './serve.mjs';
+import { ROOT, serve, OFFLINE } from './serve.mjs';
 
-const MODE = { lihat: { skala: 0.5, sampel: 1, tiap: 1, mutu: 0.9 }, draf: { skala: 0.5, sampel: 1, tiap: 2, mutu: 0.92 }, final: { skala: 1, sampel: 5, tiap: 1, mutu: 0.97 } };
-const arg = process.argv.slice(2), folder = resolve(arg[0] ?? '.');
-const opsi = (n, v) => { const i = arg.indexOf(`--${n}`); return i < 0 ? v : arg[i + 1]; };
-const mode = opsi('mode', opsi('stills') ? 'lihat' : 'draf'), M = MODE[mode] && { ...MODE[mode], sampel: Math.max(1, Number(opsi('samples', MODE[mode].sampel))) };
+const MODE = { lihat: { scale: 0.5, samples: 1, every: 1, quality: 0.9 }, draf: { scale: 0.5, samples: 1, every: 2, quality: 0.92 }, final: { scale: 1, samples: 5, every: 1, quality: 0.97 } };
+const args = process.argv.slice(2), folder = resolve(args[0] ?? '.');
+const option = (n, v) => { const i = args.indexOf(`--${n}`); return i < 0 ? v : args[i + 1]; };
+const mode = option('mode', option('stills') ? 'lihat' : 'draf'), M = MODE[mode] && { ...MODE[mode], samples: Math.max(1, Number(option('samples', MODE[mode].samples))) };
 if (!M) { console.error(`mode "${mode}" tidak ada. Pilih: ${Object.keys(MODE).join(', ')}`); process.exit(2); }
 
 const R = JSON.parse(await readFile(join(folder, 'rencana.json'), 'utf8'));
-const fps = R.fps / M.tiap, w = 2 * Math.round((R.ukuran[0] * M.skala) / 2), h = 2 * Math.round((R.ukuran[1] * M.skala) / 2);
-const mati = (opsi('without', '') || '').split(',').filter(Boolean);
+const fps = R.fps / M.every, w = 2 * Math.round((R.ukuran[0] * M.scale) / 2), h = 2 * Math.round((R.ukuran[1] * M.scale) / 2);
+const disabled = (option('without', '') || '').split(',').filter(Boolean);
 
-const RUANG = R.ruang ?? [{ mulai: 0, sampai: R.durasi, ...R }];
-/** Sidik semua kode dan aset yang dipakai satu ruang: mengubah gaya atau tokoh membatalkan frame lama. */
-async function sidikDasar(Q) {
+const ROOMS = R.ruang ?? [{ mulai: 0, sampai: R.durasi, ...R }];
+/** Fingerprint of all code and assets used by one room: changing the style or a character invalidates old frames. */
+async function baseFingerprint(Q) {
   const s = createHash('sha256');
-  const baca = async (d) => { for (const f of (await readdir(d, { withFileTypes: true, recursive: true })).filter((x) => x.isFile()).sort((a, b) => (a.parentPath + a.name < b.parentPath + b.name ? -1 : 1))) s.update(f.name).update(await readFile(join(f.parentPath, f.name))); };
-  for (const d of ['engine', 'library', `set/${Q.set}`]) await baca(join(AKAR, d));
-  for (const f of [`styles/${Q.gaya}.json`, ...new Set(Q.tokoh.map((t) => `characters/${t.kartu}.json`))]) s.update(await readFile(join(AKAR, f)));
-  for (const j of new Set((Q.kartu ?? []).flatMap((k) => [k.logo, k.gambar]).filter(Boolean))) s.update(await readFile(join(AKAR, j)).catch(() => ''));
-  for (const m of Q.modul ?? []) s.update(await readFile(m.jalur ? join(AKAR, m.jalur) : join(AKAR, 'modules', `${m.nama}.js`)).catch(() => ''));
-  const { subtitle, modul, kartu, kamera, tokoh, durasi, sampai, ...tetap } = Q;
-  return s.update(JSON.stringify([tetap, w, h, M.sampel, mati, tokoh.map(({ kejadian, ucapan, tekanan, ...x }) => x)])).digest('hex');
+  const hashFolder = async (d) => { for (const f of (await readdir(d, { withFileTypes: true, recursive: true })).filter((x) => x.isFile()).sort((a, b) => (a.parentPath + a.name < b.parentPath + b.name ? -1 : 1))) s.update(f.name).update(await readFile(join(f.parentPath, f.name))); };
+  for (const d of ['engine', 'library', `set/${Q.set}`]) await hashFolder(join(ROOT, d));
+  for (const f of [`styles/${Q.gaya}.json`, ...new Set(Q.tokoh.map((t) => `characters/${t.kartu}.json`))]) s.update(await readFile(join(ROOT, f)));
+  for (const j of new Set((Q.kartu ?? []).flatMap((k) => [k.logo, k.gambar]).filter(Boolean))) s.update(await readFile(join(ROOT, j)).catch(() => ''));
+  for (const m of Q.modul ?? []) s.update(await readFile(m.jalur ? join(ROOT, m.jalur) : join(ROOT, 'modules', `${m.nama}.js`)).catch(() => ''));
+  const { subtitle, modul: modules, kartu: cards, kamera: camera, tokoh: characters, durasi: duration, sampai: to, ...rest } = Q;
+  return s.update(JSON.stringify([rest, w, h, M.samples, disabled, characters.map(({ kejadian: events, ucapan: speech, tekanan: stresses, ...x }) => x)])).digest('hex');
 }
-/** Kejadian memengaruhi frame setelahnya saja (dengan jeda untuk ancang-ancang), jadi sidik dihitung dari riwayat sampai t. */
-const PAYAH = 1.2;
-function sidikFrame(dasar, Q, t) {
-  const lalu = (a) => (a ?? []).filter((x) => x.t <= t + PAYAH), batas = (Q.kamera ?? []).find((k) => k.t > t + PAYAH)?.t;
-  return createHash('sha256').update(JSON.stringify([dasar, t.toFixed(4), lalu(Q.kamera), batas, Q.tokoh.map((x) => [lalu(x.kejadian), (x.ucapan ?? []).filter((u) => Math.abs(u.t - t) < 0.8), lalu(x.tekanan?.map((v) => ({ t: v })))]), (Q.subtitle ?? []).filter((s) => s.t <= t && s.sampai > t), Q.modul, (Q.kartu ?? []).filter((k) => k.t <= t && k.sampai > t)])).digest('hex').slice(0, 24);
-}
-
-async function halaman(peramban, alamat, mulai = 0) {
-  const p = await peramban.newPage({ viewport: { width: 400, height: 300 } });
-  let galat = ''; p.on('pageerror', (e) => { galat = e.message; }); p.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) galat ||= m.text(); });
-  await p.goto(`${alamat}/engine/stage.html`); await p.waitForFunction(() => document.title === 'ok', null, { timeout: 30000 }).catch(() => { throw new Error(galat || 'halaman mesin gagal dimuat'); });
-  const hasil = await p.evaluate(([r, o]) => window.siapkan(r, o), [R, { lebar: w, tinggi: h, sampel: M.sampel, mati, mulai }]).catch((e) => { throw new Error(e.message.replace(/^.*?Error: /s, '').split('\n')[0]); });
-  return { p, peringatan: hasil.galat };
+/** Events only affect later frames (with a margin for wind-up), so the fingerprint is computed from the history up to t. */
+const LEAD = 1.2;
+function frameFingerprint(base, Q, t) {
+  const upTo = (a) => (a ?? []).filter((x) => x.t <= t + LEAD), nextCut = (Q.kamera ?? []).find((k) => k.t > t + LEAD)?.t;
+  return createHash('sha256').update(JSON.stringify([base, t.toFixed(4), upTo(Q.kamera), nextCut, Q.tokoh.map((x) => [upTo(x.kejadian), (x.ucapan ?? []).filter((u) => Math.abs(u.t - t) < 0.8), upTo(x.tekanan?.map((v) => ({ t: v })))]), (Q.subtitle ?? []).filter((s) => s.t <= t && s.sampai > t), Q.modul, (Q.kartu ?? []).filter((k) => k.t <= t && k.sampai > t)])).digest('hex').slice(0, 24);
 }
 
-const server = await layani(), gpu = process.env.STAGE_GPU;
-const peramban = await chromium.launch({ args: gpu === '0' ? TERPUTUS : [...TERPUTUS, '--ignore-gpu-blocklist', '--enable-gpu-rasterization', ...(process.platform === 'linux' && !gpu ? [] : ['--use-angle=' + (process.platform === 'win32' ? 'd3d11' : 'default')])] });
-let kode = 0;
+async function openPage(browser, url, start = 0) {
+  const p = await browser.newPage({ viewport: { width: 400, height: 300 } });
+  let error = ''; p.on('pageerror', (e) => { error = e.message; }); p.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) error ||= m.text(); });
+  await p.goto(`${url}/engine/stage.html`); await p.waitForFunction(() => document.title === 'ok', null, { timeout: 30000 }).catch(() => { throw new Error(error || 'halaman mesin gagal dimuat'); });
+  const result = await p.evaluate(([r, o]) => window.prepare(r, o), [R, { width: w, height: h, samples: M.samples, disabled, start }]).catch((e) => { throw new Error(e.message.replace(/^.*?Error: /s, '').split('\n')[0]); });
+  return { p, warnings: result.galat };
+}
+
+const server = await serve(), gpu = process.env.STAGE_GPU;
+const browser = await chromium.launch({ args: gpu === '0' ? OFFLINE : [...OFFLINE, '--ignore-gpu-blocklist', '--enable-gpu-rasterization', ...(process.platform === 'linux' && !gpu ? [] : ['--use-angle=' + (process.platform === 'win32' ? 'd3d11' : 'default')])] });
+let exitCode = 0;
 try {
-  if (arg.includes('--report')) { // data letak di layar dan bunyi dari gerak, tanpa menggambar
-    const { p } = await halaman(peramban, server.alamat), B = await p.evaluate(() => window.bunyi()), langkah = +opsi('every', 0.2), L = await p.evaluate((w) => window.laporan(w), Array.from({ length: Math.ceil(R.durasi / langkah) }, (_, i) => i * langkah));
+  if (args.includes('--report')) { // on-screen positions and sounds from motion, without drawing
+    const { p } = await openPage(browser, server.url), B = await p.evaluate(() => window.sounds()), every = +option('every', 0.2), L = await p.evaluate((w) => window.report(w), Array.from({ length: Math.ceil(R.durasi / every) }, (_, i) => i * every));
     await writeFile(join(folder, 'laporan.json'), JSON.stringify({ ...B, layar: L })); console.log(JSON.stringify({ laporan: join(folder, 'laporan.json'), peringatan: B.galat }));
-  } else if (opsi('stills')) {
-    const { p, peringatan } = await halaman(peramban, server.alamat, +opsi('stills').split(',')[0]); await mkdir(join(folder, 'lihat'), { recursive: true }); const jadi = [];
-    for (const t of opsi('stills').split(',').map(Number)) { const f = join(folder, 'lihat', `${t.toFixed(2)}.png`); await writeFile(f, Buffer.from(await p.evaluate((x) => window.ambilGambar(x), t), 'base64')); jadi.push(f); }
-    console.log(JSON.stringify({ frame: jadi, peringatan }));
+  } else if (option('stills')) {
+    const { p, warnings } = await openPage(browser, server.url, +option('stills').split(',')[0]); await mkdir(join(folder, 'lihat'), { recursive: true }); const done = [];
+    for (const t of option('stills').split(',').map(Number)) { const f = join(folder, 'lihat', `${t.toFixed(2)}.png`); await writeFile(f, Buffer.from(await p.evaluate((x) => window.captureFrame(x), t), 'base64')); done.push(f); }
+    console.log(JSON.stringify({ frame: done, peringatan: warnings }));
   } else {
-    const dasar = await Promise.all(RUANG.map(sidikDasar)), diRuang = (t) => { const i = RUANG.findIndex((r) => t < r.sampai - 1e-6); return i < 0 ? RUANG.length - 1 : i; }, simpan = join(folder, `frame-${mode}`); await mkdir(simpan, { recursive: true });
-    const dari = +opsi('from', 0), sampai = Math.min(+opsi('to', R.durasi), R.durasi), n0 = Math.round(dari * fps), n1 = Math.round(sampai * fps);
-    const semua = Array.from({ length: n1 - n0 }, (_, i) => { const t = (n0 + i) / fps, q = diRuang(t); return { i, t, q, f: join(simpan, `${sidikFrame(dasar[q], RUANG[q], t)}.jpg`) }; });
-    const antre = semua.filter((x) => arg.includes('--force') || !existsSync(x.f)), total = antre.length, mulai = process.hrtime.bigint(); let jadi = 0, peringatan = [];
-    const pekerja = Math.max(1, Math.min(+opsi('workers', Math.max(1, Math.min(6, cpus().length - 1))), total || 1));
-    if (total) await Promise.all(Array.from({ length: pekerja }, async () => { const H = await halaman(peramban, server.alamat, antre[0]?.t ?? 0); peringatan = H.peringatan; let q = antre[0]?.q;
-      for (let x; (x = antre.splice(Math.max(0, antre.findIndex((a) => a.q === q)), 1)[0]);) { q = x.q; // satu pekerja bertahan di satu ruang selama bisa
-        const b = Buffer.from(await H.p.evaluate(([t, m]) => window.ambilGambar(t, 'image/jpeg', m), [x.t, M.mutu]), 'base64'); await writeFile(x.f + '.tmp', b); await rename(x.f + '.tmp', x.f); if (++jadi % 5 === 0) console.error(`${jadi}/${total} frame`); } }));
-    const detik = Number(process.hrtime.bigint() - mulai) / 1e9, daftar = join(simpan, 'daftar.txt');
-    await writeFile(daftar, semua.map((x) => `file '${x.f.replaceAll('\\', '/').replaceAll("'", "'\\''")}'\nduration ${(1 / fps).toFixed(6)}`).join('\n') + '\n');
-    const audio = join(folder, 'audio.wav'), ada = existsSync(audio) && !arg.includes('--mute'), keluar = join(folder, `${mode}.mp4`);
-    await new Promise((ya, tidak) => { const c = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-r', String(fps), '-i', daftar, ...(ada ? ['-ss', String(dari), '-t', String(sampai - dari), '-i', audio] : []), '-vf', `fps=${fps},format=yuv420p`, '-c:v', 'libx264', '-preset', mode === 'final' ? 'slow' : 'veryfast', '-crf', mode === 'final' ? '17' : '23', ...(ada ? ['-c:a', 'aac', '-b:a', '192k'] : []), '-t', String((n1 - n0) / fps), '-movflags', '+faststart', keluar]); let e = ''; c.stderr.on('data', (d) => (e += d)); c.on('error', tidak); c.on('close', (k) => (k ? tidak(new Error('ffmpeg: ' + e.slice(0, 400))) : ya())); });
-    const pakai = new Set(semua.map((x) => x.f)); if (!opsi('from') && !opsi('to')) for (const f of await readdir(simpan)) if (/\.(jpg|tmp)$/.test(f) && !pakai.has(join(simpan, f))) await rm(join(simpan, f));
-    console.log(JSON.stringify({ video: keluar, frame: semua.length, dirender: total, detik: +detik.toFixed(1), fps_render: +(total / Math.max(detik, 0.01)).toFixed(2), ukuran: [w, h], peringatan }));
+    const base = await Promise.all(ROOMS.map(baseFingerprint)), roomAt = (t) => { const i = ROOMS.findIndex((r) => t < r.sampai - 1e-6); return i < 0 ? ROOMS.length - 1 : i; }, frameDir = join(folder, `frame-${mode}`); await mkdir(frameDir, { recursive: true });
+    const from = +option('from', 0), to = Math.min(+option('to', R.durasi), R.durasi), n0 = Math.round(from * fps), n1 = Math.round(to * fps);
+    const frames = Array.from({ length: n1 - n0 }, (_, i) => { const t = (n0 + i) / fps, q = roomAt(t); return { i, t, q, f: join(frameDir, `${frameFingerprint(base[q], ROOMS[q], t)}.jpg`) }; });
+    const queue = frames.filter((x) => args.includes('--force') || !existsSync(x.f)), total = queue.length, start = process.hrtime.bigint(); let done = 0, warnings = [];
+    const workers = Math.max(1, Math.min(+option('workers', Math.max(1, Math.min(6, cpus().length - 1))), total || 1));
+    if (total) await Promise.all(Array.from({ length: workers }, async () => { const H = await openPage(browser, server.url, queue[0]?.t ?? 0); warnings = H.warnings; let q = queue[0]?.q;
+      for (let x; (x = queue.splice(Math.max(0, queue.findIndex((a) => a.q === q)), 1)[0]);) { q = x.q; // a worker stays in one room as long as it can
+        const b = Buffer.from(await H.p.evaluate(([t, m]) => window.captureFrame(t, 'image/jpeg', m), [x.t, M.quality]), 'base64'); await writeFile(x.f + '.tmp', b); await rename(x.f + '.tmp', x.f); if (++done % 5 === 0) console.error(`${done}/${total} frame`); } }));
+    const seconds = Number(process.hrtime.bigint() - start) / 1e9, listFile = join(frameDir, 'daftar.txt');
+    await writeFile(listFile, frames.map((x) => `file '${x.f.replaceAll('\\', '/').replaceAll("'", "'\\''")}'\nduration ${(1 / fps).toFixed(6)}`).join('\n') + '\n');
+    const audio = join(folder, 'audio.wav'), hasAudio = existsSync(audio) && !args.includes('--mute'), output = join(folder, `${mode}.mp4`);
+    await new Promise((resolvePromise, reject) => { const c = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-r', String(fps), '-i', listFile, ...(hasAudio ? ['-ss', String(from), '-t', String(to - from), '-i', audio] : []), '-vf', `fps=${fps},format=yuv420p`, '-c:v', 'libx264', '-preset', mode === 'final' ? 'slow' : 'veryfast', '-crf', mode === 'final' ? '17' : '23', ...(hasAudio ? ['-c:a', 'aac', '-b:a', '192k'] : []), '-t', String((n1 - n0) / fps), '-movflags', '+faststart', output]); let e = ''; c.stderr.on('data', (d) => (e += d)); c.on('error', reject); c.on('close', (k) => (k ? reject(new Error('ffmpeg: ' + e.slice(0, 400))) : resolvePromise())); });
+    const used = new Set(frames.map((x) => x.f)); if (!option('from') && !option('to')) for (const f of await readdir(frameDir)) if (/\.(jpg|tmp)$/.test(f) && !used.has(join(frameDir, f))) await rm(join(frameDir, f));
+    console.log(JSON.stringify({ video: output, frame: frames.length, dirender: total, detik: +seconds.toFixed(1), fps_render: +(total / Math.max(seconds, 0.01)).toFixed(2), ukuran: [w, h], peringatan: warnings }));
   }
-} catch (e) { console.error(`GALAT: ${e.message}`); kode = 1; } finally { await peramban.close(); server.tutup(); }
-process.exit(kode);
+} catch (e) { console.error(`GALAT: ${e.message}`); exitCode = 1; } finally { await browser.close(); server.close(); }
+process.exit(exitCode);

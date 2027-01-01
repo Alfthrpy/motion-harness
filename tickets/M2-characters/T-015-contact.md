@@ -16,5 +16,5 @@ Spec: [SPEC-005 Mesin gerak](../../specs/M2-characters/SPEC-005-motion-engine.md
 - [ ] **[pemilik]** Terasa punya berat
 
 ## Bukti
-- Tes `telapak yang menapak tidak meluncur` dan `tangan menempel saat benda diambil, dibawa, dan ditaruh`.
+- Tes `a planted sole does not slide` dan `the hand stays attached while a prop is taken, carried, and put down`.
 - Tokoh duduk sempat tampak di belakang papan; diperbaiki dan dilihat di empat set dari tiga arah (K-015).

@@ -6,7 +6,7 @@ from stage.direction import check
 from stage.environment import ROOT
 
 N = "tes_kotak_naik"
-CODE = "export function bangun(alat, isi) { const { THREE, grup } = alat; const m = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshBasicMaterial({color:'#f00'})); grup.add(m); return { gambar(t) { m.position.set(0, 1 + Math.sin(t) * 0.3, 0); } }; }"
+CODE = "export function build(api, data) { const { THREE, group } = api; const m = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshBasicMaterial({color:'#f00'})); group.add(m); return { draw(t) { m.position.set(0, 1 + Math.sin(t) * 0.3, 0); } }; }"
 M = {"guna": "kotak merah bergoyang untuk pengujian otomatis", "isi": {}, "contoh": {}}
 
 
