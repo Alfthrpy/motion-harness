@@ -10,7 +10,8 @@ import sys
 from pathlib import Path
 
 AKAR = Path(__file__).resolve().parents[1]
-STATUS = ("todo", "doing", "blocked", "done")
+STATUS = ("todo", "doing", "blocked", "tinjau", "done")
+BERES = ("tinjau", "done")  # tinjau: tinggal kriteria [pemilik] atau [lokal]
 MULAI, AKHIR = "<!-- otomatis: mulai -->", "<!-- otomatis: akhir -->"
 
 
@@ -36,7 +37,7 @@ def butuh(t: dict) -> list[str]:
 
 
 def siap(tiket: list[dict]) -> list[dict]:
-    selesai = {t.get("id") for t in tiket if t.get("status") == "done"}
+    selesai = {t.get("id") for t in tiket if t.get("status") in BERES}
     return [t for t in tiket if t.get("status") == "todo" and set(butuh(t)) <= selesai]
 
 
@@ -57,7 +58,7 @@ def rel(path: Path, dari: Path) -> str:
 def keluaran(akar: Path) -> dict[Path, str]:
     milestone, spec, tiket = muat(akar)
     papan = ["# Papan tiket", "", "Dibuat oleh `python3 alat/proyek.py papan`. Jangan disunting; ubah status di file tiket.", ""]
-    ringkas = ["| Milestone | Isi | Spec | Tiket selesai |", "|---|---|---|---|"]
+    ringkas = ["| Milestone | Isi | Spec | Selesai | Ditinjau |", "|---|---|---|---|---|"]
     for m in milestone:
         punya = [t for t in tiket if t.get("milestone") == m["id"]]
         papan += [f"## {m['id']}: {m['judul']}", "", "| Tiket | Judul | Spec | Butuh | Status |", "|---|---|---|---|---|"]
@@ -65,8 +66,9 @@ def keluaran(akar: Path) -> dict[Path, str]:
                   for t in punya]
         papan.append("")
         tautan = ", ".join(f"[{s['id']}]({rel(s['path'], akar)})" for s in spec if s.get("milestone") == m["id"])
+        tinjau = sum(t["status"] == "tinjau" for t in punya)
         ringkas.append(f"| [{m['id']}]({rel(m['path'], akar)}) | {m['judul']} | {tautan} | "
-                       f"{sum(t['status'] == 'done' for t in punya)}/{len(punya)} |")
+                       f"{sum(t['status'] == 'done' for t in punya)}/{len(punya)} | {tinjau} |")
     log = log_terakhir(akar)
     if log:
         ringkas += ["", f"Log terakhir: [{log.stem}]({rel(log, akar)})"]
@@ -131,16 +133,24 @@ def periksa(akar: Path) -> list[str]:
         for b in butuh(t):
             if b not in peta_t:
                 masalah.append(f"{di}: butuh {b}, tetapi tiket itu tidak ada")
-            elif t["status"] in ("doing", "done") and peta_t[b]["status"] != "done":
-                masalah.append(f"{di}: {t['status']}, padahal {b} belum done")
+            elif t["status"] == "done" and peta_t[b]["status"] != "done":
+                masalah.append(f"{di}: done, padahal {b} belum done. Pakai tinjau")
+            elif t["status"] in ("doing", "tinjau") and peta_t[b]["status"] not in BERES:
+                masalah.append(f"{di}: {t['status']}, padahal {b} belum tinjau atau done")
         kriteria = bagian(t["teks"], "Kriteria selesai")
         if not re.search(r"^- \[[ x]\] ", kriteria, re.M):
             masalah.append(f"{di}: kriteria selesai kosong")
         if t["status"] == "done":
             if "- [ ]" in kriteria:
                 masalah.append(f"{di}: done, tetapi masih ada kriteria yang belum dicentang")
-            if bagian(t["teks"], "Bukti") in ("", "Belum ada."):
-                masalah.append(f"{di}: done, tetapi bagian Bukti kosong")
+        if t["status"] == "tinjau":
+            sisa = [b for b in kriteria.splitlines() if b.startswith("- [ ]")]
+            if any("**[pemilik]**" not in b and "**[lokal]**" not in b for b in sisa):
+                masalah.append(f"{di}: tinjau, tetapi ada kriteria terbuka yang bukan [pemilik] atau [lokal]")
+            if not sisa:
+                masalah.append(f"{di}: semua kriteria sudah dicentang. Ubah status menjadi done")
+        if t["status"] in BERES and bagian(t["teks"], "Bukti") in ("", "Belum ada."):
+            masalah.append(f"{di}: {t['status']}, tetapi bagian Bukti kosong")
 
     def berputar(i, jalur=()):
         return i in jalur or any(berputar(b, jalur + (i,)) for b in butuh(peta_t[i]) if b in peta_t)
@@ -179,6 +189,7 @@ def lanjut(akar: Path) -> str:
         teks = log.read_text(encoding="utf-8")
         out += [bagian(teks, "Posisi sekarang"), "", "BELUM / JEBAKAN", bagian(teks, "Belum / jebakan") or "-"]
     for judul, daftar in (("SEDANG DIKERJAKAN", [t for t in tiket if t.get("status") == "doing"]),
+                          ("MENUNGGU PEMILIK ATAU LOKAL", [t for t in tiket if t.get("status") == "tinjau"]),
                           ("TERTAHAN", [t for t in tiket if t.get("status") == "blocked"]),
                           ("SIAP DIKERJAKAN", siap(tiket))):
         out += ["", judul] + ([f"- {t['id']} {t['judul']} ({rel(t['path'], akar)})" for t in daftar] or ["-"])

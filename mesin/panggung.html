@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>muat</title><style>body{margin:0;background:#222}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<canvas id="layar"></canvas>
+<script type="module">
+import { Adegan } from '/mesin/adegan.js';
+window.siapkan = async (rencana, opsi) => { window.A = await Adegan.buat(rencana, { ...opsi, kanvas: document.getElementById('layar') }); return { galat: A.galat }; };
+window.ambilGambar = (t, jenis = 'image/png', mutu = 0.95) => { A.gambar(t); return A.kanvas.toDataURL(jenis, mutu).split(',')[1]; };
+document.title = 'ok';
+</script>

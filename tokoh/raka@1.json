@@ -1,0 +1,33 @@
+{
+  "id": "raka@1", "nama": "Raka", "peran": "pegawai muda",
+  "sifat": "cepat bereaksi, pura-pura santai", "cara_bicara": "santai, sering mengelak", "kata_khas": ["lho", "santai"],
+  "warna": { "kulit": "#dca06e", "garisKulit": "#8a4f35", "rambut": "#2f2430" },
+  "kepala": {
+    "jari": 0.3, "lebar": 1.02, "tinggi": 0.98,
+    "rambut": {
+      "tebal": 0.08,
+      "garis": [[-180, -42], [-112, -36], [-84, -14], [-72, 2], [-58, 30], [-34, 34], [-12, 44], [14, 30], [40, 22], [60, 26], [72, 2], [84, -14], [112, -36]],
+      "kilap": [[-30, 0.05], [-18, 0.03], [100, 0.05], [170, 0.05]],
+      "gumpal": [
+        { "bentuk": "duri", "bujur": 20, "lintang": 82, "ukuran": 0.2, "condong": -0.9 },
+        { "bentuk": "duri", "bujur": -40, "lintang": 74, "ukuran": 0.16, "condong": -0.7 },
+        { "bentuk": "duri", "bujur": 160, "lintang": 66, "ukuran": 0.17, "condong": 0.5 }
+      ]
+    },
+    "telinga": { "lintang": -6 }
+  },
+  "wajah": {
+    "mata": { "jarak": 21, "lintang": 2, "ukuran": 0.1 },
+    "alis": { "tinggi": 17, "panjang": 0.15, "tebal": 0.06, "lengkung": 0.03 },
+    "hidung": { "lintang": -9, "maju": 0.06, "lebar": 0.05 },
+    "mulut": { "lintang": -28, "lebar": 0.17 }
+  },
+  "badan": { "kaki": 0.62, "tinggi": 0.5, "lebar": 0.4, "tebal": 0.78, "bahu": 0.9, "pinggul": 0.92, "lengan": 0.27, "tebalLengan": 0.072, "tebalKaki": 0.085 },
+  "pakaian": {
+    "atas": { "jenis": "kemeja", "warna": "#f0a63a", "kerah": "#f7bd62", "lengan": "pendek" },
+    "bawah": { "jenis": "celana", "warna": "#35506b" }, "sepatu": "#f4efe4", "sabuk": "#5a3526",
+    "hiasan": [{ "jenis": "saku", "bujur": 0.6, "tinggi": 0.66 }]
+  },
+  "gerak": { "cepat": 1.15, "lentur": 0.45, "ancang": 0.12, "berat": 0.4, "gelisah": 0.7, "bungkuk": 0.02 },
+  "suara": { "dalang": "M2" }
+}

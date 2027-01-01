@@ -12,10 +12,12 @@ Ingatan percakapan bisa hilang. File di repo ini yang benar.
 
 ## Alur kerja
 milestone -> spec -> tiket -> bukti -> log
-- Satu tiket `doing` dalam satu waktu. Kerjakan hanya bila semua `butuh` sudah `done`.
+- Satu tiket `doing` dalam satu waktu. Kerjakan hanya bila semua `butuh` sudah `done` atau `tinjau`.
 - Pekerjaan tanpa tiket: buat tiketnya dulu. Perilaku baru: ubah spec dulu.
 - `done` berarti semua kriteria dicentang dan bagian Bukti berisi perintah, angka, atau file hasil.
 - Kriteria bertanda **[pemilik]** hanya boleh dicentang setelah pemilik menilai. Isi jawabannya di Bukti.
+- Kriteria bertanda **[lokal]** hanya bisa dibuktikan di PC pemilik (GPU, Blender, layar).
+- `tinjau` berarti semua yang bisa dikerjakan agen sudah terbukti, tersisa kriteria **[pemilik]** atau **[lokal]**. Tiket berikutnya boleh berjalan di atasnya, tetapi bisa berubah setelah dinilai.
 - Setelah mengubah status: `python3 alat/proyek.py papan`, lalu `python3 alat/proyek.py cek`.
 
 ## Log dan kesalahan
