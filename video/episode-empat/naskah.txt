@@ -1,0 +1,21 @@
+ADEGAN 1 - warkop@1, pagi - Raka buru-buru memesan gorengan kantor, tetapi Bu Sari salah mengantar kopi karena hanya hafal kursi.
+BU_SARI: Kanan ya, nak, seperti biasa, kopinya sudah saya siapkan.
+RAKA: Lho, saya baru pertama datang, Bu, saya mau pesan gorengan kantor.
+BU_SARI: Nggak usah disebutkan, saya hafal semua pelanggan dari kursinya.
+RAKA: Saya harus pesan dua puluh gorengan sebelum makan siang kantor mulai.
+BU_SARI: Yang kanan selalu kopi satu, tidak pernah pesan gorengan kantor.
+(diam 0,8 detik, Bu Sari meletakkan gelas dan gorengan di depan Raka)
+RAKA: Lho, kopinya datang cepat padahal saya belum pesan apa-apa, Bu.
+RAKA: Santai saja, saya pura-pura jadi pelanggan kanan supaya didengar.
+(diam 1,0 detik, Raka memegang gelas itu dan duduk tegak seperti pelanggan kanan)
+BU_SARI: Nah, pelanggan kanan memang tidak pernah antre.
+RAKA: Kalau begitu catat dua puluh gorengan kantor saya ya, Bu.
+BU_SARI: Kanan ya, seperti biasa, cuma kopi satu, tidak ada gorengan.
+(diam 1,1 detik, Raka meletakkan gelasnya dan menatap Bu Sari)
+RAKA: Saya bukan pelanggan kanan, Bu, saya baru duduk di kanan.
+BU_SARI: Tapi kursi kanan selalu kopi, jadi ini pesananmu sendiri.
+(diam 0,9 detik, Bu Sari menunjuk kursi kanan dengan yakin)
+RAKA: Itu bukan pesanan saya, saya pura-pura supaya didengar, Bu.
+BU_SARI: Baik, dua puluh gorengan kantor saya catat sekarang.
+(diam 1,2 detik, Bu Sari menulis di kertas, Raka menatapnya lega)
+BU_SARI: Oh gitu, nak... yang saya hafal kursinya, bukan orangnya.

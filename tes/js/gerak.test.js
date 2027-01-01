@@ -80,3 +80,12 @@ test('jalan memutar yang dipotong aksi lain tidak pernah menghasilkan NaN', () =
     for (let t = 0.8; t < 5; t += 1 / 30) for (const [k, v] of angka(p.pose(t, KAM))) assert.ok(Number.isFinite(v), `${potong} +${jeda}: ${k} bukan angka pada ${t}`);
   }
 });
+
+test('jalan ke meja berhenti di tempat yang menjangkaunya, di luar perabot dan orang', async () => {
+  const { buatPijakan } = await import('../../mesin/rute.js'), { readFileSync } = await import('node:fs');
+  const S = JSON.parse(readFileSync(new URL('../../set/warkop@1/set.json', import.meta.url))), cari = buatPijakan(S.halang, S.batas);
+  const kasir = S.titik.kasir.pos, meja = S.titik.atas_meja.pos, p = cari([kasir[0], kasir[2]], [meja[0], meja[2]], 0.95);
+  assert.ok(p && Math.hypot(p[0] - meja[0], p[1] - meja[2]) <= 0.96);
+  const q = cari([kasir[0], kasir[2]], [meja[0], meja[2]], 0.95, [p]); assert.ok(q && Math.hypot(q[0] - p[0], q[1] - p[1]) >= 0.6);
+  assert.deepEqual(cari([0, 0.3], [0, 0], 0.95), [0, 0.3]);
+});

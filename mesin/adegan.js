@@ -7,7 +7,7 @@ import { Pelaku } from './gerak.js';
 import { Kamera, kenaKotak } from './kamera.js';
 import { BENDA, GIGIT, PIPIH, RiwayatBenda, tetapkanTangan } from './benda.js';
 import { Akhir } from './akhir.js';
-import { buatRute } from './rute.js';
+import { buatPijakan, buatRute } from './rute.js';
 import { gambarKartu, muatKartu } from './kartu.js';
 import * as alatGambar from './waktu.js';
 
@@ -31,7 +31,7 @@ export class Adegan {
     this.kam = new THREE.PerspectiveCamera(32, this.w / this.h, 0.1, 60); this.akhir = new Akhir(this.w, this.h, gaya, this.suasana, mati);
     await this.muatSet(R);
 
-    const dunia = (this.dunia = { seed: R.seed ?? R.id ?? 'panggung', titik: this.set.titik, emosi, rute: buatRute(this.set.halang, this.set.batas), letak: (n, t, dari) => this.letak(n, t, dari), kepala: (n, t) => this.kepala(n, t), hadir: () => [...this.pelaku.keys()], arahKepala: (n, t) => this.pelaku.get(n)?.nilai('kepala', t), tangan: (n, s, t) => this.tangan(n, s, t),
+    const dunia = (this.dunia = { seed: R.seed ?? R.id ?? 'panggung', titik: this.set.titik, emosi, rute: buatRute(this.set.halang, this.set.batas), pijakan: buatPijakan(this.set.halang, this.set.batas), sasaran: (n) => this.set.titik[n]?.jenis === 'taruh' || this.benda.has(n), orang: (n, t) => [...this.pelaku].filter(([m, P]) => m !== n && P.letak).map(([, P]) => { const q = P.letak(t); return [q.x, q.z]; }), letak: (n, t, dari) => this.letak(n, t, dari), kepala: (n, t) => this.kepala(n, t), hadir: () => [...this.pelaku.keys()], arahKepala: (n, t) => this.pelaku.get(n)?.nilai('kepala', t), tangan: (n, s, t) => this.tangan(n, s, t),
       bendaRebah: (t) => [...this.benda.values()].flatMap((b) => { const h = b.tahap.filter((x) => x.t <= t).at(-1) ?? b.tahap[0]; if (h.pegang || h.habis || PIPIH.has(b.data.jenis)) return []; const q = this.letak(h.titik, t), [w, l] = BENDA[b.data.jenis], s = b.data.besar ?? 1; return q ? [{ x: q.x, y: q.y + (l * s) / 2, z: q.z, r: (Math.max(w, l) * s) / 2 }] : []; }) });
     this.pelaku = new Map(); this.benda = new Map(); this.potretKam = { x: 0, z: 5 };
     for (const d of R.benda ?? []) { if (!BENDA[d.jenis] && !d.modul) throw new Error(`Benda "${d.jenis}" tidak ada. Pilih: ${Object.keys(BENDA).join(', ')}`); this.benda.set(d.nama, new RiwayatBenda(d, dunia)); }

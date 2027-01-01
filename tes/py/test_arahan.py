@@ -213,3 +213,9 @@ def test_makanan_habis_tidak_muncul_di_adegan_berikutnya():
     assert "if n not in habis" in sumber
     R = json.loads((AKAR / "pustaka/aksi.json").read_text("utf8"))
     assert R["makan"]["wajib"] == ["benda"]
+
+
+def test_jalan_boleh_menuju_meja_dan_benda():
+    from panggung import arahan
+    a = {"id": "uji", "judul": "x", "set": "warkop@1", "suasana": "pagi", "tokoh": ["raka@1"], "adegan": [{"niat": "x", "posisi": {"raka": "pintu_masuk"}, "emosi": {"raka": "netral"}, "benda": {"kopi": {"jenis": "gelas", "di": "atas_etalase"}}, "baris": [{"diam": 2, "aksi": [{"siapa": "raka", "lakukan": "jalan", "ke": "kopi"}]}, {"diam": 2, "aksi": [{"siapa": "raka", "lakukan": "jalan", "ke": "atas_meja"}]}]}]}
+    assert not [g for g in arahan.periksa(a) if ".ke" in g]

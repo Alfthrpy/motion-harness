@@ -16,7 +16,7 @@ Harness pembuat video motion: tokoh 2D hidup di ruang 3D, dijalankan agen bermod
 | [M7](milestones/M7-mutu.md) | Juri dan mutu | [SPEC-012](specs/M7-mutu/SPEC-012-pemeriksaan-mutu.md) | 0/4 | 3 |
 | [M8](milestones/M8-matang.md) | Uji matang dan rilis | [SPEC-013](specs/M8-matang/SPEC-013-uji-matang.md) | 0/2 | 0 |
 
-Log terakhir: [2027-01-01-08-episode-tiga](logs/2027-01-01-08-episode-tiga.md)
+Log terakhir: [2027-01-01-09-full-ember](logs/2027-01-01-09-full-ember.md)
 <!-- otomatis: akhir -->
 
 ## Peta folder

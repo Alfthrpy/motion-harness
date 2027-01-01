@@ -288,7 +288,7 @@ def _periksa_baris(di, b, P, nama, hadir, titik, jenis, benda, asing, st):
             if k == "beri":
                 boleh = [n for n in hadir if n != siapa]
             if k == "jalan":
-                boleh = [*hadir, *(t for t, v in jenis.items() if v in ("berdiri", "duduk"))]
+                boleh = [*hadir, *(t for t, v in jenis.items() if v in ("berdiri", "duduk", "taruh")), *benda]
             if ke not in boleh:
                 g.append(f'{da}.ke: "{ke}" tidak ada{" di " + st if st else ""}. {pilihan(ke, boleh, batas=20)}')
         if k == "duduk" and a.get("di") and jenis.get(a["di"]) != "duduk":
@@ -659,7 +659,7 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
                 if e["lakukan"] == "emosi":
                     emosi[n] = e["jadi"]
                 if e["lakukan"] == "jalan":  # baris tidak selesai sebelum tokoh sampai setengah jalan bila tanpa kata
-                    posisi[n] = e["ke"] if e["ke"] in _titik(set_) else posisi[n]
+                    posisi[n] = e["ke"] if (_titik(set_).get(e["ke"]) or {}).get("jenis") in ("berdiri", "duduk") else posisi[n]
                 if e["lakukan"] == "duduk" and e.get("di"):
                     posisi[n] = e["di"]
             for a in b.get("musik") or []:

@@ -194,13 +194,15 @@ const AKSI = {
     if (this.nilai('duduk', t) > 0.5) { AKSI.berdiri.call(this, e, t); t += 0.45; }
     let dx = q.x - p.x, dz = q.z - p.z, j = Math.hypot(dx, dz);
     if (q.tokoh) { const sisa = Math.max(0, j - 0.85); dx *= sisa / (j || 1); dz *= sisa / (j || 1); j = sisa; } // berhenti di depan orangnya
+    const raih = !q.tokoh && this.dunia.sasaran?.(e.ke); // meja atau benda: berhenti di tempat yang bisa menjangkaunya
+    if (raih) { const s = this.dunia.pijakan([p.x, p.z], [q.x, q.z], this.L + 0.4, this.dunia.orang?.(this.nama, t)); if (!s) return this.peringatan.push(`${this.nama}: tidak ada tempat berdiri di dekat ${e.ke} pada detik ${t.toFixed(1)}; taruh bendanya di titik lain`); dx = s[0] - p.x; dz = s[1] - p.z; j = Math.hypot(dx, dz); }
     const jalur = this.dunia.rute?.([p.x, p.z], [p.x + dx, p.z + dz]); if (jalur?.length > 2) j = jalur.slice(1).reduce((n, a, i) => n + Math.hypot(a[0] - jalur[i][0], a[1] - jalur[i][1]), 0);
     if (j < 0.05) return;
     const kecepatan = 1.0 * this.g.cepat * (e.cepat ?? 1), lama = e.lama ?? Math.max(0.5, (j / kecepatan) * 1.25);
     const pj = 0.46 * (this.kartu.badan.kaki / 0.6) * Math.sqrt(e.cepat ?? 1), n = Math.max(1, Math.round(j / pj));
-    this.ruas.push({ t, lama, dari: [p.x, p.y, p.z], ke: [p.x + dx, q.lantai ?? p.y, p.z + dz], jarak: j, langkah: j / n, ...(jalur?.length > 2 ? { jalur } : {}) });
+    this.ruas.push({ t, lama, dari: [p.x, p.y, p.z], ke: [p.x + dx, raih ? p.y : q.lantai ?? p.y, p.z + dz], jarak: j, langkah: j / n, ...(jalur?.length > 2 ? { jalur } : {}) });
     const s = jalur?.length > 2 ? (u) => this.letak(Math.min(t + lama, Math.max(t, u + 0.12))).arah ?? Math.atan2(p.x + dx - jalur.at(-2)[0], p.z + dz - jalur.at(-2)[1]) : Math.atan2(dx, dz); this.pasang('tatap', t - 0.05, s); this.pasang('kepala', t, (u) => this.nilai('hadap', u)); this.pasang('hadap', t - 0.02, s, { lama: 0.45 }); this.pasang('angguk', t, 0);
-    const akhir = q.hadap !== undefined ? derajat(q.hadap) : q.tokoh ? Math.atan2(q.x - p.x - dx, q.z - p.z - dz) : null;
+    const akhir = q.hadap !== undefined && !raih ? derajat(q.hadap) : q.tokoh || raih ? Math.atan2(q.x - p.x - dx, q.z - p.z - dz) : null;
     if (akhir !== null) this.pasang('hadap', t + lama * 0.86, akhir);
   },
   duduk(e, t) {
@@ -259,7 +261,7 @@ Pelaku.prototype.raih = function raih(e, t, ambil) {
   const s = e.tangan ?? 'kanan', q = this.dunia.letak(ambil ? e.benda : (e.di ?? `asal:${e.benda}`), t, this.nama), p = this.letak(t);
   if (!q) return this.peringatan.push(`${this.nama}: tidak menemukan ${ambil ? e.benda : e.di ?? e.benda}`);
   const h = this.nilai('hadap', t), d = lipat(Math.atan2(q.x - p.x, q.z - p.z) - h), j = Math.hypot(q.x - p.x, q.z - p.z), b = this.kartu.badan;
-  if (j > this.L + 0.55) this.peringatan.push(`${this.nama}: ${e.benda} terlalu jauh (${j.toFixed(1)} m) untuk diraih pada detik ${t.toFixed(1)}; tambahkan jalan lebih dulu`);
+  if (j > this.L + 0.55) this.peringatan.push(`${this.nama}: ${e.benda} terlalu jauh (${j.toFixed(1)} m) untuk diraih pada detik ${t.toFixed(1)}; tambahkan {"lakukan": "jalan", "ke": "${ambil ? e.benda : e.di ?? 'titik taruhnya'}"} di baris sebelumnya`);
   const sisi = s === 'kiri' ? -1 : 1, y = (q.y - p.y - b.kaki - b.tinggi * 0.84) / this.L;
   this.nengok(ambil ? e.benda : (e.di ?? `asal:${e.benda}`), t - 0.42);
   this.tangan(s, t - 0.3, { samping: jepit((Math.sin(d) * j * sisi - b.lebar * 0.43) / this.L, -0.6, 1), atas: jepit(y, -0.9, 0.9), depan: jepit((Math.cos(d) * j) / this.L, 0, 1) }, { lama: 0.42, lentur: 0.1 });

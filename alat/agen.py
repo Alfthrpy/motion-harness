@@ -66,7 +66,12 @@ def main():
         if n == a.lupa:
             pesan = list(awal)
             print("--- ingatan dihapus ---", flush=True)
-    h = {"id": a.id, "model": a.model, "langkah": n, "rupiah": round(biaya, 2), "menit": round((time.time() - mulai) / 60, 1), "selesai": not panggilan and (AKAR / "video" / a.id / "draf.mp4").is_file()}
+    terpaksa = False
+    if not (AKAR / "video" / a.id / "draf.mp4").is_file() and (AKAR / "video" / a.id / "rencana.json").is_file():
+        print("--- langkah habis; arahan terakhir dirender apa adanya ---", flush=True)
+        alat.render(a.id, tunggu=7200)
+        terpaksa = True
+    h = {"id": a.id, "terpaksa": terpaksa, "model": a.model, "langkah": n, "rupiah": round(biaya, 2), "menit": round((time.time() - mulai) / 60, 1), "selesai": (terpaksa or not panggilan) and (AKAR / "video" / a.id / "draf.mp4").is_file()}
     tulis(**h)
     print(json.dumps(h))
 

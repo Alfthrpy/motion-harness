@@ -146,7 +146,7 @@ def jangkauan(R: dict, L: dict) -> list[dict]:
         m = re.search(r"(\S+: .*terlalu jauh .*) pada detik (-?[\d.]+)", g)
         if m:
             t = float(m[2])
-            h.append({"jenis": "benda_terlalu_jauh", "t": t, "sampai": t, "baris": _baris(R, t), "isi": m[1], "saran": "suruh jalan ke dekatnya lebih dulu, atau pindahkan letak bendanya di adegan.benda. Jangan menghapus aksi yang dibutuhkan cerita"})
+            h.append({"jenis": "benda_terlalu_jauh", "t": t, "sampai": t, "baris": _baris(R, t), "isi": m[1], "saran": "tambahkan aksi jalan yang tertulis di atas pada baris sebelumnya; mesin mencari sendiri tempat berdirinya. Jangan menghapus aksi yang dibutuhkan cerita"})
     for r in R["ruang"]:
         for x in r["tokoh"]:
             for e in x["kejadian"]:

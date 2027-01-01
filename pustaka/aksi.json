@@ -2,7 +2,7 @@
   "nengok":          { "guna": "memutar kepala; badan ikut bila jauh", "isi": { "ke": "nama tokoh, titik set, benda, kiri, kanan, atas, bawah, kamera, atau depan" }, "wajib": ["ke"] },
   "lirik":           { "guna": "hanya mata yang bergerak", "isi": { "ke": "sama seperti nengok" }, "wajib": ["ke"] },
   "hadap":           { "guna": "memutar seluruh badan", "isi": { "ke": "sama seperti nengok" }, "wajib": ["ke"] },
-  "jalan":           { "guna": "berjalan ke titik set atau ke dekat tokoh", "isi": { "ke": "titik set atau tokoh", "cepat": "1 = biasa, 1.6 = tergesa" }, "wajib": ["ke"] },
+  "jalan":           { "guna": "berjalan ke titik set atau ke dekat tokoh", "isi": { "ke": "titik set, tokoh, atau benda dan meja yang mau diraih (mesin mencari tempat berdirinya)", "cepat": "1 = biasa, 1.6 = tergesa" }, "wajib": ["ke"] },
   "duduk":           { "guna": "duduk di titik duduk", "isi": { "di": "titik set berjenis duduk" }, "wajib": [] },
   "berdiri":         { "guna": "bangkit dari duduk", "isi": {}, "wajib": [] },
   "ambil":           { "guna": "mengambil benda di dekatnya", "isi": { "benda": "nama benda", "tangan": "kiri atau kanan" }, "wajib": ["benda"] },
