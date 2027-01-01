@@ -66,12 +66,6 @@
        "lakukan": "condong",
        "pada_kata": "dua",
        "sejauh": 0.5
-      },
-      {
-       "ke": "atas_etalase",
-       "lakukan": "jalan",
-       "siapa": "bu_sari",
-       "tunda": 0.5
       }
      ],
      "emosi": "panik",
@@ -358,15 +352,15 @@
    ],
    "benda": {
     "gelas": {
-     "di": "atas_etalase",
+     "di": "atas_meja",
      "jenis": "gelas"
     },
     "gorengan": {
-     "di": "atas_etalase",
+     "di": "atas_meja",
      "jenis": "gorengan"
     },
     "kertas": {
-     "di": "atas_etalase",
+     "di": "atas_meja",
      "jenis": "kertas"
     }
    },
