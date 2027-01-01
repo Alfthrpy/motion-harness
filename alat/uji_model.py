@@ -2,7 +2,7 @@
 
   python alat/uji_model.py <peran> [--model deepseek|ember] [--ulang 1] [--batas 10000] [--hanya 0,3]
 peran: arahan, set, gerak, modul. Biaya total lintas menjalankan dicatat di docs/riset/uji-model/biaya.json dan dihentikan pada batas.
-Lewat Kenari; kunci dari KENARI_API_KEY di .env, atau disisipkan proxy.
+Lewat Kenari; alamat dan kunci dari LLM_BASE_URL dan LLM_API_KEY di .env, atau disisipkan proxy.
 """
 import argparse
 import json
@@ -47,15 +47,17 @@ def panggil(model: str, pesan: list, batas: float, maks: int = 12000, alat: list
         if b["rupiah"] > batas - 60:
             raise Habis(f"biaya Rp{b['rupiah']:.0f} mendekati batas Rp{batas:.0f}")
     isi = {"model": nama, "messages": pesan, "max_tokens": maks, "temperature": 0.7, **({"tools": alat} if alat else {})}
-    for ke in range(3):
+    for ke in range(4):
         try:
-            r = urllib.request.Request("https://kenari.id/v1/chat/completions", data=json.dumps(isi).encode(), headers={"Authorization": f"Bearer {kunci('KENARI_API_KEY') or 'proxy'}", "Content-Type": "application/json", "User-Agent": "motion-harness"})
+            r = urllib.request.Request((kunci("LLM_BASE_URL") or "https://kenari.id/v1").rstrip("/") + "/chat/completions", data=json.dumps(isi).encode(), headers={"Authorization": f"Bearer {kunci('LLM_API_KEY') or 'proxy'}", "Content-Type": "application/json", "User-Agent": "motion-harness"})
             with urllib.request.urlopen(r, timeout=240) as h:
                 d = json.load(h)
+            if not d.get("choices"):  # kadang HTTP 200 berisi galat penyedia
+                raise ConnectionError(str(d.get("error") or d)[:200])
             break
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
-            if ke == 2:
-                raise RuntimeError(f"Kenari gagal: {getattr(e, 'code', type(e).__name__)}") from None
+        except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError) as e:
+            if ke == 3:
+                raise RuntimeError(f"Kenari gagal: {getattr(e, 'code', None) or e or type(e).__name__}") from None
             time.sleep(3 * (ke + 1))
     u = d.get("usage") or {}
     a, c = u.get("prompt_tokens", 0), u.get("completion_tokens", 0)
@@ -178,7 +180,7 @@ def main():
     pilih = [int(x) for x in a.hanya.split(",")] if a.hanya else range(len(soal(a.peran)[0]))
     D.mkdir(parents=True, exist_ok=True)
     keluar, n, sah = D / f"{a.peran}-{a.model}.jsonl", 0, []
-    with ThreadPoolExecutor(10) as k, keluar.open("a", encoding="utf8") as f:
+    with ThreadPoolExecutor(6) as k, keluar.open("a", encoding="utf8") as f:
         for h in (x.result() for x in as_completed([k.submit(satu, a.peran, a.model, i, u, a.batas, a.putaran) for u in range(a.ulang) for i in pilih])):
             g = h.pop("gambar", None)
             if g:

@@ -69,7 +69,7 @@ export class Kamera {
       const h = utama + derajat(d), tinggi = ukur(h), ingin = tinggi / 2 / Math.tan(derajat(fov) / 2); let n = Math.abs(d) * 0.008;
       for (const t of T) {
         const c = pusat(t), P = this.masuk(c, h, ingin, c.y + 0.06);
-        if (P.j < ingin * 0.8) n += (0.8 - P.j / ingin) * 5; if (P.j < 1.0) n += 2;
+        if (P.j < ingin * 0.8) n += (0.8 - P.j / ingin) * 5; if (P.j < 1.0) n += 2; if (this.didalam(P)) n += 6;
         for (const s of siapa) { const q = D.kepala(s, t), y = Math.abs(lipat((D.arahKepala?.(s, t) ?? utama) - Math.atan2(P.x - q.x, P.z - q.z))); n += y < 0.2 ? 0.12 : y < 0.95 ? 0 : y < 1.4 ? (y - 0.95) * 2.2 : 1 + (y - 1.4) * 4;
           n += this.terhalang(P, q, s, semua, t, 1.0) * 3.2 + this.terhalang(P, { ...q, y: q.y - 0.5 }, s, semua, t, 0.3) * 0.8 + this.terhalang(P, { ...q, y: q.y - Math.min(0.85, tinggi * 0.62) }, s, semua, t, 0.3) * 0.5; }
         if (garis && Math.sign(garis(P)) !== garis.sisi) n += 0.5;
@@ -89,6 +89,7 @@ export class Kamera {
       for (let i = 1; i < 24; i++) { const u = i / 24, y = P.y + (q.y - P.y) * u; if (y < y0 || y > y1 + 0.16 * ketat) continue; const dx = P.x + (q.x - P.x) * u - hx, dz = P.z + (q.z - P.z) * u - hz; if (Math.abs(dx * C - dz * S) < w / 2 + 0.05 && Math.abs(dx * S + dz * C) < d / 2 + 0.05) return 1; } }
     return 0;
   }
+  didalam(P) { return (this.set.halang ?? []).some(([x, z, h, w, d, y0 = 0, y1 = 9]) => { const a = derajat(h), dx = P.x - x, dz = P.z - z; return P.y > y0 - 0.1 && P.y < y1 + 0.1 && Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < w / 2 + 0.12 && Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) < d / 2 + 0.12; }); }
   bukaan(tinggi, jarak) { return jepit((2 * Math.atan(tinggi / 2 / jarak) * 180) / Math.PI, 12, 68); }
   /** Letak kamera; ditarik masuk bila menembus batas set, dan bukaannya melebar agar bingkai tetap sama. */
   masuk(c, arah, jarak, y) {
