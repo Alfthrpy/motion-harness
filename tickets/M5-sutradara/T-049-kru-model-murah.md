@@ -1,0 +1,23 @@
+---
+id: T-049
+judul: Kru model murah dengan peran terpisah
+milestone: M5
+spec: SPEC-009
+butuh: T-048
+status: tinjau
+---
+# T-049: Kru model murah dengan peran terpisah
+
+Spec: [SPEC-009 Cerita dan kamera](../../specs/M5-sutradara/SPEC-009-cerita-dan-kamera.md)
+
+## Kriteria selesai
+- [x] Juri boleh menolak naskah dan membandingkannya dengan naskah yang disukai pemilik
+- [x] Posisi, akting, dan kamera dikerjakan peran berbeda yang tidak bisa mengubah bagian lain
+- [x] Peran penonton melihat gambar sebelum render
+- [x] Tiap tahap tersimpan dan bisa dilanjutkan
+- [ ] **[pemilik]** Episode yang dibuat kru layak ditonton
+
+## Bukti
+- Tes: `tes/py/test_crew.py`.
+- Jejak: `docs/riset/uji-model/crew-episode-lima.jsonl`.
+- Sebab pembagian peran: [docs/cacat/episode-empat.md](../../docs/cacat/episode-empat.md).

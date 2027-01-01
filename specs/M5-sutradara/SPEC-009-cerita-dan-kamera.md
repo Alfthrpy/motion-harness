@@ -16,6 +16,15 @@ Mencegah video yang rapi tetapi kosong.
 - Naskah dari pemilik dipakai apa adanya. Saran diberikan terpisah.
 - **Ingatan pola:** pembuka, konflik, akhir, set, dan kamera tiap video dicatat. Agen diperingatkan bila mengulang.
 
+## Kru
+Cerita sampai sekitar 90 detik dikerjakan `alat/crew.py`, tanpa framework. Satu peran, satu tugas, satu bagian arahan:
+- **Penulis** membuat banyak draf dari empat resep alur, dengan tempat dan tokoh yang diundi. Semua yang muncul wajib terdaftar.
+- **Juri** menilai tiap draf berdampingan dengan naskah yang disukai pemilik, dua kali dengan urutan ditukar. Lulus bila tiap nilai minimal 6 dan rata-ratanya paling jauh 0,8 di bawah patokan. Yang ditolak disunting; bila tidak ada yang lulus, yang terbaik dipakai dan ditandai `passed: false`.
+- **Penata posisi, pengarah akting, juru kamera** hanya bisa mengisi bagiannya; isi lain dibuang saat digabung.
+- **Pemeriksa** mengembalikan cacat ke peran pemiliknya. Perbaikan yang menambah cacat dibatalkan.
+- **Penonton** melihat lembar gambar, lalu keluhannya dikirim ke peran yang bersangkutan.
+- Nilai juri hanya untuk membandingkan. Lucu atau tidak tetap dinilai pemilik.
+
 ## Akting
 - Setiap adegan punya niat. Setiap baris penting punya reaksi dari pendengarnya.
 - Reaksi boleh mendahului atau terlambat; tidak semua orang bereaksi bersamaan.

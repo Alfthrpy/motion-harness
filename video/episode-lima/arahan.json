@@ -1,0 +1,560 @@
+{
+ "judul": "Tanda Tangan Menyusul",
+ "set": "kapal@1",
+ "suasana": "malam",
+ "musik": "lucu",
+ "tokoh": [
+  "dimas@1",
+  "nina@1"
+ ],
+ "adegan": [
+  {
+   "niat": "Dimas kapten duduk di kursi pilot memegang kertas dan kabel, Nina berdiri di depan konsol di samping kotak. Nina mengambil gorengan dari kotak ke piring, Dimas menaruh kabel lalu mendekati Nina dan mengambil satu gorengan, Nina menarik piringnya.",
+   "posisi": {
+    "dimas": "kursi_pilot",
+    "nina": "depan_konsol"
+   },
+   "benda": {
+    "kertas": {
+     "jenis": "kertas",
+     "dipegang": "dimas"
+    },
+    "kabel": {
+     "jenis": "kabel",
+     "dipegang": "dimas"
+    },
+    "kotak": {
+     "jenis": "kotak",
+     "di": "atas_konsol"
+    },
+    "piring": {
+     "jenis": "piring",
+     "di": "atas_konsol"
+    },
+    "gorengan": {
+     "jenis": "gorengan",
+     "di": "atas_konsol"
+    }
+   },
+   "emosi": {
+    "dimas": "bangga",
+    "nina": "tenang"
+   },
+   "baris": [
+    {
+     "diam": 1.0,
+     "aksi": [
+      {
+       "siapa": "dimas",
+       "lakukan": "emosi",
+       "jadi": "bangga",
+       "tunda": 0.2
+      },
+      {
+       "siapa": "nina",
+       "lakukan": "lirik",
+       "ke": "kertas",
+       "tunda": 0.4
+      }
+     ],
+     "kamera": "lebar"
+    },
+    {
+     "emosi": "bangga",
+     "tempo": "normal",
+     "tekan": [
+      "wajib",
+      "tanda"
+     ],
+     "jeda": 0.6,
+     "aksi": [
+      {
+       "siapa": "nina",
+       "lakukan": "lirik",
+       "ke": "kotak",
+       "sesudah_kata": "kotak"
+      }
+     ],
+     "kamera": "sedang_dimas",
+     "tokoh": "dimas",
+     "teks": "Nina, ingat aturan saya. Semua yang diambil dari kotak perbekalan wajib ada tanda tangan kapten di kertas."
+    },
+    {
+     "emosi": "bingung",
+     "tempo": "normal",
+     "tekan": [
+      "tidak"
+     ],
+     "jeda": 0.1,
+     "aksi": [
+      {
+       "siapa": "dimas",
+       "lakukan": "geleng",
+       "kali": 1,
+       "sesudah_kata": "tidak"
+      }
+     ],
+     "kamera": "dekat_nina",
+     "tokoh": "nina",
+     "teks": "Tanpa kertas, tidak boleh ambil?"
+    },
+    {
+     "emosi": "gugup",
+     "tempo": "normal",
+     "tekan": [
+      "juga",
+      "dulu"
+     ],
+     "jeda": 0.6,
+     "aksi": [
+      {
+       "siapa": "nina",
+       "lakukan": "emosi",
+       "jadi": "curiga",
+       "sesudah_kata": "juga"
+      }
+     ],
+     "kamera": "bahu_nina_dimas",
+     "tokoh": "dimas",
+     "teks": "Saya juga. Harus tanda tangan dulu."
+    },
+    {
+     "emosi": "gugup",
+     "tempo": "cepat",
+     "tekan": [
+      "dua",
+      "penuh"
+     ],
+     "jeda": 0.1,
+     "aksi": [
+      {
+       "siapa": "nina",
+       "lakukan": "lirik",
+       "ke": "kotak",
+       "sesudah_kata": "gorengan"
+      }
+     ],
+     "kamera": "sedang_dimas",
+     "tokoh": "dimas",
+     "teks": "Nina, ambilkan dua gorengan dari kotak. Tangan saya penuh kertas."
+    },
+    {
+     "emosi": "curiga",
+     "tempo": "normal",
+     "tekan": [
+      "belum"
+     ],
+     "jeda": 0.6,
+     "aksi": [
+      {
+       "siapa": "dimas",
+       "lakukan": "emosi",
+       "jadi": "gugup",
+       "sesudah_kata": "belum"
+      },
+      {
+       "siapa": "dimas",
+       "lakukan": "garuk_kepala",
+       "sesudah_kata": "Kapten"
+      }
+     ],
+     "kamera": "dekat_nina",
+     "tokoh": "nina",
+     "teks": "Kertas izinnya belum ada tanda tangan Kapten."
+    },
+    {
+     "emosi": "panik",
+     "tempo": "cepat",
+     "tekan": [
+      "jatuh",
+      "penuh"
+     ],
+     "jeda": 0.1,
+     "aksi": [
+      {
+       "siapa": "nina",
+       "lakukan": "lirik",
+       "ke": "kabel",
+       "sesudah_kata": "Kabelnya"
+      }
+     ],
+     "kamera": "dekat_dimas",
+     "tokoh": "dimas",
+     "teks": "Kabelnya mau jatuh. Tangan saya penuh."
+    },
+    {
+     "emosi": "sinis",
+     "tempo": "lambat",
+     "tekan": [
+      "tanpa",
+      "tanda"
+     ],
+     "jeda": 0.6,
+     "aksi": [
+      {
+       "siapa": "dimas",
+       "lakukan": "emosi",
+       "jadi": "malu",
+       "sesudah_kata": "tanpa"
+      }
+     ],
+     "kamera": "bahu_dimas_nina",
+     "tokoh": "nina",
+     "teks": "Jadi Kapten mau makan tanpa tanda tangan?"
+    },
+    {
+     "emosi": "gugup",
+     "tempo": "cepat",
+     "tekan": [
+      "Khusus",
+      "cukup"
+     ],
+     "jeda": 0.1,
+     "aksi": [
+      {
+       "siapa": "nina",
+       "lakukan": "geleng",
+       "kali": 1,
+       "sesudah_kata": "Khusus"
+      }
+     ],
+     "kamera": "sedang_dimas",
+     "tokoh": "dimas",
+     "teks": "Darurat. Khusus saya. Perintah lisan saya cukup."
+    },
+    {
+     "emosi": "senang",
+     "tempo": "normal",
+     "tekan": [
+      "Khusus",
+      "ambilkan"
+     ],
+     "jeda": 0.5,
+     "aksi": [
+      {
+       "siapa": "nina",
+       "lakukan": "jalan",
+       "ke": "kotak"
+      },
+      {
+       "siapa": "dimas",
+       "lakukan": "emosi",
+       "jadi": "senang",
+       "sesudah_kata": "Saya"
+      }
+     ],
+     "kamera": "penuh_nina",
+     "tokoh": "nina",
+     "teks": "Khusus Kapten, ya. Saya ambilkan sekarang."
+    },
+    {
+     "diam": 1.6,
+     "aksi": [
+      {
+       "siapa": "nina",
+       "lakukan": "ambil",
+       "benda": "gorengan",
+       "tangan": "kanan"
+      },
+      {
+       "siapa": "nina",
+       "lakukan": "taruh",
+       "benda": "gorengan",
+       "di": "atas_konsol",
+       "tunda": 0.8
+      },
+      {
+       "siapa": "nina",
+       "lakukan": "emosi",
+       "jadi": "senang",
+       "tunda": 0.3
+      },
+      {
+       "siapa": "dimas",
+       "lakukan": "lirik",
+       "ke": "piring",
+       "tunda": 0.6
+      }
+     ],
+     "bunyi": [
+      {
+       "nama": "ambil",
+       "tunda": 0.4
+      },
+      {
+       "nama": "taruh",
+       "tunda": 1.0
+      }
+     ],
+     "kamera": "sedang_nina"
+    },
+    {
+     "emosi": "tenang",
+     "tempo": "normal",
+     "tekan": [
+      "Dua",
+      "tinggal"
+     ],
+     "jeda": 0.1,
+     "aksi": [
+      {
+       "siapa": "dimas",
+       "lakukan": "lirik",
+       "ke": "kotak",
+       "sesudah_kata": "tinggal"
+      }
+     ],
+     "kamera": "dua_dimas_nina",
+     "tokoh": "nina",
+     "teks": "Dua untuk Kapten. Di kotak tinggal dua lagi."
+    },
+    {
+     "emosi": "bangga",
+     "tempo": "normal",
+     "tekan": [
+      "saya",
+      "nanti"
+     ],
+     "jeda": 0.6,
+     "aksi": [
+      {
+       "siapa": "nina",
+       "lakukan": "emosi",
+       "jadi": "sedih",
+       "sesudah_kata": "saya"
+      }
+     ],
+     "kamera": "dekat_dimas",
+     "tokoh": "dimas",
+     "teks": "Dua itu untuk saya nanti."
+    },
+    {
+     "emosi": "sedih",
+     "tempo": "lambat",
+     "tekan": [
+      "belum",
+      "makan"
+     ],
+     "jeda": 0.6,
+     "aksi": [
+      {
+       "siapa": "dimas",
+       "lakukan": "lirik",
+       "ke": "nina",
+       "sesudah_kata": "belum"
+      },
+      {
+       "siapa": "dimas",
+       "lakukan": "emosi",
+       "jadi": "datar",
+       "sesudah_kata": "makan"
+      }
+     ],
+     "kamera": "dekat_nina",
+     "tokoh": "nina",
+     "teks": "Saya belum makan sejak jaga pagi, Kapten."
+    },
+    {
+     "emosi": "kesal",
+     "tempo": "normal",
+     "tekan": [
+      "jatah",
+      "saya"
+     ],
+     "jeda": 0.1,
+     "aksi": [
+      {
+       "siapa": "nina",
+       "lakukan": "emosi",
+       "jadi": "kesal",
+       "sesudah_kata": "jatah"
+      }
+     ],
+     "kamera": "bahu_nina_dimas",
+     "tokoh": "dimas",
+     "teks": "Nanti. Itu jatah rapat saya."
+    },
+    {
+     "emosi": "marah",
+     "tempo": "cepat",
+     "tekan": [
+      "pengambilan",
+      "sisanya"
+     ],
+     "jeda": 0.1,
+     "aksi": [
+      {
+       "siapa": "dimas",
+       "lakukan": "berdiri"
+      },
+      {
+       "siapa": "dimas",
+       "lakukan": "jalan",
+       "ke": "nina",
+       "tunda": 0.6
+      },
+      {
+       "siapa": "dimas",
+       "lakukan": "kaget",
+       "sesudah_kata": "ambil"
+      }
+     ],
+     "kamera": "sedang_nina",
+     "tokoh": "nina",
+     "teks": "Perintah tadi untuk pengambilan dari kotak. Saya ambil dua sisanya."
+    },
+    {
+     "diam": 3.0,
+     "aksi": [
+      {
+       "siapa": "nina",
+       "lakukan": "ambil",
+       "benda": "gorengan",
+       "tangan": "kanan"
+      },
+      {
+       "siapa": "nina",
+       "lakukan": "taruh",
+       "benda": "gorengan",
+       "di": "atas_konsol",
+       "tunda": 0.8
+      },
+      {
+       "siapa": "dimas",
+       "lakukan": "taruh",
+       "benda": "kabel",
+       "di": "atas_konsol"
+      },
+      {
+       "siapa": "dimas",
+       "lakukan": "emosi",
+       "jadi": "panik",
+       "tunda": 0.3
+      },
+      {
+       "siapa": "nina",
+       "lakukan": "emosi",
+       "jadi": "senang",
+       "tunda": 0.5
+      }
+     ],
+     "bunyi": [
+      {
+       "nama": "taruh",
+       "tunda": 0.4
+      },
+      {
+       "nama": "ambil",
+       "tunda": 0.8
+      }
+     ],
+     "kamera": "lebar"
+    },
+    {
+     "emosi": "gugup",
+     "tempo": "cepat",
+     "tekan": [
+      "saya",
+      "menyusul"
+     ],
+     "jeda": 0.6,
+     "aksi": [
+      {
+       "siapa": "dimas",
+       "lakukan": "ambil",
+       "benda": "gorengan",
+       "tangan": "kanan"
+      },
+      {
+       "siapa": "nina",
+       "lakukan": "tangan_pinggang",
+       "sesudah_kata": "ambil"
+      },
+      {
+       "siapa": "nina",
+       "lakukan": "emosi",
+       "jadi": "marah",
+       "sesudah_kata": "tetap"
+      }
+     ],
+     "kamera": "dua_dimas_nina",
+     "tokoh": "dimas",
+     "teks": "Itu jatah saya. Saya ambil satu. Tanda tangan menyusul, tetap tercatat."
+    },
+    {
+     "diam": 1.6,
+     "aksi": [
+      {
+       "siapa": "nina",
+       "lakukan": "ambil",
+       "benda": "piring",
+       "tangan": "kanan"
+      },
+      {
+       "siapa": "nina",
+       "lakukan": "emosi",
+       "jadi": "marah",
+       "tunda": 0.2
+      },
+      {
+       "siapa": "dimas",
+       "lakukan": "lirik",
+       "ke": "kertas",
+       "tunda": 0.5
+      },
+      {
+       "siapa": "dimas",
+       "lakukan": "emosi",
+       "jadi": "bingung",
+       "tunda": 0.7
+      }
+     ],
+     "bunyi": [
+      {
+       "nama": "kertas",
+       "tunda": 0.4
+      }
+     ],
+     "musik": [
+      {
+       "lakukan": "henti"
+      }
+     ],
+     "kamera": "sedang_nina"
+    },
+    {
+     "emosi": "bangga",
+     "tempo": "lambat",
+     "tekan": [
+      "sekarang",
+      "kering"
+     ],
+     "jeda": 0.8,
+     "aksi": [
+      {
+       "siapa": "dimas",
+       "lakukan": "tepuk_jidat",
+       "sesudah_kata": "sekarang"
+      },
+      {
+       "siapa": "dimas",
+       "lakukan": "emosi",
+       "jadi": "malu",
+       "sesudah_kata": "jaga"
+      }
+     ],
+     "musik": [
+      {
+       "lakukan": "masuk"
+      }
+     ],
+     "kamera": "sangat_dekat_nina",
+     "gerak_kamera": "dorong",
+     "tokoh": "nina",
+     "teks": "Tulis sekarang di kertas itu, Kapten. Saya jaga gorengan saya sampai tintanya kering."
+    }
+   ]
+  }
+ ],
+ "id": "episode-lima"
+}

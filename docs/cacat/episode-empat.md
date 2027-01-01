@@ -1,6 +1,6 @@
 # Cacat episode empat (penuh oleh Ember) dan sebabnya
 
-Penilaian pemilik: "masih jelek, naskahnya gaje, positioning jelek, animasi juga kurang". Belum ada yang diperbaiki; ini hanya penelusuran. Semua angka hasil ukur sendiri.
+Penilaian pemilik: "masih jelek, naskahnya gaje, positioning jelek, animasi juga kurang". N1, N2, N4, N5, P1 sampai P4, dan A1 sampai A3 sudah diperbaiki lewat mesin gerak dan `alat/crew.py` (T-049). N3 masih ada di `alat/naskah.py`, yang kini hanya untuk cerita panjang. Semua angka hasil ukur sendiri.
 
 ## Naskah
 | No | Sebab | Bukti |
