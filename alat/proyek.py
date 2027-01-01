@@ -147,7 +147,7 @@ def periksa(akar: Path) -> list[str]:
             sisa = [b for b in kriteria.splitlines() if b.startswith("- [ ]")]
             if any("**[pemilik]**" not in b and "**[lokal]**" not in b for b in sisa):
                 masalah.append(f"{di}: tinjau, tetapi ada kriteria terbuka yang bukan [pemilik] atau [lokal]")
-            if not sisa:
+            if not sisa and all(peta_t[b]["status"] == "done" for b in butuh(t) if b in peta_t):
                 masalah.append(f"{di}: semua kriteria sudah dicentang. Ubah status menjadi done")
         if t["status"] in BERES and bagian(t["teks"], "Bukti") in ("", "Belum ada."):
             masalah.append(f"{di}: {t['status']}, tetapi bagian Bukti kosong")
