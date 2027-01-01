@@ -89,3 +89,14 @@ test('jalan ke meja berhenti di tempat yang menjangkaunya, di luar perabot dan o
   const q = cari([kasir[0], kasir[2]], [meja[0], meja[2]], 0.95, [p]); assert.ok(q && Math.hypot(q[0] - p[0], q[1] - p[1]) >= 0.6);
   assert.deepEqual(cari([0, 0.3], [0, 0], 0.95), [0, 0.3]);
 });
+
+test('tangan ikut bicara, diam saat memegang, dan pendengar menanggapi', () => {
+  const tekanan = [1, 2.1, 3.3, 4.4, 5.6, 6.8, 8, 9.1], gerak = (P, s) => { let n = 0; for (let t = 0.5; t < 10; t += 0.1) n += Math.abs(P.pose(t + 0.1, KAM)[`tangan_${s}`].atas - P.pose(t, KAM)[`tangan_${s}`].atas) > 0.006; return n / 95; };
+  const P = pelaku([], { tekanan }), D = pelaku([]), Q = pelaku([{ t: 0.1, lakukan: 'lipat_tangan' }], { tekanan });
+  assert.ok(gerak(P, 'kanan') + gerak(P, 'kiri') > 0.45, `${gerak(P, 'kanan')} ${gerak(P, 'kiri')}`); assert.equal(gerak(D, 'kanan'), 0);
+  assert.ok(!Q.denyut.some((d) => d.k.startsWith('tangan_')));
+  for (const rasa of ['senang', 'curiga', 'marah', 'panik']) assert.ok(pelaku([{ t: 2, lakukan: '_simak', rasa }]).denyut.length);
+});
+test('tokoh yang keluar hilang setelah sampai, yang masuk belum ada sebelum waktunya', () => {
+  const P = pelaku([], { muncul: 3 }); assert.ok(!P.ada(2.9) && P.ada(3.1));
+});

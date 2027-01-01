@@ -5,6 +5,22 @@ import { keLayar } from './badan.js';
 
 const MUTU = { biasa: [1, null], lembut: [1.35, 0.08], berat: [1.6, 0.05], ragu: [1.9, 0], tersentak: [0.45, 0.75], pegas: [1, 0.9] };
 const WAJAH = { kelopak: 1, senyum: 0, alis: 0, alis_miring: 0, alis_beda: 0, belalak: 0, sipit: 0, pipi: 0, keringat: 0, gelombang: 0, mulut_miring: 0, lebar: 1, buka: 0, bulat: 0, tatap_y: 0 };
+/** Gerak tangan saat bicara: tambahan dari tangan yang menggantung, dalam panjang lengan. */
+const ISYARAT = [
+  { lama: 1.15, kanan: { atas: 0.66, depan: 0.5, samping: 0.3 } }, // telapak terbuka
+  { lama: 1.3, kanan: { atas: 0.56, depan: 0.45, samping: 0.26 }, kiri: { atas: 0.56, depan: 0.45, samping: 0.26 } }, // kedua tangan
+  { lama: 0.8, kanan: { atas: 0.5, depan: 0.62, samping: 0.08 } }, // ketukan ke depan
+  { lama: 1.3, kanan: { atas: 0.84, depan: 0.34, samping: -0.3 } }, // tangan ke dada
+  { lama: 1.1, kanan: { atas: 0.5, depan: 0.16, samping: 0.62 } }, // menyapu ke samping
+];
+/** Tanggapan kecil pendengar menurut perasaannya: [saluran, mulai, lama, besar]. */
+const SIMAK = {
+  terima: [[['angguk', 0, 0.36, -0.17], ['angguk', 0.34, 0.34, -0.1]], [['angguk', 0, 0.45, -0.15], ['alis', 0, 0.8, 0.3]], [['miring_kepala', 0, 1.1, 0.11], ['alis', 0.05, 0.9, 0.35]]],
+  ragu: [[['miring_kepala', 0, 1.3, 0.17], ['alis_beda', 0, 1.3, 0.6]], [['condong', 0, 1.2, 0.13], ['sipit', 0.05, 1.1, 0.3]], [['miring_kepala', 0, 1.2, -0.15], ['alis', 0, 1.0, -0.3]]],
+  tolak: [[['kepala', 0, 0.32, 0.16], ['kepala', 0.26, 0.34, -0.15], ['alis', 0, 1.0, -0.35]], [['condong', 0, 1.1, -0.12], ['alis', 0, 1.1, -0.4]], [['miring_kepala', 0, 1.2, 0.13], ['sipit', 0, 1.1, 0.35]]],
+  cemas: [[['condong', 0, 1.0, -0.13], ['belalak', 0, 0.9, 0.4]], [['angguk', 0, 0.3, -0.12], ['angguk', 0.24, 0.3, -0.12], ['angguk', 0.48, 0.3, -0.09]], [['gepeng', 0, 0.8, 0.05], ['alis', 0, 1.0, 0.5]]],
+};
+const RASA = { bingung: 'ragu', curiga: 'ragu', sinis: 'ragu', datar: 'ragu', marah: 'tolak', kesal: 'tolak', kaget: 'cemas', takut: 'cemas', panik: 'cemas', gugup: 'cemas', malu: 'cemas' };
 const BATAS = { angguk: 0.75, miring_kepala: 0.6, miring_badan: 1.5, condong: 0.9, jongkok: 1, gepeng: 0.35 };
 
 export class Pelaku {
@@ -12,7 +28,7 @@ export class Pelaku {
   constructor(kartu, data, dunia) {
     this.kartu = kartu; this.nama = data.nama; this.dunia = dunia; this.seed = `${dunia.seed}/${data.nama}`;
     this.g = { cepat: 1, lentur: 0.3, ancang: 0.08, berat: 0.5, gelisah: 0.5, bungkuk: 0, ...kartu.gerak };
-    this.denyut = []; this.jalan = []; this.kedip = []; this.peringatan = [];
+    this.muncul = data.muncul ?? -Infinity; this.hilang = Infinity; this.denyut = []; this.jalan = []; this.kedip = []; this.peringatan = [];
     const L = (this.L = kartu.badan.lengan * 2), diam = { samping: 0.012 / L, atas: -0.93, depan: 0.1 };
     this.diam = diam;
     const awal = { hadap: derajat(data.hadap ?? 0), kepala: 0, tatap: 0, angguk: 0, miring_kepala: 0, miring_badan: 0, condong: this.g.bungkuk, duduk: data.duduk ? 1 : 0,
@@ -29,18 +45,28 @@ export class Pelaku {
     for (const k of Object.values(this.kunci)) k.sort((a, b) => a.t - b.t);
     this.ucapan = data.ucapan ?? []; // [{t, buka, bulat}]
     this.tekanan = data.tekanan ?? []; // waktu suku kata yang menonjol
-    for (const [i, t] of this.tekanan.entries()) {
-      const r = acak(this.seed, 'tekan', i);
-      this.denyut.push({ k: 'angguk', t: t - 0.08, lama: 0.34, v: -0.05 - 0.06 * r });
-      const sibuk = Object.keys(this.kunci).some((k) => k.startsWith('tangan_') && this.kunci[k].some((q) => Math.abs(q.t - t) < 1.1 && q.t > 0));
-      if (r < 0.25 + this.g.gelisah * 0.5 && !sibuk && this.nilai('tangan_kanan_atas', t) < -0.6) {
-        const s = acak(this.seed, 'sisi', i) < 0.65 ? 'kanan' : 'kiri';
-        this.denyut.push({ k: `tangan_${s}_atas`, t: t - 0.12, lama: 0.62, v: 0.38 + 0.2 * r }, { k: `tangan_${s}_depan`, t: t - 0.12, lama: 0.62, v: 0.45 }, { k: `tangan_${s}_samping`, t: t - 0.12, lama: 0.62, v: 0.14 });
-      }
-    }
+    this.isyaratBicara();
     const sengaja = [...this.kedip]; // kedip santai tidak serempak antar tokoh, dan tidak menempel pada kedip yang bermakna
     for (let i = 0; i < 80; i++) { const t = i * 3.6 + acak(this.seed, 'kedip', i) * 2.6; if (!sengaja.some((b) => Math.abs(b - t) < 0.9)) this.kedip.push(t); }
   }
+
+  /** Tangan bebas ikut bicara di kata yang ditekan; tangan yang memegang, menunjuk, atau sedang bergerak tidak diganggu. */
+  isyaratBicara() {
+    const ujung = { kiri: -9, kanan: -9 }; let lalu = -1;
+    const bebas = (s, t, lama) => t >= ujung[s] - 0.3 && this.nilai(`tangan_${s}_atas`, t) < -0.6 && !['atas', 'samping', 'depan'].some((x) => this.kunci[`tangan_${s}_${x}`].some((q) => q.t > t - 0.7 && q.t < t + lama + 0.1 && q.t > 0));
+    for (const [i, t] of this.tekanan.entries()) {
+      const r = acak(this.seed, 'tekan', i);
+      this.denyut.push({ k: 'angguk', t: t - 0.08, lama: 0.34, v: -0.06 - 0.07 * r }, { k: 'miring_kepala', t: t - 0.1, lama: 0.9, v: (acak(this.seed, 'miring', i) - 0.5) * 0.16 }, { k: 'condong', t: t - 0.1, lama: 0.8, v: 0.03 + 0.05 * r });
+      if (r > 0.8 + this.g.gelisah * 0.2) continue; // kadang tangan istirahat; orang gelisah lebih jarang diam
+      let n = Math.floor(acak(this.seed, 'isyarat', i) * ISYARAT.length); if (n === lalu) n = (n + 1) % ISYARAT.length;
+      const q = ISYARAT[n], utama = acak(this.seed, 'sisi', i) < 0.62 ? 'kanan' : 'kiri', lain = utama === 'kanan' ? 'kiri' : 'kanan', besar = 0.82 + 0.3 * acak(this.seed, 'besar', i), lama = q.lama / this.g.cepat ** 0.5;
+      const pakai = q.kiri ? DUA.filter((s) => bebas(s, t, lama)) : [[utama, lain].find((s) => bebas(s, t, lama))].filter(Boolean);
+      for (const s of pakai) { for (const [x, v] of Object.entries(q.kanan)) this.denyut.push({ k: `tangan_${s}_${x}`, t: t - 0.3 * lama, lama, v: v * besar }); ujung[s] = t + 0.7 * lama; }
+      if (pakai.length) lalu = n;
+    }
+  }
+  /** Ada di panggung; tokoh yang belum masuk atau sudah keluar tidak digambar. */
+  ada(t) { return t >= this.muncul && t <= this.hilang; }
 
   opsi(k) {
     const { cepat, lentur, ancang, berat } = this.g;
@@ -186,6 +212,8 @@ function titikJalur(J, u) {
 
 const DUA = ['kiri', 'kanan'];
 const AKSI = {
+  /** Tanggapan pendengar; ditulis mesin, bukan agen. */
+  _simak(e, t) { const D = SIMAK[RASA[e.rasa] ?? 'terima'], r = acak(this.seed, 'simak', Math.round(t * 100)); for (const [k, m, lama, v] of D[Math.floor(r * D.length)]) this.denyut.push({ k, t: t + m, lama, v }); },
   nengok(e, t) { this.nengok(e.ke, t); },
   lirik(e, t) { const a = this.arah(e.ke, t); this.pasang('tatap', t, a.sudut); this.pasang('tatap_y', t, jepit(a.angguk * 2, -1, 1)); this.pasang('tatap_y', t + 1.2, 0); },
   hadap(e, t) { this.nengok(e.ke, t); if (this.nilai('duduk', t) > 0.5) return; const s = this.arah(e.ke, t).sudut(t); this.pasang('hadap', t + 0.14, s); },
@@ -193,17 +221,19 @@ const AKSI = {
     const p = this.letak(t), q = this.dunia.letak(e.ke, t, this.nama); if (!q) return this.peringatan.push(`${this.nama}: tujuan jalan "${e.ke}" tidak ada`);
     if (this.nilai('duduk', t) > 0.5) { AKSI.berdiri.call(this, e, t); t += 0.45; }
     let dx = q.x - p.x, dz = q.z - p.z, j = Math.hypot(dx, dz);
-    if (q.tokoh) { const sisa = Math.max(0, j - 0.85); dx *= sisa / (j || 1); dz *= sisa / (j || 1); j = sisa; } // berhenti di depan orangnya
+    if (q.tokoh) { const sisa = Math.max(0, j - 1); dx *= sisa / (j || 1); dz *= sisa / (j || 1); j = sisa; } // berhenti di depan orangnya
+    const orang = this.dunia.orang?.(this.nama, t) ?? [], sesak = !q.tokoh && e.ke !== 'luar' && orang.some((o) => Math.hypot(o[0] - q.x, o[1] - q.z) < 0.85); // titiknya sudah didekati orang: berdiri di sebelahnya
+    if (sesak && !this.dunia.sasaran?.(e.ke) && this.dunia.titik?.[e.ke]?.jenis === 'berdiri') { const s = this.dunia.pijakan([p.x, p.z], [q.x, q.z], 1.1, orang); if (s) { dx = s[0] - p.x; dz = s[1] - p.z; j = Math.hypot(dx, dz); } }
     const raih = !q.tokoh && this.dunia.sasaran?.(e.ke); // meja atau benda: berhenti di tempat yang bisa menjangkaunya
-    if (raih) { const s = this.dunia.pijakan([p.x, p.z], [q.x, q.z], this.L + 0.4, this.dunia.orang?.(this.nama, t)); if (!s) return this.peringatan.push(`${this.nama}: tidak ada tempat berdiri di dekat ${e.ke} pada detik ${t.toFixed(1)}; taruh bendanya di titik lain`); dx = s[0] - p.x; dz = s[1] - p.z; j = Math.hypot(dx, dz); }
+    if (raih) { const s = this.dunia.pijakan([p.x, p.z], [q.x, q.z], this.L + 0.4, orang); if (!s) return this.peringatan.push(`${this.nama}: tidak ada tempat berdiri di dekat ${e.ke} pada detik ${t.toFixed(1)}; taruh bendanya di titik lain`); dx = s[0] - p.x; dz = s[1] - p.z; j = Math.hypot(dx, dz); }
     const jalur = this.dunia.rute?.([p.x, p.z], [p.x + dx, p.z + dz]); if (jalur?.length > 2) j = jalur.slice(1).reduce((n, a, i) => n + Math.hypot(a[0] - jalur[i][0], a[1] - jalur[i][1]), 0);
-    if (j < 0.05) return;
+    if (j < 0.05) { if (e.ke === 'luar') this.hilang = t; return; }
     const kecepatan = 1.0 * this.g.cepat * (e.cepat ?? 1), lama = e.lama ?? Math.max(0.5, (j / kecepatan) * 1.25);
     const pj = 0.46 * (this.kartu.badan.kaki / 0.6) * Math.sqrt(e.cepat ?? 1), n = Math.max(1, Math.round(j / pj));
     this.ruas.push({ t, lama, dari: [p.x, p.y, p.z], ke: [p.x + dx, raih ? p.y : q.lantai ?? p.y, p.z + dz], jarak: j, langkah: j / n, ...(jalur?.length > 2 ? { jalur } : {}) });
     const s = jalur?.length > 2 ? (u) => this.letak(Math.min(t + lama, Math.max(t, u + 0.12))).arah ?? Math.atan2(p.x + dx - jalur.at(-2)[0], p.z + dz - jalur.at(-2)[1]) : Math.atan2(dx, dz); this.pasang('tatap', t - 0.05, s); this.pasang('kepala', t, (u) => this.nilai('hadap', u)); this.pasang('hadap', t - 0.02, s, { lama: 0.45 }); this.pasang('angguk', t, 0);
     const akhir = q.hadap !== undefined && !raih ? derajat(q.hadap) : q.tokoh || raih ? Math.atan2(q.x - p.x - dx, q.z - p.z - dz) : null;
-    if (akhir !== null) this.pasang('hadap', t + lama * 0.86, akhir);
+    if (akhir !== null) this.pasang('hadap', t + lama * 0.86, akhir); if (e.ke === 'luar') this.hilang = t + lama;
   },
   duduk(e, t) {
     const q = e.di ? this.dunia.letak(e.di, t, this.nama) : null, p = this.letak(t);

@@ -105,3 +105,9 @@ def test_wajah_kecil_punggung_dan_bidikan_berulang():
     assert {"wajah_kecil", "pembicara_membelakangi"} <= jenis(r, l)
     r["ruang"][0]["kamera"] = [{"t": i, "bidik": "sedang", "siapa": "a"} for i in range(5)]
     assert "bidikan_berulang" in {x["jenis"] for x in mutu.irama(r)}
+
+
+def test_terlalu_rapat():
+    r, l = copy.deepcopy(R), copy.deepcopy(L)
+    l["layar"] = [{**f, "t": i * 0.1, "tokoh": {"a": {**f["tokoh"]["a"], "kepala": [0.3, 0.35]}, "b": {**f["tokoh"]["b"], "kepala": [0.8, 0.35], "letak": [0.6, 0, 0]}}} for i, f in enumerate(l["layar"])]
+    assert "terlalu_rapat" in jenis(r, l)

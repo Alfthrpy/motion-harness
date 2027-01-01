@@ -69,11 +69,13 @@ def tata_letak(R: dict, L: dict) -> list[dict]:
         ada = [(n, o) for n, o in f["tokoh"].items() if o["jarak"] > 0 and -0.1 < o["kepala"][0] < 1.1]
         for i, (n, o) in enumerate(ada):
             for m, q in ada[i + 1:]:
+                if (j := float(np.hypot(o["letak"][0] - q["letak"][0], o["letak"][2] - q["letak"][2]))) < 0.74:
+                    catat("terlalu_rapat", t, f"{n} dan {m} berdiri terlalu rapat", "pindahkan salah satunya ke titik lain, atau suruh jalan menjauh; jarak ngobrol 0,9 sampai 1,6 m")
                 d = np.hypot(q["kepala"][0] - o["kepala"][0], (q["kepala"][1] - o["kepala"][1]) / rasio)
                 if abs(q["jarak"] - o["jarak"]) < 0.3 and d < 0.8 * (q["jari"] + o["jari"]):
                     catat("kepala_bertabrakan", t, f"kepala {n} dan {m} saling menembus", "beri jarak: pindahkan salah satu ke titik lain")
     hasil = _gabung(hasil)
-    lama = {"wajah_kecil": 1.6, "depan_penuh": 0.6, "wajah_tertutup": 0.35, "pembicara_membelakangi": 0.8}  # sekilas tidak mengganggu
+    lama = {"wajah_kecil": 1.6, "depan_penuh": 0.6, "wajah_tertutup": 0.35, "pembicara_membelakangi": 0.8, "terlalu_rapat": 1.0}  # sekilas tidak mengganggu
     return [x for x in hasil if x["sampai"] - x["t"] >= lama.get(x["jenis"], 0) - 1e-6]
 
 
@@ -104,7 +106,7 @@ def irama(R: dict) -> list[dict]:
         for a, b in zip(K, K[1:] + [{"t": r["sampai"], "gerak": ""}]):
             if b["t"] - a["t"] < 0.35:
                 h.append({"jenis": "potongan_kilat", "t": a["t"], "sampai": b["t"], "baris": _baris(R, a["t"]), "isi": f"bidikan hanya {b['t'] - a['t']:.2f} detik", "saran": "gabungkan dengan bidikan sebelumnya"})
-            ramai = any(a["t"] <= e["t"] < b["t"] and e["lakukan"] != "nengok" for x in r["tokoh"] for e in x["kejadian"])
+            ramai = any(a["t"] <= e["t"] < b["t"] and e["lakukan"] not in ("nengok", "_simak") for x in r["tokoh"] for e in x["kejadian"])
             if b["t"] - a["t"] > 7.5 and not ramai:
                 h.append({"jenis": "bidikan_mati", "t": a["t"], "sampai": b["t"], "baris": _baris(R, a["t"] + 0.2), "isi": f"{b['t'] - a['t']:.1f} detik satu bidikan tanpa aksi", "saran": "tambah reaksi atau potong ke lawan bicara"})
     return h

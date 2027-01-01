@@ -350,6 +350,14 @@
    "nama": "lihat_monitor",
    "jenis": "pandang",
    "pada": "monitor"
+  },
+  {
+   "nama": "samping_meja_kerja",
+   "letak": {
+    "hub": "area",
+    "x": -0.35,
+    "z": 0.21
+   }
   }
  ]
 }

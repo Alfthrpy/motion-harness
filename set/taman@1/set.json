@@ -234,6 +234,15 @@
     -0.927
    ],
    "jenis": "pandang"
+  },
+  "dekat_batu": {
+   "pos": [
+    -1.785,
+    0,
+    0.243
+   ],
+   "jenis": "berdiri",
+   "hadap": 0
   }
  },
  "skala_cahaya": {

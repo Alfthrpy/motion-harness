@@ -357,6 +357,14 @@
    "nama": "lihat_papan",
    "jenis": "pandang",
    "pada": "papan"
+  },
+  {
+   "nama": "samping_meja",
+   "letak": {
+    "hub": "area",
+    "x": -0.13,
+    "z": 0.28
+   }
   }
  ]
 }

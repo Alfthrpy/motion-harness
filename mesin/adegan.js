@@ -31,7 +31,7 @@ export class Adegan {
     this.kam = new THREE.PerspectiveCamera(32, this.w / this.h, 0.1, 60); this.akhir = new Akhir(this.w, this.h, gaya, this.suasana, mati);
     await this.muatSet(R);
 
-    const dunia = (this.dunia = { seed: R.seed ?? R.id ?? 'panggung', titik: this.set.titik, emosi, rute: buatRute(this.set.halang, this.set.batas), pijakan: buatPijakan(this.set.halang, this.set.batas), sasaran: (n) => this.set.titik[n]?.jenis === 'taruh' || this.benda.has(n), orang: (n, t) => [...this.pelaku].filter(([m, P]) => m !== n && P.letak).map(([, P]) => { const q = P.letak(t); return [q.x, q.z]; }), letak: (n, t, dari) => this.letak(n, t, dari), kepala: (n, t) => this.kepala(n, t), hadir: () => [...this.pelaku.keys()], arahKepala: (n, t) => this.pelaku.get(n)?.nilai('kepala', t), tangan: (n, s, t) => this.tangan(n, s, t),
+    const dunia = (this.dunia = { seed: R.seed ?? R.id ?? 'panggung', titik: this.set.titik, emosi, rute: buatRute(this.set.halang, this.set.batas), pijakan: buatPijakan(this.set.halang, this.set.batas), sasaran: (n) => this.set.titik[n]?.jenis === 'taruh' || this.benda.has(n), orang: (n, t) => [...this.pelaku].filter(([m, P]) => m !== n && (P.ada ? P.ada(t) : P.muncul === undefined || t >= P.muncul)).map(([, P]) => { const q = P.letak ? P.letak(t) : P.awal; return [q.x, q.z]; }), letak: (n, t, dari) => this.letak(n, t, dari), kepala: (n, t) => this.kepala(n, t), hadir: (a = -1e9, b = 1e9) => [...this.pelaku].filter(([, P]) => b > P.muncul && a < P.hilang).map(([n]) => n), arahKepala: (n, t) => this.pelaku.get(n)?.nilai('kepala', t), tangan: (n, s, t) => this.tangan(n, s, t),
       bendaRebah: (t) => [...this.benda.values()].flatMap((b) => { const h = b.tahap.filter((x) => x.t <= t).at(-1) ?? b.tahap[0]; if (h.pegang || h.habis || PIPIH.has(b.data.jenis)) return []; const q = this.letak(h.titik, t), [w, l] = BENDA[b.data.jenis], s = b.data.besar ?? 1; return q ? [{ x: q.x, y: q.y + (l * s) / 2, z: q.z, r: (Math.max(w, l) * s) / 2 }] : []; }) });
     this.pelaku = new Map(); this.benda = new Map(); this.potretKam = { x: 0, z: 5 };
     for (const d of R.benda ?? []) { if (!BENDA[d.jenis] && !d.modul) throw new Error(`Benda "${d.jenis}" tidak ada. Pilih: ${Object.keys(BENDA).join(', ')}`); this.benda.set(d.nama, new RiwayatBenda(d, dunia)); }
@@ -39,7 +39,7 @@ export class Adegan {
     // dua tahap: letak awal dulu, supaya tokoh bisa saling menatap sejak kejadian pertama
     for (const d of R.tokoh) for (const e of d.kejadian ?? []) if (e.lakukan === 'beri') { const x = R.tokoh.find((o) => o.nama === e.ke); if (x && !(x.kejadian ?? []).some((o) => o.lakukan === '_terima' && o.t === e.t + 0.15)) (x.kejadian ??= []).push({ t: e.t + 0.15, lakukan: '_terima', dari: d.nama }); }
     this.galat.push(...tetapkanTangan(R));
-    for (const d of R.tokoh) { const q = this.tempat(d.di); this.pelaku.set(d.nama, { awal: q, kartu: kartu[d.kartu] }); }
+    for (const d of R.tokoh) { const q = this.tempat(d.di); this.pelaku.set(d.nama, { awal: q, kartu: kartu[d.kartu], muncul: d.muncul }); }
     for (const d of R.tokoh) { const q = this.pelaku.get(d.nama).awal;
       const duduk = d.duduk ?? (q.jenis === 'duduk' ? { tinggi: q.tinggi } : null);
       const P = new Pelaku(kartu[d.kartu], { ...d, letak: [q.x, q.lantai ?? 0, q.z], hadap: d.hadap ?? q.hadap ?? 0, duduk }, dunia); this.pelaku.set(d.nama, P); this.catatBenda(P, d); }
@@ -110,6 +110,7 @@ export class Adegan {
   }
   letak(n, t) {
     if (n === 'kamera') return { x: this.potretKam.x, y: 1.5, z: this.potretKam.z };
+    if (n === 'luar') return { ...this.tempat(this.R.pintu), hadap: undefined };
     if (Array.isArray(n)) return this.tempat(n);
     if (typeof n === 'string' && n.startsWith('asal:')) return this.letak(this.benda.get(n.slice(5))?.asal, t);
     const P = this.pelaku?.get(n); if (P) { const q = P.letak ? P.letak(t) : P.awal, b = P.kartu.badan, d = P.nilai ? jepit(P.nilai('duduk', t)) : 0; return { x: q.x, y: (q.lantai ?? q.y ?? 0) + campur(b.kaki, 0.46, d) + b.tinggi + P.kartu.kepala.jari, z: q.z, lantai: q.y ?? 0, tokoh: true }; }
@@ -170,6 +171,7 @@ export class Adegan {
     if (this.depan) this.depan.visible = k.pz < this.set.depan - 0.05; // dinding depan hanya ada bila kamera di dalam ruangan
     this.keadaan = {};
     for (const P of this.pelaku.values()) {
+      P.mesh.visible = P.bayang.visible = P.ada(t); if (!P.mesh.visible) continue;
       const p = P.pose(t, this.kamSekarang, this.gaya.kamera.curang), c = P.c; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, P.kanvas.width, P.kanvas.height);
       c.setTransform(P.rapat, 0, 0, -P.rapat, P.kanvas.width / 2, P.kanvas.height - BAWAH * P.rapat);
       for (const b of this.benda.values()) { const h = b.tahap.filter((x) => x.t <= t).at(-1); if (h?.pegang === P.nama) p[`pegang_${h.sisi ?? 'kanan'}`] = 1; }
@@ -216,7 +218,7 @@ export class Adegan {
     const titik = [[-0.38, 0.05], [0.38, 0.05], [-0.2, -0.45], [0, -0.45], [0.2, -0.45], [0, -0.1]].map(([x, t]) => dunia(p, r.kepala.x + Math.sin(y + x) * R * 0.9, r.kepala.y + t * R)), oleh = {}; let n = 0;
     for (const q of titik) { let kena = null; const v = new THREE.Vector3(q.x, q.y, q.z).project(this.kam);
       if (Math.abs(v.x) > 1 || Math.abs(v.y) > 1) kena = 'tepi gambar';
-      for (const O of this.pelaku.values()) { if (kena || O === P) continue; const o = this.keadaan[O.nama], L = o.p.letak, nx = Math.sin(o.p.arahKam), nz = Math.cos(o.p.arahKam), b = (q.x - K.x) * nx + (q.z - K.z) * nz; if (Math.abs(b) < 1e-6) continue;
+      for (const O of this.pelaku.values()) { if (kena || O === P || !this.keadaan[O.nama]) continue; const o = this.keadaan[O.nama], L = o.p.letak, nx = Math.sin(o.p.arahKam), nz = Math.cos(o.p.arahKam), b = (q.x - K.x) * nx + (q.z - K.z) * nz; if (Math.abs(b) < 1e-6) continue;
         const u = ((L.x - K.x) * nx + (L.z - K.z) * nz) / b; if (u <= 0.02 || u >= 0.995) continue; const h = { x: K.x + (q.x - K.x) * u, y: K.y + (q.y - K.y) * u, z: K.z + (q.z - K.z) * u }, lx = (h.x - L.x) * Math.cos(o.p.arahKam) - (h.z - L.z) * Math.sin(o.p.arahKam), ly = h.y - L.y;
         if (Math.hypot((lx - o.r.kepala.x) / (o.r.R * 1.08), (ly - o.r.kepala.y) / o.r.R) < 1 || (Math.abs(lx - o.r.dasar.x) < O.kartu.badan.lebar * 0.5 && ly > 0.3 && ly < o.r.leher.y)) kena = O.nama; }
       for (const b of this.benda.values()) { if (kena || !b.mesh.visible || b.mesh.rotation.x) continue; const m = b.mesh.position, [w, l] = BENDA[b.data.jenis], s = b.data.besar ?? 1, c = { x: m.x, y: m.y + (l * s) / 2, z: m.z }, d = Math.hypot(q.x - K.x, q.z - K.z), e = Math.hypot(c.x - K.x, c.z - K.z); if (e > d + 0.02) continue;
@@ -228,7 +230,7 @@ export class Adegan {
   /** Data layar untuk pemeriksaan mutu: letak kepala dan subtitle dalam bagian layar 0-1. */
   laporan(t) {
     this.atur(t); this.kam.updateMatrixWorld(); const hasil = {};
-    for (const P of this.pelaku.values()) { const { p, r } = this.keadaan[P.nama], a = p.arahKam, ke = (x, y) => { const v = new THREE.Vector3(p.letak.x + Math.cos(a) * x, p.letak.y + y, p.letak.z - Math.sin(a) * x); const j = v.clone().applyMatrix4(this.kam.matrixWorldInverse).z; v.project(this.kam); return [(v.x + 1) / 2, (1 - v.y) / 2, -j]; };
+    for (const P of this.pelaku.values()) { if (!this.keadaan[P.nama]) continue; const { p, r } = this.keadaan[P.nama], a = p.arahKam, ke = (x, y) => { const v = new THREE.Vector3(p.letak.x + Math.cos(a) * x, p.letak.y + y, p.letak.z - Math.sin(a) * x); const j = v.clone().applyMatrix4(this.kam.matrixWorldInverse).z; v.project(this.kam); return [(v.x + 1) / 2, (1 - v.y) / 2, -j]; };
       const c = ke(r.kepala.x, r.kepala.y), q = ke(r.kepala.x + r.R, r.kepala.y); hasil[P.nama] = { kepala: [+c[0].toFixed(3), +c[1].toFixed(3)], jari: +Math.abs(q[0] - c[0]).toFixed(3), jarak: +c[2].toFixed(2), putar: +p.putar_kepala.toFixed(2), tangan: r.tangan.map((h) => ke(h.x, h.y).slice(0, 2).map((v) => +v.toFixed(3))), tapak: [p.kaki_kiri, p.kaki_kanan].map((f) => ({ x: +(p.letak.x + Math.cos(a) * f.x).toFixed(4), menapak: f.menapak ?? true })), letak: [p.letak.x, p.letak.y, p.letak.z], tutup: this.tutupWajah(P) }; }
     const k = this.kamera.pada(t), c = { x: k.tx, y: k.ty, z: k.tz }, tinggi = 2 * Math.hypot(k.px - k.tx, k.pz - k.tz) * Math.tan(derajat(k.fov) / 2);
     return { t, kamera: this.kam.position.toArray(), depan: +this.kamera.latarDepan({ x: k.px, y: k.py, z: k.pz }, c, tinggi, t).toFixed(2), tokoh: hasil };

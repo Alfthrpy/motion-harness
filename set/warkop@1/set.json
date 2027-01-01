@@ -259,6 +259,15 @@
     -2.17
    ],
    "jenis": "pandang"
+  },
+  "samping_meja": {
+   "pos": [
+    -0.344,
+    0,
+    0.532
+   ],
+   "jenis": "berdiri",
+   "hadap": 0
   }
  },
  "skala_cahaya": {

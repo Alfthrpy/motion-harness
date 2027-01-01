@@ -219,3 +219,29 @@ def test_jalan_boleh_menuju_meja_dan_benda():
     from panggung import arahan
     a = {"id": "uji", "judul": "x", "set": "warkop@1", "suasana": "pagi", "tokoh": ["raka@1"], "adegan": [{"niat": "x", "posisi": {"raka": "pintu_masuk"}, "emosi": {"raka": "netral"}, "benda": {"kopi": {"jenis": "gelas", "di": "atas_etalase"}}, "baris": [{"diam": 2, "aksi": [{"siapa": "raka", "lakukan": "jalan", "ke": "kopi"}]}, {"diam": 2, "aksi": [{"siapa": "raka", "lakukan": "jalan", "ke": "atas_meja"}]}]}]}
     assert not [g for g in arahan.periksa(a) if ".ke" in g]
+
+
+def _tamu(baris):
+    return {"id": "uji", "judul": "x", "set": "warkop@1", "suasana": "pagi", "tokoh": ["raka@1", "bu_sari@1", "pak_darmo@1"], "adegan": [{"niat": "x", "posisi": {"raka": "depan_etalase", "bu_sari": "kasir", "pak_darmo": "luar"}, "emosi": {"bu_sari": "curiga"}, "baris": baris}]}
+
+
+def test_tokoh_masuk_dan_keluar_lewat_pintu():
+    from panggung import arahan
+    masuk = {"diam": 2, "aksi": [{"siapa": "pak_darmo", "lakukan": "jalan", "ke": "tengah"}]}
+    a = _tamu([{"diam": 1}, masuk, {"diam": 2, "aksi": [{"siapa": "pak_darmo", "lakukan": "jalan", "ke": "luar"}]}])
+    assert arahan.periksa(a) == []
+    t = {x["nama"]: x for x in arahan.susun(a, {})["ruang"][0]["tokoh"]}
+    assert t["pak_darmo"]["di"] == "pintu_masuk" and 1.3 < t["pak_darmo"]["muncul"] < 1.4 and "muncul" not in t["raka"]
+    g = arahan.periksa(_tamu([{"tokoh": "pak_darmo", "teks": "Halo."}, masuk]))
+    assert any("masih di luar" in x for x in g)
+
+
+def test_pendengar_menanggapi_tanpa_ditulis():
+    import numpy as np
+    from panggung import arahan
+    teks = "Bu, saya mau pesan kopi satu saja ya."
+    kata = [{"teks": w, "mulai": i * 0.4, "selesai": i * 0.4 + 0.35} for i, w in enumerate(teks.split())]
+    a = _tamu([{"tokoh": "raka", "teks": teks}] * 4)
+    t = {x["nama"]: x for x in arahan.susun(a, {(0, j): (np.zeros(3600), 1000, kata, []) for j in range(4)})["ruang"][0]["tokoh"]}
+    s = [e for e in t["bu_sari"]["kejadian"] if e["lakukan"] == "_simak"]
+    assert len(s) >= 3 and s[0]["rasa"] == "curiga" and "pak_darmo" not in t

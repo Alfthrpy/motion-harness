@@ -211,6 +211,14 @@
    "nama": "lihat_lampu",
    "jenis": "pandang",
    "pada": "lampu"
+  },
+  {
+   "nama": "dekat_batu",
+   "letak": {
+    "hub": "area",
+    "x": -0.43,
+    "z": 0.09
+   }
   }
  ]
 }

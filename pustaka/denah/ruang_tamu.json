@@ -283,6 +283,14 @@
    "nama": "lihat_pintu",
    "jenis": "pandang",
    "pada": "pintu"
+  },
+  {
+   "nama": "samping_meja",
+   "letak": {
+    "hub": "area",
+    "x": 0.07,
+    "z": 0.52
+   }
   }
  ]
 }

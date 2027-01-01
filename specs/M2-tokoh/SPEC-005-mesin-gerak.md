@@ -13,6 +13,10 @@ Mengubah niat menjadi gerak yang punya berat. Agen menulis niat; mesin mengurus 
 - Mata mendahului kepala, kepala mendahului badan, rambut dan aksesori menyusul.
 - Kedip: saat nengok, saat ganti pikiran, dan sesekali; tidak serempak antar tokoh.
 - Napas dan perpindahan berat saat diam. Diam total boleh bila diminta.
+- Tangan bebas ikut bicara di kata yang ditekan; tangan yang memegang benda atau sedang beraksi tidak diganggu.
+- Pendengar menanggapi kecil menurut emosinya (mengangguk, ragu, menolak, cemas), kecuali arahan sudah memberinya aksi di baris itu.
+- Jarak antartokoh dijaga sekitar 1 m saat berhenti berjalan.
+- Tokoh yang mulai di `luar` masuk lewat pintu saat aksi `jalan` pertamanya, dan hilang setelah `jalan` ke `luar`.
 - Kaki menapak tanpa meluncur; tangan benar-benar menempel pada benda yang dipegang.
 
 ## Bahasa gerak

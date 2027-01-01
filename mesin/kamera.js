@@ -70,7 +70,7 @@ export class Kamera {
   }
   /** Bidikan lebar: semua tokoh yang hadir masuk bingkai, dari sisi depan set. */
   lebar(k, sampai, utama, hanya) {
-    const s = this.set.kamera?.lebar ?? { dari: [0, 1.7, 6], ke: [0, 1.1, 0], fov: 50 }, n = hanya ?? this.dunia.hadir?.() ?? [], T = [k.t + 0.05, (k.t + sampai) / 2, sampai - 0.05], P = n.flatMap((o) => T.map((t) => this.dunia.kepala(o, t))).filter(Boolean);
+    const s = this.set.kamera?.lebar ?? { dari: [0, 1.7, 6], ke: [0, 1.1, 0], fov: 50 }, n = hanya ?? this.dunia.hadir?.(k.t, sampai) ?? [], T = [k.t + 0.05, (k.t + sampai) / 2, sampai - 0.05], P = n.flatMap((o) => T.map((t) => this.dunia.kepala(o, t))).filter(Boolean);
     if (!P.length || k.tetap) return () => ({ px: s.dari[0], py: s.dari[1], pz: s.dari[2], tx: s.ke[0], ty: s.ke[1], tz: s.ke[2], fov: s.fov ?? 50 });
     const x0 = Math.min(...P.map((p) => p.x)), x1 = Math.max(...P.map((p) => p.x)), z = P.reduce((a, p) => a + p.z, 0) / P.length, zd = Math.max(...P.map((p) => p.z)), b = this.set.batas;
     const fov = 50, perlu = Math.max(x1 - x0 + 1.5, 2.1) / this.rasio, j = perlu / 2 / Math.tan(derajat(fov) / 2), maks = b ? b[3] + 0.3 : 12, pz = Math.min(maks, Math.max(zd + j, zd + 2.6)), cx = (x0 + x1) / 2, sempit = jepit(Math.atan(perlu / 2 / Math.max(0.5, pz - zd)) * 2 * 180 / Math.PI, 30, 72);
@@ -85,7 +85,7 @@ export class Kamera {
   }
   /** Cari arah kamera (radian) tempat wajah terlihat, tidak terhalang, dan tetap di sisi yang sama dengan bidikan lain. */
   cariSudut(siapa, pusat, ukur, utama, t0, sampai, tahan) {
-    const D = this.dunia, akhir = Math.min(sampai, t0 + 6), T = [0.12, 0.5, 0.9].map((u) => t0 + (akhir - t0) * u), semua = D.hadir?.() ?? siapa, fov = this.gaya.kamera.fov, garis = semua.length > 1 ? this.garisArah(semua, siapa, t0) : null; let pilih = utama, murah = Infinity;
+    const D = this.dunia, akhir = Math.min(sampai, t0 + 6), T = [0.12, 0.5, 0.9].map((u) => t0 + (akhir - t0) * u), semua = D.hadir?.(t0, sampai) ?? siapa, fov = this.gaya.kamera.fov, garis = semua.length > 1 ? this.garisArah(semua, siapa, t0) : null; let pilih = utama, murah = Infinity;
     for (let d = -180; d < 180; d += 9) {
       const h = utama + derajat(d), tinggi = ukur(h), ingin = tinggi / 2 / Math.tan(derajat(fov) / 2); let n = Math.abs(d) * 0.008;
       for (const t of T) {

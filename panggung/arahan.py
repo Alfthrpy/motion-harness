@@ -175,7 +175,8 @@ def periksa(A: dict, P: dict | None = None) -> list[str]:
             elif q != "luar" and titik and (q not in titik or jenis[q] not in ("berdiri", "duduk")):
                 g.append(f'{di}.posisi.{n}: "{q}" tidak bisa ditempati di {st}. {pilihan(q, [k for k, v in jenis.items() if v in ("berdiri", "duduk")])}')
         if titik:
-            hadir = [n for n in nama if pos.get(n, "luar") != "luar"]
+            masuk = _masuk(s, nama, pos)
+            hadir = [n for n in nama if pos.get(n, "luar") != "luar" or n in masuk]
             if not hadir:
                 g.append(f"{di}.posisi: tentukan tempat tokoh, misalnya {{\"{nama[0] if nama else 'raka'}\": \"{next((k for k, v in jenis.items() if v == 'berdiri'), '')}\"}}. {pilihan('', [k for k, v in jenis.items() if v in ('berdiri', 'duduk')])}")
             pakai = [q for q in pos.values() if q != "luar"]
@@ -183,7 +184,21 @@ def periksa(A: dict, P: dict | None = None) -> list[str]:
                 g.append(f'{di}.posisi: titik "{q}" dipakai lebih dari satu tokoh')
         else:
             hadir = nama
-        lalu_posisi = pos
+        keluar, jalan_lagi = {}, set()
+        for j, b in enumerate(s.get("baris") or []):
+            for a in (b.get("aksi") or []) if isinstance(b, dict) else []:
+                if isinstance(a, dict) and a.get("lakukan") == "jalan" and a.get("ke") == "luar":
+                    keluar.setdefault(a.get("siapa", b.get("tokoh")), j)
+        for j, b in enumerate(s.get("baris") or []):
+            if not isinstance(b, dict) or not titik:
+                continue
+            for n in {b.get("tokoh"), *(a.get("siapa") for a in b.get("aksi") or [] if isinstance(a, dict))} - {None}:
+                if n in masuk and j < masuk[n]:
+                    g.append(f'{di}.baris[{j}]: {n} masih di luar. Ia masuk di baris {masuk[n]}; pindahkan aksi jalan masuknya ke sini atau lebih awal')
+                elif n in keluar and j > keluar[n] and n not in jalan_lagi:
+                    jalan_lagi.add(n)
+                    g.append(f"{di}.baris[{j}]: {n} sudah keluar di baris {keluar[n]}. Untuk masuk lagi, mulai adegan baru")
+        lalu_posisi = {**pos, **{n: next((a["ke"] for b in s["baris"] for a in b.get("aksi") or [] if a.get("siapa", b.get("tokoh")) == n and a.get("lakukan") == "jalan" and a.get("ke") in titik), _pintu(titik)) for n in masuk}, **dict.fromkeys(keluar, "luar")} if titik and not g else pos
         for n, e in (s.get("emosi") or {}).items():
             if n not in nama:
                 g.append(f'{di}.emosi: "{n}" bukan tokoh video ini. {pilihan(n, nama)}')
@@ -199,6 +214,23 @@ def periksa(A: dict, P: dict | None = None) -> list[str]:
             g += _periksa_baris(f"{di}.baris[{j}]", b, P, nama, hadir, titik, jenis, benda, asing, st)
     g += banding_naskah(A)
     return g
+
+
+def _pintu(titik: dict) -> str:
+    """Titik tempat orang masuk dan keluar: pintu, atau ujung jalan di set luar ruangan."""
+    return next((n for n in ("pintu_masuk", "kiri_jauh", "kanan_jauh") if n in titik), None) or max((n for n, v in titik.items() if v["jenis"] == "berdiri"), key=lambda n: abs(titik[n]["pos"][0]))
+
+
+def _masuk(s: dict, nama: list[str], pos: dict) -> dict[str, int]:
+    """Tokoh yang mulai di luar lalu jalan ke dalam: nomor baris saat ia masuk."""
+    h = {}
+    for j, b in enumerate(s.get("baris") or []):
+        for a in (b.get("aksi") or []) if isinstance(b, dict) else []:
+            if isinstance(a, dict) and a.get("lakukan") == "jalan" and a.get("ke") != "luar":
+                n = a.get("siapa", b.get("tokoh"))
+                if n in nama and pos.get(n, "luar") == "luar":
+                    h.setdefault(n, j)
+    return h
 
 
 def _periksa_baris(di, b, P, nama, hadir, titik, jenis, benda, asing, st):
@@ -288,7 +320,7 @@ def _periksa_baris(di, b, P, nama, hadir, titik, jenis, benda, asing, st):
             if k == "beri":
                 boleh = [n for n in hadir if n != siapa]
             if k == "jalan":
-                boleh = [*hadir, *(t for t, v in jenis.items() if v in ("berdiri", "duduk", "taruh")), *benda]
+                boleh = [*hadir, *(t for t, v in jenis.items() if v in ("berdiri", "duduk", "taruh")), *benda, "luar"]
             if ke not in boleh:
                 g.append(f'{da}.ke: "{ke}" tidak ada{" di " + st if st else ""}. {pilihan(ke, boleh, batas=20)}')
         if k == "duduk" and a.get("di") and jenis.get(a["di"]) != "duduk":
@@ -592,7 +624,8 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
         baru_suasana = s.get("suasana") or A.get("suasana", "sore")
         if baru_set != set_ and i:
             posisi, benda = {}, {}
-        sambung = bool(ruang) and baru_set == ruang[-1]["set"] and baru_suasana == ruang[-1]["suasana"] and not s.get("posisi") and not s.get("benda") and not s.get("modul") and not s.get("hadap") and not s.get("jam")
+        masuk = _masuk(s, nama, posisi)
+        sambung = bool(ruang) and not masuk and baru_set == ruang[-1]["set"] and baru_suasana == ruang[-1]["suasana"] and not s.get("posisi") and not s.get("benda") and not s.get("modul") and not s.get("hadap") and not s.get("jam")
         set_, suasana = baru_set, baru_suasana
         posisi = {**posisi, **(s.get("posisi") or {})}
         emosi = {**emosi, **(s.get("emosi") or {})}
@@ -601,9 +634,10 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
         if not sambung:
             if ruang:
                 ruang[-1]["sampai"] = round(t, 3)
-            hadir = [n for n in nama if posisi.get(n, "luar") != "luar"]
-            ruang.append({"id": f"{vid}-{len(ruang)}", "seed": f"{vid}/{len(ruang)}", "mulai": round(t, 3) if ruang else 0.0, "gaya": A.get("gaya", "utama@1"), "set": set_, "suasana": suasana, "fps": 30, "ukuran": A.get("ukuran", [1080, 1920]),
-                          "tokoh": [{"nama": n, "kartu": kartu[n], "di": posisi[n], "emosi": emosi.get(n, "netral"), **({"hadap": s["hadap"][n]} if n in (s.get("hadap") or {}) else {}), "kejadian": [], "ucapan": [], "tekanan": []} for n in hadir],
+            pintu = _pintu(_titik(set_)) if _titik(set_) else None
+            hadir = [n for n in nama if posisi.get(n, "luar") != "luar" or n in masuk]
+            ruang.append({"id": f"{vid}-{len(ruang)}", "seed": f"{vid}/{len(ruang)}", "mulai": round(t, 3) if ruang else 0.0, "gaya": A.get("gaya", "utama@1"), "set": set_, **({"pintu": pintu} if pintu else {}), "suasana": suasana, "fps": 30, "ukuran": A.get("ukuran", [1080, 1920]),
+                          "tokoh": [{"nama": n, "kartu": kartu[n], "di": pintu if n in masuk else posisi[n], **({"muncul": 1e9} if n in masuk else {}), "emosi": emosi.get(n, "netral"), **({"hadap": s["hadap"][n]} if n in (s.get("hadap") or {}) else {}), "kejadian": [], "ucapan": [], "tekanan": []} for n in hadir],
                           "benda": [{"nama": n, **b} for n, b in benda.items()], **({"jam": jam} if (jam := s.get("jam") or A.get("jam")) else {}), "kamera": [], "subtitle": [], "kartu": [], "modul": [m if isinstance(m, dict) else {"nama": m} for m in s.get("modul") or []]})
         elif s.get("emosi"):
             for n, e in s["emosi"].items():
@@ -659,7 +693,9 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
                 if e["lakukan"] == "emosi":
                     emosi[n] = e["jadi"]
                 if e["lakukan"] == "jalan":  # baris tidak selesai sebelum tokoh sampai setengah jalan bila tanpa kata
-                    posisi[n] = e["ke"] if (_titik(set_).get(e["ke"]) or {}).get("jenis") in ("berdiri", "duduk") else posisi[n]
+                    if T[n].get("muncul") == 1e9:
+                        T[n]["muncul"] = round(e["t"] - 0.02, 3)
+                    posisi[n] = "luar" if e["ke"] == "luar" else e["ke"] if (_titik(set_).get(e["ke"]) or {}).get("jenis") in ("berdiri", "duduk") else posisi[n]
                 if e["lakukan"] == "duduk" and e.get("di"):
                     posisi[n] = e["di"]
             for a in b.get("musik") or []:
@@ -668,13 +704,20 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
                 bunyi.append({"t": round(max(0.0, saat(a)), 3), "nama": a["nama"], "kuat": a.get("kuat", 1.0)})
             # pendengar menoleh ke pembicara dengan jeda yang berbeda-beda; pembicara menatap lawan bicaranya
             if teks:
-                ke = b.get("kepada") or (pembicara if pembicara and pembicara != siapa else next((n for n in T if n != siapa), "kamera"))
+                ke = b.get("kepada") or (pembicara if pembicara and pembicara != siapa else next((n for n in T if n != siapa and posisi.get(n, "luar") != "luar"), "kamera"))
                 if siapa not in menoleh and (pembicara != siapa or b.get("kepada")):
                     T[siapa]["kejadian"].append({"t": round(max(0, mulai - 0.1), 3), "lakukan": "nengok", "ke": ke})
                 if pembicara != siapa:
                     for n in T:
                         if n not in (siapa, *menoleh):
                             T[n]["kejadian"].append({"t": round(mulai + 0.16 + 0.34 * _acak(vid, i, j, n), 3), "lakukan": "nengok", "ke": siapa})
+                # pendengar menanggapi di tengah dan akhir kalimat, kecuali arahan sudah memberinya aksi di baris ini
+                sibuk = {a.get("siapa", siapa) for a in b.get("aksi") or []}
+                for n in T:
+                    if n != siapa and n not in sibuk and lama > 1.0 and posisi.get(n, "luar") != "luar":
+                        for ke_, u in enumerate((0.45, 0.95) if lama > 2.6 else (0.9,)):
+                            if _acak(vid, i, j, n, "simak", ke_) < 0.8:
+                                T[n]["kejadian"].append({"t": round(mulai + lama * u + 0.25 * _acak(vid, i, j, n, ke_), 3), "lakukan": "_simak", "rasa": emosi.get(n, "netral")})
             # kamera
             if "kamera" in b:
                 k, _ = urai_kamera(b["kamera"], list(T), list(benda))
