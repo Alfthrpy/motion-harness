@@ -22,7 +22,7 @@ export class Pelaku {
     this.kunci.kepala[0].v = (t) => this.nilai('hadap', t); // kepala dan mata bernilai sudut dunia
     this.kunci.tatap[0].v = (t) => this.nilai('kepala', t);
     this.ruas = [{ t: -99, lama: 0, dari: data.letak, ke: data.letak }];
-    this.dudukDi = !!data.duduk;
+    this.dudukDi = !!data.duduk; this.hadapKursi = derajat(data.hadap ?? 0);
     if (data.emosi) this.emosi(data.emosi, -5);
     for (const e of [...(data.kejadian ?? [])].sort((a, b) => a.t - b.t)) this.terapkan(e);
     for (const k of Object.values(this.kunci)) k.sort((a, b) => a.t - b.t);
@@ -52,7 +52,9 @@ export class Pelaku {
   }
   nilai(k, t) { return saluran(this.kunci[k], t, this.opsi(k)); }
   pasang(k, t, v, lain = {}) { (this.kunci[k] ??= [{ t: -99, v: 0 }]).push({ t, v, ...lain }); }
-  tangan(s, t, p, lain) { for (const k of ['samping', 'atas', 'depan']) if (p[k] !== undefined) this.pasang(`tangan_${s}_${k}`, t, p[k], lain); }
+  /** Tangan yang satunya sedang memegang benda. */
+  pegangLain(e) { return e.tangan === 'kiri' || e.tangan === 'tanpa'; }
+  tangan(s, t, p, lain) { if (s === 'tanpa') return; for (const k of ['samping', 'atas', 'depan']) if (p[k] !== undefined) this.pasang(`tangan_${s}_${k}`, t, p[k], lain); }
 
   letak(t) {
     let i = this.ruas.length - 1; while (i > 0 && this.ruas[i].t > t) i--;
@@ -86,6 +88,7 @@ export class Pelaku {
     this.pasang('angguk', t + 0.07, a.angguk, { lama });
     if (beda > 0.35) this.kedip.push(t + 0.03);
     const perlu = lipat(a.sudut(t) - this.nilai('hadap', t));
+    if (this.nilai('duduk', t) > 0.5) { const k = this.hadapKursi ?? 0, mau = k + jepit(lipat(a.sudut(t) - k) * 0.4, -0.5, 0.5); if (Math.abs(perlu) > 0.95) this.pasang('hadap', t + 0.16, mau); return; } // pinggul tetap di kursi; hanya bahu yang ikut sedikit
     if (Math.abs(perlu) > 0.95) this.pasang('hadap', t + 0.16, this.nilai('hadap', t) + perlu - Math.sign(perlu) * 0.5);
   }
   emosi(nama, t) {
@@ -184,7 +187,7 @@ const DUA = ['kiri', 'kanan'];
 const AKSI = {
   nengok(e, t) { this.nengok(e.ke, t); },
   lirik(e, t) { const a = this.arah(e.ke, t); this.pasang('tatap', t, a.sudut); this.pasang('tatap_y', t, jepit(a.angguk * 2, -1, 1)); this.pasang('tatap_y', t + 1.2, 0); },
-  hadap(e, t) { this.nengok(e.ke, t); const s = this.arah(e.ke, t).sudut(t); this.pasang('hadap', t + 0.14, s); },
+  hadap(e, t) { this.nengok(e.ke, t); if (this.nilai('duduk', t) > 0.5) return; const s = this.arah(e.ke, t).sudut(t); this.pasang('hadap', t + 0.14, s); },
   jalan(e, t) {
     const p = this.letak(t), q = this.dunia.letak(e.ke, t, this.nama); if (!q) return this.peringatan.push(`${this.nama}: tujuan jalan "${e.ke}" tidak ada`);
     if (this.nilai('duduk', t) > 0.5) { AKSI.berdiri.call(this, e, t); t += 0.45; }
@@ -201,21 +204,21 @@ const AKSI = {
   },
   duduk(e, t) {
     const q = e.di ? this.dunia.letak(e.di, t, this.nama) : null, p = this.letak(t);
-    if (q) { this.ruas.push({ t, lama: 0.5, dari: [p.x, p.y, p.z], ke: [q.x, q.lantai ?? 0, q.z] }); if (q.hadap !== undefined) this.pasang('hadap', t - 0.1, derajat(q.hadap)); this.pasang('tinggi_duduk', t - 0.5, q.tinggi ?? 0.46, { lama: 0.1 }); }
+    if (q) { this.ruas.push({ t, lama: 0.5, dari: [p.x, p.y, p.z], ke: [q.x, q.lantai ?? 0, q.z] }); this.hadapKursi = q.hadap !== undefined ? derajat(q.hadap) : this.nilai('hadap', t); if (q.hadap !== undefined) this.pasang('hadap', t - 0.1, derajat(q.hadap)); this.pasang('tinggi_duduk', t - 0.5, q.tinggi ?? 0.46, { lama: 0.1 }); }
     this.pasang('duduk', t + 0.08, 1, { lama: 0.55, lentur: 0.15, ancang: 0 }); this.denyut.push({ k: 'condong', t, lama: 0.7, v: 0.35 }, { k: 'gepeng', t: t + 0.42, lama: 0.35, v: 0.06 });
   },
   berdiri(e, t) { this.denyut.push({ k: 'condong', t: t - 0.05, lama: 0.6, v: 0.4 }); this.pasang('duduk', t + 0.14, 0, { lama: 0.5, ancang: 0 }); },
   ambil(e, t) { this.raih(e, t, true); },
   taruh(e, t) { this.raih(e, t, false); },
   beri(e, t) { const s = e.tangan ?? 'kanan'; this.nengok(e.ke, t - 0.1); this.tangan(s, t, { samping: 0.05, atas: -0.25, depan: 0.95 }); this.tangan(s, t + 0.75, this.diam); },
-  _terima(e, t) { this.nengok(e.dari, t - 0.2); this.tangan('kanan', t, { samping: 0.05, atas: -0.25, depan: 0.95 }); this.tangan('kanan', t + 0.7, { samping: -0.1, atas: -0.5, depan: 0.62 }); },
+  _terima(e, t) { const s = e.tangan ?? 'kanan'; this.nengok(e.dari, t - 0.2); this.tangan(s, t, { samping: 0.05, atas: -0.25, depan: 0.95 }); this.tangan(s, t + 0.7, { samping: -0.1, atas: -0.5, depan: 0.62 }); },
   tunjuk(e, t) {
-    const a = this.arah(e.ke, t), d = lipat(a.sudut(t) - this.nilai('hadap', t)), s = d < 0 ? 'kiri' : 'kanan', x = Math.abs(Math.sin(d));
+    const a = this.arah(e.ke, t), d = lipat(a.sudut(t) - this.nilai('hadap', t)), sisi = d < 0 ? 'kiri' : 'kanan', s = e.penuh?.length === 1 && e.penuh[0] === sisi ? (sisi === 'kiri' ? 'kanan' : 'kiri') : sisi, x = s === sisi ? Math.abs(Math.sin(d)) : -0.45 * Math.abs(Math.sin(d)); // tangan yang memegang benda tidak dipakai menunjuk
     if (e.nengok !== false) this.nengok(e.ke, t - 0.12);
     this.tangan(s, t, { samping: x * 0.9, atas: jepit(-0.08 + a.angguk * 1.2, -0.5, 0.75), depan: Math.max(0.12, Math.cos(d)) * 0.9 }, { lentur: Math.max(0.5, this.g.lentur) });
     this.pasang(`tunjuk_${s}`, t, 1, { lama: 0.2 }); const akhir = t + (e.lama ?? 1.3); this.tangan(s, akhir, this.diam); this.pasang(`tunjuk_${s}`, akhir, 0, { lama: 0.2 });
   },
-  lambai(e, t) { this.tangan('kanan', t, { samping: 0.62, atas: 0.42, depan: 0.05 }); for (let i = 0; i < 3; i++) this.denyut.push({ k: 'tangan_kanan_samping', t: t + 0.3 + i * 0.34, lama: 0.34, v: -0.26 }); this.tangan('kanan', t + 1.45, this.diam); },
+  lambai(e, t) { const s = e.tangan ?? 'kanan'; this.tangan(s, t, { samping: 0.62, atas: 0.42, depan: 0.05 }); for (let i = 0; i < 3; i++) this.denyut.push({ k: `tangan_${s}_samping`, t: t + 0.3 + i * 0.34, lama: 0.34, v: -0.26 }); this.tangan(s, t + 1.45, this.diam); },
   angguk(e, t) { for (let i = 0; i < jepit(e.kali ?? 2, 1, 4); i++) this.denyut.push({ k: 'angguk', t: t + i * 0.3, lama: 0.34, v: -0.3 / (1 + i * 0.35) }); },
   geleng(e, t) { const n = jepit(e.kali ?? 2, 1, 4) * 2; for (let i = 0; i < n; i++) this.denyut.push({ k: 'kepala', t: t + i * 0.2, lama: 0.3, v: (i % 2 ? 1 : -1) * 0.42 * (1 - (i / n) * 0.45) }); this.kedip.push(t); },
   kaget(e, t) {
@@ -226,13 +229,20 @@ const AKSI = {
     for (const s of DUA) this.denyut.push({ k: `tangan_${s}_atas`, t, lama: l + 0.15, v: 1.2 }, { k: `tangan_${s}_samping`, t, lama: l + 0.15, v: 0.5 }); },
   angkat_bahu(e, t) { for (const s of DUA) { this.tangan(s, t, { samping: 0.5, atas: -0.28, depan: 0.42 }); this.tangan(s, t + 0.95, this.diam); } this.denyut.push({ k: 'gepeng', t, lama: 1.0, v: -0.05 }, { k: 'miring_kepala', t, lama: 1.1, v: 0.16 }, { k: 'alis', t, lama: 1, v: 0.8 }); },
   lipat_tangan(e, t) { this.tangan('kiri', t, { samping: -0.5, atas: -0.34, depan: 0.3 }); this.tangan('kanan', t + 0.07, { samping: -0.48, atas: -0.42, depan: 0.3 }); },
-  tangan_pinggang(e, t) { for (const s of DUA) this.tangan(s, t, { samping: 0.03, atas: -0.68, depan: 0.05 }); },
-  pikir(e, t) { this.tangan('kanan', t, { samping: -0.34, atas: 0.04, depan: 0.25 }); this.tangan('kiri', t, { samping: -0.46, atas: -0.42, depan: 0.3 }); this.pasang('miring_kepala', t, 0.1); this.pasang('tatap_y', t, 0.7); this.pasang('tatap_y', t + 1.4, 0); },
-  tepuk_jidat(e, t) { this.tangan('kanan', t, { samping: -0.42, atas: 0.78, depan: 0.5 }, { lama: 0.3, lentur: 0.2 }); this.denyut.push({ k: 'angguk', t: t + 0.16, lama: 0.5, v: -0.3 }); this.kedip.push(t + 0.16, t + 0.28, t + 0.4); this.tangan('kanan', t + 1.1, this.diam); },
-  garuk_kepala(e, t) { this.tangan('kanan', t, { samping: 0.15, atas: 1.0, depan: 0.05 }); for (let i = 0; i < 4; i++) this.denyut.push({ k: 'tangan_kanan_atas', t: t + 0.35 + i * 0.2, lama: 0.2, v: 0.1 }); this.pasang('miring_kepala', t, -0.14); this.tangan('kanan', t + 1.35, this.diam); this.pasang('miring_kepala', t + 1.35, 0); },
+  tangan_pinggang(e, t) { for (const s of DUA) if (!e.penuh?.includes(s)) this.tangan(s, t, { samping: 0.03, atas: -0.68, depan: 0.05 }); },
+  pikir(e, t) { const s = e.tangan ?? 'kanan'; this.tangan(s, t, { samping: -0.34, atas: 0.04, depan: 0.25 }); if (!this.pegangLain(e)) this.tangan(s === 'kiri' ? 'kanan' : 'kiri', t, { samping: -0.46, atas: -0.42, depan: 0.3 }); this.pasang('miring_kepala', t, 0.1); this.pasang('tatap_y', t, 0.7); this.pasang('tatap_y', t + 1.4, 0); },
+  tepuk_jidat(e, t) { const s = e.tangan ?? 'kanan'; this.tangan(s, t, { samping: -0.42, atas: 0.78, depan: 0.5 }, { lama: 0.3, lentur: 0.2 }); this.denyut.push({ k: 'angguk', t: t + 0.16, lama: 0.5, v: -0.3 }); this.kedip.push(t + 0.16, t + 0.28, t + 0.4); this.tangan(s, t + 1.1, this.diam); },
+  garuk_kepala(e, t) { const s = e.tangan ?? 'kanan'; this.tangan(s, t, { samping: 0.15, atas: 1.0, depan: 0.05 }); for (let i = 0; i < 4; i++) this.denyut.push({ k: `tangan_${s}_atas`, t: t + 0.35 + i * 0.2, lama: 0.2, v: 0.1 }); this.pasang('miring_kepala', t, -0.14); this.tangan(s, t + 1.35, this.diam); this.pasang('miring_kepala', t + 1.35, 0); },
   angkat_tangan(e, t) { for (const s of DUA) { this.tangan(s, t, { samping: 0.48, atas: 0.8, depan: 0.1 }); this.tangan(s, t + (e.lama ?? 1.2), this.diam); } },
   condong(e, t) { this.pasang('condong', t, this.g.bungkuk + 0.38 * jepit(e.sejauh ?? 0.7, -1, 1)); },
-  ketik(e, t) { const n = Math.round((e.lama ?? 2) / 0.17); for (const s of DUA) { this.tangan(s, t, { samping: -0.2, atas: -0.55, depan: 0.72 }); this.tangan(s, t + (e.lama ?? 2), this.diam); } for (let i = 2; i < n; i++) this.denyut.push({ k: `tangan_${DUA[i % 2]}_atas`, t: t + i * 0.17 + acak(this.seed, 'ketik', i) * 0.05, lama: 0.15, v: 0.09 }); },
+  ketik(e, t) {
+    if (e.hp) { // mengetik di ponsel: ponsel setinggi dada, jempol tangan lain mengetuk, mata turun ke layar
+      const s = e.hp, l = s === 'kiri' ? 'kanan' : 'kiri', akhir = t + (e.lama ?? 2), n = Math.round((e.lama ?? 2) / 0.24);
+      this.tangan(s, t, { samping: -0.26, atas: -0.3, depan: 0.5 }); this.tangan(l, t + 0.05, { samping: -0.4, atas: -0.44, depan: 0.5 }); this.pasang('angguk', t, -0.16); this.pasang('tatap_y', t, -0.8);
+      for (let i = 2; i < n; i++) this.denyut.push({ k: `tangan_${l}_atas`, t: t + i * 0.24 + acak(this.seed, 'hp', i) * 0.07, lama: 0.16, v: 0.05 });
+      this.tangan(s, akhir, this.diam); this.tangan(l, akhir, this.diam); this.pasang('angguk', akhir, 0); this.pasang('tatap_y', akhir, 0); return;
+    }
+    const n = Math.round((e.lama ?? 2) / 0.17); for (const s of DUA) { this.tangan(s, t, { samping: -0.2, atas: -0.55, depan: 0.72 }); this.tangan(s, t + (e.lama ?? 2), this.diam); } for (let i = 2; i < n; i++) this.denyut.push({ k: `tangan_${DUA[i % 2]}_atas`, t: t + i * 0.17 + acak(this.seed, 'ketik', i) * 0.05, lama: 0.15, v: 0.09 }); },
   gemetar(e, t) { const n = Math.round((e.lama ?? 1.2) / 0.07); for (let i = 0; i < n; i++) this.denyut.push({ k: 'geser', t: t + i * 0.07, lama: 0.09, v: (i % 2 ? 1 : -1) * 0.012 }, { k: 'miring_kepala', t: t + i * 0.07, lama: 0.09, v: (i % 2 ? 1 : -1) * 0.03 }); },
   santai(e, t) { for (const s of DUA) this.tangan(s, t, this.diam); this.pasang('condong', t, this.g.bungkuk); this.pasang('miring_kepala', t, 0); },
   emosi(e, t) { this.emosi(e.jadi, t); },

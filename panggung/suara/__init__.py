@@ -16,6 +16,7 @@ from .waktu import pecah
 
 CACHE = AKAR / "out/cache-suara"
 SR = 44100
+PENYEDIA = ["dalang", "elevenlabs", "kenari"]
 
 
 class GalatSuara(RuntimeError):
@@ -29,7 +30,10 @@ def penyedia(nama: str = "dalang"):
     if nama == "elevenlabs":
         from .elevenlabs import ElevenLabs
         return ElevenLabs()
-    raise GalatSuara(f'penyedia suara "{nama}" tidak ada. {pilihan(nama, ["dalang", "elevenlabs"])}')
+    if nama == "kenari":
+        from .kenari import Kenari
+        return Kenari()
+    raise GalatSuara(f'penyedia suara "{nama}" tidak ada. {pilihan(nama, PENYEDIA)}')
 
 
 def sidik(p, b: dict) -> str:

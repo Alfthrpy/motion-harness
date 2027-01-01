@@ -3,7 +3,7 @@
 1. **Satu keinginan, satu halangan.** Tulis di `niat`: siapa ingin apa, dan siapa menghalangi.
 2. **Detik 0 sampai 3:** ada kejadian atau pertanyaan, bukan perkenalan.
 3. **Setiap baris mengubah sesuatu:** posisi tawar, emosi, atau informasi. Bila tidak, hapus.
-4. **Kalimat pendek.** Rata-rata di bawah 12 kata. Pakai cara bicara dan kata khas di kartu tokoh.
+4. **Kalimat lisan yang utuh.** 5 sampai 13 kata, bukan potongan gaya telegram ("Password ganti."). Pakai cara bicara dan kata khas di kartu tokoh.
 5. **Reaksi lebih lucu daripada kalimat.** Setelah baris penting, beri `diam` 0,6 sampai 1,3 detik pada wajah lawan.
 6. **Akhir membalik awal.** Baris terakhir memakai benda, kata, atau janji dari awal dengan arti baru.
 

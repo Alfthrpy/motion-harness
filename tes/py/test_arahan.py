@@ -155,3 +155,40 @@ def test_ganti_isi_satu_adegan():
         assert B["benda"]["kopi"]["dipegang"] == "bu_sari" and len(B["baris"]) == len(A["adegan"][0]["baris"])
     finally:
         shutil.rmtree(video.folder("tes-ganti-adegan"), ignore_errors=True)
+
+
+def test_subtitle_mengikuti_frasa():
+    K = [{"teks": w, "mulai": i * 0.3, "selesai": i * 0.3 + 0.28} for i, w in enumerate("File kantor harus saya kirim sebelum jam sembilan. Jangan sok besar.".split())]
+    s = [x["teks"] for x in potong_subtitle(K, 0)]
+    assert s[-1] == "Jangan sok besar." and " ".join(s) == " ".join(k["teks"] for k in K)
+    assert not any(x.split()[-1].lower() in ("sebelum", "jam", "harus") for x in s)
+
+
+def test_jam_dinding_salah_ditolak():
+    A = json.loads((AKAR / "contoh/kopi-utang.json").read_text("utf8"))
+    A["jam"] = "jam delapan"
+    assert any("08:40" in x for x in periksa(A))
+
+
+def test_aksi_cerita_tidak_boleh_hilang_diam_diam():
+    """H2: Ember pernah menghapus aksi supaya temuan pemeriksa hilang."""
+    import shutil
+
+    from panggung import alat, video
+    ID = "tes-jaga-aksi"
+    A = json.loads((AKAR / "contoh/kopi-utang.json").read_text("utf8"))
+    assert alat._aksi_cerita(A)
+    try:
+        alat.tulis_arahan(ID, A)
+        (video.folder(ID) / "rencana.json").write_text("{}")
+        B = json.loads(json.dumps(A))
+        for s in B["adegan"]:
+            for b in s["baris"]:
+                b["aksi"] = [x for x in b.get("aksi") or [] if x["lakukan"] not in ("jalan", "ambil", "taruh", "beri")]
+        with pytest.raises(ValueError, match="aksi cerita hilang"):
+            alat.tulis_arahan(ID, B)
+        assert alat._aksi_cerita(video.muat(ID)) == alat._aksi_cerita(A)
+        alat.tulis_arahan(ID, {**B, "buang_aksi": "pemilik minta duduk saja"})
+        assert "pemilik minta" in (video.folder(ID) / "dibuang.jsonl").read_text("utf8")
+    finally:
+        shutil.rmtree(video.folder(ID), ignore_errors=True)

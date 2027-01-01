@@ -50,7 +50,7 @@ async function beranda() {
       pilihan('durasi', 'Panjang', [[20, 'Sekitar 20 detik'], [30, 'Sekitar 30 detik'], [45, 'Sekitar 45 detik'], [60, 'Sekitar 60 detik']], 30),
       pilihan('musik', 'Musik', [['', 'Agen yang pilih'], ...M.suasana.map((x) => [x.id, besar(x.id)]), ['tanpa', 'Tanpa musik'], ...M.sendiri.map((x) => [x.id, x.nama])], ''),
       pilihan('mode', 'Kamu mengecek', [['ringkas', 'Cerita dan draf'], ['penuh', 'Cerita, papan, dan draf'], ['bebas', 'Tidak usah, langsung jadi']], 'ringkas'),
-      pilihan('suara', 'Suara', [['dalang', 'dalang, gratis'], ['elevenlabs', 'ElevenLabs, berbayar']], 'dalang'),
+      pilihan('suara', 'Suara', [['dalang', 'dalang, gratis'], ['kenari', 'Kenari (Gemini/ElevenLabs), berbayar'], ['elevenlabs', 'ElevenLabs langsung, berbayar']], 'dalang'),
       h('fieldset', { class: 'penuh gaya' }, h('legend', {}, 'Gaya gambar'), [['utama@1', 'Utama', 'gaya-utama'], ['kertas@1', 'Kertas', 'gaya-kertas'], ['cetak@1', 'Cetak', 'gaya-cetak']].map(([v, n, f]) => h('label', {}, h('input', { type: 'radio', name: 'gaya', value: v, checked: v === 'utama@1' }), h('img', { src: `/gambar/${f}.jpg`, alt: '' }), n))));
   };
   const kirim = h('button', { class: 'tombol utama', type: 'submit' }, d.llm ? 'Buat videonya' : 'Simpan dulu');

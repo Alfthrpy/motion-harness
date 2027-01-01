@@ -231,8 +231,8 @@
       "nama": "tengah",
       "letak": {
         "hub": "area",
-        "x": 0,
-        "z": 0.1
+        "x": -0.2,
+        "z": 0.14
       }
     },
     {
@@ -275,6 +275,15 @@
         0.1,
         0
       ]
+    },
+    {
+      "nama": "seberang_meja",
+      "letak": {
+        "hub": "area",
+        "x": 0.5,
+        "z": 0.0
+      },
+      "menghadap": "kursi"
     }
   ]
 }

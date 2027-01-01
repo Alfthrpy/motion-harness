@@ -8,18 +8,17 @@ from .waktu import selaraskan
 os.environ.setdefault("DALANG_MODEL_DIR", str(MODEL / "supertonic-3"))
 os.environ.setdefault("DALANG_STT_DIR", str(MODEL / "whisper-base"))
 os.environ.setdefault("DALANG_STT2_DIR", str(MODEL / "whisper-small"))
+os.environ.setdefault("DALANG_STEPS", "16")
 
-EMOSI = {"kaget": "panik", "panik": "panik", "takut": "takut", "khawatir": "takut", "gugup": "takut", "senang": "senang", "semangat": "senang", "bangga": "senang", "sedih": "sedih", "kecewa": "sedih", "malu": "tenang",
-         "marah": "marah", "kesal": "marah", "lega": "tenang", "datar": "tenang", "lelah": "tenang", "tenang": "tenang", "netral": "netral"}
 
 
 class Dalang:
     nama, berbayar = "dalang", False
-    kemampuan = {"waktu_kata": "whisper", "emosi": sorted(set(EMOSI.values())), "bahasa": ["id"], "lokal": True}
+    kemampuan = {"waktu_kata": "whisper", "emosi": [], "bahasa": ["id"], "lokal": True}
     _mesin = _juri = None
 
     def versi(self) -> str:
-        return "supertonic-3/a5"
+        return "supertonic-3/polos-16"
 
     def suara(self) -> dict[str, str]:
         from dalang.engine import VOICES
@@ -41,7 +40,8 @@ class Dalang:
         from dalang.script import PACES, Spoken
         Dalang._mesin = Dalang._mesin or Supertonic()
         Dalang._juri = Dalang._juri or Judge()
-        ucap = [Spoken(b["teks"], b["suara"], PACES.get(b.get("tempo"), PACES["normal"]), 0, b.get("ejaan") or {}, i, EMOSI.get(b.get("emosi", "netral"), "netral"), tuple((b.get("tekan") or [])[:2])) for i, b in enumerate(baris)]
+        # Tanpa emosi dan penekanan dalang: keduanya mengolah ulang suara dengan vocoder dan terdengar rusak (K-005, K-019).
+        ucap = [Spoken(b["teks"], b["suara"], PACES.get(b.get("tempo"), PACES["normal"]), 0, b.get("ejaan") or {}, i, "netral", ()) for i, b in enumerate(baris)]
         hasil = best_versions(self._mesin, ucap, "F1", self._juri, 3)
         for b, h in zip(baris, hasil):
             if isinstance(h, Exception):

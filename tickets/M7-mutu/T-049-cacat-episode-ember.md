@@ -14,9 +14,9 @@ Daftar, penyebab, dan urutannya: [docs/cacat/episode-ember.md](../../docs/cacat/
 
 ## Kriteria selesai
 - [ ] Pemeriksa menangkap K1 sampai K6, B2, dan B4 pada arahan episode-ember yang sekarang
-- [ ] Arahan baru yang menghapus aksi cerita ditolak (H2)
+- [x] Arahan baru yang menghapus aksi cerita ditolak (H2)
 - [ ] Semua cacat tingkat A hilang dari render ulang episode yang sama, naskah tidak berubah
 - [ ] Tiap perbaikan mesin punya tes dan baris di `mistakes/`
 
 ## Bukti
-Belum ada.
+Status per nomor ada di dokumen cacat. H2: `test_aksi_cerita_tidak_boleh_hilang_diam_diam`. Render ulang belum dibuat.

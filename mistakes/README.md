@@ -25,3 +25,4 @@ Dibuat oleh `python3 alat/proyek.py papan`. Jangan disunting.
 | [K-016](K-016-angka-tanpa-arti.md) | nama parameter tanpa arti membuat agen yakin pada hasil yang terbalik | gerak, wajah, kelopak, tidur, agen | dicegah |
 | [K-017](K-017-berpikir-sampai-habis.md) | model murah bisa berpikir sampai jatah tokennya habis | muse ember, reasoning, token, kenari | dicegah |
 | [K-018](K-018-naskah-terpotong.md) | naskah panjang dipotong diam-diam sebelum sampai ke agen | naskah, agen, batas, mulai | dicegah |
+| [K-019](K-019-pelajaran-tidak-dipakai.md) | pelajaran sudah tertulis, tetapi kode tetap melanggarnya | dalang, emosi, vocoder, intonasi, telegram, subtitle | dicegah |

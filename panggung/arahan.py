@@ -15,8 +15,8 @@ BIDIK1 = ("sangat_dekat", "dekat", "sedang", "penuh")
 GERAK_KAM = ("potong", "geser", "lembut", "dorong", "tarik", "diam")
 KE_BEBAS = ("kiri", "kanan", "atas", "bawah", "kamera", "depan")
 ISI_BARIS = {"tokoh", "teks", "emosi", "kepada", "tempo", "jeda", "diam", "tekan", "ejaan", "kamera", "gerak_kamera", "aksi", "sela", "bunyi", "musik", "kartu"}
-ISI_ADEGAN = {"niat", "set", "suasana", "posisi", "emosi", "hadap", "benda", "baris", "modul", "musik"}
-ISI_ATAS = {"id", "judul", "gaya", "set", "suasana", "suara", "tokoh", "adegan", "musik", "naskah", "cerita", "subtitle", "ukuran"}
+ISI_ADEGAN = {"niat", "set", "suasana", "posisi", "emosi", "hadap", "benda", "baris", "modul", "musik", "jam"}
+ISI_ATAS = {"id", "judul", "gaya", "set", "suasana", "suara", "tokoh", "adegan", "musik", "naskah", "cerita", "subtitle", "ukuran", "jam"}
 _KARTU = {"jenis", "lama", "tunda", "pada_kata", "sebelum_kata", "sesudah_kata", "warna", "sorot", "merek", "logo", "alamat"}
 ISI_KARTU = {"ponsel": _KARTU | {"label", "ketik", "tombol", "hasil", "cap", "tiap"}, "penutup": _KARTU | {"oleh", "teks", "gambar", "tidur", "catatan"}}
 WAKTU = ("pada_kata", "sebelum_kata", "sesudah_kata")
@@ -148,6 +148,9 @@ def periksa(A: dict, P: dict | None = None) -> list[str]:
         lalu_set = st
         if "musik" in s:
             g += _periksa_musik(f"{di}.musik", s["musik"])
+        for dj, d in ((di, s), ("arahan", A if not i else {})):
+            if "jam" in d and not re.fullmatch(r"([01]?\d|2[0-3]):[0-5]\d", str(d["jam"])):
+                g.append(f'{dj}.jam: tulis seperti "08:40"')
         if not s.get("niat"):
             g.append(f"{di}.niat: tulis satu kalimat, apa yang diinginkan tokoh di adegan ini")
         benda = dict(lalu_benda)
@@ -503,20 +506,44 @@ def bentuk_mulut(kata: list[dict], t0: float, x: np.ndarray | None = None, sr: i
     return jadi
 
 
-def potong_subtitle(kata: list[dict], t0: float, maks_kata: int = 3, maks_huruf: int = 17) -> list[dict]:
-    hasil, isi = [], []
+SAMBUNG = {"yang", "di", "ke", "dari", "dan", "atau", "tapi", "buat", "untuk", "sama", "dengan", "kalau", "karena", "supaya", "biar", "jadi", "terus", "pas", "waktu", "soalnya", "padahal", "sampai", "sebelum", "sesudah", "habis"}
+LEKAT = SAMBUNG | {"tidak", "nggak", "gak", "jangan", "belum", "sudah", "udah", "mau", "bisa", "harus", "lagi", "akan", "se", "satu", "dua", "tiga", "jam", "bu", "pak", "mbah", "mas", "mbak", "si", "paling", "sangat", "para", "ini", "itu"} - {"lagi", "ini", "itu"}
 
-    def tutup():
-        if isi:
-            hasil.append({"t": round(isi[0]["mulai"] + t0, 3), "sampai": round(isi[-1]["selesai"] + t0, 3), "teks": " ".join(k["teks"] for k in isi)})
-            isi.clear()
+
+def potong_subtitle(kata: list[dict], t0: float, maks_huruf: int = 24) -> list[dict]:
+    """Potong per frasa: di tanda baca, sebelum kata sambung, dan seimbang. Tidak menyisakan satu kata pendek sendirian bila kalimatnya masih muat."""
+    hasil, kalimat = [], [[]]
     for k in kata:
-        if isi and (len(isi) >= maks_kata or len(" ".join(q["teks"] for q in isi)) + len(k["teks"]) + 1 > maks_huruf or k["mulai"] - isi[-1]["selesai"] > 0.3):
-            tutup()
-        isi.append(k)
-        if re.search(r"[.?!,…:;]$", k["teks"]):
-            tutup()
-    tutup()
+        if kalimat[-1] and k["mulai"] - kalimat[-1][-1]["selesai"] > 0.45:
+            kalimat.append([])
+        kalimat[-1].append(k)
+        if re.search(r"[.?!…:;]$", k["teks"]):
+            kalimat.append([])
+
+    def panjang(a, b, K):
+        return len(" ".join(q["teks"] for q in K[a:b]))
+    for K in filter(None, kalimat):
+        n = len(K)
+        murah = [0.0] + [float("inf")] * n
+        dari = [0] * (n + 1)
+        for b in range(1, n + 1):
+            for a in range(max(0, b - 6), b):
+                p = panjang(a, b, K)
+                if p > maks_huruf and b - a > 1:
+                    continue
+                c = murah[a] + 1.0 + ((maks_huruf * 0.75 - p) / maks_huruf) ** 2 * 2 + (1.5 if b - a == 1 and n > 1 and p < 9 else 0)
+                if b < n:
+                    akhir, awal = K[b - 1]["teks"], polos(K[b]["teks"])
+                    c += -0.8 if akhir.endswith(",") else -0.3 if awal in SAMBUNG else 0.4
+                    c += 1.2 if polos(akhir) in LEKAT else 0
+                if c < murah[b]:
+                    murah[b], dari[b] = c, a
+        batas, b = [], n
+        while b:
+            batas.append((dari[b], b))
+            b = dari[b]
+        for a, b in reversed(batas):
+            hasil.append({"t": round(K[a]["mulai"] + t0, 3), "sampai": round(K[b - 1]["selesai"] + t0, 3), "teks": " ".join(k["teks"] for k in K[a:b])})
     for a, b in zip(hasil, hasil[1:]):  # tahan sampai potongan berikutnya agar tidak berkedip
         a["sampai"] = b["t"] if b["t"] - a["sampai"] < 0.35 else round(a["sampai"] + 0.18, 3)
     if hasil:
@@ -564,7 +591,7 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
         baru_suasana = s.get("suasana") or A.get("suasana", "sore")
         if baru_set != set_ and i:
             posisi, benda = {}, {}
-        sambung = bool(ruang) and baru_set == ruang[-1]["set"] and baru_suasana == ruang[-1]["suasana"] and not s.get("posisi") and not s.get("benda") and not s.get("modul") and not s.get("hadap")
+        sambung = bool(ruang) and baru_set == ruang[-1]["set"] and baru_suasana == ruang[-1]["suasana"] and not s.get("posisi") and not s.get("benda") and not s.get("modul") and not s.get("hadap") and not s.get("jam")
         set_, suasana = baru_set, baru_suasana
         posisi = {**posisi, **(s.get("posisi") or {})}
         emosi = {**emosi, **(s.get("emosi") or {})}
@@ -575,7 +602,7 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
             hadir = [n for n in nama if posisi.get(n, "luar") != "luar"]
             ruang.append({"id": f"{vid}-{len(ruang)}", "seed": f"{vid}/{len(ruang)}", "mulai": round(t, 3) if ruang else 0.0, "gaya": A.get("gaya", "utama@1"), "set": set_, "suasana": suasana, "fps": 30, "ukuran": A.get("ukuran", [1080, 1920]),
                           "tokoh": [{"nama": n, "kartu": kartu[n], "di": posisi[n], "emosi": emosi.get(n, "netral"), **({"hadap": s["hadap"][n]} if n in (s.get("hadap") or {}) else {}), "kejadian": [], "ucapan": [], "tekanan": []} for n in hadir],
-                          "benda": [{"nama": n, **b} for n, b in benda.items()], "kamera": [], "subtitle": [], "kartu": [], "modul": [m if isinstance(m, dict) else {"nama": m} for m in s.get("modul") or []]})
+                          "benda": [{"nama": n, **b} for n, b in benda.items()], **({"jam": jam} if (jam := s.get("jam") or A.get("jam")) else {}), "kamera": [], "subtitle": [], "kartu": [], "modul": [m if isinstance(m, dict) else {"nama": m} for m in s.get("modul") or []]})
         elif s.get("emosi"):
             for n, e in s["emosi"].items():
                 q = next((x for x in ruang[-1]["tokoh"] if x["nama"] == n), None)
@@ -654,8 +681,17 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
                 k = _kamera_bawaan(R, T, siapa, j, pembicara, bidik_lalu, b)
             if k:
                 tk = mulai - 0.1 if R["kamera"] else R["mulai"]
+                if k["bidik"] == "lebar" and siapa:
+                    k["bicara"] = siapa
                 R["kamera"].append({"t": round(max(R["mulai"], tk), 3), **k})
                 bidik_lalu = k
+                # bidikan lebar cukup untuk mengenalkan tempat; sisa kalimat dipindah ke pembicara supaya wajahnya terbaca
+                gerak = any(e.get("lakukan") in ("jalan", "lompat", "duduk", "berdiri") for e in b.get("aksi") or [])
+                if k["bidik"] == "lebar" and kata and len(T) > 1 and not gerak and not k.get("tetap"):
+                    ganti = next((q["mulai"] for q in kata[1:] if q["mulai"] >= 1.0), None)
+                    if ganti and lama - ganti >= 0.9:
+                        bidik_lalu = {"bidik": "sedang", "siapa": siapa, "gerak": "potong"}
+                        R["kamera"].append({"t": round(mulai + ganti - 0.06, 3), **bidik_lalu})
             if teks:
                 pembicara = siapa
             akhir = mulai + lama + (float(b["jeda"]) if "jeda" in b else jeda_bawaan(teks) if teks else 0)

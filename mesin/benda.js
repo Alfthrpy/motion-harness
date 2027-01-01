@@ -18,13 +18,42 @@ export const BENDA = {
   bola: [0.3, 0.3, (c, g, i) => { c.beginPath(); c.arc(0, 0.12, 0.11, 0, 7); garis(c, g, i.warna ?? '#f2a541'); c.beginPath(); c.arc(0.05, 0.12, 0.11, 2.2, 4.1); garis(c, g); }],
   bunga: [0.24, 0.42, (c, g, i) => { c.beginPath(); c.moveTo(0, 0.01); c.quadraticCurveTo(0.02, 0.15, 0, 0.27); c.lineWidth = 0.02; c.strokeStyle = '#3d7a4a'; c.stroke(); for (let k = 0; k < 5; k++) { const a = k * 1.257; c.beginPath(); c.arc(Math.cos(a) * 0.045, 0.3 + Math.sin(a) * 0.045, 0.035, 0, 7); garis(c, g, i.warna ?? '#e4572e'); } c.beginPath(); c.arc(0, 0.3, 0.028, 0, 7); c.fillStyle = '#f6d365'; c.fill(); }],
   kunci: [0.2, 0.12, (c, g, i) => { c.beginPath(); c.arc(-0.05, 0.05, 0.03, 0, 7); c.moveTo(-0.02, 0.05); c.lineTo(0.07, 0.05); c.lineTo(0.07, 0.025); c.lineWidth = 0.032; c.strokeStyle = g.garis; c.stroke(); c.lineWidth = 0.014; c.strokeStyle = i.warna ?? '#e0b04a'; c.stroke(); }],
+  router: [0.34, 0.3, (c, g, i) => { for (const x of [-0.1, 0.1]) { c.beginPath(); c.moveTo(x, 0.08); c.lineTo(x * 1.25, 0.26); c.lineWidth = 0.034; c.strokeStyle = g.garis; c.stroke(); c.lineWidth = 0.014; c.strokeStyle = '#3a4350'; c.stroke(); } kotak(c, -0.14, 0.01, 0.28, 0.09, 0.02); garis(c, g, i.warna ?? '#f3efe4'); [0, 1, 2].forEach((k) => { c.beginPath(); c.arc(-0.07 + k * 0.045, 0.055, 0.011, 0, 7); c.fillStyle = i.mati ? '#8c8f93' : ['#39b36b', '#39b36b', '#f0a63a'][k]; c.fill(); }); }],
+  kabel: [0.26, 0.34, (c, g, i) => { c.beginPath(); c.moveTo(0, 0.2); c.bezierCurveTo(0.1, 0.14, -0.12, 0.1, 0.02, 0.02); c.lineWidth = 0.038; c.strokeStyle = g.garis; c.stroke(); c.lineWidth = 0.018; c.strokeStyle = i.warna ?? '#4a5566'; c.stroke(); for (const x of [-0.025, 0.025]) { c.beginPath(); c.moveTo(x, 0.27); c.lineTo(x, 0.315); c.lineWidth = 0.022; c.strokeStyle = g.garis; c.stroke(); c.lineWidth = 0.01; c.strokeStyle = '#d9d4c6'; c.stroke(); } kotak(c, -0.05, 0.19, 0.1, 0.085, 0.02); garis(c, g, i.warna ?? '#4a5566'); }],
   kotak: [0.44, 0.38, (c, g, i) => { kotak(c, -0.17, 0.01, 0.34, 0.27, 0.01); garis(c, g, i.warna ?? '#c99a62'); c.fillStyle = i.pita ?? '#e8d6ae'; c.fillRect(-0.03, 0.015, 0.06, 0.26); }],
 };
+
+/** Benda tipis rebah saat tidak dipegang; benda lain berdiri. */
+export const PIPIH = new Set(['kertas', 'amplop', 'uang', 'buku', 'ponsel', 'kunci', 'kabel']);
+
+const SATU = new Set(['lambai', 'pikir', 'tepuk_jidat', 'garuk_kepala']), lawan = (s) => (s === 'kiri' ? 'kanan' : 'kiri');
+/** Tentukan tangan untuk tiap kejadian: benda diambil dan diterima dengan tangan kosong, gerak satu tangan memakai tangan yang tidak memegang apa-apa. Mengembalikan peringatan. */
+export function tetapkanTangan(R) {
+  const isi = Object.fromEntries(R.tokoh.map((t) => [t.nama, {}])), galat = [];
+  const kosong = (n, suka = 'kanan') => (!isi[n][suka] ? suka : !isi[n][lawan(suka)] ? lawan(suka) : null), letak = (n, b) => ['kanan', 'kiri'].find((s) => isi[n]?.[s] === b), jenis = Object.fromEntries((R.benda ?? []).map((b) => [b.nama, b.jenis]));
+  const penuh = (n, b, t) => galat.push(`${n}: kedua tangan penuh, tidak bisa memegang ${b} pada detik ${t.toFixed(1)}; taruh atau beri dulu salah satu`);
+  for (const b of R.benda ?? []) if (b.dipegang && isi[b.dipegang]) { const s = kosong(b.dipegang); if (!s) { penuh(b.dipegang, b.nama, 0); continue; } isi[b.dipegang][s] = b.nama; b.sisi = s; }
+  for (const { n, e } of R.tokoh.flatMap((t) => (t.kejadian ?? []).map((e) => ({ n: t.nama, e }))).sort((a, b) => a.e.t - b.e.t)) {
+    const k = e.lakukan, H = isi[n];
+    if (k === 'ambil') {
+      const dari = Object.keys(isi).find((o) => letak(o, e.benda)), s = letak(n, e.benda) ?? kosong(n, e.tangan); if (dari && dari !== n) isi[dari][letak(dari, e.benda)] = null;
+      if (!s) penuh(n, e.benda, e.t); e.tangan = s ?? 'kanan'; H[e.tangan] = e.benda;
+    } else if (k === 'taruh') { e.tangan = letak(n, e.benda) ?? e.tangan ?? 'kanan'; if (H[e.tangan] === e.benda) H[e.tangan] = null; }
+    else if (k === 'beri') {
+      e.tangan = letak(n, e.benda) ?? e.tangan ?? 'kanan'; if (H[e.tangan] === e.benda) H[e.tangan] = null; if (!isi[e.ke]) continue;
+      const s = kosong(e.ke); if (!s) penuh(e.ke, e.benda, e.t); e.terima = s ?? 'kanan'; isi[e.ke][e.terima] = e.benda;
+      const q = R.tokoh.find((o) => o.nama === e.ke).kejadian.find((o) => o.lakukan === '_terima' && o.dari === n && Math.abs(o.t - e.t - 0.15) < 1e-6); if (q) q.tangan = e.terima;
+    } else if (SATU.has(k)) e.tangan = kosong(n, e.tangan) ?? 'tanpa';
+    else if (k === 'ketik') { const s = ['kanan', 'kiri'].find((x) => jenis[H[x]] === 'ponsel'); if (s) e.hp = s; }
+    else if (k === 'tunjuk' || k === 'tangan_pinggang' || k === 'lipat_tangan') e.penuh = ['kanan', 'kiri'].filter((s) => H[s]);
+  }
+  return galat;
+}
 
 /** Riwayat letak benda: berpindah antara titik set dan tangan tokoh. */
 export class RiwayatBenda {
   constructor(data, dunia) {
-    this.data = data; this.dunia = dunia; this.asal = data.di; this.tahap = [{ t: -99, titik: data.di, pegang: data.dipegang }];
+    this.data = data; this.dunia = dunia; this.asal = data.di; this.tahap = [{ t: -99, titik: data.di, pegang: data.dipegang, sisi: data.sisi }];
   }
   pindah(t, tujuan) { this.tahap.push({ t, ...tujuan }); this.tahap.sort((a, b) => a.t - b.t); }
   diTahap(h, t) { return h.pegang ? this.dunia.tangan(h.pegang, h.sisi ?? 'kanan', t) : this.dunia.letak(h.titik, t); }

@@ -119,3 +119,28 @@ def test_kunci_tidak_bocor(palsu, tmp_path, capfd):
             keluar.append(repr(e) + str(e.__context__) + str(e.__cause__))
     semua = "".join(map(str, keluar)) + "".join(capfd.readouterr()) + "".join(f.read_bytes().decode("latin1") for f in tmp_path.iterdir())
     assert KUNCI not in semua
+
+
+def test_dalang_selalu_polos(monkeypatch):
+    """K-005 dan K-019: emosi dan penekanan dalang mengolah suara dengan vocoder."""
+    import inspect
+
+    from panggung.suara import dalang_
+    sumber = inspect.getsource(dalang_)
+    assert '"netral", ()' in sumber and "EMOSI" not in sumber
+
+
+def test_kenari_saldo_habis_dan_kunci_tidak_bocor(monkeypatch):
+    import io
+    import urllib.error
+    import urllib.request
+
+    from panggung.suara import kenari
+    monkeypatch.setenv("LLM_API_KEY", KUNCI)
+
+    def tolak(r, timeout):
+        raise urllib.error.HTTPError(r.full_url, 402, "x", {}, io.BytesIO(b"{}"))
+    monkeypatch.setattr(urllib.request, "urlopen", tolak)
+    with pytest.raises(S.GalatSuara, match="saldo habis") as e:
+        kenari.Kenari()._minta("halo", "Puck")
+    assert KUNCI not in str(e.value) + str(kenari.Kenari().periksa())

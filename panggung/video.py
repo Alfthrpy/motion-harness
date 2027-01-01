@@ -33,7 +33,7 @@ def tulis(f: Path, d) -> None:
     os.replace(t, f)
 
 
-def simpan_arahan(id_: str, A: dict) -> dict:
+def simpan_arahan(id_: str, A: dict, jaga=None) -> dict:
     """Simpan hanya bila lolos pemeriksa. Galat dilempar sekaligus, paling banyak 10."""
     A = {**A, "id": id_}
     naskah = folder(id_) / "naskah.txt"
@@ -44,6 +44,8 @@ def simpan_arahan(id_: str, A: dict) -> dict:
     if g:
         raise GalatArahan(g)
     A.pop("naskah", None)
+    if jaga:
+        jaga(A)
     tulis(folder(id_) / "arahan.json", A)
     return A
 

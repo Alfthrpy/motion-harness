@@ -193,9 +193,9 @@
   },
   "tengah": {
    "pos": [
-    0.0,
+    -0.45,
     0,
-    0.18
+    0.252
    ],
    "jenis": "berdiri",
    "hadap": 0
@@ -243,6 +243,15 @@
     -0.907
    ],
    "jenis": "taruh"
+  },
+  "seberang_meja": {
+   "pos": [
+    1.125,
+    0,
+    0.0
+   ],
+   "jenis": "berdiri",
+   "hadap": -50.1
   }
  },
  "skala_cahaya": {

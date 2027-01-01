@@ -2,6 +2,18 @@
 
 Draf 150 detik, ditulis dan disutradarai Muse Ember 1.1. `periksa` tata letak: 0 temuan. Daftar ini disusun dari 61 frame (satu per baris) dan 12 frame tambahan. Suara, tempo lucu, dan gerak antarframe **belum** dinilai. Cara mengulang: `video/episode-ember/arahan.json`, lalu `suara('buat')` dan `lihat()` pada detik yang disebut. Baris ditulis adegan.baris, dihitung dari 0.
 
+## Status perbaikan, 2027-01-01
+Dilihat dari 24 frame pratinjau episode yang sama, belum dari render ulang penuh.
+
+| Status | Nomor |
+|---|---|
+| Diperbaiki, ada tesnya | H2, H4, B1, B2, T1 |
+| Diperbaiki, baru dilihat di pratinjau | B3, B4, B5, T2, K2, K4, K6, K7, K8 |
+| Pemeriksa lebih ketat | H1, K5, K9, B7 |
+| **Belum tuntas** | K1 dan K3 (Bu Sari di titik `kasir` masih difoto dari balik meja, kepala Mbah Tun terpotong di kiri), C2 (bendanya ada, aksi mencabut belum) |
+| Belum dikerjakan | H3, B6, C1, C3, C4, C5 |
+| Diganti pendekatan | C6: pembaca menceritakan ulang; naskah episode ini ditinggalkan karena pemilik tidak bisa mengikutinya (K-019) |
+
 ## Urutan perbaikan yang disarankan
 1. **H1, H2, K2, K3**: pemeriksa dan kamera. Satu perbaikan menutup banyak bidikan di semua video.
 2. **B1, B2, B3, B4**: tangan dan benda.

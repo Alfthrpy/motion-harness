@@ -24,7 +24,7 @@ def test_bersih():
     ("wajah_terpotong", lambda r, l: [f["tokoh"]["a"].update(kepala=[1.05, 0.3]) for f in l["layar"]]),
     ("wajah_membelakangi", lambda r, l: [f["tokoh"]["a"].update(putar=-3) for f in l["layar"]]),
     ("subtitle_di_wajah", lambda r, l: [f["tokoh"]["a"].update(kepala=[0.5, 0.68]) for f in l["layar"]]),
-    ("wajah_tertutup", lambda r, l: [f["tokoh"]["b"].update(kepala=[0.52, 0.36], jarak=1.5) for f in l["layar"]]),
+    ("wajah_tertutup", lambda r, l: [f["tokoh"]["a"].update(tutup={"bagian": 0.5, "oleh": "b"}) for f in l["layar"]]),
     ("kaki_meluncur", lambda r, l: [f["tokoh"]["a"]["tapak"][0].update(x=i * 0.05) for i, f in enumerate(l["layar"])]),
     ("potongan_kilat", lambda r, l: r["ruang"][0]["kamera"].append({"t": 5.8, "bidik": "lebar"})),
     ("bidikan_mati", lambda r, l: (r["ruang"][0].update(sampai=12), r["ruang"][0]["tokoh"][0].update(kejadian=[]))),
@@ -68,7 +68,7 @@ def test_campuran_akhir(m, tmp_path):
 def test_benda_dan_serah_terima_dari_jauh():
     from panggung.mutu import jangkauan
     def R(ke):
-        return {"baris": [{"di": "adegan[0].baris[0]", "mulai": 0, "selesai": 3, "tokoh": "raka", "teks": "x"}], "ruang": [{"mulai": 0, "sampai": 5, "tokoh": [{"nama": "raka", "kejadian": [{"lakukan": "beri", "benda": "gelas", "ke": "ayu", "t": 1}]}, {"nama": "ayu", "kejadian": []}]}]}, {"galat": ["raka: gelas terlalu jauh (2.1 m) untuk diraih pada detik 2.0; tambahkan jalan lebih dulu"], "layar": [{"t": 1, "tokoh": {"raka": {"letak": [0, 0, 0]}, "ayu": {"letak": [ke, 0, 0]}}}]}
+        return {"baris": [{"di": "adegan[0].baris[0]", "mulai": 0, "selesai": 3, "tokoh": "raka", "teks": "x"}], "ruang": [{"mulai": 0, "sampai": 5, "tokoh": [{"nama": "raka", "kejadian": [{"lakukan": "beri", "benda": "gelas", "ke": "ayu", "t": 1}]}, {"nama": "ayu", "kejadian": []}]}]}, {"galat": ["raka: gelas terlalu jauh (2.1 m) untuk diraih pada detik 2.0; tambahkan jalan lebih dulu"], "layar": [{"t": 1, "tokoh": {"raka": {"letak": [0, 0, 0], "tangan": [[0.5, 0.6]]}, "ayu": {"letak": [ke, 0, 0]}}}]}
     h = jangkauan(*R(3.0))
     assert [x["jenis"] for x in h] == ["benda_terlalu_jauh", "beri_terlalu_jauh"] and h[0]["t"] == 2 and h[0]["baris"]
     assert len(jangkauan(*R(0.9))) == 1
@@ -94,3 +94,14 @@ def test_rencana_lama_tidak_diperiksa():
                 f("tes-rencana-lama")
     finally:
         shutil.rmtree(d, ignore_errors=True)
+
+
+def test_wajah_kecil_punggung_dan_bidikan_berulang():
+    r, l = copy.deepcopy(R), copy.deepcopy(L)
+    r["ruang"][0]["kamera"] = [{"t": 0, "bidik": "lebar"}]
+    l["layar"] = [{**copy.deepcopy(l["layar"][0]), "t": i * 0.1} for i in range(30)]
+    for f in l["layar"]:
+        f["tokoh"]["a"].update(jari=0.06, putar=2.8)
+    assert {"wajah_kecil", "pembicara_membelakangi"} <= jenis(r, l)
+    r["ruang"][0]["kamera"] = [{"t": i, "bidik": "sedang", "siapa": "a"} for i in range(5)]
+    assert "bidikan_berulang" in {x["jenis"] for x in mutu.irama(r)}

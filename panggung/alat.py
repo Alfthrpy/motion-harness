@@ -100,6 +100,32 @@ def cari(jenis: str, kata: str = "") -> dict:
     return _jawab({jenis: D}, "Nama di atas dipakai persis di arahan" if D else "Tidak ada yang cocok. Buat sendiri lewat buat(); baca panduan('buat')")
 
 
+def _aksi_cerita(A: dict) -> dict[tuple, int]:
+    """Aksi yang menggerakkan cerita, dihitung per adegan. Diubah waktunya atau dipindah barisnya boleh, hilang tidak."""
+    n = {}
+    for i, s in enumerate(A["adegan"]):
+        for b in s["baris"]:
+            for x in b.get("aksi") or []:
+                if x.get("lakukan") in ("jalan", "ambil", "taruh", "beri"):
+                    k = (i, x.get("siapa") or b.get("tokoh"), x["lakukan"], x.get("benda") or "")
+                    n[k] = n.get(k, 0) + 1
+    return n
+
+
+def _jaga_aksi(id: str, lama: dict, baru: dict, alasan: str) -> None:
+    """Sesudah ada temuan, model murah cenderung menghapus aksi supaya temuannya hilang (H2)."""
+    dialog = lambda A: [[b.get("teks") for b in s["baris"]] for s in A["adegan"]]  # noqa: E731
+    if dialog(lama) != dialog(baru):
+        return
+    a, b = _aksi_cerita(lama), _aksi_cerita(baru)
+    hilang = [f"adegan {k[0]}: {k[1]} {k[2]} {k[3]}".strip() for k, v in a.items() if b.get(k, 0) < v]
+    if hilang and not alasan:
+        raise ValueError(f'aksi cerita hilang: {"; ".join(hilang)}. Kembalikan dan perbaiki posisinya (jalan lebih dulu, atau pindahkan bendanya). Bila memang harus dibuang, sertakan "buang_aksi": "alasannya" di arahan; pemilik akan membacanya')
+    if hilang:
+        with (video.folder(id) / "dibuang.jsonl").open("a", encoding="utf8") as f:
+            f.write(json.dumps({"aksi": hilang, "alasan": alasan}, ensure_ascii=False) + "\n")
+
+
 def tulis_arahan(id: str, arahan: dict | str, baris: str = "") -> dict:
     """Simpan dan periksa arahan. Semua galat dikembalikan sekaligus. Untuk mengubah satu baris saja: baris="0.2" dan arahan berisi baris pengganti itu. Untuk mengubah posisi, benda, atau musik satu adegan: baris="0" dan arahan berisi kunci yang diganti saja."""
     if isinstance(arahan, str):
@@ -107,6 +133,7 @@ def tulis_arahan(id: str, arahan: dict | str, baris: str = "") -> dict:
             arahan = json.loads(arahan)
         except json.JSONDecodeError as e:
             raise ValueError(f"JSON rusak di baris {e.lineno} kolom {e.colno}: {e.msg}. Di sekitar: {arahan[max(0, e.pos - 40):e.pos + 20]!r}") from None
+    alasan = str(arahan.pop("buang_aksi", "") or "").strip() if isinstance(arahan, dict) else ""
     if baris:
         a, _, b = baris.partition(".")
         A = video.muat(id)
@@ -118,7 +145,9 @@ def tulis_arahan(id: str, arahan: dict | str, baris: str = "") -> dict:
             A["adegan"][int(a)]["baris"][int(b)] = arahan
         arahan = A
     from .cerita import catatan
-    A = video.simpan_arahan(id, arahan)
+    d = video.folder(id)
+    lama = video.muat(id) if (d / "rencana.json").is_file() and (d / "arahan.json").is_file() else None
+    A = video.simpan_arahan(id, arahan, (lambda A: _jaga_aksi(id, lama, A, alasan)) if lama else None)
     return _jawab({"tersimpan": f"video/{id}/arahan.json", "adegan": len(A["adegan"]), "baris": sum(len(s["baris"]) for s in A["adegan"]), "catatan_cerita": catatan(A)}, "Pertimbangkan catatan cerita, lalu suara('buat')")
 
 
@@ -126,7 +155,7 @@ def suara(aksi: str, id: str = "", penyedia: str = "", tokoh_: str = "", pilih: 
     """aksi: periksa, daftar, usul, pilih, biaya, buat."""
     from . import suara as S
     if aksi == "periksa":
-        return _jawab({n: S.penyedia(n).periksa() for n in ([penyedia] if penyedia else ["dalang", "elevenlabs"])}, "suara('buat') bila siap")
+        return _jawab({n: S.penyedia(n).periksa() for n in ([penyedia] if penyedia else S.PENYEDIA)}, "suara('buat') bila siap")
     nama = penyedia or "dalang"
     if aksi == "daftar":
         return _jawab({"suara": S.penyedia(nama).suara()}, "suara('usul', tokoh_='...') untuk usulan dari kartu")
@@ -206,6 +235,9 @@ def periksa(id: str) -> dict:
     _segar(id)
     h = mutu.periksa(id)
     lanjut = "Perbaiki temuan dari yang paling awal, lalu suara('buat') dan periksa() lagi" if h["jumlah"] else "render('draf')" if h["video"].startswith("belum") else "render('final'), lalu minta pemilik menilai"
+    f = video.folder(id) / "dibuang.jsonl"
+    if f.is_file():
+        h["aksi_dibuang"] = [json.loads(x) for x in f.read_text("utf8").splitlines()]
     return _jawab(h, lanjut)
 
 

@@ -286,9 +286,9 @@
     {
       "nama": "depan_etalase",
       "letak": {
-        "hub": "di_depan",
-        "ke": "etalase",
-        "jarak": 0.25
+        "hub": "area",
+        "x": 0.36,
+        "z": 0.08
       },
       "menghadap": "etalase"
     },

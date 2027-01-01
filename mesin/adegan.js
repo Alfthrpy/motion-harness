@@ -4,8 +4,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { acak, campur, derajat, jepit } from './waktu.js';
 import { gambarTokoh, rangka } from './badan.js';
 import { Pelaku } from './gerak.js';
-import { Kamera } from './kamera.js';
-import { BENDA, RiwayatBenda } from './benda.js';
+import { Kamera, kenaKotak } from './kamera.js';
+import { BENDA, PIPIH, RiwayatBenda, tetapkanTangan } from './benda.js';
 import { Akhir } from './akhir.js';
 import { buatRute } from './rute.js';
 import { gambarKartu, muatKartu } from './kartu.js';
@@ -31,12 +31,14 @@ export class Adegan {
     this.kam = new THREE.PerspectiveCamera(32, this.w / this.h, 0.1, 60); this.akhir = new Akhir(this.w, this.h, gaya, this.suasana, mati);
     await this.muatSet(R);
 
-    const dunia = (this.dunia = { seed: R.seed ?? R.id ?? 'panggung', titik: this.set.titik, emosi, rute: buatRute(this.set.halang, this.set.batas), letak: (n, t, dari) => this.letak(n, t, dari), kepala: (n, t) => this.kepala(n, t), hadir: () => [...this.pelaku.keys()], arahKepala: (n, t) => this.pelaku.get(n)?.nilai('kepala', t), tangan: (n, s, t) => this.tangan(n, s, t) });
+    const dunia = (this.dunia = { seed: R.seed ?? R.id ?? 'panggung', titik: this.set.titik, emosi, rute: buatRute(this.set.halang, this.set.batas), letak: (n, t, dari) => this.letak(n, t, dari), kepala: (n, t) => this.kepala(n, t), hadir: () => [...this.pelaku.keys()], arahKepala: (n, t) => this.pelaku.get(n)?.nilai('kepala', t), tangan: (n, s, t) => this.tangan(n, s, t),
+      bendaRebah: (t) => [...this.benda.values()].flatMap((b) => { const h = b.tahap.filter((x) => x.t <= t).at(-1) ?? b.tahap[0]; if (h.pegang || PIPIH.has(b.data.jenis)) return []; const q = this.letak(h.titik, t), [w, l] = BENDA[b.data.jenis], s = b.data.besar ?? 1; return q ? [{ x: q.x, y: q.y + (l * s) / 2, z: q.z, r: (Math.max(w, l) * s) / 2 }] : []; }) });
     this.pelaku = new Map(); this.benda = new Map(); this.potretKam = { x: 0, z: 5 };
     for (const d of R.benda ?? []) { if (!BENDA[d.jenis] && !d.modul) throw new Error(`Benda "${d.jenis}" tidak ada. Pilih: ${Object.keys(BENDA).join(', ')}`); this.benda.set(d.nama, new RiwayatBenda(d, dunia)); }
     const kartu = Object.fromEntries(await Promise.all([...new Set(R.tokoh.map((t) => t.kartu))].map(async (k) => [k, await ambil(`/tokoh/${k}.json`)])));
     // dua tahap: letak awal dulu, supaya tokoh bisa saling menatap sejak kejadian pertama
     for (const d of R.tokoh) for (const e of d.kejadian ?? []) if (e.lakukan === 'beri') { const x = R.tokoh.find((o) => o.nama === e.ke); if (x && !(x.kejadian ?? []).some((o) => o.lakukan === '_terima' && o.t === e.t + 0.15)) (x.kejadian ??= []).push({ t: e.t + 0.15, lakukan: '_terima', dari: d.nama }); }
+    this.galat.push(...tetapkanTangan(R));
     for (const d of R.tokoh) { const q = this.tempat(d.di); this.pelaku.set(d.nama, { awal: q, kartu: kartu[d.kartu] }); }
     for (const d of R.tokoh) { const q = this.pelaku.get(d.nama).awal;
       const duduk = d.duduk ?? (q.jenis === 'duduk' ? { tinggi: q.tinggi } : null);
@@ -64,9 +66,24 @@ export class Adegan {
       this.adegan.add(glb.scene); this.depan = glb.scene.getObjectByName('depan');
       const bayang = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: this.gaya.warna.bayangan, opacity: set.bayangan ?? 0.34 })); bayang.rotation.x = -Math.PI / 2; bayang.position.y = 0.006; bayang.receiveShadow = true; this.adegan.add(bayang);
     }
+    if (R.jam) this.jamDinding(R.jam, set);
     if (set.kode) { const m = await import(`${akar}/${set.kode}`); this.setHidup = await m.bangun({ THREE, adegan: this.adegan, gaya: this.gaya, suasana: S, set, ...alatGambar }); }
   }
 
+  /** Muka jam dengan waktu cerita, menutupi jarum yang ikut terpanggang di set. */
+  jamDinding(pukul, set) {
+    const [J, M] = pukul.split(':').map(Number);
+    for (const [x, z, h, w, d, y0, y1] of set.halang ?? []) {
+      if (Math.abs(d - 0.06) > 0.001 || Math.abs(y1 - y0 - w) > 0.001 || y0 < 1) continue; // bentuk jam di katalog: bulat, tebal 6 cm, menempel di dinding
+      const r = w / 2 - 0.036, k = document.createElement('canvas'); k.width = k.height = 256; const c = k.getContext('2d'); c.translate(128, 128); c.scale(126 / r, 126 / r);
+      c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = '#fbf4e4'; c.fill(); c.strokeStyle = '#2b1f22'; c.lineCap = 'round';
+      const garis = (a, u, v, t) => { c.beginPath(); c.moveTo(Math.sin(a) * u, -Math.cos(a) * u); c.lineTo(Math.sin(a) * v, -Math.cos(a) * v); c.lineWidth = t; c.stroke(); };
+      for (let i = 0; i < 12; i++) garis((i * Math.PI) / 6, r * (i % 3 ? 0.86 : 0.78), r * 0.94, 0.008);
+      garis(((J % 12) + M / 60) * (Math.PI / 6), -r * 0.12, r * 0.52, 0.018); garis((M / 30) * Math.PI, -r * 0.14, r * 0.78, 0.012); c.beginPath(); c.arc(0, 0, 0.014, 0, 7); c.fillStyle = '#e4572e'; c.fill();
+      const q = new THREE.CanvasTexture(k); q.colorSpace = THREE.SRGBColorSpace; q.anisotropy = 8; const a = derajat(h), m = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.MeshBasicMaterial({ map: q, color: this.warnaDi(x, z) }));
+      m.position.set(x + Math.sin(a) * 0.042, (y0 + y1) / 2, z + Math.cos(a) * 0.042); m.rotation.y = a; this.adegan.add(m);
+    }
+  }
   /** Langit lukisan: gradasi, awan bertepi tegas, dan dua lapis bukit. Terlihat di luar jendela dan di set luar ruangan. */
   langit(S, seed) {
     const k = document.createElement('canvas'); k.width = 2048; k.height = 1024; const c = k.getContext('2d'), a = new THREE.Color(S.latar), b = new THREE.Color(S.langit), malam = a.getHSL({}).l < 0.35;
@@ -111,7 +128,7 @@ export class Adegan {
     for (const e of d.kejadian ?? []) { const b = this.benda.get(e.benda); if (!b) { if (['ambil', 'taruh', 'beri'].includes(e.lakukan)) this.galat.push(`${d.nama}: benda "${e.benda}" tidak ada`); continue; }
       const sisi = e.tangan ?? 'kanan';
       if (e.lakukan === 'ambil') b.pindah(e.t, { pegang: d.nama, sisi }); if (e.lakukan === 'taruh') b.pindah(e.t, { titik: e.di ?? b.asal });
-      if (e.lakukan === 'beri') b.pindah(e.t + 0.45, { pegang: e.ke, sisi: 'kanan' }); }
+      if (e.lakukan === 'beri') b.pindah(e.t + 0.45, { pegang: e.ke, sisi: e.terima ?? 'kanan' }); }
   }
 
   lembar(P, rapat) {
@@ -158,7 +175,8 @@ export class Adegan {
       const tinggi = p.naik; P.bayang.position.set(p.letak.x + Math.cos(p.arahKam) * p.geser, p.letak.y + 0.012, p.letak.z); P.bayang.material.opacity = 0.62 / (1 + tinggi * 5); P.bayang.scale.setScalar(1 + tinggi); P.bayang.visible = !(p.duduk > 0.5);
       this.keadaan[P.nama] = { p, r };
     }
-    for (const b of this.benda.values()) { const q = b.letak(t); b.mesh.visible = !!q; if (!q) continue; b.mesh.position.set(q.x, q.y, q.z); b.mesh.rotation.y = Math.atan2(k.px - q.x, k.pz - q.z); }
+    for (const b of this.benda.values()) { const q = b.letak(t); b.mesh.visible = !!q; if (!q) continue; const rebah = !q.pegang && PIPIH.has(b.data.jenis); b.mesh.rotation.order = 'YXZ'; b.mesh.rotation.set(rebah ? -Math.PI / 2 : 0, rebah ? derajat(b.data.putar ?? 12) : Math.atan2(k.px - q.x, k.pz - q.z), 0);
+      if (rebah) { const s = (BENDA[b.data.jenis][1] * (b.data.besar ?? 1)) / 2, a = b.mesh.rotation.y; b.mesh.position.set(q.x + Math.sin(a) * s, q.y + 0.008, q.z + Math.cos(a) * s); } else b.mesh.position.set(q.x, q.y, q.z); }
     this.setHidup?.gambar?.(t); for (const m of this.modul) { const on = t >= (m.mulai ?? -1) && t <= (m.sampai ?? 1e9); m.grup.visible = on; if (on) m.hidup.gambar(t - Math.max(0, m.mulai ?? 0), t); }
   }
   bubuh(P) { const s = this.gaya.tokoh.sesudah, c = P.c, W = P.kanvas.width, H = P.kanvas.height; c.setTransform(1, 0, 0, 1, 0, 0); // tepi kertas dan tekstur untuk gaya lain
@@ -188,11 +206,28 @@ export class Adegan {
     return B.map((b) => ({ ...b, t: +b.t.toFixed(3) })).sort((a, b) => a.t - b.t);
   }
 
+  /** Bagian wajah (mata dan mulut) yang tertutup, dan oleh apa. Dihitung dari bentuk sederhana, tanpa menggambar. */
+  tutupWajah(P) {
+    const { p, r } = this.keadaan[P.nama], K = this.kam.position, a = p.arahKam, R = r.R, y = p.putar_kepala, dunia = (q, x, t) => ({ x: q.letak.x + Math.cos(q.arahKam) * x, y: q.letak.y + t, z: q.letak.z - Math.sin(q.arahKam) * x });
+    if (Math.cos(y) < 0.05) return { bagian: 0 };
+    const titik = [[-0.38, 0.05], [0.38, 0.05], [-0.2, -0.45], [0, -0.45], [0.2, -0.45], [0, -0.1]].map(([x, t]) => dunia(p, r.kepala.x + Math.sin(y + x) * R * 0.9, r.kepala.y + t * R)), oleh = {}; let n = 0;
+    for (const q of titik) { let kena = null; const v = new THREE.Vector3(q.x, q.y, q.z).project(this.kam);
+      if (Math.abs(v.x) > 1 || Math.abs(v.y) > 1) kena = 'tepi gambar';
+      for (const O of this.pelaku.values()) { if (kena || O === P) continue; const o = this.keadaan[O.nama], L = o.p.letak, nx = Math.sin(o.p.arahKam), nz = Math.cos(o.p.arahKam), b = (q.x - K.x) * nx + (q.z - K.z) * nz; if (Math.abs(b) < 1e-6) continue;
+        const u = ((L.x - K.x) * nx + (L.z - K.z) * nz) / b; if (u <= 0.02 || u >= 0.995) continue; const h = { x: K.x + (q.x - K.x) * u, y: K.y + (q.y - K.y) * u, z: K.z + (q.z - K.z) * u }, lx = (h.x - L.x) * Math.cos(o.p.arahKam) - (h.z - L.z) * Math.sin(o.p.arahKam), ly = h.y - L.y;
+        if (Math.hypot((lx - o.r.kepala.x) / (o.r.R * 1.08), (ly - o.r.kepala.y) / o.r.R) < 1 || (Math.abs(lx - o.r.dasar.x) < O.kartu.badan.lebar * 0.5 && ly > 0.3 && ly < o.r.leher.y)) kena = O.nama; }
+      for (const b of this.benda.values()) { if (kena || !b.mesh.visible || b.mesh.rotation.x) continue; const m = b.mesh.position, [w, l] = BENDA[b.data.jenis], s = b.data.besar ?? 1, c = { x: m.x, y: m.y + (l * s) / 2, z: m.z }, d = Math.hypot(q.x - K.x, q.z - K.z), e = Math.hypot(c.x - K.x, c.z - K.z); if (e > d + 0.02) continue;
+        const u = e / d, dx = K.x + (q.x - K.x) * u - c.x, dy = K.y + (q.y - K.y) * u - c.y, dz = K.z + (q.z - K.z) * u - c.z; if (Math.abs(dy) < (l * s) * 0.45 && Math.hypot(dx, dz) < w * s * 0.4) kena = b.data.nama; }
+      if (!kena && (this.set.halang ?? []).some((k) => kenaKotak(K, q, k) < 0.93)) kena = 'perabot';
+      if (kena) { n += 1; oleh[kena] = (oleh[kena] ?? 0) + 1; } }
+    return { bagian: +(n / titik.length).toFixed(2), ...(n ? { oleh: Object.entries(oleh).sort((x, z) => z[1] - x[1])[0][0] } : {}) };
+  }
   /** Data layar untuk pemeriksaan mutu: letak kepala dan subtitle dalam bagian layar 0-1. */
   laporan(t) {
     this.atur(t); this.kam.updateMatrixWorld(); const hasil = {};
     for (const P of this.pelaku.values()) { const { p, r } = this.keadaan[P.nama], a = p.arahKam, ke = (x, y) => { const v = new THREE.Vector3(p.letak.x + Math.cos(a) * x, p.letak.y + y, p.letak.z - Math.sin(a) * x); const j = v.clone().applyMatrix4(this.kam.matrixWorldInverse).z; v.project(this.kam); return [(v.x + 1) / 2, (1 - v.y) / 2, -j]; };
-      const c = ke(r.kepala.x, r.kepala.y), q = ke(r.kepala.x + r.R, r.kepala.y); hasil[P.nama] = { kepala: [+c[0].toFixed(3), +c[1].toFixed(3)], jari: +Math.abs(q[0] - c[0]).toFixed(3), jarak: +c[2].toFixed(2), putar: +p.putar_kepala.toFixed(2), tangan: r.tangan.map((h) => ke(h.x, h.y).slice(0, 2).map((v) => +v.toFixed(3))), tapak: [p.kaki_kiri, p.kaki_kanan].map((f) => ({ x: +(p.letak.x + Math.cos(a) * f.x).toFixed(4), menapak: f.menapak ?? true })), letak: [p.letak.x, p.letak.y, p.letak.z] }; }
-    return { t, kamera: this.kam.position.toArray(), tokoh: hasil };
+      const c = ke(r.kepala.x, r.kepala.y), q = ke(r.kepala.x + r.R, r.kepala.y); hasil[P.nama] = { kepala: [+c[0].toFixed(3), +c[1].toFixed(3)], jari: +Math.abs(q[0] - c[0]).toFixed(3), jarak: +c[2].toFixed(2), putar: +p.putar_kepala.toFixed(2), tangan: r.tangan.map((h) => ke(h.x, h.y).slice(0, 2).map((v) => +v.toFixed(3))), tapak: [p.kaki_kiri, p.kaki_kanan].map((f) => ({ x: +(p.letak.x + Math.cos(a) * f.x).toFixed(4), menapak: f.menapak ?? true })), letak: [p.letak.x, p.letak.y, p.letak.z], tutup: this.tutupWajah(P) }; }
+    const k = this.kamera.pada(t), c = { x: k.tx, y: k.ty, z: k.tz }, tinggi = 2 * Math.hypot(k.px - k.tx, k.pz - k.tz) * Math.tan(derajat(k.fov) / 2);
+    return { t, kamera: this.kam.position.toArray(), depan: +this.kamera.latarDepan({ x: k.px, y: k.py, z: k.pz }, c, tinggi, t).toFixed(2), tokoh: hasil };
   }
 }

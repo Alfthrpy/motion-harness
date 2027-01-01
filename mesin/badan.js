@@ -199,7 +199,7 @@ export function gambarTokoh(ctx, kartu, p, gaya) {
   const g = { ...gaya, tebalM: gaya.tebal * R * 0.5, kulit: kartu.warna.kulit, garisKulit: kartu.warna.garisKulit, rambut: kartu.warna.rambut, fitur: gaya.fitur ?? gaya.garis };
   const depan = Math.cos(lipat(p.putar_badan)) >= 0;
   const urut = [0, 1].sort((a, b) => (b ? -1 : 1) * Math.sin(p.putar_badan) - (a ? -1 : 1) * Math.sin(p.putar_badan));
-  const jauh = [0, 1].filter((i) => { const s = i ? 1 : -1; return -s * Math.sin(p.putar_badan) * 0.5 + r.tangan[i].z < -0.1; });
+  const jauh = [0, 1].filter((i) => { const s = i ? 1 : -1; return -s * Math.sin(p.putar_badan) * 0.5 + r.tangan[i].z < -0.1 && !((i ? p.pegang_kanan : p.pegang_kiri) > 0.5); }); // benda selalu di depan badan, jadi tangan yang memegangnya juga
   const kepala = () => {
     ctx.save(); ctx.translate(r.kepala.x, r.kepala.y); ctx.rotate(-(p.miring_kepala ?? 0) - r.miring * 0.6); ctx.scale(R, R);
     gambarKepala(ctx, kartu, p, { putar: p.putar_kepala, angguk: p.angguk ?? 0, susul: p.susul ?? 0 }, g); ctx.restore();

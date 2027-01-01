@@ -51,24 +51,30 @@ def tata_letak(R: dict, L: dict) -> list[dict]:
                     catat("wajah_membelakangi", t, f"{n} bicara sambil membelakangi kamera", "pakai bahu_<lawan>_<pembicara>, atau suruh nengok ke kamera")
                 if sub and o["jarak"] > 0 and abs(x - 0.5) < jx + 0.25 and y + jy * 0.72 > 0.655 and y - jy * 0.6 < 0.735:
                     catat("subtitle_di_wajah", t, f"subtitle menutupi wajah {n}", "pakai bidikan lebih lebar")
-                for m, q in f["tokoh"].items():
-                    if m != n and 0 < q["jarak"] < o["jarak"] and k["bidik"] != "bahu":
-                        d = np.hypot(q["kepala"][0] - x, (q["kepala"][1] - y) / rasio)
-                        if d < 0.55 * (q["jari"] + jx) and n == bicara:
-                            catat("wajah_tertutup", t, f"{m} menutupi wajah {n}", "pindahkan posisi salah satu tokoh, atau ganti sudut kamera")
+                if o.get("tutup", {}).get("bagian", 0) >= 0.3 and o["tutup"]["oleh"] != "tepi gambar":
+                    catat("wajah_tertutup", t, f"wajah {n} tertutup {o['tutup']['oleh']}", "pindahkan posisi salah satu tokoh, pindahkan bendanya, atau ganti bidikan")
             p = lalu.get(n)
             if p and p[0] == f["ruang"] and t - p[1] < 0.06 and p[3] == f["kamera"]:
                 for i, tapak in enumerate(o["tapak"]):
                     if tapak["menapak"] and p[2][i]["menapak"] and abs(tapak["x"] - p[2][i]["x"]) > 0.03:
                         catat("kaki_meluncur", t, f"telapak {n} bergeser {abs(tapak['x'] - p[2][i]['x']) * 100:.0f} cm saat menapak", "laporkan; ini cacat mesin, bukan arahan")
             lalu[n] = (f["ruang"], t, o["tapak"], f["kamera"])
+        o = f["tokoh"].get(bicara)
+        if o and o["jarak"] > 0 and o["jari"] < 0.085 and k["bidik"] in ("lebar", "dua"):
+            catat("wajah_kecil", t, f"wajah {bicara} terlalu kecil saat bicara", "pakai sedang atau dekat untuk pembicaranya; lebar cukup untuk membuka adegan")
+        if o and k["bidik"] in ("lebar", "dua") and abs(o["putar"]) > 2.0:
+            catat("pembicara_membelakangi", t, f"{bicara} bicara tetapi yang terlihat punggungnya", "pakai sedang_<pembicara>, atau ubah posisi supaya ia tidak berdiri di antara kamera dan lawan bicaranya")
+        if f.get("depan", 0) > 0.34 and k["bidik"] not in ("lebar", "benda"):
+            catat("depan_penuh", t, "perabot di dekat kamera memenuhi gambar", "ganti bidikan atau pindahkan tokohnya")
         ada = [(n, o) for n, o in f["tokoh"].items() if o["jarak"] > 0 and -0.1 < o["kepala"][0] < 1.1]
         for i, (n, o) in enumerate(ada):
             for m, q in ada[i + 1:]:
                 d = np.hypot(q["kepala"][0] - o["kepala"][0], (q["kepala"][1] - o["kepala"][1]) / rasio)
                 if abs(q["jarak"] - o["jarak"]) < 0.3 and d < 0.8 * (q["jari"] + o["jari"]):
                     catat("kepala_bertabrakan", t, f"kepala {n} dan {m} saling menembus", "beri jarak: pindahkan salah satu ke titik lain")
-    return _gabung(hasil)
+    hasil = _gabung(hasil)
+    lama = {"wajah_kecil": 1.6, "depan_penuh": 0.6, "wajah_tertutup": 0.35, "pembicara_membelakangi": 0.8}  # sekilas tidak mengganggu
+    return [x for x in hasil if x["sampai"] - x["t"] >= lama.get(x["jenis"], 0) - 1e-6]
 
 
 def _gabung(h: list[dict], jeda=0.5) -> list[dict]:
@@ -87,6 +93,14 @@ def irama(R: dict) -> list[dict]:
     h = []
     for r in R["ruang"]:
         K = r["kamera"]
+        pakai = {}
+        for k in K:
+            if k["bidik"] not in ("lebar", "benda", "bebas"):
+                pakai.setdefault((k["bidik"], str(k.get("siapa"))), []).append(k)
+        for (b, _), daftar in pakai.items():
+            if len(daftar) > max(3, 0.34 * len(K)):
+                n = "_".join([b, *([daftar[0]["siapa"]] if isinstance(daftar[0]["siapa"], str) else daftar[0]["siapa"])])
+                h.append({"jenis": "bidikan_berulang", "t": daftar[3]["t"], "sampai": daftar[-1]["t"], "baris": _baris(R, daftar[3]["t"] + 0.2), "isi": f"{n} dipakai {len(daftar)} kali di adegan ini", "saran": "selingi dengan dekat, sangat_dekat, bahu, dua, atau benda supaya tidak bolak-balik"})
         for a, b in zip(K, K[1:] + [{"t": r["sampai"], "gerak": ""}]):
             if b["t"] - a["t"] < 0.35:
                 h.append({"jenis": "potongan_kilat", "t": a["t"], "sampai": b["t"], "baris": _baris(R, a["t"]), "isi": f"bidikan hanya {b['t'] - a['t']:.2f} detik", "saran": "gabungkan dengan bidikan sebelumnya"})
@@ -142,7 +156,10 @@ def jangkauan(R: dict, L: dict) -> list[dict]:
                 if f and {x["nama"], e["ke"]} <= set(f["tokoh"]):
                     a, b = f["tokoh"][x["nama"]]["letak"], f["tokoh"][e["ke"]]["letak"]
                     j = float(np.hypot(a[0] - b[0], a[2] - b[2]))
-                    if j > 1.5:
+                    tampak = min((q for q in L["layar"] if r["mulai"] <= q["t"] < r["sampai"]), key=lambda q: abs(q["t"] - e["t"] - 0.35))["tokoh"][x["nama"]]["tangan"]
+                    if not any(0.02 < hx < 0.98 and hy < 0.9 for hx, hy in tampak):
+                        h.append({"jenis": "serah_tak_terlihat", "t": e["t"], "sampai": e["t"], "baris": _baris(R, e["t"]), "isi": f"{x['nama']} menyerahkan {e['benda']} di luar gambar", "saran": f"pakai dua_{x['nama']}_{e['ke']} atau sedang di baris ini"})
+                    if j > 1.2:
                         h.append({"jenis": "beri_terlalu_jauh", "t": e["t"], "sampai": e["t"], "baris": _baris(R, e["t"]), "isi": f"{x['nama']} menyerahkan {e['benda']} ke {e['ke']} dari jarak {j:.1f} m", "saran": "suruh salah satu jalan ke yang lain di baris sebelumnya"})
     return h
 

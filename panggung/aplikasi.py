@@ -16,6 +16,7 @@ from . import agen, alat, lingkungan, llm, musik, tinjauan, video
 from .lagu import LAGU, SUASANA
 from .lingkungan import AKAR
 from .saran import pilihan
+from .suara import PENYEDIA
 
 HALAMAN = AKAR / "aplikasi"
 CUPLIKAN = AKAR / "out/cuplikan"
@@ -201,7 +202,7 @@ def baru(j: dict) -> dict:
     ada = [f.stem for f in (AKAR / "gaya").glob("*.json")]
     if gaya not in ada:
         raise ValueError(f'gaya "{gaya}" tidak ada. {pilihan(gaya, ada)}')
-    suara = j.get("suara") if j.get("suara") in ("dalang", "elevenlabs") else "dalang"
+    suara = j.get("suara") if j.get("suara") in PENYEDIA else "dalang"
     mode = j.get("mode") or "ringkas"
     if mode not in tinjauan.MODE:
         raise ValueError(f'mode "{mode}" tidak ada. {pilihan(mode, tinjauan.MODE)}')
