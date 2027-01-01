@@ -281,7 +281,9 @@ class Penyusun:
                 if "dudukan" not in K:
                     self.galat.append(f'titik "{nama}": {q.isi["jenis"]} tidak bisa diduduki. {pilihan("", [k for k, v in KATALOG.items() if "dudukan" in v])}')
                     continue
-                x, z = q.arah(_g(t.get("geser", 0)) * (q.w / 2 - 0.25) if q.w > 0.7 else 0, 0.04)
+                g = _g(t.get("geser", 0))
+                mepet = min(0.43, q.w / 2 - 0.2)  # dua orang sebangku: kepala selebar 0,65 m tidak boleh bertabrakan
+                x, z = q.arah((1 if g > 0 else -1) * max(abs(g) * (q.w / 2 - 0.25), mepet) if g and q.w > 0.7 else 0, 0.04)
                 hasil[nama] = {"pos": [round(x, 3), 0, round(z, 3)], "jenis": "duduk", "hadap": round(q.hadap, 1), "tinggi": round(K["dudukan"] * besar, 3)}
             elif jenis == "taruh":
                 x, z = q.arah(_g(t.get("geser", 0)) * max(0, q.w / 2 - 0.12), _g(t.get("geser", 0), 1, 0.4) * max(0, q.d / 2 - 0.1))

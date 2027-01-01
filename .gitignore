@@ -11,3 +11,4 @@ out/
 video/*/*
 !video/*/arahan.json
 !video/*/naskah.txt
+video/uji-*/

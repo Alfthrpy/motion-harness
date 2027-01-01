@@ -21,7 +21,8 @@ Arahan adalah satu JSON. Kamu menulis siapa, apa, dan pada kata apa. Detik dihit
 ## Urutan kerja
 1. `cari("set")`, `cari("tokoh")`, `cari("aksi")`, `cari("kamera")`. Pakai nama persis dari jawabannya.
 2. Tulis arahan, kirim dengan `tulis_arahan`. Perbaiki semua galat sekaligus.
-3. `suara("buat")`, lalu `lihat`, lalu `render("draf")`, lalu `periksa`.
+3. Memperbaiki satu baris: `tulis_arahan(id, {baris baru}, baris="0.2")`. Arahan yang tersimpan terlihat lewat `mulai(id)`.
+4. `suara("buat")`, lalu `lihat`, lalu `render("draf")`, lalu `periksa`.
 
 ## Isi satu baris
 | Kunci | Isi |

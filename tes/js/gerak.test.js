@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { daftarAksi } from '../../mesin/gerak.js';
+import { daftarAksi, Pelaku } from '../../mesin/gerak.js';
 import { rangka } from '../../mesin/badan.js';
 import { garisRambut, proyeksi } from '../../mesin/kepala.js';
 import { lipat, pegas, saluran } from '../../mesin/waktu.js';
-import { aksi, contoh, emosi, KAM, kartu, pelaku } from './bantu.js';
+import { aksi, contoh, dunia, emosi, KAM, kartu, pelaku } from './bantu.js';
 
 const DT = 1 / 60;
 const angka = (p) => Object.entries(p).filter(([, v]) => typeof v === 'number');
@@ -71,4 +71,12 @@ test('rangkaian bebas bergerak lalu kembali', () => {
 test('fitur kepala bergeser benar dan rambut nyambung di belakang', () => {
   const s = { putar: 0.8, angguk: 0 }; assert.ok(proyeksi(0, 0, s).x > 0.6); assert.ok(proyeksi(-90, 0, s).z > 0 && proyeksi(90, 0, s).z < 0);
   const g = [[-180, -42], [-90, 0], [0, 40], [90, 0]]; assert.ok(Math.abs(garisRambut(g, 180) - garisRambut(g, -180)) < 0.01); for (let b = -180; b < 180; b++) assert.ok(Math.abs(garisRambut(g, b + 1) - garisRambut(g, b)) < 2);
+});
+
+test('jalan memutar yang dipotong aksi lain tidak pernah menghasilkan NaN', () => {
+  for (const potong of ['duduk', 'berdiri', 'jalan', 'nengok', 'hadap']) for (const jeda of [0.05, 0.4, 0.9, 1.4]) {
+    const D = dunia(); D.rute = (a, b) => [a, [a[0] + 0.3, a[1] + 0.7], [b[0] - 0.2, b[1] + 0.7], b];
+    const p = new Pelaku(kartu(), { nama: 'raka', letak: [0, 0, 0], hadap: 0, kejadian: [{ t: 1, lakukan: 'jalan', ke: 'jauh' }, { ...contoh(potong), t: 1 + jeda }] }, D);
+    for (let t = 0.8; t < 5; t += 1 / 30) for (const [k, v] of angka(p.pose(t, KAM))) assert.ok(Number.isFinite(v), `${potong} +${jeda}: ${k} bukan angka pada ${t}`);
+  }
 });

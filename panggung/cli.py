@@ -27,7 +27,7 @@ def utama(argumen=None) -> int:
     q = b("cari", "cari tokoh, set, aksi, emosi, benda, bunyi, modul, gerak, kamera, musik, benda_set")
     q.add_argument("jenis"), q.add_argument("kata", nargs="*")
     q = b("arahan", "periksa dan simpan arahan dari file")
-    q.add_argument("id"), q.add_argument("berkas")
+    q.add_argument("id"), q.add_argument("berkas"), q.add_argument("--baris", default="", help="ganti satu baris saja, misalnya 0.2")
     q = b("suara", "periksa, daftar, usul, pilih, biaya, buat")
     q.add_argument("aksi"), q.add_argument("id", nargs="?", default=""), q.add_argument("--penyedia", default=""), q.add_argument("--tokoh", default=""), q.add_argument("--pilih", default="")
     q = b("lihat", "lembar frame")
@@ -71,7 +71,7 @@ def utama(argumen=None) -> int:
     elif c == "cari":
         _cetak(alat.cari(a.jenis, " ".join(a.kata)))
     elif c == "arahan":
-        _cetak(alat.tulis_arahan(a.id, Path(a.berkas).read_text("utf8")))
+        _cetak(alat.tulis_arahan(a.id, Path(a.berkas).read_text("utf8"), a.baris))
     elif c == "suara":
         _cetak(alat.suara(a.aksi, a.id, a.penyedia, a.tokoh, a.pilih))
     elif c == "lihat":

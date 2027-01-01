@@ -9,7 +9,15 @@ Diperiksa 2027-01-01. Harga berubah; periksa ulang sebelum dipakai menghitung.
 | `meta/muse-spark-1.3` | 1,25 | 4,25 | teks, gambar, video, file |
 | `meta/muse-wonder` | 4,00 | 20,00 | teks, gambar, video, audio, file |
 
-Semua di atas tercatat mendukung tool dan keluaran terstruktur. Kemampuan membuat adegan kita **belum diuji**.
+Semua di atas tercatat mendukung tool dan keluaran terstruktur. Kemampuan membuat adegan sudah diuji lewat Kenari; lihat [ADR-004](../adr/004-model-per-peran.md).
+
+### Kenari (dipakai proyek ini, rupiah per sejuta token)
+| Model | Masuk | Keluar | Menerima |
+|---|---|---|---|
+| DeepSeek v4.1 flash | 1.625 | 3.000 | teks |
+| Muse Ember 1.1 | 1.500 | 5.500 | teks, gambar, PDF |
+
+Ember lewat Kenari tidak menerima video atau audio, jadi penonton memakai potongan frame.
 
 ## Model di Blender (klaim makalah)
 - [BlenderGym](https://arxiv.org/abs/2504.01786): kegagalan sering berasal dari salah sintaks, salah API Blender, dan salah menerjemahkan beda visual menjadi kode.

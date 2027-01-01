@@ -29,7 +29,14 @@ Log terakhir: [2027-01-01-02-bangun-di-cloud](logs/2027-01-01-02-bangun-di-cloud
 | [mistakes/](mistakes/README.md) | Bug dan salah langkah yang pernah terjadi | Sebelum mulai dan saat buntu |
 | `docs/adr/` | Keputusan besar dan alasannya | Hendak mengubah arah |
 | `docs/riset/` | Temuan dan hasil ukur | Butuh fakta |
-| `alat/` | Pelacak proyek | `python3 alat/proyek.py` |
+| `alat/` | Pelacak proyek, render, uji model, uji buta, adu Blender | Menguji atau mengukur |
+| `panggung/` | Python: arahan, suara, bunyi, pemeriksa, pabrik set, CLI, MCP | Mengubah alur atau alat agen |
+| `mesin/` | JavaScript: tokoh, gerak, kamera, cahaya, warna akhir | Mengubah gambar |
+| `gaya/`, `tokoh/`, `set/`, `pustaka/` | Kitab gaya, pemeran, ruangan, aksi dan emosi | Menambah isi |
+| `panduan/` | Panduan pendek yang dibaca agen pembuat video | Mengubah cara agen bekerja |
+| `tes/` | `tes/js` (node --test) dan `tes/py` (pytest) | Sebelum dan sesudah mengubah kode |
+| [docs/uji/lokal.md](docs/uji/lokal.md) | Langkah uji di PC ber-GPU | Menutup kriteria [lokal] |
+| [docs/lisensi.md](docs/lisensi.md) | Asal dan izin semua aset | Menambah aset atau merilis |
 
 ## Alur video
     ide atau naskah -> cerita -> arahan JSON -> suara dan waktu kata
@@ -41,7 +48,9 @@ Log terakhir: [2027-01-01-02-bangun-di-cloud](logs/2027-01-01-02-bangun-di-cloud
 - [ADR-001: pabrik dan produksi dipisah](docs/adr/001-pabrik-dan-produksi.md)
 - [ADR-002: tech stack](docs/adr/002-tech-stack.md), sementara sampai T-003
 - [ADR-003: banyak penyedia suara](docs/adr/003-penyedia-suara.md)
+- [ADR-004: model per peran](docs/adr/004-model-per-peran.md)
 
 ## Riset
 - [001: bedah video referensi](docs/riset/001-video-referensi.md)
 - [002: model dan alat](docs/riset/002-model-dan-alat.md)
+- [003: tiga gaya](docs/riset/003-gaya.md)

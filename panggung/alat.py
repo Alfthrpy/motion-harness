@@ -13,15 +13,15 @@ from .saran import pilihan
 BATAS = 6000
 
 
-def _jawab(d: dict, lanjut: str) -> dict:
+def _jawab(d: dict, lanjut: str, batas: int = BATAS) -> dict:
     d = {**d, "langkah_berikutnya": lanjut}
     s = json.dumps(d, ensure_ascii=False)
-    if len(s) <= BATAS:
+    if len(s) <= batas:
         return d
     f = AKAR / "out/jawaban.json"
     f.parent.mkdir(exist_ok=True)
     f.write_text(s, "utf8")
-    return {"ringkas": s[: BATAS - 400], "lengkap": str(f), "langkah_berikutnya": lanjut}
+    return {"ringkas": s[: batas - 400], "lengkap": str(f), "langkah_berikutnya": lanjut}
 
 
 def mulai(id: str, kebutuhan: str = "", naskah: str = "") -> dict:
@@ -48,7 +48,7 @@ def mulai(id: str, kebutuhan: str = "", naskah: str = "") -> dict:
         lanjut = "lihat(), perbaiki yang aneh, lalu render('draf')"
     else:
         lanjut = "periksa(), lalu render('final') bila bersih"
-    return _jawab({"id": id, "baru": baru, "kebutuhan": C["kebutuhan"], "sudah_ada": ada, **({"naskah_pemilik": (d / "naskah.txt").read_text("utf8")[:2500]} if (d / "naskah.txt").is_file() else {})}, lanjut)
+    return _jawab({"id": id, "baru": baru, "kebutuhan": C["kebutuhan"], "sudah_ada": ada, **({"naskah_pemilik": (d / "naskah.txt").read_text("utf8")[:2500]} if (d / "naskah.txt").is_file() else {}), **({"arahan": json.loads((d / "arahan.json").read_text("utf8"))} if ada["arahan"] else {})}, lanjut, 24000)
 
 
 def panduan(topik: str = "") -> str:
@@ -95,13 +95,20 @@ def cari(jenis: str, kata: str = "") -> dict:
     return _jawab({jenis: D}, "Nama di atas dipakai persis di arahan" if D else "Tidak ada yang cocok. Buat sendiri lewat buat(); baca panduan('buat')")
 
 
-def tulis_arahan(id: str, arahan: dict | str) -> dict:
-    """Simpan dan periksa arahan. Semua galat dikembalikan sekaligus."""
+def tulis_arahan(id: str, arahan: dict | str, baris: str = "") -> dict:
+    """Simpan dan periksa arahan. Semua galat dikembalikan sekaligus. Untuk mengubah satu baris saja: baris="0.2" dan arahan berisi baris pengganti itu."""
     if isinstance(arahan, str):
         try:
             arahan = json.loads(arahan)
         except json.JSONDecodeError as e:
             raise ValueError(f"JSON rusak di baris {e.lineno} kolom {e.colno}: {e.msg}. Di sekitar: {arahan[max(0, e.pos - 40):e.pos + 20]!r}") from None
+    if baris:
+        a, _, b = baris.partition(".")
+        A = video.muat(id)
+        if not (a.isdigit() and b.isdigit() and int(a) < len(A["adegan"]) and int(b) < len(A["adegan"][int(a)]["baris"])):
+            raise ValueError(f'baris "{baris}" tidak ada. Tulis adegan.baris, misalnya 0.2. Adegan: {[len(s["baris"]) for s in A["adegan"]]} baris, dihitung dari 0')
+        A["adegan"][int(a)]["baris"][int(b)] = arahan
+        arahan = A
     from .cerita import catatan
     A = video.simpan_arahan(id, arahan)
     return _jawab({"tersimpan": f"video/{id}/arahan.json", "adegan": len(A["adegan"]), "baris": sum(len(s["baris"]) for s in A["adegan"]), "catatan_cerita": catatan(A)}, "Pertimbangkan catatan cerita, lalu suara('buat')")

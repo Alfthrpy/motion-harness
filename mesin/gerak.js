@@ -195,7 +195,7 @@ const AKSI = {
     const kecepatan = 1.0 * this.g.cepat * (e.cepat ?? 1), lama = e.lama ?? Math.max(0.5, (j / kecepatan) * 1.25);
     const pj = 0.46 * (this.kartu.badan.kaki / 0.6) * Math.sqrt(e.cepat ?? 1), n = Math.max(1, Math.round(j / pj));
     this.ruas.push({ t, lama, dari: [p.x, p.y, p.z], ke: [p.x + dx, q.lantai ?? p.y, p.z + dz], jarak: j, langkah: j / n, ...(jalur?.length > 2 ? { jalur } : {}) });
-    const s = jalur?.length > 2 ? (u) => this.letak(Math.min(t + lama, Math.max(t, u + 0.12))).arah : Math.atan2(dx, dz); this.pasang('tatap', t - 0.05, s); this.pasang('kepala', t, (u) => this.nilai('hadap', u)); this.pasang('hadap', t - 0.02, s, { lama: 0.45 }); this.pasang('angguk', t, 0);
+    const s = jalur?.length > 2 ? (u) => this.letak(Math.min(t + lama, Math.max(t, u + 0.12))).arah ?? Math.atan2(p.x + dx - jalur.at(-2)[0], p.z + dz - jalur.at(-2)[1]) : Math.atan2(dx, dz); this.pasang('tatap', t - 0.05, s); this.pasang('kepala', t, (u) => this.nilai('hadap', u)); this.pasang('hadap', t - 0.02, s, { lama: 0.45 }); this.pasang('angguk', t, 0);
     const akhir = q.hadap !== undefined ? derajat(q.hadap) : q.tokoh ? Math.atan2(q.x - p.x - dx, q.z - p.z - dz) : null;
     if (akhir !== null) this.pasang('hadap', t + lama * 0.86, akhir);
   },

@@ -43,7 +43,7 @@ def catatan(A: dict) -> list[str]:
         c.append(f"{len(panjang)} baris lebih dari 18 kata, misalnya \"{panjang[0][:50]}...\". Pecah supaya mudah diikuti")
     saya = _ciri(A)
     for f in sorted((AKAR / "video").glob("*/arahan.json")):
-        if f.parent.name == A.get("id"):
+        if f.parent.name == A.get("id") or f.parent.name.startswith("uji-"):
             continue
         try:
             dia = _ciri(json.loads(f.read_text("utf8")))

@@ -39,6 +39,11 @@ def test_alur_dan_ingatan():
 
     async def lupa(s):  # agen baru tanpa ingatan
         h = _isi(await s.call_tool("mulai", {"id": ID}))
+        assert h["arahan"]["adegan"] == A["adegan"], "agen yang lupa harus bisa membaca arahannya"
+        b = {**A["adegan"][0]["baris"][2], "emosi": "marah"}
+        assert "baris" in _isi(await s.call_tool("tulis_arahan", {"id": ID, "arahan": b, "baris": "0.2"}))
+        assert _isi(await s.call_tool("mulai", {"id": ID}))["arahan"]["adegan"][0]["baris"][2]["emosi"] == "marah"
+        assert "tidak ada" in _isi(await s.call_tool("tulis_arahan", {"id": ID, "arahan": b, "baris": "0.99"}))["galat"]
         assert h["kebutuhan"] == "lucu, 20 detik" and h["sudah_ada"]["arahan"] and "suara" in h["langkah_berikutnya"]
     try:
         asyncio.run(_sesi(awal))

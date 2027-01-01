@@ -35,11 +35,14 @@ def tata_letak(R: dict, L: dict) -> list[dict]:
         bicara = next((b["tokoh"] for b in R["baris"] if b["mulai"] <= t <= b["selesai"] and b["teks"]), None)
         fokus = k.get("siapa") or ([bicara] if bicara and k["bidik"] == "lebar" else [])
         fokus = [fokus] if isinstance(fokus, str) else fokus
+        rusak = [n for n, o in f["tokoh"].items() if o["jarak"] is None or None in o["kepala"]]
+        if rusak:
+            raise RuntimeError(f"letak {', '.join(rusak)} bukan angka pada detik {t}. Ini cacat mesin gerak, bukan arahan. Laporkan beserta arahan.json")
         for n, o in f["tokoh"].items():
             x, y = o["kepala"]
             jx, jy = o["jari"], o["jari"] * rasio
             lepas = max(-(x - jx), x + jx - 1) / (2 * jx)
-            if n in fokus[:1 if k["bidik"] == "bahu" else 2] and k["bidik"] != "benda" and k.get("gerak") != "geser":
+            if n in (fokus[1:2] if k["bidik"] == "bahu" else fokus[:2]) and k["bidik"] != "benda" and k.get("gerak") != "geser":
                 if o["jarak"] < 0 or lepas > 0.3 or y - jy * 0.9 < -0.02 or y + jy > 1:
                     catat("wajah_terpotong", t, f"wajah {n} keluar bingkai", "ganti ukuran bidikan, atau pakai bidikan dua/lebar bila tokoh berpindah")
                 elif abs(o["putar"]) > 2.2 and n == bicara:
@@ -57,6 +60,12 @@ def tata_letak(R: dict, L: dict) -> list[dict]:
                     if tapak["menapak"] and p[2][i]["menapak"] and abs(tapak["x"] - p[2][i]["x"]) > 0.03:
                         catat("kaki_meluncur", t, f"telapak {n} bergeser {abs(tapak['x'] - p[2][i]['x']) * 100:.0f} cm saat menapak", "laporkan; ini cacat mesin, bukan arahan")
             lalu[n] = (f["ruang"], t, o["tapak"], f["kamera"])
+        ada = [(n, o) for n, o in f["tokoh"].items() if o["jarak"] > 0 and -0.1 < o["kepala"][0] < 1.1]
+        for i, (n, o) in enumerate(ada):
+            for m, q in ada[i + 1:]:
+                d = np.hypot(q["kepala"][0] - o["kepala"][0], (q["kepala"][1] - o["kepala"][1]) / rasio)
+                if abs(q["jarak"] - o["jarak"]) < 0.3 and d < 0.8 * (q["jari"] + o["jari"]):
+                    catat("kepala_bertabrakan", t, f"kepala {n} dan {m} saling menembus", "beri jarak: pindahkan salah satu ke titik lain")
     return _gabung(hasil)
 
 

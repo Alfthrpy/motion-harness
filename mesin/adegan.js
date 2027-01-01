@@ -118,6 +118,8 @@ export class Adegan {
     const x = new THREE.CanvasTexture(k); x.colorSpace = THREE.SRGBColorSpace; x.premultiplyAlpha = true; x.generateMipmaps = true; x.minFilter = THREE.LinearMipmapLinearFilter; x.anisotropy = 4;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(LEBAR, TINGGI).translate(0, TINGGI / 2 - BAWAH, 0), new THREE.MeshBasicMaterial({ map: x, transparent: true, premultipliedAlpha: true, alphaTest: 0.03, color: this.suasana.warna_tokoh }));
     m.castShadow = true; m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: x, alphaTest: 0.5 }); this.adegan.add(m);
+    // Kartu datar di tengah kursi akan terpotong papan duduk. Saat duduk, kedalamannya saja yang dimajukan ke tepi kursi; gambarnya tidak bergeser.
+    P.maju = { value: 0 }; m.material.onBeforeCompile = (s) => { s.uniforms.maju = P.maju; s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float maju;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 q = projectionMatrix * (mvPosition + vec4(0.0, 0.0, maju, 0.0)); gl_Position.z = q.z / q.w * gl_Position.w; }'); };
     const bayang = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: this.noda(), transparent: true, depthWrite: false, color: this.gaya.warna.bayangan })); bayang.renderOrder = 1; this.adegan.add(bayang);
     Object.assign(P, { kanvas: k, c: k.getContext('2d'), tekstur: x, mesh: m, bayang, rapat });
   }
@@ -126,6 +128,12 @@ export class Adegan {
     for (const b of this.benda.values()) { const [w, h, f] = BENDA[b.data.jenis], s = b.data.besar ?? 1, k = document.createElement('canvas'), R = rapat * 1.3; k.width = Math.ceil(w * R); k.height = Math.ceil(h * R); const c = k.getContext('2d'); c.translate(k.width / 2, k.height - 2); c.scale(R, -R); f(c, this.g, b.data);
       const x = new THREE.CanvasTexture(k); x.colorSpace = THREE.SRGBColorSpace; x.premultiplyAlpha = true;
       b.mesh = new THREE.Mesh(new THREE.PlaneGeometry(w * s, h * s).translate(0, (h * s) / 2, 0), new THREE.MeshBasicMaterial({ map: x, transparent: true, premultipliedAlpha: true, alphaTest: 0.05, color: this.suasana.warna_tokoh })); b.mesh.castShadow = true; b.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: x, alphaTest: 0.5 }); this.adegan.add(b.mesh); }
+  }
+  hadapDi(P, t) { return P.nilai('hadap', t); }
+  /** Jarak dari titik duduk ke tepi depan kursi. */
+  dalamKursi(q) {
+    let d = 0.22; for (const [x, z, h, w, l] of this.set.halang ?? []) { const a = derajat(h), dx = q.x - x, dz = q.z - z, u = dx * Math.cos(a) - dz * Math.sin(a), v = dx * Math.sin(a) + dz * Math.cos(a); if (Math.abs(u) < w / 2 && Math.abs(v) < l / 2) d = Math.min(0.5, l / 2 - v + 0.03); }
+    return d;
   }
   /** Warna cahaya ruangan di sekitar tokoh, dari kisi hasil panggang. */
   warnaDi(x, z) {
@@ -145,7 +153,7 @@ export class Adegan {
       c.setTransform(P.rapat, 0, 0, -P.rapat, P.kanvas.width / 2, P.kanvas.height - BAWAH * P.rapat);
       for (const b of this.benda.values()) { const h = b.tahap.filter((x) => x.t <= t).at(-1); if (h?.pegang === P.nama) p[`pegang_${h.sisi ?? 'kanan'}`] = 1; }
       const r = gambarTokoh(c, P.kartu, p, this.g); if (this.gaya.tokoh.sesudah) this.bubuh(P); P.tekstur.needsUpdate = true;
-      P.mesh.position.set(p.letak.x, p.letak.y, p.letak.z); P.mesh.rotation.y = p.arahKam; P.mesh.material.color.copy(this.warnaDi(p.letak.x, p.letak.z));
+      P.mesh.position.set(p.letak.x, p.letak.y, p.letak.z); P.mesh.rotation.y = p.arahKam; P.maju.value = p.duduk > 0 ? jepit(p.duduk) * jepit(0.5 + 2 * Math.cos(p.arahKam - this.hadapDi(P, t))) * this.dalamKursi(p.letak) : 0; P.mesh.material.color.copy(this.warnaDi(p.letak.x, p.letak.z));
       const tinggi = p.naik; P.bayang.position.set(p.letak.x + Math.cos(p.arahKam) * p.geser, p.letak.y + 0.012, p.letak.z); P.bayang.material.opacity = 0.62 / (1 + tinggi * 5); P.bayang.scale.setScalar(1 + tinggi); P.bayang.visible = !(p.duduk > 0.5);
       this.keadaan[P.nama] = { p, r };
     }

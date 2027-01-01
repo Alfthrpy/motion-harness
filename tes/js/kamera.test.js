@@ -17,7 +17,7 @@ for (const set of sets) test(`kamera di ${set}`, { concurrency: true, timeout: 1
   L.forEach((f, n) => { const [x, y, z] = f.kamera, [jenis, siapa] = bidik[n % 8], di = `${pasang[f.ruang].join(' & ')}: ${jenis} ${siapa ?? ''}`;
     for (const [hx, hz, h, w, d, y0, y1] of S.halang) { const a = (h * Math.PI) / 180, dx = x - hx, dz = z - hz; if (y > y0 && y < y1 && Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < w / 2 && Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) < d / 2) buruk.push(di); }
     if (jenis === 'lebar' || jenis === 'dua') for (const [n, k] of Object.entries(f.tokoh)) if (k.kepala[0] < 0.02 || k.kepala[0] > 0.98 || k.jarak < 0.5) luar.push(`${di} ${n} ${k.kepala} jarak ${k.jarak}`);
-    if (typeof siapa === 'string') { const k = f.tokoh[siapa]; if (k.kepala[0] < 0.1 || k.kepala[0] > 0.9 || k.kepala[1] < 0.03 || k.kepala[1] > 0.66 || Math.abs(k.putar) > 1.9) lepas.push(`${di} ${k.kepala} ${k.putar}`); } });
+    if (typeof siapa === 'string' || jenis === 'bahu') { const k = f.tokoh[jenis === 'bahu' ? 'nina' : siapa]; if (k.kepala[0] < 0.1 || k.kepala[0] > 0.9 || k.kepala[1] < 0.03 || k.kepala[1] > 0.66 || Math.abs(k.putar) > 1.9) lepas.push(`${di} ${k.kepala} ${k.putar}`); } });
   assert.deepEqual(buruk, [], 'kamera di dalam benda'); assert.deepEqual(luar, [], 'tokoh di luar bidikan lebar'); assert.ok(lepas.length <= L.length * 0.02, `${lepas.length}/${L.length} wajah lepas: ${lepas.slice(0, 6).join(' | ')}`);
 });
 
