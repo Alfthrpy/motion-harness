@@ -1,0 +1,19 @@
+---
+id: T-038
+judul: Jalankan 30 cerita uji
+milestone: M8
+spec: SPEC-013
+butuh: T-034, T-035, T-037
+status: todo
+---
+# T-038: Jalankan 30 cerita uji
+
+Spec: [SPEC-013 Uji matang](../../specs/M8-matang/SPEC-013-uji-matang.md)
+
+## Kriteria selesai
+- [ ] Daftar cerita dan aturan menang dikunci lebih dulu
+- [ ] Semua ukuran di SPEC-013 dilaporkan, termasuk yang gagal
+- [ ] **[pemilik]** Menilai semua video
+
+## Bukti
+Belum ada.

@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+__pycache__/
+models/
+out/
+.env
+.env.*
+!.env.example
+*.blend1

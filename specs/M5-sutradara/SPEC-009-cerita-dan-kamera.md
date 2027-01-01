@@ -1,0 +1,28 @@
+---
+id: SPEC-009
+judul: Cerita dan kamera
+milestone: M5
+status: draf
+---
+# SPEC-009: Cerita dan kamera
+
+Mencegah video yang rapi tetapi kosong.
+
+## Cerita
+- Setiap cerita menyebut: siapa mau apa, apa yang menghalangi, apa yang berubah, dan detail khas yang tidak bisa dipindah ke cerita lain.
+- Detik-detik awal berisi kejadian atau pertanyaan, bukan perkenalan.
+- Tiap tokoh bisa dikenali dari dialognya walau namanya ditutup.
+- Agen membuat beberapa versi, mengkritik dengan daftar pertanyaan tetap, lalu menawarkan yang terpilih kepada pemilik.
+- Naskah dari pemilik dipakai apa adanya. Saran diberikan terpisah.
+- **Ingatan pola:** pembuka, konflik, akhir, set, dan kamera tiap video dicatat. Agen diperingatkan bila mengulang.
+
+## Akting
+- Setiap adegan punya niat. Setiap baris penting punya reaksi dari pendengarnya.
+- Reaksi boleh mendahului atau terlambat; tidak semua orang bereaksi bersamaan.
+- Jeda dan diam adalah pilihan yang sah.
+
+## Kamera
+- Gerak kamera wajib punya alasan: mengikuti, mengungkap, menekan, atau berpindah perhatian. Bawaannya diam dengan goyangan sangat kecil.
+- Kode menjaga garis arah pandang, ruang di atas kepala, ruang di depan wajah, dan area aman subtitle serta tombol aplikasi.
+- Kamera tidak menembus benda.
+- Satu pusat perhatian pada satu waktu.
