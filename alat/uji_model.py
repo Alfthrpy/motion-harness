@@ -35,13 +35,18 @@ class Habis(RuntimeError):
 
 
 def tanya(model: str, pesan: list, batas: float, maks: int = 12000) -> tuple[str, dict]:
+    m, u = panggil(model, pesan, batas, maks)
+    return m.get("content") or "", u
+
+
+def panggil(model: str, pesan: list, batas: float, maks: int = 12000, alat: list | None = None) -> tuple[dict, dict]:
     nama, masuk, keluar = MODEL[model]
     f = D / "biaya.json"
     with kunci_biaya:
         b = json.loads(f.read_text()) if f.is_file() else {"rupiah": 0.0, "panggilan": 0}
         if b["rupiah"] > batas - 60:
             raise Habis(f"biaya Rp{b['rupiah']:.0f} mendekati batas Rp{batas:.0f}")
-    isi = {"model": nama, "messages": pesan, "max_tokens": maks, "temperature": 0.7}
+    isi = {"model": nama, "messages": pesan, "max_tokens": maks, "temperature": 0.7, **({"tools": alat} if alat else {})}
     for ke in range(3):
         try:
             r = urllib.request.Request("https://kenari.id/v1/chat/completions", data=json.dumps(isi).encode(), headers={"Authorization": f"Bearer {kunci('KENARI_API_KEY') or 'proxy'}", "Content-Type": "application/json", "User-Agent": "motion-harness"})
@@ -59,7 +64,7 @@ def tanya(model: str, pesan: list, batas: float, maks: int = 12000) -> tuple[str
         b = json.loads(f.read_text()) if f.is_file() else {"rupiah": 0.0, "panggilan": 0}
         b = {"rupiah": round(b["rupiah"] + rp, 2), "panggilan": b["panggilan"] + 1}
         f.write_text(json.dumps(b))
-    return d["choices"][0]["message"].get("content") or "", {"masuk": a, "keluar": c, "rupiah": round(rp, 2), "henti": d["choices"][0].get("finish_reason")}
+    return d["choices"][0]["message"], {"masuk": a, "keluar": c, "rupiah": round(rp, 2), "henti": d["choices"][0].get("finish_reason")}
 
 
 def ambil_json(s: str):
@@ -145,6 +150,15 @@ def satu(peran, model, i, ulang, batas, putaran):
         catat["pakai"].append(u)
         try:
             catat.update(periksa(s), sah=True)
+            if peran == "arahan" and catat["catatan"]:  # satu putaran revisi memakai catatan cerita, seperti yang dilihat agen
+                pesan += [{"role": "assistant", "content": s}, {"role": "user", "content": "Arahan sah. Catatan cerita:\n- " + "\n- ".join(catat["catatan"]) + "\n\nRevisi seperlunya tanpa merusak ceritanya, lalu kirim ulang seluruhnya."}]
+                try:
+                    s, u = tanya(model, pesan, batas)
+                    catat["pakai"].append(u)
+                    r = periksa(s)
+                    catat["revisi"] = {"hasil": r["hasil"], "catatan": r["catatan"]}
+                except (Habis, RuntimeError, ValueError) as e:
+                    catat["revisi"] = {"galat": str(e)[:600]}
             break
         except ValueError as e:
             catat["galat"].append(str(e)[:1500])

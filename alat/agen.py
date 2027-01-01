@@ -1,0 +1,67 @@
+"""Agen model murah yang memegang alat panggung, dari satu kalimat sampai MP4.
+
+  python alat/agen.py <id> "<kebutuhan>" [--model deepseek|ember] [--langkah 40] [--lupa 8] [--batas 10000]
+--lupa N menghapus seluruh percakapan setelah langkah ke-N, untuk membuktikan pekerjaan bisa dilanjutkan dari file (SPEC-010).
+"""
+import argparse
+import asyncio
+import json
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from alat.uji_model import D, panggil  # noqa: E402
+from panggung import alat  # noqa: E402
+from panggung.server import server  # noqa: E402
+
+SISTEM = """Kamu membuat video motion dengan alat panggung sampai MP4 draf selesai dan bersih, tanpa bertanya. Selalu mulai dengan mulai(id). Ikuti langkah_berikutnya di setiap jawaban alat.
+Sebelum menulis arahan, baca panduan arahan, cerita, dan kamera, dan lihat bahan lewat cari. Kamu tidak bisa melihat gambar; andalkan periksa. Setelah render draf selesai dan periksa tidak punya temuan, jawab singkat tanpa memanggil alat."""
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("id"), a.add_argument("kebutuhan")
+    a.add_argument("--model", default="deepseek"), a.add_argument("--langkah", type=int, default=40), a.add_argument("--lupa", type=int, default=0), a.add_argument("--batas", type=float, default=10000)
+    a = a.parse_args()
+    alat_ = [{"type": "function", "function": {"name": t.name, "description": t.description, "parameters": getattr(t, "input_schema", None) or t.inputSchema}} for t in asyncio.run(server.list_tools())]
+    awal = [{"role": "system", "content": SISTEM}, {"role": "user", "content": f"id: {a.id}\nKebutuhan: {a.kebutuhan}"}]
+    pesan, biaya, mulai, n = list(awal), 0.0, time.time(), 0
+    catat = (D / f"agen-{a.id}.jsonl").open("w", encoding="utf8")
+    def tulis(**k):
+        catat.write(json.dumps(k, ensure_ascii=False) + "\n")
+        catat.flush()
+    for n in range(1, a.langkah + 1):
+        m, u = panggil(a.model, pesan, a.batas, alat=alat_)
+        biaya += u["rupiah"]
+        panggilan = m.get("tool_calls") or []
+        pesan.append({"role": "assistant", "content": m.get("content") or "", **({"tool_calls": panggilan} if panggilan else {})})
+        tulis(langkah=n, teks=m.get("content"), alat=[(c["function"]["name"], c["function"]["arguments"]) for c in panggilan], **u)
+        if not panggilan:
+            break
+        for c in panggilan:
+            nama = c["function"]["name"]
+            try:
+                isi = json.loads(c["function"]["arguments"] or "{}")
+                fungsi = getattr(alat, nama) if nama in {t["function"]["name"] for t in alat_} else None
+                if fungsi is None:
+                    raise ValueError(f'alat "{nama}" tidak ada. Pilih: {", ".join(t["function"]["name"] for t in alat_)}')
+                if nama == "suara" and "tokoh" in isi:
+                    isi["tokoh_"] = isi.pop("tokoh")
+                h = fungsi(**isi)
+            except (ValueError, TypeError, RuntimeError, FileNotFoundError, KeyError) as e:
+                h = {"galat": str(e)}
+            s = h if isinstance(h, str) else json.dumps(h, ensure_ascii=False)
+            print(n, nama, c["function"]["arguments"][:80].replace("\n", " "), "->", s[:160].replace("\n", " "), flush=True)
+            tulis(langkah=n, hasil=nama, isi=s[:3000])
+            pesan.append({"role": "tool", "tool_call_id": c["id"], "content": s})
+        if n == a.lupa:
+            pesan = list(awal)
+            print("--- ingatan dihapus ---", flush=True)
+    h = {"id": a.id, "model": a.model, "langkah": n, "rupiah": round(biaya, 2), "menit": round((time.time() - mulai) / 60, 1), "selesai": not panggilan}
+    tulis(**h)
+    print(json.dumps(h))
+
+
+if __name__ == "__main__":
+    main()
