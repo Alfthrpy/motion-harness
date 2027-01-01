@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { tetapkanTangan } from '../../mesin/benda.js';
+import { pindahTangan, tetapkanTangan } from '../../mesin/benda.js';
 import { pelaku, KAM } from './bantu.js';
 const orang = (o) => Object.entries(o).map(([nama, kejadian]) => ({ nama, kejadian }));
 
@@ -23,4 +23,14 @@ test('makan: benda ada di tangan, mengecil, lalu habis dan tangannya bebas', asy
   const b = new RiwayatBenda(R.benda[0], { tangan: () => ({ x: 0, y: 1, z: 0, pegang: true }), letak: () => ({ x: 1, y: 1, z: 1 }) });
   b.gigit = GIGIT.slice(0, 2).map((x) => 2 + x); b.pindah(1, { pegang: 'raka' }); b.pindah(2 + GIGIT[2], { habis: true });
   assert.ok(b.sisa(2) === 1 && b.sisa(3.5) < 0.5); assert.ok(b.letak(3)); assert.equal(b.letak(5), null);
+});
+
+test('rangkaian bebas satu tangan pindah ke tangan kosong dan tercermin', () => {
+  const telinga = { langkah: [{ lama: 0.3, kepala: { miring: 10, angkat: 4 }, tangan_kanan: { atas: 0.5 } }] };
+  assert.deepEqual(pindahTangan(telinga, { kanan: 'tas' }).langkah[0], { lama: 0.3, kepala: { miring: -10, angkat: 4 }, tangan_kiri: { atas: 0.5 } });
+  assert.equal(pindahTangan(telinga, {}), telinga);
+  assert.ok(pindahTangan(telinga, {}, 'kiri').langkah[0].tangan_kiri);
+  assert.ok(!Object.keys(pindahTangan(telinga, { kanan: 'tas', kiri: 'buku' }).langkah[0]).some((k) => k.startsWith('tangan')));
+  const dua = { langkah: [{ tangan_kanan: { atas: 1 }, tangan_kiri: { atas: 1 } }] };
+  assert.deepEqual(Object.keys(pindahTangan(dua, { kanan: 'tas' }).langkah[0]), ['tangan_kiri']);
 });

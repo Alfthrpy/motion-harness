@@ -31,6 +31,17 @@ export const GIGIT = [0.42, 1.12, 1.82];
 export const PIPIH = new Set(['kertas', 'amplop', 'uang', 'buku', 'ponsel', 'kunci', 'kabel']);
 
 const SATU = new Set(['lambai', 'pikir', 'tepuk_jidat', 'garuk_kepala']), lawan = (s) => (s === 'kiri' ? 'kanan' : 'kiri');
+/** Rangkaian bebas juga tidak memakai tangan yang memegang benda: gerak satu tangan dicerminkan ke tangan kosong, gerak dua tangan hanya memakai yang kosong. `tangan` di aksi memaksa sisi tertentu. */
+export function pindahTangan(r, H, paksa) {
+  const pakai = ['kanan', 'kiri'].filter((s) => r.langkah?.some((l) => l[`tangan_${s}`])), tanpa = (l, S) => Object.fromEntries(Object.entries(l).filter(([k]) => !S.includes(k)));
+  if (pakai.length !== 1) return pakai.some((s) => H[s]) ? { ...r, langkah: r.langkah.map((l) => tanpa(l, ['kanan', 'kiri'].filter((s) => H[s]).map((s) => `tangan_${s}`))) } : r;
+  const s = pakai[0], ke = paksa ?? (!H[s] ? s : !H[lawan(s)] ? lawan(s) : null);
+  if (ke === s) return r;
+  if (!ke) return { ...r, langkah: r.langkah.map((l) => tanpa(l, [`tangan_${s}`])) };
+  const balik = (o, K) => o && Object.fromEntries(Object.entries(o).map(([k, v]) => [k, K.includes(k) ? -v : v]));
+  return { ...r, langkah: r.langkah.map((l) => ({ ...tanpa(l, [`tangan_${s}`]), ...(l[`tangan_${s}`] ? { [`tangan_${ke}`]: l[`tangan_${s}`] } : {}), ...(l.kepala ? { kepala: balik(l.kepala, ['putar', 'miring']) } : {}), ...(l.badan ? { badan: balik(l.badan, ['putar', 'miring', 'geser']) } : {}) })) };
+}
+
 /** Tentukan tangan untuk tiap kejadian: benda diambil dan diterima dengan tangan kosong, gerak satu tangan memakai tangan yang tidak memegang apa-apa. Mengembalikan peringatan. */
 export function tetapkanTangan(R) {
   const isi = Object.fromEntries(R.tokoh.map((t) => [t.nama, {}])), galat = [];
@@ -39,7 +50,8 @@ export function tetapkanTangan(R) {
   for (const b of R.benda ?? []) if (b.dipegang && isi[b.dipegang]) { const s = kosong(b.dipegang); if (!s) { penuh(b.dipegang, b.nama, 0); continue; } isi[b.dipegang][s] = b.nama; b.sisi = s; }
   for (const { n, e } of R.tokoh.flatMap((t) => (t.kejadian ?? []).map((e) => ({ n: t.nama, e }))).sort((a, b) => a.e.t - b.e.t)) {
     const k = e.lakukan, H = isi[n];
-    if (k === 'ambil') {
+    if (k?.langkah) e.lakukan = pindahTangan(k, H, e.tangan);
+    else if (k === 'ambil') {
       const dari = Object.keys(isi).find((o) => letak(o, e.benda)), s = letak(n, e.benda) ?? kosong(n, e.tangan); if (dari && dari !== n) isi[dari][letak(dari, e.benda)] = null;
       if (!s) penuh(n, e.benda, e.t); e.tangan = s ?? 'kanan'; H[e.tangan] = e.benda;
     } else if (k === 'makan') { e.tangan = letak(n, e.benda) ?? kosong(n, e.tangan) ?? 'kanan'; if (H[e.tangan] === e.benda) H[e.tangan] = null;

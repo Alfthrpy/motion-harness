@@ -74,11 +74,21 @@ def nilai(K: dict) -> float:
     return 4 * (10 - K.get("cocok", {}).get("skor", 10)) + 2 * len(K.get("tidak_jelas", [])) + 8 * max(0, 6.5 - L.get("rata_kata", 7)) + 60 * max(0, L.get("bagian_pendek", 0) - 0.25) + sum({3: 10, 2: 3, 1: 1}.get(x.get("berat"), 1) for x in K.get("lubang", [])) + 0.5 * len(K.get("datar", []))
 
 
+def panduan_penulis(detik: int) -> str:
+    """Cerita pendek tidak diberi aturan bentuk cerita panjang (banyak adegan dan tempat), hanya bagian kalimat lisannya."""
+    panjang = alat.panduan("cerita_panjang")
+    if detik >= 90:
+        return alat.panduan("cerita") + "\n\n" + panjang
+    B = re.split(r"(?m)^(?=## )", panjang)
+    ambil = [b for b in B if b.startswith(("## Rencanakan", "## Kalimat", "## Contoh"))]
+    return alat.panduan("cerita") + f"\n\n# Batas video ini\nSatu adegan, satu tempat, sekitar {detik} detik: {round(detik * 1.9)} sampai {round(detik * 2.4)} kata dialog ditambah 4 sampai 6 (diam).\n\n" + "".join(ambil)
+
+
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("id"), a.add_argument("kebutuhan"), a.add_argument("--model", default="ember"), a.add_argument("--versi", type=int, default=3), a.add_argument("--putaran", type=int, default=3), a.add_argument("--batas", type=float, default=20000), a.add_argument("--tanpa-lucu", action="store_true"), a.add_argument("--lanjut", action="store_true", help="mulai dari naskah terbaik di jejak sebelumnya")
+    a.add_argument("id"), a.add_argument("kebutuhan"), a.add_argument("--model", default="ember"), a.add_argument("--versi", type=int, default=3), a.add_argument("--putaran", type=int, default=3), a.add_argument("--batas", type=float, default=20000), a.add_argument("--detik", type=int, default=110), a.add_argument("--tanpa-lucu", action="store_true"), a.add_argument("--lanjut", action="store_true", help="mulai dari naskah terbaik di jejak sebelumnya")
     a = a.parse_args()
-    awal = [{"role": "system", "content": PENULIS.format(panduan=alat.panduan("cerita") + "\n\n" + alat.panduan("cerita_panjang"), bahan=bahan("tokoh", "set"), benda=", ".join(alat.cari("benda")["benda"]))}, {"role": "user", "content": f"Kebutuhan: {a.kebutuhan}"}]
+    awal = [{"role": "system", "content": PENULIS.format(panduan=panduan_penulis(a.detik), bahan=bahan("tokoh", "set"), benda=", ".join(alat.cari("benda")["benda"]))}, {"role": "user", "content": f"Kebutuhan: {a.kebutuhan}"}]
     lama = [json.loads(x) for x in (D / f"naskah-{a.id}.jsonl").read_text("utf8").splitlines()] if a.lanjut else []
     jejak = (D / f"naskah-{a.id}.jsonl").open("a" if a.lanjut else "w", encoding="utf8")
 

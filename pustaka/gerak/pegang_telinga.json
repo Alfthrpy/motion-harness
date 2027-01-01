@@ -1,0 +1,37 @@
+{
+ "nama": "pegang_telinga",
+ "guna": "mengangkat satu tangan memegang telinga, pura-pura budek",
+ "langkah": [
+  {
+   "lama": 0.35,
+   "kualitas": "biasa",
+   "kepala": {
+    "miring": 10
+   },
+   "badan": {
+    "condong": 0.15
+   },
+   "tangan_kanan": {
+    "samping": 0.3,
+    "atas": 0.5,
+    "depan": 0.2
+   },
+   "wajah": {
+    "alis_beda": 1
+   }
+  },
+  {
+   "lama": 2.0,
+   "kualitas": "lembut",
+   "kepala": {
+    "miring": 12
+   },
+   "tangan_kanan": {
+    "samping": 0.3,
+    "atas": 0.5,
+    "depan": 0.2
+   }
+  }
+ ],
+ "status": "karantina"
+}

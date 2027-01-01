@@ -1,0 +1,138 @@
+{
+ "badan": {
+  "bahu": 0.8,
+  "kaki": 0.78,
+  "lebar": 0.32,
+  "lengan": 0.27,
+  "pinggul": 0.95,
+  "tebal": 0.7,
+  "tebalKaki": 0.08,
+  "tebalLengan": 0.066,
+  "tinggi": 0.6
+ },
+ "cara_bicara": "pendek, datar, menagih dengan sopan",
+ "gerak": {
+  "ancang": 0.2,
+  "berat": 0.3,
+  "bungkuk": 0.1,
+  "cepat": 0.6,
+  "gelisah": 0.1,
+  "lentur": 0.4
+ },
+ "id": "ayu@3",
+ "kata_khas": [
+  "belum lunas",
+  "huruf kecil semua"
+ ],
+ "kepala": {
+  "jari": 0.28,
+  "lebar": 1.0,
+  "rambut": {
+   "tebal": 0.09,
+   "garis": [
+    [
+     -180,
+     -34
+    ],
+    [
+     -112,
+     -32
+    ],
+    [
+     -84,
+     -10
+    ],
+    [
+     -72,
+     10
+    ],
+    [
+     -60,
+     30
+    ],
+    [
+     -30,
+     33
+    ],
+    [
+     0,
+     30
+    ],
+    [
+     30,
+     34
+    ],
+    [
+     60,
+     38
+    ],
+    [
+     72,
+     14
+    ],
+    [
+     84,
+     -8
+    ],
+    [
+     112,
+     -32
+    ]
+   ],
+   "kilap": [
+    [
+     -24,
+     0.05
+    ],
+    [
+     30,
+     0.04
+    ]
+   ],
+   "panjang": {
+    "panjang": 1.25,
+    "lebar": 0.98
+   }
+  },
+  "tinggi": 1.0
+ },
+ "nama": "Ayu",
+ "pakaian": {
+  "atas": {
+   "jenis": "kaus",
+   "lengan": "pendek",
+   "warna": "#7fa8c9"
+  },
+  "bawah": {
+   "jenis": "rok",
+   "warna": "#4a4a55"
+  }
+ },
+ "peran": "penjaga kantin kantor yang juga pemilik WiFi",
+ "sifat": "datar, hitung-hitungan, tidak pernah buru-buru",
+ "wajah": {
+  "alis": {
+   "lengkung": 0.03,
+   "panjang": 0.12,
+   "tebal": 0.04,
+   "tinggi": 16
+  },
+  "mata": {
+   "jarak": 20,
+   "lintang": 0.045,
+   "ukuran": 0.09
+  },
+  "mulut": {
+   "lebar": 0.1,
+   "lintang": -28
+  }
+ },
+ "warna": {
+  "garisKulit": "#b0764f",
+  "kulit": "#e0b089",
+  "rambut": "#221a16"
+ },
+ "suara": {
+  "dalang": "F1"
+ }
+}

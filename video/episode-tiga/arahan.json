@@ -1,0 +1,406 @@
+{
+ "adegan": [
+  {
+   "baris": [
+    {
+     "aksi": [
+      {
+       "lakukan": "condong",
+       "sejauh": 0.6
+      },
+      {
+       "lakukan": "lirik",
+       "ke": "kiri",
+       "pada_kata": "Dimas"
+      },
+      {
+       "lakukan": "angkat_bahu",
+       "pada_kata": "budek"
+      }
+     ],
+     "emosi": "gugup",
+     "kamera": "dua_raka_ayu",
+     "tokoh": "raka",
+     "teks": "Mbak Ayu, kalau Pak Dimas nyuruh saya lembur, saya mau pura-pura budek, ya.",
+     "kepada": "ayu"
+    },
+    {
+     "emosi": "datar",
+     "kamera": "dekat_ayu",
+     "tokoh": "ayu",
+     "teks": "Alasannya apa?"
+    },
+    {
+     "emosi": "bangga",
+     "kamera": "sedang_raka",
+     "tokoh": "raka",
+     "teks": "Telinga saya kemasukan air.",
+     "aksi": [
+      {
+       "lakukan": "pegang_telinga",
+       "pada_kata": "Telinga"
+      }
+     ]
+    },
+    {
+     "emosi": "datar",
+     "kamera": "dekat_ayu",
+     "tokoh": "ayu",
+     "teks": "Di kantor?",
+     "aksi": [
+      {
+       "lakukan": "lirik",
+       "ke": "dimas",
+       "sesudah_kata": "kantor"
+      }
+     ]
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "lipat_tangan",
+       "siapa": "dimas",
+       "tunda": 0
+      },
+      {
+       "lakukan": "emosi",
+       "siapa": "dimas",
+       "jadi": "sinis"
+      }
+     ],
+     "diam": 1.8,
+     "kamera": "sedang_dimas",
+     "bunyi": [
+      {
+       "nama": "jeng",
+       "tunda": 0.1
+      }
+     ]
+    },
+    {
+     "emosi": "netral",
+     "kamera": "dua_dimas_raka",
+     "tokoh": "dimas",
+     "teks": "Nah, Raka. Malam ini kamu lembur, ya.",
+     "aksi": [
+      {
+       "lakukan": "santai"
+      },
+      {
+       "lakukan": "jalan",
+       "ke": "raka"
+      },
+      {
+       "lakukan": "kaget",
+       "siapa": "raka",
+       "pada_kata": "Raka"
+      }
+     ]
+    },
+    {
+     "emosi": "senang",
+     "kamera": "sedang_raka",
+     "tokoh": "raka",
+     "teks": "Libur, Pak? Wah, terima kasih banyak!",
+     "aksi": [
+      {
+       "lakukan": "angkat_tangan",
+       "pada_kata": "terima"
+      }
+     ]
+    },
+    {
+     "emosi": "kesal",
+     "kamera": "sedang_dimas",
+     "tekan": [
+      "Lembur"
+     ],
+     "tokoh": "dimas",
+     "teks": "Bukan libur. Lembur! Laporan kamu belum selesai."
+    },
+    {
+     "emosi": "bingung",
+     "kamera": "sedang_raka",
+     "tokoh": "raka",
+     "teks": "Oh, Bapak lapar? Ya sudah, Bapak makan dulu. Saya pulang, ya.",
+     "aksi": [
+      {
+       "lakukan": "tunjuk",
+       "ke": "dimas",
+       "pada_kata": "Bapak"
+      },
+      {
+       "lakukan": "lambai",
+       "pada_kata": "pulang"
+      }
+     ]
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "nengok",
+       "siapa": "dimas",
+       "ke": "ayu"
+      },
+      {
+       "lakukan": "emosi",
+       "siapa": "dimas",
+       "jadi": "bingung"
+      }
+     ],
+     "diam": 0.9,
+     "kamera": "dua_dimas_ayu"
+    },
+    {
+     "emosi": "datar",
+     "kamera": "dekat_ayu",
+     "tokoh": "ayu",
+     "teks": "Telinganya kemasukan air, Pak."
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "angguk",
+       "pada_kata": "begitu",
+       "kali": 1
+      },
+      {
+       "lakukan": "nengok",
+       "ke": "ayu",
+       "pada_kata": "Padahal"
+      },
+      {
+       "lakukan": "lirik",
+       "ke": "raka",
+       "pada_kata": "juta"
+      },
+      {
+       "lakukan": "emosi",
+       "siapa": "raka",
+       "jadi": "kaget",
+       "pada_kata": "dua"
+      }
+     ],
+     "emosi": "tenang",
+     "kamera": "sedang_dimas",
+     "tekan": [
+      "juta"
+     ],
+     "tokoh": "dimas",
+     "teks": "Oh, begitu. Sayang sekali. Padahal yang lembur malam ini dapat bonus dua juta."
+    },
+    {
+     "aksi": [
+      {
+       "jadi": "kaget",
+       "lakukan": "emosi",
+       "siapa": "raka"
+      }
+     ],
+     "diam": 1.4,
+     "kamera": "sangat_dekat_raka",
+     "bunyi": [
+      {
+       "nama": "plop",
+       "tunda": 0.1
+      }
+     ],
+     "gerak_kamera": "dorong"
+    },
+    {
+     "emosi": "senang",
+     "kamera": "sedang_raka",
+     "tokoh": "raka",
+     "teks": "Pak, airnya barusan keluar.",
+     "aksi": [
+      {
+       "lakukan": "geleng",
+       "kali": 2,
+       "pada_kata": "airnya"
+      }
+     ]
+    },
+    {
+     "emosi": "curiga",
+     "kamera": "sedang_dimas",
+     "tokoh": "dimas",
+     "teks": "Masa? Coba, tadi saya bilang apa?",
+     "aksi": [
+      {
+       "lakukan": "pikir",
+       "pada_kata": "Coba"
+      }
+     ]
+    },
+    {
+     "emosi": "bangga",
+     "kamera": "sedang_raka",
+     "tekan": [
+      "juta"
+     ],
+     "tokoh": "raka",
+     "teks": "Yang lembur malam ini dapat bonus dua juta, Pak!",
+     "aksi": [
+      {
+       "lakukan": "lompat",
+       "tinggi": 0.15,
+       "pada_kata": "juta"
+      }
+     ]
+    },
+    {
+     "emosi": "sinis",
+     "kamera": "dekat_dimas",
+     "tokoh": "dimas",
+     "teks": "Wah, sudah sembuh. Bonusnya tidak ada, Raka. Itu cuma obat telinga.",
+     "aksi": [
+      {
+       "lakukan": "santai"
+      },
+      {
+       "lakukan": "angguk",
+       "kali": 2,
+       "pada_kata": "sembuh"
+      },
+      {
+       "lakukan": "geleng",
+       "kali": 1,
+       "pada_kata": "tidak"
+      }
+     ]
+    },
+    {
+     "aksi": [
+      {
+       "jadi": "sedih",
+       "lakukan": "emosi",
+       "siapa": "raka"
+      }
+     ],
+     "diam": 1.1,
+     "kamera": "dekat_raka"
+    },
+    {
+     "emosi": "senang",
+     "kamera": "dekat_dimas",
+     "tokoh": "dimas",
+     "teks": "Kalau lemburnya, ada."
+    },
+    {
+     "emosi": "sedih",
+     "kamera": "sedang_raka",
+     "tokoh": "raka",
+     "teks": "Ya sudah, saya lembur. Tapi ada uang lembur kan, Pak?"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "pegang_telinga",
+       "siapa": "dimas",
+       "tunda": 0.25,
+       "tangan": "kiri"
+      }
+     ],
+     "diam": 1.2,
+     "kamera": "sedang_dimas",
+     "musik": [
+      {
+       "lakukan": "henti",
+       "tunda": 0
+      }
+     ]
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "angkat_tangan",
+       "pada_kata": "terima"
+      }
+     ],
+     "emosi": "senang",
+     "kamera": "sedang_dimas",
+     "tokoh": "dimas",
+     "teks": "Pulang, libur? Wah, terima kasih banyak!"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "jalan",
+       "siapa": "dimas",
+       "ke": "pintu_masuk"
+      },
+      {
+       "lakukan": "emosi",
+       "siapa": "raka",
+       "jadi": "kaget"
+      }
+     ],
+     "diam": 2.0,
+     "kamera": "lebar",
+     "musik": [
+      {
+       "lakukan": "masuk"
+      }
+     ]
+    },
+    {
+     "emosi": "kaget",
+     "kamera": "sedang_raka",
+     "tokoh": "raka",
+     "teks": "Pak? Pak Dimas!"
+    },
+    {
+     "diam": 1.0,
+     "kamera": "dua_raka_ayu",
+     "aksi": [
+      {
+       "lakukan": "nengok",
+       "siapa": "raka",
+       "ke": "ayu"
+      },
+      {
+       "lakukan": "emosi",
+       "siapa": "raka",
+       "jadi": "sedih"
+      }
+     ]
+    },
+    {
+     "emosi": "datar",
+     "jeda": 1.3,
+     "kamera": "dekat_ayu",
+     "tokoh": "ayu",
+     "teks": "Menular, ya."
+    }
+   ],
+   "benda": {
+    "tas": {
+     "dipegang": "raka",
+     "jenis": "tas"
+    }
+   },
+   "emosi": {
+    "ayu": "datar",
+    "dimas": "netral",
+    "raka": "gugup"
+   },
+   "niat": "Raka mau pulang dengan pura-pura budek, Dimas menghalangi dengan tawaran lembur, lalu memakai akal yang sama",
+   "posisi": {
+    "raka": "tengah",
+    "ayu": "depan_meja",
+    "dimas": "pintu_masuk"
+   }
+  }
+ ],
+ "jam": "16:55",
+ "judul": "Kemasukan Air",
+ "musik": "lucu",
+ "set": "kantor@1",
+ "suasana": "sore",
+ "tokoh": [
+  "raka@1",
+  "dimas@1",
+  "ayu@3"
+ ],
+ "id": "episode-tiga"
+}

@@ -1,0 +1,542 @@
+[
+ {
+  "mesin": "gengsi",
+  "judul": "Jaga Depan Sendiri",
+  "set": "pos_ronda@1",
+  "tokoh": [
+   "pak_darmo@1",
+   "raka@1"
+  ],
+  "awal": "Di pos ronda, Pak Darmo sok berani bilang maling takut padanya dan ia mau jaga di depan sendirian. Raka harus pulang sekarang, tapi kalau Pak Darmo kabur pos jadi kosong.",
+  "tanjakan": [
+   "Pak Darmo makin pamer sambil memegang kunci pos, bilang ia yang paling depan kalau ada apa-apa.",
+   "Terdengar suara jatuh di belakang pos, Raka panik dan Pak Darmo ikut panik, lalu mendorong pintu pos sambil berteriak maling.",
+   "Pak Darmo tanpa sadar mengunci pintu pos dari luar saat kabur, sekarang ia benar-benar berada di depan pos sendirian dan Raka aman di dalam."
+  ],
+  "petunjuk": "Pak Darmo bilang 'saya jaga di depan saja, kalian aman di dalam' yang awalnya terdengar sok berani, tetapi di akhir berarti ia memang terkunci di luar sendirian.",
+  "akhir": "Pak Darmo yang sok berani jaga depan malah mengunci diri di luar pos karena panik, jadi ia harus ronda beneran sendirian semalaman di depan.",
+  "kalimat_akhir": "RAKA: Santai, Pak. Bapak kan memang jaga di depan sendiri.",
+  "tebakan": "Pak Darmo benar-benar harus jaga di depan pos sendirian sampai pagi karena ia sendiri yang mengunci pintu dari luar, sementara Raka aman di dalam.",
+  "nilai": {
+   "kejutan": 5.0,
+   "logis": 5.0,
+   "jelas": 6.0,
+   "pukulan": 6.0
+  },
+  "cacat": "Mekanisme terkunci di luar pos sudah sangat mudah ditebak sejak ia sombong jaga di depan.",
+  "skor": 10.5
+ },
+ {
+  "mesin": "gengsi",
+  "judul": "Patokan Lima Ribu",
+  "set": "pasar@1",
+  "tokoh": [
+   "bu_sari@1",
+   "raka@1"
+  ],
+  "awal": "Di pasar pagi, Raka sok tahu pamer jago nawar bunga untuk tetangga yang mau datang sore ini. Ia bilang harga lima ribu itu patokannya dan Bu Sari pasti ikut.",
+  "tanjakan": [
+   "Bu Sari tenang menerima patokan Raka, lalu mengambil satu kotak bunga berisi sepuluh ikat.",
+   "Raka gengsi tidak mau menarik omongannya karena tadi pamer paling jago nawar.",
+   "Bu Sari menghitung sesuai ucapan Raka sendiri, lima ribu per ikat untuk sekotak penuh."
+  ],
+  "petunjuk": "Raka bilang 'lima ribu itu patokan saya' yang awalnya terdengar pintar nawar satu ikat, tetapi di akhir patokan itu berlaku per ikat untuk sekotak.",
+  "akhir": "Raka yang sok tahu nawar diberi persis patokannya sendiri dan harus membayar sekotak bunga, bukan satu ikat.",
+  "kalimat_akhir": "BU SARI: Oh gitu, nak. Patokan Raka lima ribu per ikat, jadi sekotak lima puluh ribu.",
+  "tebakan": "Raka gengsi menarik omongannya dan harus membayar lima ribu per ikat untuk sekotak penuh berisi sepuluh ikat bunga untuk tetangganya.",
+  "nilai": {
+   "kejutan": 5.0,
+   "logis": 6.0,
+   "jelas": 6.0,
+   "pukulan": 5.0
+  },
+  "cacat": "Pukulan hanya mengulang hitungan harga tanpa permainan kata atau hinaan terakhir yang tajam.",
+  "skor": 10.5
+ },
+ {
+  "mesin": "senjata makan tuan",
+  "judul": "Bonus Buat yang Telinganya Sehat",
+  "set": "kantor@1",
+  "tokoh": [
+   "dimas@1",
+   "raka@1"
+  ],
+  "awal": "Raka pura-pura tuli supaya lolos piket Jumat sore, padahal Dimas butuh satu orang piket secepatnya dan yang piket dapat amplop bonus lembur.",
+  "tanjakan": [
+   "Raka bilang telinganya ketutup angin, Dimas percaya dan berteriak makin keras setiap bicara.",
+   "Dimas berteriak mengumumkan siapa piket dapat amplop bonus dan pulang paling awal, Raka pura-pura tidak dengar sambil senyum.",
+   "Raka tidak bisa tanya bonusnya berapa tanpa mengaku dia dengar dari tadi, Dimas pun membagi amplop itu ke pegawai lain."
+  ],
+  "petunjuk": "Dimas bilang akan berteriak saja supaya Raka secepatnya dengar, Raka menjawab santai sambil terus pura-pura tuli.",
+  "akhir": "Teriakan Dimas dari tadi ternyata pengumuman bonus piket, dan Raka kehilangan bonusnya karena akting tulinya sendiri.",
+  "kalimat_akhir": "RAKA: Lho, Pak, saya dengar kok bonusnya!",
+  "tebakan": "Raka tidak berani bertanya soal bonus tanpa mengaku mendengar, Dimas membagi amplop bonus itu ke pegawai lain dan Raka tidak mendapat apa-apa.",
+  "nilai": {
+   "kejutan": 5.0,
+   "logis": 5.0,
+   "jelas": 6.0,
+   "pukulan": 5.0
+  },
+  "cacat": "Raka langsung mengaku mendengar bonus sehingga kerugiannya terasa terlalu gampang ditebak.",
+  "skor": 10.25
+ },
+ {
+  "mesin": "bohong membesar",
+  "judul": "Sembilan Puluh Lima Terbalik",
+  "set": "ruang_tamu@1",
+  "tokoh": [
+   "nina@1",
+   "mbah_tun@1"
+  ],
+  "awal": "Mbah Tun meminta Nina menunjukkan hasil ulangan hari ini untuk dipamerkan, Nina malu karena nilainya 45.",
+  "tanjakan": [
+   "Nina bohong nilainya 95, Mbah Tun mau menaruh kertasnya di dinding ruang tamu.",
+   "Nina bohong kertas aslinya masih di guru, lalu bohong gurunya sudah pindah dan tanda tangannya ada di kertas lain.",
+   "Mbah Tun mengajak membeli bunga hadiah untuk nilai bagus, Nina bohong bunganya harus bunga khusus yang hanya guru yang boleh pilihkan."
+  ],
+  "petunjuk": "Nina dari awal memegang kertas terbalik sambil bilang jujur ya ini 95, penonton mengira angka itu benar 95 dan kertasnya memang hasil ulangannya.",
+  "akhir": "Mbah Tun membalik kertas di tas Nina dan angka 95 yang terlihat dari jauh berubah menjadi 45, Nina mengaku membalik kertas agar Mbah Tun tidak sedih.",
+  "kalimat_akhir": "MBAH TUN: Walah nduk, 95-mu itu 45 yang kamu balik biar Mbah tidak sedih, yang bikin sedih itu bohongnya.",
+  "tebakan": "Mbah Tun memamerkan kertas 95 itu ke guru, guru mengatakan nilai aslinya 45, dan Nina malu ketahuan berbohong.",
+  "nilai": {
+   "kejutan": 6.0,
+   "logis": 5.0,
+   "jelas": 6.0,
+   "pukulan": 4.0
+  },
+  "cacat": "Kalimat akhir Mbah Tun berubah menjadi ceramah moral tentang bohong, bukan punchline.",
+  "skor": 9.25
+ },
+ {
+  "mesin": "gengsi",
+  "judul": "Tanpa Buku",
+  "set": "kelas@1",
+  "tokoh": [
+   "nina@1",
+   "gilang@1"
+  ],
+  "awal": "Di ruang kelas setelah pulang sekolah, Gilang menantang Nina mengajarinya perkalian tanpa buku sebelum ia dijemput lima menit lagi. Nina sok tahu bilang buku hanya untuk yang belum tahu.",
+  "tanjakan": [
+   "Nina menjawab cepat sambil bersenandung, Gilang bertanya terus kenapa hasilnya bisa begitu.",
+   "Nina makin ngarang alasan supaya terlihat tahu, padahal ia tidak bisa menjelaskan logikanya.",
+   "Gilang meniru senandung Nina dan Nina akhirnya mengaku ia juga hafal dari lagu, bukan dari paham."
+  ],
+  "petunjuk": "Nina sejak awal bersenandung 'tujuh delapan lima puluh enam' sambil bilang tidak buka buku, yang terdengar seperti percaya diri tetapi ternyata itu hafalan lagu.",
+  "akhir": "Nina yang sok tahu dan pamer mengajar tanpa buku harus mengakui ia hanya hafal lagunya, lalu tetap harus mengajari Gilang dengan lagu itu.",
+  "kalimat_akhir": "NINA: Jujur ya, logikanya... saya juga nyanyi.",
+  "tebakan": "Gilang memberi soal lain dan Nina tidak bisa menjawabnya, akhirnya Nina mengaku hanya hafal dari lagu dan keduanya belajar perkalian memakai buku.",
+  "nilai": {
+   "kejutan": 4.0,
+   "logis": 6.0,
+   "jelas": 6.0,
+   "pukulan": 5.0
+  },
+  "cacat": "Pengakuan hanya hafal lagu sudah terbaca dari senandung awal sehingga twist-nya tipis.",
+  "skor": 9.25
+ },
+ {
+  "mesin": "gengsi",
+  "judul": "Tanda Tangan Secepatnya",
+  "set": "kantor@1",
+  "tokoh": [
+   "dimas@1",
+   "ayu@2"
+  ],
+  "awal": "Di kantor kecil, Dimas harus tanda tangan berkas sebelum rapat lima menit lagi. Ia sok tahu bilang ia tanda tangan secepatnya tanpa baca, dan kertas hanya untuk yang tidak sinergi.",
+  "tanjakan": [
+   "Ayu membawa kertas dan amplop, Dimas menolak dikoreksi dan makin cepat mau tanda tangan.",
+   "Dimas pamer tidak akan pernah mau ke ruang arsip karena itu tempat kertas yang tidak dibaca.",
+   "Dimas tanda tangan kertas pindah tugas ke ruang arsip mulai hari ini, persis karena gengsinya tidak mau baca dan tidak mau dikoreksi."
+  ],
+  "petunjuk": "Dimas bilang 'ruang arsip itu tempat kertas yang tidak dibaca' yang terdengar meremehkan, tetapi di akhir ia sendiri yang harus pindah ke sana.",
+  "akhir": "Dimas yang sok tahu dan sok cepat tanda tangan tanpa baca akhirnya menyetujui surat pindahnya sendiri ke ruang arsip.",
+  "kalimat_akhir": "AYU: Belum lunas... eh, belum dibaca, Pak. Bapak sudah tanda tangan pindah ke arsip.",
+  "tebakan": "Dimas baru sadar kertas yang ia tanda tangani tanpa baca adalah surat pindah tugas ke ruang arsip mulai hari ini, akibat gengsinya sendiri.",
+  "nilai": {
+   "kejutan": 6.0,
+   "logis": 5.0,
+   "jelas": 6.0,
+   "pukulan": 4.0
+  },
+  "cacat": "Kalimat akhir Ayu tersendat dan menjelaskan isi surat alih-alih menghantam gengsi Dimas.",
+  "skor": 9.25
+ },
+ {
+  "mesin": "gengsi",
+  "judul": "Bunga untuk Besan",
+  "set": "ruang_tamu@1",
+  "tokoh": [
+   "mbah_tun@1",
+   "nina@1"
+  ],
+  "awal": "Di ruang tamu, besan mau datang lima menit lagi untuk lamaran. Mbah Tun minta Nina menata bunga, Nina sok tahu bilang semua bunga cantik sama saja dan ia yang paling bisa.",
+  "tanjakan": [
+   "Nina mengambil bunga dari kotak kiriman kemarin dan mengabaikan Mbah Tun yang coba mengingatkan.",
+   "Nina menata bunga paling besar di tengah meja dengan bangga, makin gengsi mengaku tidak tahu.",
+   "Besan datang dan Nina sadar bunga yang ia tata adalah bunga kiriman pemakaman untuk ziarah kemarin."
+  ],
+  "petunjuk": "Mbah Tun pelan bilang 'kotak itu kiriman dari pemakaman kemarin, nduk' yang terdengar seperti info biasa, tetapi di akhir bunga di kotak itu memang bunga kuburan.",
+  "akhir": "Nina yang sok tahu menata bunga lamaran harus menghadapi besan dengan bunga kuburan yang ia pilih sendiri karena gengsi.",
+  "kalimat_akhir": "MBAH TUN: Walah nduk, cantiknya bunga kuburan untuk besan.",
+  "tebakan": "Besan datang dan melihat bunga ziarah pemakaman di meja, Nina malu besar dan Mbah Tun buru-buru mengganti bunganya.",
+  "nilai": {
+   "kejutan": 6.0,
+   "logis": 4.0,
+   "jelas": 6.0,
+   "pukulan": 5.0
+  },
+  "cacat": "Nina mengabaikan peringatan Mbah Tun dan memakai bunga kemarin tanpa memeriksa asal kotaknya.",
+  "skor": 9.25
+ },
+ {
+  "mesin": "senjata makan tuan",
+  "judul": "Kunci di Dalam, Pak di Luar",
+  "set": "pos_ronda@1",
+  "tokoh": [
+   "pak_darmo@1",
+   "raka@1"
+  ],
+  "awal": "Pak Darmo mengumumkan gerbang pos dikunci jam sepuluh dan tidak ada buka-bukaan, siapa di luar harus amankan diri sendiri.",
+  "tanjakan": [
+   "Pak Darmo menggantung kunci di meja dalam pos lalu keluar untuk memeriksa suara jatuh di luar.",
+   "Karena penakut, Pak Darmo refleks mengunci pintu pos dari luar dan baru sadar kuncinya masih di dalam.",
+   "Raka di dalam pos hanya bisa melihat kunci di meja, sementara Pak Darmo terkunci di luar oleh aturan dan kunci buatannya sendiri."
+  ],
+  "petunjuk": "Pak Darmo bilang kunci di dalam di meja itu paling aman, Raka sempat bertanya aman buat siapa.",
+  "akhir": "Kunci yang dibanggakan aman di dalam justru membuat Pak Darmo tidak bisa masuk pos dan harus ronda di luar.",
+  "kalimat_akhir": "PAK DARMO: Lapor, amankan saya dulu, Rak, kuncinya di dalam!",
+  "tebakan": "Pak Darmo terkunci di luar pos sampai pagi karena kuncinya tertinggal di dalam dan aturannya sendiri melarang buka-bukaan setelah jam sepuluh.",
+  "nilai": {
+   "kejutan": 4.0,
+   "logis": 5.0,
+   "jelas": 6.0,
+   "pukulan": 5.0
+  },
+  "cacat": "Premis terkunci di luar pos ini mirip dengan premis Pak Darmo lain dan kurang segar.",
+  "skor": 9.0
+ },
+ {
+  "mesin": "senjata makan tuan",
+  "judul": "Yang Ambil Terakhir Cuci Semua",
+  "set": "dapur_nenek@1",
+  "tokoh": [
+   "mbah_tun@1",
+   "nina@1"
+  ],
+  "awal": "Mbah Tun membuat aturan dapur: siapa yang ambil gorengan terakhir harus cuci semua piring, supaya Nina yang cuci piring hari ini.",
+  "tanjakan": [
+   "Nina menaruh gorengan terakhir di piring Mbah Tun sebagai tanda hormat.",
+   "Mbah Tun refleks mengambil dan mencicipi gorengan terakhir itu untuk memastikan rasanya.",
+   "Mbah Tun mencoba memindahkan gorengan itu ke piring Nina, tetapi aturan buatannya sendiri sudah kena oleh tangannya sendiri."
+  ],
+  "petunjuk": "Mbah Tun bilang aturan itu tidak peduli siapa yang masak, Nina mengulanginya dengan kata logikanya semua kena.",
+  "akhir": "Mbah Tun yang menjebak Nina dengan aturan cuci piring akhirnya harus mencuci semua piring sendiri.",
+  "kalimat_akhir": "NINA: Logikanya, Mbah yang ambil terakhir, Mbah yang cuci semua.",
+  "tebakan": "Mbah Tun akhirnya mencuci semua piring sendiri karena tangannya sendiri yang mengambil gorengan terakhir, dan Nina bebas hari itu.",
+  "nilai": {
+   "kejutan": 4.0,
+   "logis": 5.0,
+   "jelas": 6.0,
+   "pukulan": 5.0
+  },
+  "cacat": "Mbah Tun refleks mencicipi gorengan terakhir persis saat jebakannya kena terasa terlalu kebetulan.",
+  "skor": 9.0
+ },
+ {
+  "mesin": "salah paham",
+  "judul": "Yang Ganti Cuma Bajunya",
+  "set": "pos_ronda@1",
+  "tokoh": [
+   "pak_darmo@1",
+   "raka@1"
+  ],
+  "awal": "Jam sembilan pos ronda tidak boleh kosong. Pak Darmo mau pulang dan orang yang ganti jaga harus datang sekarang.",
+  "tanjakan": [
+   "Pak Darmo bilang yang ganti harus datang jam sembilan. Raka datang membawa tas berisi baju ganti dan mengira ia disuruh ganti baju untuk jaga.",
+   "Pak Darmo bilang jangan sampai yang ganti kelamaan di luar. Raka makin lama berganti baju di dalam pos.",
+   "Raka keluar dengan baju rapi mengira tugas selesai, sementara Pak Darmo yang penakut tetap menjaga pos sendiri karena penggantinya tidak datang."
+  ],
+  "petunjuk": "Di awal Raka bilang santai, bajunya sudah saya bawa. Pak Darmo mendengarnya sebagai kesiapan orangnya, padahal Raka bicara soal pakaian.",
+  "akhir": "Orang pengganti jaga tidak datang. Yang datang hanya Raka dengan baju gantinya, sehingga pos tetap kosong.",
+  "kalimat_akhir": "PAK DARMO: Lapor, yang ganti sudah datang, tapi yang datang cuma bajunya.",
+  "tebakan": "Raka pulang mengira tugasnya selesai setelah ganti baju, sedangkan Pak Darmo yang penakut tetap harus jaga pos sendirian semalaman karena pengganti sebenarnya tidak pernah datang.",
+  "nilai": {
+   "kejutan": 4.0,
+   "logis": 4.0,
+   "jelas": 6.0,
+   "pukulan": 5.0
+  },
+  "cacat": "Raka berganti baju di dalam pos lalu mengira tugas jaga selesai tidak masuk akal.",
+  "skor": 8.75
+ },
+ {
+  "mesin": "salah paham",
+  "judul": "Turun yang Mana",
+  "set": "kantor@1",
+  "tokoh": [
+   "dimas@1",
+   "raka@1"
+  ],
+  "awal": "Lima menit lagi bos datang. Dimas harus menurunkan harga di kertas proposal, kalau tidak deal batal dan Raka kena marah.",
+  "tanjakan": [
+   "Dimas bilang turunkan yang berat di atas meja, Raka langsung menurunkan kotak berat dari atas meja sementara Dimas memegang kertas proposal.",
+   "Dimas bilang pelan-pelan jangan sampai jatuh, Raka mengira kotak itu yang tidak boleh jatuh sehingga makin lama mengangkatnya.",
+   "Kotak sudah di lantai dan kertas proposal berantakan, tetapi angkanya tidak berubah sama sekali. Raka pura-pura santai bilang sudah beres."
+  ],
+  "petunjuk": "Di awal Dimas bilang angka di atas kertas itu ketinggian dan jangan sampai jatuh muka kita. Raka mendengarnya secara harfiah sebagai benda di atas meja yang tidak boleh jatuh.",
+  "akhir": "Yang turun hanya kotak dari meja. Harga proposal tetap tinggi saat bos harus datang.",
+  "kalimat_akhir": "RAKA: Santai Pak, kotaknya sudah turun, angkanya yang nggak jatuh.",
+  "tebakan": "Bos datang, harga di proposal tetap belum turun, deal batal dan Raka kena marah karena yang diturunkan hanya kotaknya.",
+  "nilai": {
+   "kejutan": 4.0,
+   "logis": 4.0,
+   "jelas": 6.0,
+   "pukulan": 4.0
+  },
+  "cacat": "Tebakan penonton hampir sama persis dengan akhir sehingga kejutan nyaris nol.",
+  "skor": 8.5
+ },
+ {
+  "mesin": "bohong membesar",
+  "judul": "Kirim Jam Enam",
+  "set": "kantor@1",
+  "tokoh": [
+   "raka@1",
+   "dimas@1"
+  ],
+  "awal": "Dimas menagih file presentasi untuk jam 9 sekarang juga, Raka belum membuatnya dan malu mengaku lupa.",
+  "tanjakan": [
+   "Raka bohong sudah mengirim file jam 6 pagi, Dimas bilang inbox kosong lalu Raka bohong emailnya masuk spam.",
+   "Dimas menyuruh Raka mengirim ulang di depan matanya, Raka bohong komputernya error dan file-nya tidak bisa dibuka.",
+   "Dimas meminta Raka presentasi dari ingatan, Raka bohong semua halaman penting sudah hafal dan isinya rahasia."
+  ],
+  "petunjuk": "Raka dari awal bilang sudah kirim jam enam sambil menyembunyikan kertas kosong terbalik, penonton mengira jam enam adalah waktu kirim email dan kertas itu print file-nya.",
+  "akhir": "Dimas membalik kertas kosong di tangan Raka dan menunjukkan jam enam adalah waktu Raka baru bangun dan lari ke kantor, bukan waktu mengirim email.",
+  "kalimat_akhir": "DIMAS: Kirim jam enam ya, Raka? Jam enam itu kamu baru bangun, dan kertas yang kamu sembunyikan itu kosong.",
+  "tebakan": "Dimas menyuruh Raka presentasi di depan bos, Raka tidak bisa menjawab apa pun dan ketahuan belum membuat file presentasinya sama sekali.",
+  "nilai": {
+   "kejutan": 5.0,
+   "logis": 4.0,
+   "jelas": 5.0,
+   "pukulan": 4.0
+  },
+  "cacat": "Kalimat akhir hanya membongkar kebohongan jam enam dan kertas kosong, bukan pukulan komedi baru.",
+  "skor": 8.5
+ },
+ {
+  "mesin": "bohong membesar",
+  "judul": "Sudah Patroli",
+  "set": "pos_ronda@1",
+  "tokoh": [
+   "pak_darmo@1",
+   "raka@1"
+  ],
+  "awal": "Raka mengajak Pak Darmo patroli keliling sekarang karena jadwal ronda tiap jam, Pak Darmo malu mengaku takut gelap.",
+  "tanjakan": [
+   "Pak Darmo bohong sudah patroli tiga kali dan keadaan aman, Raka minta gantian memegang kunci pos.",
+   "Pak Darmo bohong kuncinya hilang, padahal kunci itu terus ia genggam erat.",
+   "Saat terdengar suara dari luar, Pak Darmo bohong senternya rusak, kakinya pegal karena patroli jauh, dan ada aturan tidak boleh keluar pos setelah jam sebelas."
+  ],
+  "petunjuk": "Pak Darmo dari awal terus bilang amankan sambil menggenggam kunci, penonton mengira ia mengamankan pos, ternyata ia mengamankan diri agar tidak disuruh keluar.",
+  "akhir": "Raka akhirnya memegang kunci yang Pak Darmo serahkan sendiri dan menyadari semua alasan Pak Darmo adalah cara menghindari patroli malam.",
+  "kalimat_akhir": "RAKA: Pantes Bapak bilang amankan terus, Pak, yang Bapak amankan itu bukan posnya, tapi alasan buat tidak keluar.",
+  "tebakan": "Suara di luar ternyata hanya kucing, Raka pun tahu Pak Darmo tidak patroli sama sekali dan tetap tidak berani keluar pos sampai pagi.",
+  "nilai": {
+   "kejutan": 3.0,
+   "logis": 5.0,
+   "jelas": 6.0,
+   "pukulan": 4.0
+  },
+  "cacat": "Akhirnya sama dengan tebakan bahwa Pak Darmo takut patroli sehingga tidak ada belokan.",
+  "skor": 7.5
+ },
+ {
+  "mesin": "bohong membesar",
+  "judul": "Kapten Tidak Harus Bisa",
+  "set": "taman@1",
+  "tokoh": [
+   "gilang@1",
+   "nina@1"
+  ],
+  "awal": "Gilang menantang Nina menjadi kapten permainan bola sore ini di taman, Nina malu mengaku tidak bisa menendang bola.",
+  "tanjakan": [
+   "Nina bohong kakinya keseleo kemarin, Gilang menyuruhnya duduk dan tidak usah bergerak.",
+   "Gilang melempar bola pelan, Nina menangkapnya dengan tangan lalu bohong kakinya tidak boleh kena bola sama sekali.",
+   "Gilang meminta Nina menjadi contoh tendangan sebagai kapten, Nina bohong kapten tidak harus bisa menendang dan cukup mengatur dari jauh."
+  ],
+  "petunjuk": "Nina dari awal bilang logikanya kapten tidak harus bisa nendang, penonton mengira ia sok teori, ternyata kalimat itu menutupi ketakutannya ketahuan tidak bisa menendang.",
+  "akhir": "Bola menggelinding ke arah Nina dan ia refleks menendang jauh sampai ke pohon, Gilang sadar Nina bisa menendang tetapi takut malu kalau meleset.",
+  "kalimat_akhir": "GILANG: Serius, Kak? Kalau bisa nendang sampai ke pohon, kenapa dari tadi Kakak bilang kapten tidak harus bisa nendang?",
+  "tebakan": "Bola akhirnya datang ke Nina dan ia tetap tidak bisa menendang, Gilang pun tahu Nina hanya berpura-pura keseleo dan kapten permainan diambil alih Gilang.",
+  "nilai": {
+   "kejutan": 5.0,
+   "logis": 4.0,
+   "jelas": 6.0,
+   "pukulan": 3.0
+  },
+  "cacat": "Nina refleks menendang jauh sampai pohon bertentangan dengan ketakutannya yang dibangun sepanjang cerita.",
+  "skor": 7.5
+ },
+ {
+  "mesin": "senjata makan tuan",
+  "judul": "Tiga Bangku, Tiga Harga",
+  "set": "warkop@1",
+  "tokoh": [
+   "bu_sari@1",
+   "gilang@1"
+  ],
+  "awal": "Gilang mau duduk menunggu di warkop tanpa pesan, Bu Sari bilang satu bangku satu harga dan dia harus bayar kalau duduk.",
+  "tanjakan": [
+   "Gilang duduk di satu bangku, lalu pindah bangku setiap Bu Sari datang menagih supaya dikira belum lama duduk.",
+   "Gilang pindah lagi ke bangku ketiga sambil bertanya kenapa pindah bangku harus bayar lagi.",
+   "Bu Sari mencatat semua bangku yang diduduki Gilang, akal pindah-pindah Gilang membuatnya bayar tiga kali lipat."
+  ],
+  "petunjuk": "Bu Sari bilang satu bangku satu harga, nak, dan yang pindah yang bayar.",
+  "akhir": "Harga per bangku yang terdengar seperti sewa tempat duduk ternyata dihitung per bangku yang pernah diduduki.",
+  "kalimat_akhir": "BU SARI: Oh gitu, tiga bangku, tiga harga, nak.",
+  "tebakan": "Bu Sari menagih Gilang tiga kali lipat sesuai tiga bangku yang didudukinya, lebih mahal daripada ia memesan minuman.",
+  "nilai": {
+   "kejutan": 4.0,
+   "logis": 3.0,
+   "jelas": 6.0,
+   "pukulan": 4.0
+  },
+  "cacat": "Aturan satu bangku satu harga dihitung per bangku yang pernah diduduki tidak adil dan tidak masuk akal.",
+  "skor": 7.25
+ },
+ {
+  "mesin": "bohong membesar",
+  "judul": "Juragan Kunci Pos",
+  "set": "pasar@1",
+  "tokoh": [
+   "pak_darmo@1",
+   "bu_sari@1"
+  ],
+  "awal": "Bu Sari mau membeli bunga untuk warungnya di pasar, Pak Darmo malu mengaku hanya satpam bukan juragan bunga.",
+  "tanjakan": [
+   "Pak Darmo bohong ia juragan bunga di pasar ini, Bu Sari meminta harga spesial langganan.",
+   "Pak Darmo bohong harga bunga naik karena hujan semalam dan bunga paling segar sudah diborong orang.",
+   "Bu Sari meminta Pak Darmo memilihkan bunga dan mengantarkannya ke warung, Pak Darmo bohong tasnya penuh kunci pos dan ia tidak boleh pergi dari pasar."
+  ],
+  "petunjuk": "Pak Darmo dari awal bilang lapor dan amankan sambil memegang kunci dan tas, penonton mengira ia juragan yang mengamankan dagangannya, ternyata ia satpam yang mengamankan kunci pos.",
+  "akhir": "Bu Sari menunjukkan Pak Darmo tidak pernah menyentuh bunga dagangan dan hanya menjaga kunci pos, Pak Darmo terjebak oleh jabatan juragan buatannya sendiri.",
+  "kalimat_akhir": "BU SARI: Oh gitu, nak, juragan bunga kok dari tadi yang kamu amankan cuma kunci pos, bukan bunganya?",
+  "tebakan": "Bu Sari akhirnya tahu Pak Darmo hanya satpam yang memegang kunci pos, bukan juragan bunga, dan ia membeli bunga ke penjual asli sementara Pak Darmo malu.",
+  "nilai": {
+   "kejutan": 3.0,
+   "logis": 4.0,
+   "jelas": 5.0,
+   "pukulan": 4.0
+  },
+  "cacat": "Tidak jelas motivasi Pak Darmo berpura-pura jadi juragan di hadapan pembeli.",
+  "skor": 7.0
+ },
+ {
+  "mesin": "senjata makan tuan",
+  "judul": "Yang Pegang Buku, Yang Tanggung Jawab",
+  "set": "kelas@1",
+  "tokoh": [
+   "nina@1",
+   "gilang@1"
+  ],
+  "awal": "Nina yang licik menitipkan buku PR-nya ke tas Gilang supaya kalau ditanya, Gilang yang terlihat membawa dan bertanggung jawab.",
+  "tanjakan": [
+   "Nina bilang yang pegang buku, yang tanggung jawab, Gilang polos memegang tas itu terus.",
+   "Gilang bertanya kenapa buku Kak Nina ada di tasnya, Nina malah menyuruhnya diam supaya tidak ketahuan.",
+   "Gilang mengira menolong Nina berarti menyerahkan buku itu ke meja guru atas nama Nina, Nina kehilangan pegangan atas bukunya sendiri."
+  ],
+  "petunjuk": "Nina bilang yang pegang buku, yang tanggung jawab, Gilang menganggap itu perintah untuk menyerahkan buku tersebut.",
+  "akhir": "Akal Nina menitipkan buku ke Gilang berbalik karena Gilang menyerahkan buku itu sesuai aturan Nina sendiri.",
+  "kalimat_akhir": "GILANG: Serius? Bukunya sudah aku taruh di meja guru, tanggung jawab Kakak ya.",
+  "tebakan": "Guru memeriksa buku itu di meja atas nama Nina dan menemukan PR-nya belum selesai, Nina kehilangan cara mengelak karena rencananya sendiri.",
+  "nilai": {
+   "kejutan": 4.0,
+   "logis": 3.0,
+   "jelas": 4.0,
+   "pukulan": 4.0
+  },
+  "cacat": "Gilang menyerahkan buku Nina ke guru atas nama Nina tidak mengikuti logika aturan yang dibuat Nina.",
+  "skor": 6.75
+ },
+ {
+  "mesin": "salah paham",
+  "judul": "Isi Tasnya Ketukar",
+  "set": "dapur_nenek@1",
+  "tokoh": [
+   "mbah_tun@1",
+   "gilang@1"
+  ],
+  "awal": "Gilang harus berangkat sekolah sepuluh menit lagi dan Mbah Tun harus ke pasar sekarang. Keduanya buru-buru membawa tas masing-masing.",
+  "tanjakan": [
+   "Keduanya bilang tasnya yang itu dan isinya jangan ketukar. Gilang memegang tas belanja Mbah, Mbah memegang tas sekolah Gilang.",
+   "Gilang memindahkan buku dari tas yang dipegang Mbah ke tasnya sendiri karena mengira itu tas sekolahnya.",
+   "Gilang berangkat membawa tas belanja berisi uang pasar, Mbah berangkat ke pasar membawa tas sekolah berisi buku."
+  ],
+  "petunjuk": "Mbah di awal bilang yang satu buat kepala, yang satu buat perut. Gilang mendengar kepala sebagai pelajaran di tas yang ia pegang.",
+  "akhir": "Isi tas tertukar karena Gilang yang polos dan cepat itu tidak memeriksa tasnya sendiri.",
+  "kalimat_akhir": "MBAH TUN: Walah Le, uang belanja Mbah yang kamu bawa ke sekolah, buku sekolahmu yang Mbah bawa ke pasar.",
+  "tebakan": "Di pasar Mbah Tun membuka tas sekolah berisi buku dan tidak punya uang belanja, sementara di sekolah Gilang membuka tas belanja berisi uang pasar, lalu keduanya terpaksa pulang untuk menukar tas.",
+  "nilai": {
+   "kejutan": 3.0,
+   "logis": 3.0,
+   "jelas": 5.0,
+   "pukulan": 3.0
+  },
+  "cacat": "Gilang memindahkan buku dari tas orang lain tanpa memeriksa tasnya sendiri terasa dipaksakan.",
+  "skor": 6.5
+ },
+ {
+  "mesin": "salah paham",
+  "judul": "Amplopnya Salah Isi",
+  "set": "ruang_tamu@1",
+  "tokoh": [
+   "nina@1",
+   "raka@1"
+  ],
+  "awal": "Nina harus berangkat kondangan jam empat dan amplopnya harus berisi uang. Raka juga harus mengantar amplop iuran kantor sebelum jam empat.",
+  "tanjakan": [
+   "Keduanya bilang amplopnya yang itu dan namanya jangan sampai salah. Nina memegang amplop kondangan, Raka memegang amplop coklat iuran kantor.",
+   "Nina yang cepat memasukkan uang ke amplop yang dipegang Raka karena mengira amplopnya sendiri. Raka pura-pura santai dan tidak bertanya.",
+   "Nina berangkat membawa amplop iuran, Raka berangkat ke kondangan membawa amplop berisi uang yang seharusnya untuk Nina."
+  ],
+  "petunjuk": "Di awal Nina bilang yang ada namanya di depan itu jangan sampai ketukar. Raka mendengar nama kantor pada amplopnya, Nina mendengar nama pengantin.",
+  "akhir": "Isi kedua amplop tertukar karena Nina bertindak cepat dan Raka memilih pura-pura santai daripada memastikan.",
+  "kalimat_akhir": "NINA: Jujur ya, amplop yang kamu antar ke kondangan itu isinya iuran kantor, amplop kondanganmu masih di tanganku.",
+  "tebakan": "Di kondangan amplop yang dibuka ternyata berisi surat iuran kantor, dan di kantor amplop yang dibuka berisi uang kondangan Nina, keduanya malu karena isinya tertukar.",
+  "nilai": {
+   "kejutan": 3.0,
+   "logis": 3.0,
+   "jelas": 5.0,
+   "pukulan": 2.0
+  },
+  "cacat": "Nina memasukkan uang ke amplop orang lain tanpa memastikan isi dan nama adalah perilaku yang tidak wajar.",
+  "skor": 5.25
+ },
+ {
+  "mesin": "salah paham",
+  "judul": "Kunci yang Terkunci",
+  "set": "taman@1",
+  "tokoh": [
+   "pak_darmo@1",
+   "gilang@1"
+  ],
+  "awal": "Jam enam gerbang taman harus dikunci. Gilang juga harus menyelesaikan PR matematika untuk dikumpul besok pagi.",
+  "tanjakan": [
+   "Pak Darmo memegang kunci gerbang dan bilang kuncinya yang kecil itu jangan hilang. Gilang memegang buku PR dan mengira yang dimaksud kunci jawaban.",
+   "Gilang bertanya terus kenapa kuncinya ada angkanya. Pak Darmo yang sok resmi mengira Gilang memegang kunci gerbang dan membiarkannya.",
+   "Gilang mencoba membuka buku dengan kunci gerbang, sementara gerbang taman tetap terbuka karena kunci jawaban tidak ada di tangan Pak Darmo."
+  ],
+  "petunjuk": "Pak Darmo di awal bilang yang bergerigi itu buat sore ini, yang ada angkanya buat besok. Gilang mendengar keduanya sebagai soal PR.",
+  "akhir": "Gerbang taman belum terkunci. Yang terkunci hanya halaman buku Gilang oleh kunci gerbang yang ia pegang.",
+  "kalimat_akhir": "PAK DARMO: Lapor, gerbangnya belum terkunci, yang terkunci itu halaman bukumu.",
+  "tebakan": "Gerbang taman tetap terbuka semalaman dan PR Gilang tidak selesai, Pak Darmo dimarahi karena kunci gerbang dan kunci jawaban tertukar.",
+  "nilai": {
+   "kejutan": 3.0,
+   "logis": 2.0,
+   "jelas": 3.0,
+   "pukulan": 3.0
+  },
+  "cacat": "Kunci gerbang dipakai membuka buku dan kunci jawaban tertukar membuat alurnya membingungkan.",
+  "skor": 4.75
+ }
+]
