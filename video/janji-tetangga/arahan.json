@@ -265,16 +265,16 @@
      "tokoh": "mbah_tun"
     },
     {
+     "tokoh": "pak_darmo",
+     "teks": "Lapor! Bangku kanan... aman, Bu.",
+     "emosi": "malu",
+     "kamera": "sedang_pak_darmo",
      "aksi": [
       {
-       "lakukan": "angkat_bahu",
+       "lakukan": "geleng",
        "pada_kata": "aman"
       }
-     ],
-     "emosi": "lelah",
-     "kamera": "sedang_pak_darmo",
-     "teks": "Lapor! Bangku kanan... aman, Bu.",
-     "tokoh": "pak_darmo"
+     ]
     },
     {
      "aksi": [

@@ -13,3 +13,12 @@ Dibuat oleh `python3 alat/proyek.py papan`. Jangan disunting.
 | [K-004](K-004-agen-mengubah-naskah.md) | Model murah mengubah naskah agar lolos pemeriksaan | DeepSeek, naskah, juri, MCP | terbuka |
 | [K-005](K-005-poles-merusak.md) | Polesan setelah jadi bisa merusak lebih banyak daripada menolong | DSP, emosi, pascaproses, efek | dicegah |
 | [K-006](K-006-ukur-saat-sibuk.md) | Angka kecepatan saat mesin sibuk tidak bisa dipakai | performa, render, pengukuran | dicegah |
+| [K-007](K-007-lengan-tempelan.md) | Lengan tampak ditempel dan bengkok | tokoh, lengan, tangan, siku | dicegah |
+| [K-008](K-008-cahaya-terkurung.md) | Peta cahaya malam berubah menjadi mosaik | blender, panggang, lampu, set | dicegah |
+| [K-009](K-009-modul-tak-terlihat.md) | Modul lolos uji teknis tetapi tidak terlihat | modul, agen, pemeriksa | dicegah |
+| [K-010](K-010-pipa-terpotong.md) | Keluaran proses terpotong di 64 KB | node, pipa, stdout | dicegah |
+| [K-011](K-011-balasan-tanpa-isi.md) | HTTP 200 tanpa jawaban mematikan pengujian | llm, kenari, api | dicegah |
+| [K-012](K-012-potong-di-tengah-jalan.md) | Tes satu aksi lolos, dua aksi bertumpuk menghasilkan NaN | gerak, NaN, jalan, rute | dicegah |
+| [K-013](K-013-kartu-bersama.md) | Agen mengubah tokoh bersama untuk satu video | DeepSeek, tokoh, suara, konsistensi | dicegah |
+| [K-014](K-014-batas-waktu-tunggu.md) | Batas tunggu lebih pendek dari waktu jawab model | llm, kenari, DeepSeek, timeout | dicegah |
+| [K-015](K-015-duduk-di-belakang-papan.md) | Tokoh duduk tampak di belakang papan bangku | duduk, kedalaman, kursi, billboard | dicegah |

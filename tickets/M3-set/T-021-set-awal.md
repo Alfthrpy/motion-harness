@@ -4,16 +4,17 @@ judul: Lima set awal, termasuk non-ruangan
 milestone: M3
 spec: SPEC-006
 butuh: T-020
-status: todo
+status: tinjau
 ---
 # T-021: Lima set awal, termasuk non-ruangan
 
 Spec: [SPEC-006 Pabrik set](../../specs/M3-set/SPEC-006-pabrik-set.md)
 
 ## Kriteria selesai
-- [ ] Minimal satu set terbuka dan satu set tidak lazim
-- [ ] Tokoh bisa berjalan, duduk, dan memegang benda di titik yang disediakan
+- [x] Minimal satu set terbuka dan satu set tidak lazim
+- [x] Tokoh bisa berjalan, duduk, dan memegang benda di titik yang disediakan
 - [ ] **[pemilik]** Setiap set terasa dihuni dan tidak generik
 
 ## Bukti
-Belum ada.
+- Sepuluh set; `taman` terbuka, `kapal` tidak lazim. Tiga di antaranya (`dapur_nenek`, `pos_ronda`, `studio_radio`) dirancang DeepSeek.
+- Semua pasangan titik di semua set diuji dengan delapan jenis bidikan.

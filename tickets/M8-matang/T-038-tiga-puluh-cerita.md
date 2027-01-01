@@ -11,9 +11,9 @@ status: todo
 Spec: [SPEC-013 Uji matang](../../specs/M8-matang/SPEC-013-uji-matang.md)
 
 ## Kriteria selesai
-- [ ] Daftar cerita dan aturan menang dikunci lebih dulu
-- [ ] Semua ukuran di SPEC-013 dilaporkan, termasuk yang gagal
+- [x] Daftar cerita dan aturan menang dikunci lebih dulu
+- [ ] **[lokal]** Semua ukuran di SPEC-013 dilaporkan, termasuk yang gagal
 - [ ] **[pemilik]** Menilai semua video
 
 ## Bukti
-Belum ada.
+- Daftar cerita dan aturan menang terkunci di `docs/uji/30-cerita.md`. Render 30 video dijalankan di PC ber-GPU setelah gaya dipilih.

@@ -11,9 +11,9 @@ status: todo
 Spec: [SPEC-013 Uji matang](../../specs/M8-matang/SPEC-013-uji-matang.md)
 
 ## Kriteria selesai
-- [ ] Pemasangan berhasil di PC bersih hanya dengan mengikuti panduan
-- [ ] Daftar lisensi aset, model, huruf, dan suara lengkap
+- [ ] **[lokal]** Pemasangan berhasil di PC bersih hanya dengan mengikuti panduan
+- [x] Daftar lisensi aset, model, huruf, dan suara lengkap
 - [ ] **[pemilik]** Menyetujui rilis
 
 ## Bukti
-Belum ada.
+- `docs/lisensi.md` lengkap. Repo belum punya berkas LICENSE; pemilik yang memilih.

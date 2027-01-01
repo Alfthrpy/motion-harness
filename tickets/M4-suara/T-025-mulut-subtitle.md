@@ -4,16 +4,16 @@ judul: Mulut dan subtitle
 milestone: M4
 spec: SPEC-007
 butuh: T-022, T-013
-status: todo
+status: tinjau
 ---
 # T-025: Mulut dan subtitle
 
 Spec: [SPEC-007 Suara dan waktu](../../specs/M4-suara/SPEC-007-suara-dan-waktu.md)
 
 ## Kriteria selesai
-- [ ] Mulut tertutup pada m, b, p, dan diam saat hening
-- [ ] Subtitle tidak menutupi wajah pada semua adegan uji
+- [x] Mulut tertutup pada m, b, p, dan diam saat hening
+- [x] Subtitle tidak menutupi wajah pada semua adegan uji
 - [ ] **[pemilik]** Ucapan terlihat sinkron
 
 ## Bukti
-Belum ada.
+- `test_mulut_tertutup_pada_bibir_dan_hening` dan pemeriksa `subtitle_di_wajah`: tidak ada temuan pada sepuluh cerita uji dan tiga video.

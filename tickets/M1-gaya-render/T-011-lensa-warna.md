@@ -4,15 +4,16 @@ judul: Lensa dan warna akhir
 milestone: M1
 spec: SPEC-003
 butuh: T-010
-status: todo
+status: tinjau
 ---
 # T-011: Lensa dan warna akhir
 
 Spec: [SPEC-003 Kitab gaya](../../specs/M1-gaya-render/SPEC-003-kitab-gaya.md)
 
 ## Kriteria selesai
-- [ ] Kedalaman fokus, blur gerak, dan warna akhir bisa dimatikan satu per satu
+- [x] Kedalaman fokus, blur gerak, dan warna akhir bisa dimatikan satu per satu
 - [ ] **[pemilik]** Versi dengan efek lebih disukai daripada versi polos dalam uji buta
 
 ## Bukti
-Belum ada.
+- `mesin/akhir.js`: fokus, vinyet, grain, serat, dan cetak bisa dimatikan satu per satu; blur lewat kitab gaya.
+- Uji buta pemilik: `alat/nilai.py pasang`.

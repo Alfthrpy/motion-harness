@@ -4,16 +4,17 @@ judul: Pemeran awal
 milestone: M2
 spec: SPEC-004
 butuh: T-013, T-015
-status: todo
+status: tinjau
 ---
 # T-017: Pemeran awal
 
 Spec: [SPEC-004 Kartu tokoh](../../specs/M2-tokoh/SPEC-004-kartu-tokoh.md)
 
 ## Kriteria selesai
-- [ ] Minimal 6 tokoh utama asli dan pembuat figuran
-- [ ] Siluet semua tokoh bisa dibedakan
+- [x] Minimal 6 tokoh utama asli dan pembuat figuran
+- [x] Siluet semua tokoh bisa dibedakan
 - [ ] **[pemilik]** Menyetujui setiap lembar tokoh
 
 ## Bukti
-Belum ada.
+- Delapan tokoh bawaan dan `buat(figuran)`. Siluet berdampingan: `panggung lembar raka@1 bu_sari@1 ...`.
+- Persetujuan pemilik: `panggung setujui <tokoh>`.

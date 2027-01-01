@@ -10,7 +10,7 @@ Hasil [uji-model](../riset/uji-model/) lewat Kenari, dengan panduan repo ini dan
 | Arahan | Ember | 11/11 | 7 | 82 |
 | Gerak | DeepSeek | 30/30 | 27 | 4 |
 | Gerak | Ember | 10/10 | 3 | 22 |
-| Denah set | DeepSeek | 29/29 | 21 | 38 |
+| Denah set | DeepSeek | 29/30 | 21 | 40 |
 | Denah set | Ember | 4/5 | 2 | 123 |
 | Modul | DeepSeek | 9/9 | 6 | 18 |
 

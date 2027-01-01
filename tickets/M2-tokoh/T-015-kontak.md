@@ -4,16 +4,17 @@ judul: Jalan, duduk, dan memegang benda
 milestone: M2
 spec: SPEC-005
 butuh: T-014
-status: todo
+status: tinjau
 ---
 # T-015: Jalan, duduk, dan memegang benda
 
 Spec: [SPEC-005 Mesin gerak](../../specs/M2-tokoh/SPEC-005-mesin-gerak.md)
 
 ## Kriteria selesai
-- [ ] Kaki tidak meluncur melebihi ambang yang ditetapkan
-- [ ] Tangan tetap menempel saat benda diambil, dibawa, dan ditaruh
+- [x] Kaki tidak meluncur melebihi ambang yang ditetapkan
+- [x] Tangan tetap menempel saat benda diambil, dibawa, dan ditaruh
 - [ ] **[pemilik]** Terasa punya berat
 
 ## Bukti
-Belum ada.
+- Tes `telapak yang menapak tidak meluncur` dan `tangan menempel saat benda diambil, dibawa, dan ditaruh`.
+- Tokoh duduk sempat tampak di belakang papan; diperbaiki dan dilihat di empat set dari tiga arah (K-015).

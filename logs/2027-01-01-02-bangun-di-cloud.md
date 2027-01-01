@@ -1,26 +1,35 @@
 # 2027-01-01, sesi 02: bangun di cloud
 
 ## Permintaan pemilik
-Kerjakan semua yang bisa dikerjakan di cloud sampai habis. Setelah itu pemilik menguji Blender dan GPU di PC lokal (NVIDIA GTX).
+Kerjakan semua yang bisa dikerjakan di cloud sampai habis. Setelah itu pemilik menguji Blender dan GPU di PC lokal (NVIDIA GTX). Uji model lewat Kenari. Di tengah sesi: lengan diperbaiki karena terlihat aneh, dan uji agen dipindah ke Muse Ember karena DeepSeek lambat.
 
 ## Posisi sekarang
-- Alur arahan -> suara -> rencana -> bunyi -> lembar frame sudah berjalan utuh untuk `contoh/kopi-utang.json` (23 detik, 11 baris, suara dalang).
-- Tujuh set dipanggang di CPU. Hasil akhirnya belum diperiksa semua.
-- Berikutnya: periksa tujuh set, perintah `panggung` (CLI) dan MCP, tes Python, pemeriksaan mutu, tokoh tambahan, uji model murah lewat Kenari.
+- Semua tiket yang bisa dibuktikan di cloud berstatus `done` atau `tinjau`. Sisanya menunggu pemilik atau PC ber-GPU.
+- **Langkah berikutnya:** ikuti [docs/uji/lokal.md](../docs/uji/lokal.md) di PC pemilik, lalu isi Bukti T-001, T-003, T-008, dan T-020.
+- Setelah itu pemilik memilih gaya (T-005), menyetujui tokoh (T-017), dan menilai video (T-002, T-032). Jawaban itu menutup gerbang M0 (T-006).
+
+## Yang jadi
+- Alur penuh dari ide atau naskah sampai MP4 lewat CLI dan MCP.
+- 10 set, 8 tokoh bawaan, 18 emosi, 70 benda, 3 gaya, 4 suasana per set.
+- Dua video dibuat model murah tanpa bantuan: `wifi-kantin` (DeepSeek, naskah pemilik) dan `janji-tetangga` (Ember, 60 detik dari satu kalimat ide).
 
 ## Keputusan
-- Uji model memakai Kenari, bukan OpenRouter (keputusan pemilik). Batas biaya yang dipasang agen sendiri: total Rp10.000.
-- Status `tinjau`: pekerjaan agen terbukti, tinggal penilaian pemilik atau uji lokal.
-- Blender hanya memanggang cahaya. Geometri dibuat kode sendiri, tiap komponen cahaya dipanggang sekali lalu dicampur per suasana.
-- Dinding depan set hanya terlihat bila kamera di dalam ruangan.
-- Kamera mencari sudut sendiri: wajah terlihat, tidak terhalang, dan tetap di satu sisi garis percakapan.
+- Ember menjadi agen utama; DeepSeek untuk gerak, modul, dan denah ([ADR-004](../docs/adr/004-model-per-peran.md)).
+- Batas biaya uji Rp10.000 dipasang agen dan ditegakkan kode; terpakai Rp9.321.
+- `tinjau`: pekerjaan agen terbukti, tinggal penilaian pemilik atau uji lokal.
+- Blender hanya memanggang cahaya. Geometri dibuat kode sendiri.
+- `bahu_a_b` berarti melihat b dari balik bahu a, sesuai panduan; sebelumnya kode memakai arti terbalik.
 
 ## Hasil ukur
-- Tes JS: 43 lolos, 0 gagal.
-- Panggang warkop di CPU cloud, 12 sampel, peta 1536: 85 detik termasuk peredam derau.
-- Ketepatan waktu kata pada 152 kata sintetis: awal kata median 5 ms, p90 168 ms. Ini kalimat buatan, bukan suara yang ditandai manusia.
-- Kenyaringan akhir kopi-utang -14,9 LUFS, puncak -0,3 dB. Target -14 dan puncak -1,2 belum tercapai.
+- Kecepatan di cloud tanpa GPU: sekitar 4 frame per detik (540x960) saat mesin sibuk. Bukan patokan.
+- Awal kata pada 152 kata sintetis: median 5 ms, p90 168 ms.
+- Kenyaringan akhir: -14 LUFS, selisih paling besar 0,5.
 
-## Belum diuji
-- Adapter ElevenLabs (tidak ada kunci).
-- `arahan.py`, `bunyi.py`, dan `video.py` belum punya tes otomatis.
+## Belum / jebakan
+- ElevenLabs baru diuji dengan tiruan API, belum dengan kunci asli.
+- EEVEE dan kecepatan GPU belum dicoba.
+- Penekanan kata dari dalang kadang dilewati karena kata seperti "lima" tidak ditemukan dalam audio. Videonya tetap jadi, hanya tekanannya hilang.
+- Apakah gerak dan ceritanya enak ditonton. Belum ada manusia yang menilai.
+
+## Pelajaran
+K-007 sampai K-015. Yang paling sering: pemeriksa bilang bersih, tetapi cacatnya langsung terlihat saat frame dibuka.

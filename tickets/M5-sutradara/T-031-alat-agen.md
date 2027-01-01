@@ -4,16 +4,17 @@ judul: Alat agen lewat MCP dan CLI
 milestone: M5
 spec: SPEC-010
 butuh: T-027, T-008
-status: todo
+status: tinjau
 ---
 # T-031: Alat agen lewat MCP dan CLI
 
 Spec: [SPEC-010 Alat agen](../../specs/M5-sutradara/SPEC-010-alat-agen.md)
 
 ## Kriteria selesai
-- [ ] Semua alat di SPEC-010 berjalan dengan perilaku sama di MCP dan CLI
-- [ ] Agen yang konteksnya dihapus di tengah jalan bisa menyelesaikan video
-- [ ] Ukuran jawaban tiap alat dibatasi dan diuji
+- [x] Semua alat di SPEC-010 berjalan dengan perilaku sama di MCP dan CLI
+- [x] Agen yang konteksnya dihapus di tengah jalan bisa menyelesaikan video
+- [x] Ukuran jawaban tiap alat dibatasi dan diuji
 
 ## Bukti
-Belum ada.
+- `tes/py/test_mcp.py` dan `test_jawaban_cari_dibatasi`.
+- Ingatan Ember dihapus setelah langkah 6; ia melanjutkan sampai MP4 (`docs/riset/uji-model/agen-janji-tetangga.jsonl`). Awalnya ia menulis ulang arahan karena tidak bisa membacanya kembali; kini `mulai(id)` mengembalikannya.

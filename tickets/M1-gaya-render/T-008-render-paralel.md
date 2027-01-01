@@ -4,16 +4,17 @@ judul: Render paralel, lanjut, dan sebagian
 milestone: M1
 spec: SPEC-002
 butuh: T-007
-status: todo
+status: tinjau
 ---
 # T-008: Render paralel, lanjut, dan sebagian
 
 Spec: [SPEC-002 Kontrak render](../../specs/M1-gaya-render/SPEC-002-kontrak-render.md)
 
 ## Kriteria selesai
-- [ ] Render yang dihentikan paksa bisa dilanjutkan dan hasil akhirnya sama
-- [ ] Mengubah satu baris hanya merender rentang yang terpengaruh
-- [ ] Kecepatan di PC pemilik tercatat
+- [x] Render yang dihentikan paksa bisa dilanjutkan dan hasil akhirnya sama
+- [x] Mengubah satu baris hanya merender rentang yang terpengaruh
+- [ ] **[lokal]** Kecepatan di PC pemilik tercatat
 
 ## Bukti
-Belum ada.
+- `test_dimatikan_paksa_lalu_lanjut` (SIGKILL) dan `test_perubahan_sebagian` lolos.
+- Cloud tanpa GPU: 3,4 sampai 3,8 frame per detik saat mesin sibuk, jadi bukan patokan.
