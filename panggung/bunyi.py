@@ -338,11 +338,13 @@ def ukur(jalur: Path) -> dict:
 
 
 def normalkan(masuk: Path, keluar: Path, target=-14.0, puncak=-1.2) -> dict:
-    u = ukur(masuk)
-    naik = target - u["lufs"]
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(masuk), "-af", f"volume={naik:.2f}dB,alimiter=limit={10 ** (puncak / 20):.4f}:attack=4:release=60:level=false", "-ar", str(SR), "-c:a", "pcm_s16le", str(keluar)], check=True)
-    h = ukur(keluar)
-    if abs(h["lufs"] - target) > 0.5:  # pembatas menurunkan kenyaringan sedikit: susulkan sekali
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(masuk), "-af", f"volume={naik + target - h['lufs']:.2f}dB,alimiter=limit={10 ** (puncak / 20):.4f}:attack=4:release=60:level=false", "-ar", str(SR), "-c:a", "pcm_s16le", str(keluar)], check=True)
+    """Ratakan dinamika ringan, lalu naikkan sampai target. Pembatas memakai sampel rapat supaya puncak sebenarnya ikut terjaga."""
+    naik = target - ukur(masuk)["lufs"]
+    for _ in range(8):
+        rantai = f"volume={naik:.2f}dB,acompressor=threshold=-18dB:ratio=2.5:attack=6:release=120:makeup=1,aresample=176400,alimiter=limit={10 ** ((puncak - 0.2) / 20):.4f}:attack=3:release=60:level=false,aresample={SR}"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(masuk), "-af", rantai, "-c:a", "pcm_s16le", str(keluar)], check=True)
         h = ukur(keluar)
+        if abs(h["lufs"] - target) <= 0.3:
+            break
+        naik += (target - h["lufs"]) * 1.1
     return h

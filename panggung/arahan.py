@@ -229,7 +229,7 @@ def _periksa_baris(di, b, P, nama, hadir, titik, jenis, benda, asing, st):
     daftar = [(f"{di}.aksi[{n}]", a, True) for n, a in enumerate(b.get("aksi") or [])] + [(f"{di}.bunyi[{n}]", a, False) for n, a in enumerate(b.get("bunyi") or [])]
     for da, a, aksi in daftar:
         if not isinstance(a, dict):
-            g.append(f"{da}: harus berupa objek")
+            g.append(f"{da}: harus berupa objek, misalnya " + ('{"lakukan": "angguk", "pada_kata": "..."}' if aksi else '{"nama": "gelas", "pada_kata": "..."}'))
             continue
         for w in WAKTU:
             if w in a:

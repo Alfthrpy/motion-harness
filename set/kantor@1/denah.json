@@ -1,0 +1,355 @@
+{
+  "id": "kantor@1",
+  "nama": "Kantor kecil",
+  "jenis": "dalam",
+  "guna": "rapat, bos dan karyawan, kerja lembur",
+  "ukuran": [
+    6.4,
+    4.6,
+    2.9
+  ],
+  "lantai": "papan:#b98a5c",
+  "dinding": {
+    "atas": "cat:#e9dcc0",
+    "bawah": "cat:#33658a",
+    "tinggi_bawah": 0.9,
+    "lis": "#5a3a2c"
+  },
+  "benda": [
+    {
+      "nama": "jendela",
+      "jenis": "jendela",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_kiri",
+        "geser": -0.1,
+        "tinggi": 1.05
+      },
+      "besar": 1.1
+    },
+    {
+      "nama": "meja",
+      "jenis": "meja_kantor",
+      "letak": {
+        "hub": "area",
+        "x": 0.5,
+        "z": -0.25
+      },
+      "menghadap": "kamera"
+    },
+    {
+      "nama": "kursi_bos",
+      "jenis": "kursi_kantor",
+      "letak": {
+        "hub": "di_belakang",
+        "ke": "meja",
+        "jarak": 0.05
+      }
+    },
+    {
+      "nama": "monitor",
+      "jenis": "monitor",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "meja",
+        "geser": [
+          0.75,
+          -0.1
+        ]
+      },
+      "besar": 0.8,
+      "menghadap": "belakang"
+    },
+    {
+      "nama": "berkas",
+      "jenis": "kertas_tumpuk",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "meja",
+        "geser": [
+          -0.8,
+          0
+        ]
+      }
+    },
+    {
+      "nama": "pensil",
+      "jenis": "alat_tulis",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "meja",
+        "geser": [
+          -0.45,
+          0.4
+        ]
+      }
+    },
+    {
+      "nama": "papan",
+      "jenis": "papan_tulis",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_belakang",
+        "geser": -0.45,
+        "tinggi": 1.15
+      },
+      "teks": [
+        "TARGET BULAN INI",
+        "12 klien baru"
+      ],
+      "warna": "#f4efe0",
+      "tinta": "#33658a"
+    },
+    {
+      "nama": "lemari",
+      "jenis": "rak_buku",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_belakang",
+        "geser": 0.95
+      }
+    },
+    {
+      "nama": "jam",
+      "jenis": "jam",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_belakang",
+        "geser": 0.32,
+        "tinggi": 2.0
+      },
+      "pukul": [
+        16,
+        50
+      ],
+      "warna": "#33658a"
+    },
+    {
+      "nama": "dispenser",
+      "jenis": "dispenser",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_belakang",
+        "geser": 0.52
+      }
+    },
+    {
+      "nama": "meja2",
+      "jenis": "meja",
+      "letak": {
+        "hub": "area",
+        "x": -0.6,
+        "z": -0.05
+      },
+      "menghadap": "kanan"
+    },
+    {
+      "nama": "kursi2",
+      "jenis": "kursi_kantor",
+      "letak": {
+        "hub": "di_kiri",
+        "ke": "meja2"
+      },
+      "warna": "#1f7a6b",
+      "menghadap": "meja2"
+    },
+    {
+      "nama": "laptop",
+      "jenis": "laptop",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "meja2"
+      },
+      "menghadap": "kiri"
+    },
+    {
+      "nama": "tanaman",
+      "jenis": "tanaman_tinggi",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_belakang",
+        "geser": -1
+      }
+    },
+    {
+      "nama": "sampah",
+      "jenis": "tong_sampah",
+      "letak": {
+        "hub": "di_kanan",
+        "ke": "meja"
+      }
+    },
+    {
+      "nama": "kardus",
+      "jenis": "kardus",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_kanan",
+        "geser": 0.5
+      }
+    },
+    {
+      "nama": "kardus2",
+      "jenis": "kardus",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "kardus"
+      },
+      "besar": 0.8
+    },
+    {
+      "nama": "ac",
+      "jenis": "ac",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_kanan",
+        "geser": -0.3,
+        "tinggi": 2.35
+      }
+    },
+    {
+      "nama": "neon",
+      "jenis": "lampu_neon",
+      "letak": {
+        "hub": "di_bawah_atap",
+        "geser": [
+          0,
+          -0.1
+        ]
+      }
+    },
+    {
+      "nama": "pintu",
+      "jenis": "pintu",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_depan",
+        "geser": -0.6
+      }
+    },
+    {
+      "nama": "rak_arsip",
+      "jenis": "lemari",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_depan",
+        "geser": 0.75
+      },
+      "warna": "#8d9a96"
+    },
+    {
+      "nama": "motivasi",
+      "jenis": "gambar",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_depan",
+        "geser": 0.1,
+        "tinggi": 1.3
+      },
+      "teks": [
+        "SEMANGAT",
+        "SENIN!"
+      ],
+      "hias": "matahari",
+      "bingkai": true
+    }
+  ],
+  "titik": [
+    {
+      "nama": "belakang_meja",
+      "letak": {
+        "hub": "di_belakang",
+        "ke": "meja",
+        "jarak": 0.12
+      }
+    },
+    {
+      "nama": "depan_meja",
+      "letak": {
+        "hub": "di_depan",
+        "ke": "meja",
+        "jarak": 0.25,
+        "geser": -0.5
+      },
+      "menghadap": "meja"
+    },
+    {
+      "nama": "tengah",
+      "letak": {
+        "hub": "area",
+        "x": -0.02,
+        "z": 0.35
+      }
+    },
+    {
+      "nama": "pintu_masuk",
+      "letak": {
+        "hub": "area",
+        "x": -0.8,
+        "z": 0.8
+      },
+      "menghadap": "kanan"
+    },
+    {
+      "nama": "depan_papan",
+      "letak": {
+        "hub": "area",
+        "x": -0.35,
+        "z": -0.75
+      }
+    },
+    {
+      "nama": "dispenser_air",
+      "letak": {
+        "hub": "di_depan",
+        "ke": "dispenser",
+        "jarak": 0.1
+      }
+    },
+    {
+      "nama": "kursi_bos",
+      "jenis": "duduk",
+      "pada": "kursi_bos",
+      "geser": 0
+    },
+    {
+      "nama": "kursi_kerja",
+      "jenis": "duduk",
+      "pada": "kursi2",
+      "geser": 0
+    },
+    {
+      "nama": "atas_meja",
+      "jenis": "taruh",
+      "pada": "meja",
+      "geser": [
+        -0.1,
+        0.5
+      ]
+    },
+    {
+      "nama": "atas_meja_kerja",
+      "jenis": "taruh",
+      "pada": "meja2",
+      "geser": [
+        0.7,
+        0.3
+      ]
+    },
+    {
+      "nama": "lihat_papan",
+      "jenis": "pandang",
+      "pada": "papan"
+    },
+    {
+      "nama": "lihat_jam",
+      "jenis": "pandang",
+      "pada": "jam"
+    },
+    {
+      "nama": "lihat_monitor",
+      "jenis": "pandang",
+      "pada": "monitor"
+    }
+  ]
+}

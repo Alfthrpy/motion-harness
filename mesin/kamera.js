@@ -71,7 +71,7 @@ export class Kamera {
         const c = pusat(t), P = this.masuk(c, h, ingin, c.y + 0.06);
         if (P.j < ingin * 0.8) n += (0.8 - P.j / ingin) * 5; if (P.j < 1.0) n += 2;
         for (const s of siapa) { const q = D.kepala(s, t), y = Math.abs(lipat((D.arahKepala?.(s, t) ?? utama) - Math.atan2(P.x - q.x, P.z - q.z))); n += y < 0.2 ? 0.12 : y < 0.95 ? 0 : y < 1.4 ? (y - 0.95) * 2.2 : 1 + (y - 1.4) * 4;
-          n += this.terhalang(P, q, s, semua, t, 1.0) * 3.2 + this.terhalang(P, { ...q, y: q.y - 0.5 }, s, semua, t, 0.3) * 0.7; }
+          n += this.terhalang(P, q, s, semua, t, 1.0) * 3.2 + this.terhalang(P, { ...q, y: q.y - 0.5 }, s, semua, t, 0.3) * 0.8 + this.terhalang(P, { ...q, y: q.y - Math.min(0.85, tinggi * 0.62) }, s, semua, t, 0.3) * 0.5; }
         if (garis && Math.sign(garis(P)) !== garis.sisi) n += 0.5;
       }
       if (n < murah - 1e-6) { murah = n; pilih = h; }

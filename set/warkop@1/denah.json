@@ -1,0 +1,362 @@
+{
+  "id": "warkop@1",
+  "nama": "Warkop Bu Sari",
+  "jenis": "dalam",
+  "guna": "warung kopi kecil: obrolan, nongkrong, utang",
+  "ukuran": [
+    6.0,
+    4.4,
+    2.9
+  ],
+  "lantai": "ubin:#d8a878",
+  "dinding": {
+    "atas": "cat:#edc48c",
+    "bawah": "panel:#1f7a6b",
+    "lis": "#6f4028"
+  },
+  "benda": [
+    {
+      "nama": "jendela",
+      "jenis": "jendela",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_belakang",
+        "geser": -0.5,
+        "tinggi": 1.08
+      },
+      "besar": 1.1
+    },
+    {
+      "nama": "etalase",
+      "jenis": "etalase",
+      "letak": {
+        "hub": "area",
+        "x": 0.62,
+        "z": -0.3
+      },
+      "besar": 0.86
+    },
+    {
+      "nama": "rak",
+      "jenis": "rak",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_belakang",
+        "geser": 0.55
+      }
+    },
+    {
+      "nama": "papan",
+      "jenis": "papan_nama",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_belakang",
+        "geser": 0.55,
+        "tinggi": 2.2
+      },
+      "teks": [
+        "WARKOP BU SARI"
+      ]
+    },
+    {
+      "nama": "meja",
+      "jenis": "meja_panjang",
+      "letak": {
+        "hub": "area",
+        "x": -0.6,
+        "z": -0.25
+      }
+    },
+    {
+      "nama": "bangku_belakang",
+      "jenis": "bangku",
+      "letak": {
+        "hub": "di_belakang",
+        "ke": "meja"
+      }
+    },
+    {
+      "nama": "kursi_depan",
+      "jenis": "kursi_plastik",
+      "letak": {
+        "hub": "di_kanan",
+        "ke": "meja"
+      },
+      "menghadap": "meja"
+    },
+    {
+      "nama": "termos",
+      "jenis": "termos",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "etalase",
+        "geser": [
+          0.95,
+          0
+        ]
+      },
+      "besar": 0.85
+    },
+    {
+      "nama": "toples",
+      "jenis": "toples",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "etalase",
+        "geser": [
+          -0.95,
+          0
+        ]
+      },
+      "besar": 0.72
+    },
+    {
+      "nama": "teko",
+      "jenis": "teko",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "meja",
+        "geser": [
+          -0.8,
+          0
+        ]
+      }
+    },
+    {
+      "nama": "gelas",
+      "jenis": "gelas_deret",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "etalase",
+        "geser": [
+          0.2,
+          0
+        ]
+      },
+      "besar": 0.8
+    },
+    {
+      "nama": "jam",
+      "jenis": "jam",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_belakang",
+        "geser": 0.06,
+        "tinggi": 1.95
+      },
+      "pukul": [
+        4,
+        50
+      ]
+    },
+    {
+      "nama": "poster",
+      "jenis": "gambar",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_kiri",
+        "geser": -0.2,
+        "tinggi": 1.25
+      },
+      "teks": [
+        "KOPI",
+        "Rp5.000"
+      ],
+      "hias": "kopi",
+      "warna": "#fbf0d8",
+      "tinta": "#7a3b2e"
+    },
+    {
+      "nama": "kalender",
+      "jenis": "gambar",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_kanan",
+        "geser": -0.1,
+        "tinggi": 1.3
+      }
+    },
+    {
+      "nama": "galon",
+      "jenis": "galon",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_kanan",
+        "geser": -0.9
+      }
+    },
+    {
+      "nama": "krat",
+      "jenis": "krat",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_kiri",
+        "geser": -0.9
+      }
+    },
+    {
+      "nama": "krat2",
+      "jenis": "krat",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "krat"
+      },
+      "warna": "#1f7a6b"
+    },
+    {
+      "nama": "tanaman",
+      "jenis": "tanaman",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_kiri",
+        "geser": 0.75
+      }
+    },
+    {
+      "nama": "lampu1",
+      "jenis": "lampu_gantung",
+      "letak": {
+        "hub": "di_bawah_atap",
+        "geser": [
+          -0.6,
+          -0.25
+        ]
+      }
+    },
+    {
+      "nama": "lampu2",
+      "jenis": "lampu_gantung",
+      "letak": {
+        "hub": "di_bawah_atap",
+        "geser": [
+          0.6,
+          -0.25
+        ]
+      }
+    },
+    {
+      "nama": "pintu",
+      "jenis": "pintu",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_depan",
+        "geser": 0.62
+      },
+      "warna": "#1f7a6b"
+    },
+    {
+      "nama": "jendela_depan",
+      "jenis": "jendela",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_depan",
+        "geser": -0.35,
+        "tinggi": 1.05
+      },
+      "besar": 1.15
+    },
+    {
+      "nama": "menu",
+      "jenis": "gambar",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_depan",
+        "geser": 0.2,
+        "tinggi": 1.3
+      },
+      "teks": [
+        "MENU",
+        "Kopi 5rb",
+        "Teh 4rb",
+        "Mi 12rb"
+      ],
+      "warna": "#2f5d4c",
+      "tinta": "#fff4d8"
+    }
+  ],
+  "titik": [
+    {
+      "nama": "kasir",
+      "letak": {
+        "hub": "di_belakang",
+        "ke": "etalase",
+        "jarak": 0.12
+      }
+    },
+    {
+      "nama": "depan_etalase",
+      "letak": {
+        "hub": "di_depan",
+        "ke": "etalase",
+        "jarak": 0.25
+      },
+      "menghadap": "etalase"
+    },
+    {
+      "nama": "tengah",
+      "letak": {
+        "hub": "area",
+        "x": 0.05,
+        "z": 0.25
+      }
+    },
+    {
+      "nama": "pintu_masuk",
+      "letak": {
+        "hub": "area",
+        "x": -0.85,
+        "z": 0.75
+      },
+      "menghadap": "kanan"
+    },
+    {
+      "nama": "duduk_kiri",
+      "jenis": "duduk",
+      "pada": "bangku_belakang",
+      "geser": -0.6
+    },
+    {
+      "nama": "duduk_kanan",
+      "jenis": "duduk",
+      "pada": "bangku_belakang",
+      "geser": 0.7
+    },
+    {
+      "nama": "atas_meja",
+      "jenis": "taruh",
+      "pada": "meja",
+      "geser": [
+        0.5,
+        0.2
+      ]
+    },
+    {
+      "nama": "atas_meja_kiri",
+      "jenis": "taruh",
+      "pada": "meja",
+      "geser": [
+        -0.3,
+        0.2
+      ]
+    },
+    {
+      "nama": "atas_etalase",
+      "jenis": "taruh",
+      "pada": "etalase",
+      "geser": [
+        -0.1,
+        0.6
+      ]
+    },
+    {
+      "nama": "lihat_jam",
+      "jenis": "pandang",
+      "pada": "jam"
+    },
+    {
+      "nama": "lihat_papan",
+      "jenis": "pandang",
+      "pada": "papan"
+    }
+  ]
+}

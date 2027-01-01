@@ -158,10 +158,11 @@ function torso(ctx, kartu, r, p, g) {
   const lebar = b.lebar * campur(tebal, 1, Math.abs(Math.cos(p.putar_badan)));
   const condongX = r.leher.x - r.dasar.x - T * Math.sin(r.miring);
   ctx.save(); ctx.translate(r.dasar.x, r.dasar.y); ctx.rotate(-r.miring); ctx.transform(1, 0, condongX / T, 1, 0, 0);
-  const a = b.bahu ?? 0.84, pj = b.pinggul ?? 1;
+  const rokan = ['rok', 'sarung', 'gamis'].includes(kartu.pakaian.bawah.jenis), a = b.bahu ?? 0.84, pj = b.pinggul ?? 1;
   const bentuk = () => { ctx.beginPath(); ctx.moveTo(-lebar * 0.5 * pj, 0.04);
     ctx.bezierCurveTo(-lebar * 0.56 * pj, T * 0.5, -lebar * 0.52 * a, T * 0.98, -lebar * 0.16, T * 1.0);
     ctx.lineTo(lebar * 0.16, T * 1.0); ctx.bezierCurveTo(lebar * 0.52 * a, T * 0.98, lebar * 0.56 * pj, T * 0.5, lebar * 0.5 * pj, 0.04);
+    if (rokan) return; // rok dan gamis bersambung dari pinggang, tanpa garis perut
     ctx.quadraticCurveTo(lebar * 0.48 * pj, -0.07, 0, -0.08); ctx.quadraticCurveTo(-lebar * 0.48 * pj, -0.07, -lebar * 0.5 * pj, 0.04); ctx.closePath(); };
   bentuk(); ctx.lineWidth = g.tebalM * 2; ctx.strokeStyle = g.garis; ctx.lineJoin = 'round'; ctx.stroke();
   ctx.fillStyle = kartu.pakaian.atas.warna; ctx.fill();
@@ -217,7 +218,7 @@ export function gambarTokoh(ctx, kartu, p, gaya) {
   for (const i of [0, 1]) if (!jauh.includes(i)) lengan(ctx, kartu, r, i, p, g, 'belakang');
   torso(ctx, kartu, r, p, g);
   if (d > 0.5 && depan) { for (const i of urut) kakiSatu(ctx, kartu, r, i, p, g, d); rok(ctx, kartu, r, p, g, d); }
-  const dekat = [0, 1].filter((i) => !jauh.includes(i)), atasKepala = dekat.filter((i) => r.tangan[i].y > r.leher.y - 0.06);
+  const dekat = [0, 1].filter((i) => !jauh.includes(i)), atasKepala = dekat.filter((i) => r.tangan[i].y > r.leher.y - 0.13);
   for (const i of dekat) if (!atasKepala.includes(i)) lengan(ctx, kartu, r, i, p, g, 'depan');
   kepala();
   if (!kepalaDepan) rambutBelakang();

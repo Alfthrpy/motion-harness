@@ -1,0 +1,235 @@
+{
+  "id": "kapal@1",
+  "nama": "Anjungan kapal antariksa",
+  "jenis": "dalam",
+  "guna": "fiksi ilmiah: awak kapal, keadaan darurat",
+  "ukuran": [
+    6.0,
+    4.6,
+    2.8
+  ],
+  "lantai": "pelat:#8d9a96",
+  "langit_langit": "pelat:#c9bfa6",
+  "dinding": {
+    "atas": "pelat:#d3c6a6",
+    "bawah": "pelat:#3f6f78",
+    "tinggi_bawah": 0.9,
+    "lis": "#8a4a36"
+  },
+  "benda": [
+    {
+      "nama": "jendela1",
+      "jenis": "jendela_bulat",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_belakang",
+        "geser": -0.55,
+        "tinggi": 1.15
+      },
+      "besar": 1.05
+    },
+    {
+      "nama": "jendela2",
+      "jenis": "jendela_bulat",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_belakang",
+        "geser": 0.1,
+        "tinggi": 1.15
+      },
+      "besar": 1.05
+    },
+    {
+      "nama": "konsol",
+      "jenis": "konsol",
+      "letak": {
+        "hub": "area",
+        "x": -0.3,
+        "z": -0.55
+      }
+    },
+    {
+      "nama": "kursi",
+      "jenis": "kursi_pilot",
+      "letak": {
+        "hub": "di_belakang",
+        "ke": "konsol",
+        "jarak": 0.05
+      }
+    },
+    {
+      "nama": "konsol2",
+      "jenis": "konsol",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_kiri",
+        "geser": 0.1
+      },
+      "besar": 0.85,
+      "warna": "#c8693f"
+    },
+    {
+      "nama": "tabung",
+      "jenis": "tabung_kaca",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_belakang",
+        "geser": 0.92
+      }
+    },
+    {
+      "nama": "tabung2",
+      "jenis": "tabung_kaca",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_kanan",
+        "geser": -0.25
+      },
+      "warna": "#ffb35c"
+    },
+    {
+      "nama": "pipa",
+      "jenis": "pipa",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_belakang",
+        "geser": 0.52,
+        "tinggi": 0.05
+      }
+    },
+    {
+      "nama": "layar",
+      "jenis": "layar",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_kanan",
+        "geser": 0.55,
+        "tinggi": 1.2
+      },
+      "besar": 0.7
+    },
+    {
+      "nama": "peti",
+      "jenis": "krat",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_kanan",
+        "geser": 0.75
+      },
+      "warna": "#f2a541"
+    },
+    {
+      "nama": "neon",
+      "jenis": "lampu_neon",
+      "letak": {
+        "hub": "di_bawah_atap",
+        "geser": [
+          -0.35,
+          -0.1
+        ]
+      }
+    },
+    {
+      "nama": "neon2",
+      "jenis": "lampu_neon",
+      "letak": {
+        "hub": "di_bawah_atap",
+        "geser": [
+          0.4,
+          -0.1
+        ]
+      }
+    },
+    {
+      "nama": "pintu",
+      "jenis": "pintu",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_depan",
+        "geser": 0
+      },
+      "warna": "#c8693f"
+    },
+    {
+      "nama": "pipa2",
+      "jenis": "pipa",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_depan",
+        "geser": -0.7,
+        "tinggi": 0.05
+      }
+    },
+    {
+      "nama": "layar2",
+      "jenis": "layar",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_depan",
+        "geser": 0.65,
+        "tinggi": 1.2
+      },
+      "besar": 0.6
+    }
+  ],
+  "titik": [
+    {
+      "nama": "kursi_pilot",
+      "jenis": "duduk",
+      "pada": "kursi",
+      "geser": 0
+    },
+    {
+      "nama": "tengah",
+      "letak": {
+        "hub": "area",
+        "x": 0.3,
+        "z": 0.1
+      }
+    },
+    {
+      "nama": "dekat_tabung",
+      "letak": {
+        "hub": "di_depan",
+        "ke": "tabung",
+        "jarak": 0.25
+      }
+    },
+    {
+      "nama": "pintu_masuk",
+      "letak": {
+        "hub": "area",
+        "x": -0.8,
+        "z": 0.75
+      },
+      "menghadap": "kanan"
+    },
+    {
+      "nama": "depan_konsol",
+      "letak": {
+        "hub": "di_depan",
+        "ke": "konsol",
+        "jarak": 0.2
+      }
+    },
+    {
+      "nama": "atas_konsol",
+      "jenis": "taruh",
+      "pada": "konsol",
+      "geser": [
+        0.8,
+        -0.6
+      ]
+    },
+    {
+      "nama": "lihat_jendela",
+      "jenis": "pandang",
+      "pada": "jendela2"
+    },
+    {
+      "nama": "lihat_layar",
+      "jenis": "pandang",
+      "pada": "layar"
+    }
+  ]
+}

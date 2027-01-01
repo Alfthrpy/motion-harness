@@ -1,0 +1,288 @@
+{
+  "id": "ruang_tamu@1",
+  "nama": "Ruang tamu",
+  "jenis": "dalam",
+  "guna": "keluarga, tamu, pertengkaran kecil, curhat",
+  "ukuran": [
+    5.8,
+    4.4,
+    2.8
+  ],
+  "lantai": "ubin:#c9825a",
+  "dinding": {
+    "atas": "wallpaper:#e8b98a",
+    "bawah": "panel:#7a3b5e",
+    "tinggi_bawah": 0.85,
+    "lis": "#5c3226"
+  },
+  "benda": [
+    {
+      "nama": "sofa",
+      "jenis": "sofa",
+      "letak": {
+        "hub": "area",
+        "x": -0.1,
+        "z": -0.55
+      }
+    },
+    {
+      "nama": "karpet",
+      "jenis": "karpet",
+      "letak": {
+        "hub": "area",
+        "x": -0.1,
+        "z": 0.05
+      }
+    },
+    {
+      "nama": "meja",
+      "jenis": "meja_rendah",
+      "letak": {
+        "hub": "di_depan",
+        "ke": "sofa",
+        "jarak": 0.3
+      }
+    },
+    {
+      "nama": "tv",
+      "jenis": "laci",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_kanan",
+        "geser": 0.3
+      },
+      "besar": 1.1
+    },
+    {
+      "nama": "jendela",
+      "jenis": "jendela",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_belakang",
+        "geser": 0.68,
+        "tinggi": 1.0
+      }
+    },
+    {
+      "nama": "tirai",
+      "jenis": "tirai",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_belakang",
+        "geser": 0.7,
+        "tinggi": 0.95
+      }
+    },
+    {
+      "nama": "foto",
+      "jenis": "gambar",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_belakang",
+        "geser": -0.3,
+        "tinggi": 1.4
+      },
+      "bingkai": true,
+      "besar": 0.8
+    },
+    {
+      "nama": "foto2",
+      "jenis": "gambar",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_belakang",
+        "geser": -0.02,
+        "tinggi": 1.5
+      },
+      "bingkai": true,
+      "besar": 0.55,
+      "teks": [
+        "IBU"
+      ],
+      "hias": "hati",
+      "tinta": "#b5503a"
+    },
+    {
+      "nama": "rak",
+      "jenis": "rak_buku",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_belakang",
+        "geser": -1
+      }
+    },
+    {
+      "nama": "lampu",
+      "jenis": "lampu_meja",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "tv"
+      }
+    },
+    {
+      "nama": "tanaman",
+      "jenis": "tanaman_tinggi",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_belakang",
+        "geser": 1
+      },
+      "besar": 0.9
+    },
+    {
+      "nama": "pintu",
+      "jenis": "pintu",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_kiri",
+        "geser": 0.25
+      },
+      "warna": "#1f7a6b"
+    },
+    {
+      "nama": "kursi",
+      "jenis": "kursi",
+      "letak": {
+        "hub": "area",
+        "x": 0.62,
+        "z": 0.1
+      },
+      "menghadap": "kiri"
+    },
+    {
+      "nama": "teko",
+      "jenis": "teko",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "meja",
+        "geser": [
+          -0.5,
+          0
+        ]
+      },
+      "besar": 0.8
+    },
+    {
+      "nama": "kipas",
+      "jenis": "kipas",
+      "letak": {
+        "hub": "area",
+        "x": -0.72,
+        "z": -0.5
+      }
+    },
+    {
+      "nama": "gantung",
+      "jenis": "lampu_gantung",
+      "letak": {
+        "hub": "di_bawah_atap",
+        "geser": [
+          -0.1,
+          -0.2
+        ]
+      },
+      "warna": "#b5503a"
+    },
+    {
+      "nama": "lemari",
+      "jenis": "lemari",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_depan",
+        "geser": 0.6
+      }
+    },
+    {
+      "nama": "jendela_depan",
+      "jenis": "jendela",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_depan",
+        "geser": -0.4,
+        "tinggi": 1.0
+      },
+      "besar": 1.1
+    },
+    {
+      "nama": "tirai_depan",
+      "jenis": "tirai",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_depan",
+        "geser": -0.4,
+        "tinggi": 0.95
+      },
+      "warna": "#1f7a6b",
+      "besar": 1.05
+    }
+  ],
+  "titik": [
+    {
+      "nama": "sofa_kiri",
+      "jenis": "duduk",
+      "pada": "sofa",
+      "geser": -0.55
+    },
+    {
+      "nama": "sofa_kanan",
+      "jenis": "duduk",
+      "pada": "sofa",
+      "geser": 0.55
+    },
+    {
+      "nama": "kursi",
+      "jenis": "duduk",
+      "pada": "kursi",
+      "geser": 0
+    },
+    {
+      "nama": "tengah",
+      "letak": {
+        "hub": "area",
+        "x": 0.3,
+        "z": 0.45
+      }
+    },
+    {
+      "nama": "pintu_masuk",
+      "letak": {
+        "hub": "area",
+        "x": -0.8,
+        "z": 0.45
+      },
+      "menghadap": "kanan"
+    },
+    {
+      "nama": "dekat_jendela",
+      "letak": {
+        "hub": "area",
+        "x": 0.55,
+        "z": -0.75
+      }
+    },
+    {
+      "nama": "atas_meja",
+      "jenis": "taruh",
+      "pada": "meja",
+      "geser": [
+        0.35,
+        0.2
+      ]
+    },
+    {
+      "nama": "lihat_foto",
+      "jenis": "pandang",
+      "pada": "foto"
+    },
+    {
+      "nama": "lihat_jendela",
+      "jenis": "pandang",
+      "pada": "jendela"
+    },
+    {
+      "nama": "lihat_pintu",
+      "jenis": "pandang",
+      "pada": "pintu"
+    }
+  ]
+}

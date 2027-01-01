@@ -1,0 +1,267 @@
+{
+  "id": "pasar@1",
+  "nama": "Pasar pagi",
+  "jenis": "luar",
+  "guna": "tawar-menawar, pedagang, keramaian",
+  "ukuran": [
+    8.5,
+    5.5,
+    4
+  ],
+  "lantai": "jalan_batu:#b8a48c",
+  "benda": [
+    {
+      "nama": "rumah1",
+      "jenis": "rumah",
+      "letak": {
+        "hub": "area",
+        "x": -0.95,
+        "z": -1
+      }
+    },
+    {
+      "nama": "rumah2",
+      "jenis": "rumah",
+      "letak": {
+        "hub": "area",
+        "x": 0,
+        "z": -1
+      },
+      "warna": "#9cc4bd",
+      "atap": "#7a4a5e",
+      "pintu": "#d9503f"
+    },
+    {
+      "nama": "rumah3",
+      "jenis": "rumah",
+      "letak": {
+        "hub": "area",
+        "x": 0.97,
+        "z": -1
+      },
+      "warna": "#f0cf8a",
+      "atap": "#a8503a",
+      "pintu": "#33658a"
+    },
+    {
+      "nama": "tenda",
+      "jenis": "tenda",
+      "letak": {
+        "hub": "area",
+        "x": -0.55,
+        "z": -0.25
+      },
+      "warna": "#d9503f"
+    },
+    {
+      "nama": "lapak",
+      "jenis": "meja_panjang",
+      "letak": {
+        "hub": "area",
+        "x": -0.55,
+        "z": -0.2
+      },
+      "taplak": "#1f7a6b"
+    },
+    {
+      "nama": "tomat",
+      "jenis": "kotak_sayur",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "lapak",
+        "geser": [
+          -0.9,
+          0
+        ]
+      },
+      "isi": "tomat"
+    },
+    {
+      "nama": "jeruk",
+      "jenis": "kotak_sayur",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "lapak",
+        "geser": [
+          0,
+          0
+        ]
+      },
+      "isi": "jeruk"
+    },
+    {
+      "nama": "kol",
+      "jenis": "kotak_sayur",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "lapak",
+        "geser": [
+          0.9,
+          0
+        ]
+      },
+      "isi": "kol"
+    },
+    {
+      "nama": "gerobak",
+      "jenis": "gerobak",
+      "letak": {
+        "hub": "area",
+        "x": 0.62,
+        "z": -0.2
+      },
+      "warna": "#33658a"
+    },
+    {
+      "nama": "peti",
+      "jenis": "kotak_sayur",
+      "letak": {
+        "hub": "di_kiri",
+        "ke": "lapak"
+      },
+      "isi": "terong"
+    },
+    {
+      "nama": "krat",
+      "jenis": "krat",
+      "letak": {
+        "hub": "di_kanan",
+        "ke": "gerobak"
+      }
+    },
+    {
+      "nama": "krat2",
+      "jenis": "krat",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "krat"
+      },
+      "warna": "#f2a541"
+    },
+    {
+      "nama": "kardus",
+      "jenis": "kardus",
+      "letak": {
+        "hub": "di_depan",
+        "ke": "gerobak",
+        "geser": 0.8
+      }
+    },
+    {
+      "nama": "lampu",
+      "jenis": "lampu_jalan",
+      "letak": {
+        "hub": "area",
+        "x": 0.12,
+        "z": -0.55
+      }
+    },
+    {
+      "nama": "pot",
+      "jenis": "tanaman",
+      "letak": {
+        "hub": "di_depan",
+        "ke": "rumah2",
+        "geser": -0.9
+      }
+    },
+    {
+      "nama": "papan",
+      "jenis": "papan_nama",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "gerobak",
+        "geser": [
+          0,
+          -1
+        ]
+      },
+      "teks": [
+        "SATE AYAM"
+      ],
+      "besar": 0.7
+    }
+  ],
+  "titik": [
+    {
+      "nama": "pedagang",
+      "letak": {
+        "hub": "di_belakang",
+        "ke": "lapak",
+        "jarak": 0.1
+      }
+    },
+    {
+      "nama": "pembeli",
+      "letak": {
+        "hub": "di_depan",
+        "ke": "lapak",
+        "jarak": 0.25,
+        "geser": 0.3
+      },
+      "menghadap": "lapak"
+    },
+    {
+      "nama": "tukang_sate",
+      "letak": {
+        "hub": "di_belakang",
+        "ke": "gerobak",
+        "jarak": 0.1
+      }
+    },
+    {
+      "nama": "tengah",
+      "letak": {
+        "hub": "area",
+        "x": 0.05,
+        "z": 0.3
+      }
+    },
+    {
+      "nama": "kiri_jauh",
+      "letak": {
+        "hub": "area",
+        "x": -0.95,
+        "z": 0.6
+      },
+      "menghadap": "kanan"
+    },
+    {
+      "nama": "kanan_jauh",
+      "letak": {
+        "hub": "area",
+        "x": 0.95,
+        "z": 0.6
+      },
+      "menghadap": "kiri"
+    },
+    {
+      "nama": "atas_lapak",
+      "jenis": "taruh",
+      "pada": "lapak",
+      "geser": [
+        0.45,
+        0.9
+      ]
+    },
+    {
+      "nama": "atas_gerobak",
+      "jenis": "taruh",
+      "pada": "gerobak",
+      "geser": [
+        -0.3,
+        0.7
+      ]
+    },
+    {
+      "nama": "lihat_lampu",
+      "jenis": "pandang",
+      "pada": "lampu"
+    },
+    {
+      "nama": "lihat_rumah",
+      "jenis": "pandang",
+      "pada": "rumah2"
+    }
+  ]
+}
