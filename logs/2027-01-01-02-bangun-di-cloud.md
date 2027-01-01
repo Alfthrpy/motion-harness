@@ -8,6 +8,8 @@ Kerjakan semua yang bisa dikerjakan di cloud sampai habis. Setelah itu pemilik m
 - **Langkah berikutnya:** ikuti [docs/uji/lokal.md](../docs/uji/lokal.md) di PC pemilik, lalu isi Bukti T-001, T-003, T-008, dan T-020.
 - Setelah itu pemilik memilih gaya (T-005), menyetujui tokoh (T-017), dan menilai video (T-002, T-032). Jawaban itu menutup gerbang M0 (T-006).
 
+- Tanggapan pemilik setelah menonton: videonya bagus, tetapi masih perlu diperbaiki agen kuat, jadi perlu titik tinjauan manusia; musik latarnya jelek. Rencananya SPEC-014 (T-040 sampai T-042) dan SPEC-015 (T-043 sampai T-045). Belum ada kodenya.
+
 ## Yang jadi
 - Alur penuh dari ide atau naskah sampai MP4 lewat CLI dan MCP.
 - 10 set, 8 tokoh bawaan, 18 emosi, 70 benda, 3 gaya, 4 suasana per set.

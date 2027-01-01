@@ -18,3 +18,4 @@ Spec: [SPEC-010 Alat agen](../../specs/M5-sutradara/SPEC-010-alat-agen.md)
 ## Bukti
 - `video/janji-tetangga`: 60 detik, 28 baris, dibuat Ember dari satu kalimat ide sampai MP4. Ember memaknai pindah tempat sebagai pindah bangku, bukan ganti lokasi. Setelah MP4 pertama ia terus memoles sampai batas 40 langkah. Render akhirnya diulang setelah bug mesin K-012 dan K-015 diperbaiki.
 - Revisi satu baris lewat `arahan --baris 0.26`: 42 detik dari perintah sampai MP4, 88 dari 903 frame dirender ulang.
+- Baris 26 pada versi terakhir adalah revisi buatan agen pembangun untuk menguji perubahan satu baris, bukan tulisan Ember.
