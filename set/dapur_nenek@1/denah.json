@@ -1,0 +1,280 @@
+{
+  "id": "dapur_nenek@1",
+  "nama": "Dapur Nenek",
+  "jenis": "dalam",
+  "guna": "dapur rumah nenek: masak, makan, ngobrol",
+  "ukuran": [
+    5.2,
+    4.2,
+    2.8
+  ],
+  "lantai": "ubin:#c9b79c",
+  "dinding": {
+    "atas": "cat:#e6d3a8",
+    "bawah": "panel:#6f8f7a",
+    "lis": "#6f4028"
+  },
+  "benda": [
+    {
+      "nama": "pintu",
+      "jenis": "pintu",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_depan",
+        "geser": 0.65
+      },
+      "warna": "#6f4028"
+    },
+    {
+      "nama": "jendela",
+      "jenis": "jendela",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_belakang",
+        "geser": -0.8,
+        "tinggi": 1.2
+      },
+      "besar": 0.95
+    },
+    {
+      "nama": "meja_masak",
+      "jenis": "meja_panjang",
+      "letak": {
+        "hub": "area",
+        "x": -0.55,
+        "z": -0.55
+      }
+    },
+    {
+      "nama": "kompor",
+      "jenis": "kompor",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "meja_masak",
+        "geser": [
+          -0.65,
+          0
+        ]
+      }
+    },
+    {
+      "nama": "wajan",
+      "jenis": "wajan",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "kompor"
+      }
+    },
+    {
+      "nama": "panci",
+      "jenis": "panci",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "meja_masak",
+        "geser": [
+          0.25,
+          0
+        ]
+      }
+    },
+    {
+      "nama": "teko",
+      "jenis": "teko",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "meja_masak",
+        "geser": [
+          0.75,
+          0
+        ]
+      }
+    },
+    {
+      "nama": "meja_makan",
+      "jenis": "meja",
+      "letak": {
+        "hub": "area",
+        "x": 0.55,
+        "z": 0.45
+      }
+    },
+    {
+      "nama": "kursi",
+      "jenis": "kursi",
+      "letak": {
+        "hub": "di_kiri",
+        "ke": "meja_makan"
+      },
+      "menghadap": "meja_makan"
+    },
+    {
+      "nama": "kulkas",
+      "jenis": "kulkas",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_kanan",
+        "geser": -0.8
+      }
+    },
+    {
+      "nama": "rak",
+      "jenis": "rak",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_kiri",
+        "geser": 0.1
+      }
+    },
+    {
+      "nama": "ember",
+      "jenis": "ember",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_kiri",
+        "geser": 1.2
+      }
+    },
+    {
+      "nama": "tong_sampah",
+      "jenis": "tong_sampah",
+      "letak": {
+        "hub": "menempel",
+        "ke": "dinding_kanan",
+        "geser": 0.9
+      }
+    },
+    {
+      "nama": "gelas_deret",
+      "jenis": "gelas_deret",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "meja_makan",
+        "geser": [
+          -0.35,
+          0.05
+        ]
+      }
+    },
+    {
+      "nama": "piring_tumpuk",
+      "jenis": "piring_tumpuk",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "meja_makan",
+        "geser": [
+          0.35,
+          0
+        ]
+      }
+    },
+    {
+      "nama": "termos",
+      "jenis": "termos",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "meja_makan",
+        "geser": [
+          0,
+          -0.18
+        ]
+      }
+    },
+    {
+      "nama": "toples",
+      "jenis": "toples",
+      "letak": {
+        "hub": "di_atas",
+        "ke": "rak",
+        "geser": [
+          0.2,
+          0
+        ]
+      }
+    },
+    {
+      "nama": "jam",
+      "jenis": "jam",
+      "letak": {
+        "hub": "di_dinding",
+        "ke": "dinding_belakang",
+        "geser": 0.85,
+        "tinggi": 1.75
+      },
+      "pukul": [
+        5,
+        30
+      ]
+    },
+    {
+      "nama": "lampu_gantung",
+      "jenis": "lampu_gantung",
+      "letak": {
+        "hub": "di_bawah_atap",
+        "geser": [
+          -0.4,
+          -0.5
+        ]
+      }
+    }
+  ],
+  "titik": [
+    {
+      "nama": "depan_kompor",
+      "letak": {
+        "hub": "di_depan",
+        "ke": "kompor",
+        "jarak": 0.45
+      },
+      "menghadap": "kompor"
+    },
+    {
+      "nama": "tengah",
+      "letak": {
+        "hub": "area",
+        "x": 0,
+        "z": 0.1
+      }
+    },
+    {
+      "nama": "pintu_masuk",
+      "letak": {
+        "hub": "area",
+        "x": 0.75,
+        "z": 0.85
+      },
+      "menghadap": "meja_makan"
+    },
+    {
+      "nama": "depan_kulkas",
+      "letak": {
+        "hub": "di_depan",
+        "ke": "kulkas",
+        "jarak": 0.4
+      },
+      "menghadap": "kulkas"
+    },
+    {
+      "nama": "duduk_kursi",
+      "jenis": "duduk",
+      "pada": "kursi"
+    },
+    {
+      "nama": "atas_meja",
+      "jenis": "taruh",
+      "pada": "meja_makan",
+      "geser": [
+        0.2,
+        0.1
+      ]
+    },
+    {
+      "nama": "atas_meja_masak",
+      "jenis": "taruh",
+      "pada": "meja_masak",
+      "geser": [
+        0.1,
+        0
+      ]
+    }
+  ]
+}

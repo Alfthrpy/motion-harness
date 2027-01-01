@@ -40,6 +40,8 @@ def utama(argumen=None) -> int:
     q.add_argument("id"), q.add_argument("--mode", default="draf", choices=["draf", "final"]), q.add_argument("--dari", type=float), q.add_argument("--sampai", type=float)
     q = b("set", "panggang set dari file denah")
     q.add_argument("denah"), q.add_argument("--sampel", type=int), q.add_argument("--atlas", type=int, default=2048)
+    q = b("foto", "foto set dan denah atas")
+    q.add_argument("set")
     q = b("lembar", "lembar tokoh; beberapa id = perbandingan siluet")
     q.add_argument("tokoh", nargs="+")
     q = b("setujui", "pemilik menyetujui tokoh, gerak, atau modul (tidak tersedia untuk agen di MCP)")
@@ -87,7 +89,12 @@ def utama(argumen=None) -> int:
     elif c == "set":
         from .pabrik.set import bangun
         gpu = next(k["ada"] for k in lingkungan.periksa() if k["nama"] == "GPU NVIDIA") if a.sampel is None else False
-        _cetak(bangun(json.loads(Path(a.denah).read_text("utf8")), sampel=a.sampel or (256 if gpu else 24), atlas=a.atlas))
+        from .pabrik.foto import foto
+        denah = json.loads(Path(a.denah).read_text("utf8"))
+        _cetak({**bangun(denah, sampel=a.sampel or (256 if gpu else 24), atlas=a.atlas), **foto(denah["id"])})
+    elif c == "foto":
+        from .pabrik.foto import foto
+        _cetak(foto(a.set))
     elif c == "lembar":
         from . import tokoh
         _cetak(tokoh.lembar(*a.tokoh))

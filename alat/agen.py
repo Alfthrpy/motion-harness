@@ -23,10 +23,13 @@ Sebelum menulis arahan, baca panduan arahan, cerita, dan kamera, dan lihat bahan
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("id"), a.add_argument("kebutuhan")
-    a.add_argument("--model", default="deepseek"), a.add_argument("--langkah", type=int, default=40), a.add_argument("--lupa", type=int, default=0), a.add_argument("--batas", type=float, default=10000)
+    a.add_argument("--model", default="deepseek"), a.add_argument("--naskah", default="", help="file naskah pemilik; harus dipakai kata demi kata"), a.add_argument("--langkah", type=int, default=40), a.add_argument("--lupa", type=int, default=0), a.add_argument("--batas", type=float, default=10000)
     a = a.parse_args()
     alat_ = [{"type": "function", "function": {"name": t.name, "description": t.description, "parameters": getattr(t, "input_schema", None) or t.inputSchema}} for t in asyncio.run(server.list_tools())]
     awal = [{"role": "system", "content": SISTEM}, {"role": "user", "content": f"id: {a.id}\nKebutuhan: {a.kebutuhan}"}]
+    if a.naskah:
+        alat.mulai(a.id, a.kebutuhan, Path(a.naskah).read_text("utf8"))
+        awal[1]["content"] += "\nNaskah pemilik sudah tersimpan; mulai(id) menampilkannya."
     pesan, biaya, mulai, n = list(awal), 0.0, time.time(), 0
     catat = (D / f"agen-{a.id}.jsonl").open("w", encoding="utf8")
     def tulis(**k):
