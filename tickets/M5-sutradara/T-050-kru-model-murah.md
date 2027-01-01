@@ -1,12 +1,12 @@
 ---
-id: T-049
+id: T-050
 judul: Kru model murah dengan peran terpisah
 milestone: M5
 spec: SPEC-009
 butuh: T-048
 status: tinjau
 ---
-# T-049: Kru model murah dengan peran terpisah
+# T-050: Kru model murah dengan peran terpisah
 
 Spec: [SPEC-009 Cerita dan kamera](../../specs/M5-sutradara/SPEC-009-cerita-dan-kamera.md)
 

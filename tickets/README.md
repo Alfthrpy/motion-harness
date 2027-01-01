@@ -72,7 +72,7 @@ Dibuat oleh `python3 alat/proyek.py papan`. Jangan disunting; ubah status di fil
 | [T-046](M5-sutradara/T-046-aplikasi-lokal.md) | Aplikasi web lokal | SPEC-016 | T-041 | tinjau |
 | [T-047](M5-sutradara/T-047-kartu.md) | Kartu produk dan video promo MALAS | SPEC-017 | T-027 | tinjau |
 | [T-048](M5-sutradara/T-048-ruang-penulis.md) | Cerita berlapis yang ditulis model murah | SPEC-009 | T-027 | tinjau |
-| [T-049](M5-sutradara/T-049-kru-model-murah.md) | Kru model murah dengan peran terpisah | SPEC-009 | T-048 | tinjau |
+| [T-050](M5-sutradara/T-050-kru-model-murah.md) | Kru model murah dengan peran terpisah | SPEC-009 | T-048 | tinjau |
 
 ## M6: Kebebasan dan pustaka
 
