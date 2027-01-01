@@ -20,3 +20,4 @@
 
 ## Keputusan pemilik
 - Draf: "lumayan lucu lah", tetapi Ayu tidak terlihat perempuan. Ayu baru belum dinilai.
+- Ayu pertama: "jangan terlalu menor". Bibir sewarna kulit, rona dan bulu mata dikurangi, anting jadi butir kecil.

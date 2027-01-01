@@ -84,14 +84,14 @@ function wajah(ctx, kartu, w, sudut, g) {
     elips(ctx, p.x, p.y, 0.17 * p.sx, 0.1); ctx.fill();
   }
 
-  /** Bulu mata: garis kelopak atas yang tebal, melebar ke sudut luar, dengan dua helai. n = -1 untuk mata tersenyum yang tertutup. */
+  /** Bulu mata: garis kelopak atas yang tebal, melebar ke sudut luar, dengan dua helai (satu bila di bawah 0.7, supaya tidak menggumpal). n = -1 untuk mata tersenyum yang tertutup. */
   const bulu = (p, s, rx, y, n = 1) => {
     if (!f.mata.bulu) return;
     const u = f.mata.ukuran * f.mata.bulu, X = p.x + s * rx * 1.05;
     ctx.strokeStyle = g.fitur; ctx.lineWidth = g.tipis * 1.05;
     ctx.beginPath(); ctx.moveTo(p.x - s * rx * 0.9, y - u * 0.05); ctx.quadraticCurveTo(p.x + s * rx * 0.3, y + u * 0.34 * Math.max(n, 0), X + s * u * 0.8 * p.sx, y + u * 0.42); ctx.stroke();
     ctx.lineWidth = g.tipis * 0.75;
-    for (const [a, b, c] of [[0.1, 0.62, 0.95], [-0.5, 0.05, 1.05]]) { ctx.beginPath(); ctx.moveTo(X + s * u * a * p.sx, y + u * 0.18); ctx.lineTo(X + s * u * b * p.sx, y + u * c); ctx.stroke(); }
+    for (const [a, b, c] of f.mata.bulu < 0.7 ? [[-0.1, 0.75, 1.15]] : [[0.1, 0.62, 0.95], [-0.5, 0.05, 1.05]]) { ctx.beginPath(); ctx.moveTo(X + s * u * a * p.sx, y + u * 0.18); ctx.lineTo(X + s * u * b * p.sx, y + u * c); ctx.stroke(); }
   };
   // tatapan menggeser mata di permukaan wajah
   const gx = jepit(w.tatap_x ?? 0, -1, 1), gy = jepit(w.tatap_y ?? 0, -1, 1);
@@ -167,7 +167,7 @@ function wajah(ctx, kartu, w, sudut, g) {
       rongga.moveTo(m.x - L, m.y + l - miring);
       rongga.bezierCurveTo(m.x - L * 0.55, m.y + a, m.x + L * 0.55, m.y + a, m.x + L, m.y + l + miring);
       rongga.bezierCurveTo(m.x + L * 0.85, m.y - h * 1.15, m.x - L * 0.85, m.y - h * 1.15, m.x - L, m.y + l - miring);
-      rongga.closePath(); if (f.mulut.warna) { ctx.lineWidth = g.tipis * 2.3; ctx.strokeStyle = f.mulut.warna; ctx.stroke(rongga); }
+      rongga.closePath(); if (f.mulut.warna) { ctx.lineWidth = g.tipis * 1.7; ctx.strokeStyle = f.mulut.warna; ctx.stroke(rongga); }
       ctx.fillStyle = '#4a1720'; ctx.fill(rongga);
       ctx.save(); ctx.clip(rongga);
       elips(ctx, m.x, m.y - h * 0.95, L * 0.62, h * 0.5); ctx.fillStyle = '#d3606a'; ctx.fill();

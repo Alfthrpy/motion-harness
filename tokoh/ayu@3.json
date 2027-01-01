@@ -29,9 +29,9 @@
   "lebar": 0.98,
   "tinggi": 1.0,
   "anting": {
-   "jenis": "cincin",
-   "warna": "#f2b632",
-   "ukuran": 0.1
+   "jenis": "butir",
+   "warna": "#f3d9a0",
+   "ukuran": 0.055
   },
   "rambut": {
    "tebal": 0.11,
@@ -149,10 +149,10 @@
   "mata": {
    "jarak": 21,
    "lintang": -3,
-   "ukuran": 0.112,
-   "bulu": 0.85
+   "ukuran": 0.105,
+   "bulu": 0.55
   },
-  "rona": 0.55,
+  "rona": 0.22,
   "alis": {
    "tinggi": 18,
    "panjang": 0.12,
@@ -166,8 +166,8 @@
   },
   "mulut": {
    "lintang": -29,
-   "lebar": 0.14,
-   "warna": "#cf5f5f"
+   "lebar": 0.13,
+   "warna": "#d08a72"
   }
  },
  "warna": {
