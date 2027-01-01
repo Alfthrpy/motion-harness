@@ -14,9 +14,11 @@ TEMPO = ("lambat", "normal", "cepat")
 BIDIK1 = ("sangat_dekat", "dekat", "sedang", "penuh")
 GERAK_KAM = ("potong", "geser", "lembut", "dorong", "tarik", "diam")
 KE_BEBAS = ("kiri", "kanan", "atas", "bawah", "kamera", "depan")
-ISI_BARIS = {"tokoh", "teks", "emosi", "kepada", "tempo", "jeda", "diam", "tekan", "ejaan", "kamera", "gerak_kamera", "aksi", "sela", "bunyi", "musik"}
+ISI_BARIS = {"tokoh", "teks", "emosi", "kepada", "tempo", "jeda", "diam", "tekan", "ejaan", "kamera", "gerak_kamera", "aksi", "sela", "bunyi", "musik", "kartu"}
 ISI_ADEGAN = {"niat", "set", "suasana", "posisi", "emosi", "hadap", "benda", "baris", "modul", "musik"}
 ISI_ATAS = {"id", "judul", "gaya", "set", "suasana", "suara", "tokoh", "adegan", "musik", "naskah", "cerita", "subtitle", "ukuran"}
+_KARTU = {"jenis", "lama", "tunda", "pada_kata", "sebelum_kata", "sesudah_kata", "warna", "sorot", "merek", "logo", "alamat"}
+ISI_KARTU = {"ponsel": _KARTU | {"label", "ketik", "tombol", "hasil", "cap", "tiap"}, "penutup": _KARTU | {"oleh", "teks", "gambar", "tidur", "catatan"}}
 WAKTU = ("pada_kata", "sebelum_kata", "sesudah_kata")
 
 
@@ -236,6 +238,13 @@ def _periksa_baris(di, b, P, nama, hadir, titik, jenis, benda, asing, st):
         if "lagu" in m:
             g += _periksa_musik(f"{di}.musik[{n}].lagu", m["lagu"])
     daftar = [(f"{di}.aksi[{n}]", a, True) for n, a in enumerate(b.get("aksi") or [])] + [(f"{di}.bunyi[{n}]", a, False) for n, a in enumerate(b.get("bunyi") or [])] + [(f"{di}.musik[{n}]", a, None) for n, a in enumerate(musik)]
+    kartu = b.get("kartu") or []
+    if not isinstance(kartu, list):
+        g.append(f'{di}.kartu: harus daftar, misalnya [{{"jenis": "ponsel", "merek": "...", "ketik": "..."}}]')
+        kartu = []
+    for n, k in enumerate(kartu):
+        daftar.append((f"{di}.kartu[{n}]", k, None))
+        g += _periksa_kartu(f"{di}.kartu[{n}]", k) if isinstance(k, dict) else []
     for da, a, aksi in daftar:
         if not isinstance(a, dict):
             g.append(f"{da}: harus berupa objek, misalnya " + ('{"lakukan": "angguk", "pada_kata": "..."}' if aksi else '{"nama": "gelas", "pada_kata": "..."}'))
@@ -298,6 +307,41 @@ def _periksa_musik(di: str, m) -> list[str]:
     from .lagu import SUASANA
     N = nama_musik()
     return [] if m in N else [f'{di}: "{m}" tidak ada. {pilihan(m, ["tanpa", *SUASANA])}. Lagu tertentu: cari musik']
+
+
+def _periksa_kartu(di: str, k: dict) -> list[str]:
+    if k.get("jenis") not in ISI_KARTU:
+        return [f'{di}.jenis: "{k.get("jenis")}" tidak ada. {pilihan(k.get("jenis"), ISI_KARTU)}']
+    boleh = ISI_KARTU[k["jenis"]]
+    g = [f'{di}: "{n}" tidak dikenal. {pilihan(n, sorted(boleh), "Yang ada", 20)}' for n in k if n not in boleh]
+    for n in ("teks", "hasil"):
+        if n in k and not (isinstance(k[n], list) and 0 < len(k[n]) <= 6 and all(isinstance(x, str) for x in k[n])):
+            g.append(f"{di}.{n}: isi daftar 1 sampai 6 kalimat pendek")
+    for n in ("logo", "gambar"):
+        j = k.get(n)
+        if j is not None:
+            f = (AKAR / str(j)).resolve()
+            if not f.is_relative_to(AKAR / "aset") or not f.is_file() or f.suffix not in (".svg", ".png", ".jpg", ".webp"):
+                g.append(f'{di}.{n}: "{j}" tidak ada. Simpan gambar svg, png, jpg, atau webp di folder aset/merek/')
+    for n in ("warna", "sorot"):
+        if n in k and not re.fullmatch(r"#[0-9a-fA-F]{6}", str(k[n])):
+            g.append(f'{di}.{n}: tulis seperti "#2c3a9e"')
+    if "lama" in k and not (isinstance(k["lama"], (int, float)) and 0.5 <= k["lama"] <= 15):
+        g.append(f"{di}.lama: isi detik antara 0.5 dan 15")
+    return g
+
+
+def _pasang_kartu(daftar: list[dict], k: dict, mulai: float, selesai: float) -> None:
+    """Kartu sejenis yang bersambung menjadi satu, sehingga layar ponsel tidak keluar-masuk tiap baris."""
+    isi = {n: v for n, v in k.items() if n not in (*WAKTU, "tunda", "lama")}
+    lalu = daftar[-1] if daftar else None
+    if lalu and lalu["jenis"] == k["jenis"] and mulai - lalu["sampai"] < 0.5:
+        lalu.update(isi, sampai=round(selesai, 3))
+    else:
+        lalu = {**isi, "t": round(mulai, 3), "sampai": round(selesai, 3)}
+        daftar.append(lalu)
+    if "hasil" in k:
+        lalu["hasil_t"] = round(mulai, 3)
 
 
 def _periksa_rangkaian(di, r):
@@ -494,7 +538,7 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
             hadir = [n for n in nama if posisi.get(n, "luar") != "luar"]
             ruang.append({"id": f"{vid}-{len(ruang)}", "seed": f"{vid}/{len(ruang)}", "mulai": round(t, 3) if ruang else 0.0, "gaya": A.get("gaya", "utama@1"), "set": set_, "suasana": suasana, "fps": 30, "ukuran": A.get("ukuran", [1080, 1920]),
                           "tokoh": [{"nama": n, "kartu": kartu[n], "di": posisi[n], "emosi": emosi.get(n, "netral"), **({"hadap": s["hadap"][n]} if n in (s.get("hadap") or {}) else {}), "kejadian": [], "ucapan": [], "tekanan": []} for n in hadir],
-                          "benda": [{"nama": n, **b} for n, b in benda.items()], "kamera": [], "subtitle": [], "modul": [m if isinstance(m, dict) else {"nama": m} for m in s.get("modul") or []]})
+                          "benda": [{"nama": n, **b} for n, b in benda.items()], "kamera": [], "subtitle": [], "kartu": [], "modul": [m if isinstance(m, dict) else {"nama": m} for m in s.get("modul") or []]})
         elif s.get("emosi"):
             for n, e in s["emosi"].items():
                 q = next((x for x in ruang[-1]["tokoh"] if x["nama"] == n), None)
@@ -577,7 +621,14 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
                 bidik_lalu = k
             if teks:
                 pembicara = siapa
-            t = mulai + lama + (float(b["jeda"]) if "jeda" in b else jeda_bawaan(teks) if teks else 0)
+            akhir = mulai + lama + (float(b["jeda"]) if "jeda" in b else jeda_bawaan(teks) if teks else 0)
+            for a in b.get("kartu") or []:
+                m = round(max(R["mulai"], saat(a)), 3)
+                _pasang_kartu(R["kartu"], a, m, m + a["lama"] if "lama" in a else akhir)
+            t = akhir
+    for k in ruang[-1]["kartu"]:  # kartu yang sampai ke akhir menutup video, tidak hilang sebelum frame terakhir
+        if k["sampai"] >= t - 0.05:
+            k["sampai"] = round(t + 1, 3)
     t += 0.45
     ruang[-1]["sampai"] = round(t, 3)
     for R in ruang:

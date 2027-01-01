@@ -8,6 +8,7 @@ import { Kamera } from './kamera.js';
 import { BENDA, RiwayatBenda } from './benda.js';
 import { Akhir } from './akhir.js';
 import { buatRute } from './rute.js';
+import { gambarKartu, muatKartu } from './kartu.js';
 import * as alatGambar from './waktu.js';
 
 const ambil = async (jalur) => { const r = await fetch(jalur); if (!r.ok) throw new Error(`Aset tidak ditemukan: ${jalur}`); return r.json(); };
@@ -43,7 +44,7 @@ export class Adegan {
     for (const P of this.pelaku.values()) this.galat.push(...P.peringatan);
     for (const P of this.pelaku.values()) this.lembar(P, rapat ?? Math.round(this.h * 0.55));
     this.siapkanBenda(rapat ?? Math.round(this.h * 0.55));
-    await this.muatModul(R.modul ?? []);
+    await this.muatModul(R.modul ?? []); this.gambarKartu = await muatKartu(R.kartu ?? []);
     this.kamera = new Kamera(R.kamera ?? [], dunia, this.set, gaya, this.w / this.h);
   }
 
@@ -169,7 +170,7 @@ export class Adegan {
   gambar(t) {
     const n = this.sampel, c = this.c, buka = (this.gaya.akhir.blur / this.R.fps);
     for (let i = 0; i < n; i++) { this.atur(n > 1 ? t + buka * (i / (n - 1) - 0.5) : t); this.akhir.gambar(this.r, this.adegan, this.kam, this.fokus, acak('grain', Math.round(t * 1000), i)); c.globalAlpha = 1 / (i + 1); c.drawImage(this.r.domElement, 0, 0); }
-    c.globalAlpha = 1; this.subtitle(t); return this.kanvas;
+    c.globalAlpha = 1; gambarKartu(c, this.R.kartu ?? [], t, this.w, this.h, this.gambarKartu); if (!(this.R.kartu ?? []).some((k) => k.jenis === 'penutup' && t >= k.t && t < k.sampai)) this.subtitle(t); return this.kanvas;
   }
   subtitle(t) {
     const s = (this.R.subtitle ?? []).find((x) => t >= x.t && t < x.sampai); if (!s) return; const c = this.c, H = this.gaya.huruf, u = this.w * 0.088, u2 = Math.min(1, 0.86 + (t - s.t) * 2.2);

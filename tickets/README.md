@@ -70,6 +70,7 @@ Dibuat oleh `python3 alat/proyek.py papan`. Jangan disunting; ubah status di fil
 | [T-041](M5-sutradara/T-041-gerbang-setuju.md) | Titik berhenti dan kunci persetujuan | SPEC-014 | T-040 | tinjau |
 | [T-042](M5-sutradara/T-042-lapor-dan-selera.md) | Antrean cacat mesin dan ingatan selera | SPEC-014 | T-041 | todo |
 | [T-046](M5-sutradara/T-046-aplikasi-lokal.md) | Aplikasi web lokal | SPEC-016 | T-041 | tinjau |
+| [T-047](M5-sutradara/T-047-kartu.md) | Kartu produk dan video promo MALAS | SPEC-017 | T-027 | tinjau |
 
 ## M6: Kebebasan dan pustaka
 

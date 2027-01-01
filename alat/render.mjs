@@ -28,15 +28,16 @@ async function sidikDasar(Q) {
   const baca = async (d) => { for (const f of (await readdir(d, { withFileTypes: true, recursive: true })).filter((x) => x.isFile()).sort((a, b) => (a.parentPath + a.name < b.parentPath + b.name ? -1 : 1))) s.update(f.name).update(await readFile(join(f.parentPath, f.name))); };
   for (const d of ['mesin', 'pustaka', `set/${Q.set}`]) await baca(join(AKAR, d));
   for (const f of [`gaya/${Q.gaya}.json`, ...new Set(Q.tokoh.map((t) => `tokoh/${t.kartu}.json`))]) s.update(await readFile(join(AKAR, f)));
+  for (const j of new Set((Q.kartu ?? []).flatMap((k) => [k.logo, k.gambar]).filter(Boolean))) s.update(await readFile(join(AKAR, j)).catch(() => ''));
   for (const m of Q.modul ?? []) s.update(await readFile(m.jalur ? join(AKAR, m.jalur) : join(AKAR, 'modul', `${m.nama}.js`)).catch(() => ''));
-  const { subtitle, modul, kamera, tokoh, durasi, sampai, ...tetap } = Q;
+  const { subtitle, modul, kartu, kamera, tokoh, durasi, sampai, ...tetap } = Q;
   return s.update(JSON.stringify([tetap, w, h, M.sampel, mati, tokoh.map(({ kejadian, ucapan, tekanan, ...x }) => x)])).digest('hex');
 }
 /** Kejadian memengaruhi frame setelahnya saja (dengan jeda untuk ancang-ancang), jadi sidik dihitung dari riwayat sampai t. */
 const PAYAH = 1.2;
 function sidikFrame(dasar, Q, t) {
   const lalu = (a) => (a ?? []).filter((x) => x.t <= t + PAYAH), batas = (Q.kamera ?? []).find((k) => k.t > t + PAYAH)?.t;
-  return createHash('sha256').update(JSON.stringify([dasar, t.toFixed(4), lalu(Q.kamera), batas, Q.tokoh.map((x) => [lalu(x.kejadian), (x.ucapan ?? []).filter((u) => Math.abs(u.t - t) < 0.8), lalu(x.tekanan?.map((v) => ({ t: v })))]), (Q.subtitle ?? []).filter((s) => s.t <= t && s.sampai > t), Q.modul])).digest('hex').slice(0, 24);
+  return createHash('sha256').update(JSON.stringify([dasar, t.toFixed(4), lalu(Q.kamera), batas, Q.tokoh.map((x) => [lalu(x.kejadian), (x.ucapan ?? []).filter((u) => Math.abs(u.t - t) < 0.8), lalu(x.tekanan?.map((v) => ({ t: v })))]), (Q.subtitle ?? []).filter((s) => s.t <= t && s.sampai > t), Q.modul, (Q.kartu ?? []).filter((k) => k.t <= t && k.sampai > t)])).digest('hex').slice(0, 24);
 }
 
 async function halaman(peramban, alamat, mulai = 0) {

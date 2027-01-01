@@ -36,6 +36,7 @@ Arahan adalah satu JSON. Kamu menulis siapa, apa, dan pada kata apa. Detik dihit
 | `aksi` | daftar; `siapa` kosong berarti pembicara |
 | `bunyi` | daftar objek: `[{"nama": "jeng", "tunda": 0.5}]`, bukan daftar nama |
 | `musik` | daftar perintah: `[{"lakukan": "henti", "sebelum_kata": "utang"}]` |
+| `kartu` | layar ponsel atau kartu penutup, lihat di bawah |
 | `jeda` | detik hening setelah baris |
 
 Waktu aksi: `pada_kata`, `sebelum_kata`, `sesudah_kata`, atau `tunda` (detik dari awal baris). Kata kedua yang sama ditulis `"pulang#2"`.
@@ -44,6 +45,15 @@ Waktu aksi: `pada_kata`, `sebelum_kata`, `sesudah_kata`, atau `tunda` (detik dar
 - `"musik"` di atas berlaku untuk seluruh video; di dalam satu adegan berlaku mulai adegan itu. Isinya suasana (`lucu`, `santai`, `riang`, `tegang`, `sedih`, `haru`, `misteri`), nama lagu dari `cari("musik")`, atau `tanpa`.
 - Di satu baris: `henti`, `masuk` (boleh ditambah `"lagu": "haru"`), `naik`, `turun`. Waktunya sama dengan aksi.
 - Pakai `henti` tepat sebelum kalimat paling lucu atau paling penting, lalu `masuk` sesudahnya. Cukup satu kali per video.
+
+## Kartu: menunjukkan produk
+```json
+"kartu": [{"jenis": "ponsel", "pada_kata": "webnya", "merek": "...", "logo": "aset/merek/.../logo.svg", "alamat": "...", "label": "Judul", "ketik": "...", "tombol": "Buat"}]
+```
+- `ponsel`: layar naik dari bawah dan `ketik` terketik. Di baris berikutnya tulis `{"jenis": "ponsel", "hasil": ["BAB I", "..."]}` untuk menampilkan hasilnya; kartu yang bersambung menjadi satu.
+- `penutup`: layar penuh dengan `merek`, `teks` (daftar baris; `*kata*` diberi stabilo), `gambar`, `alamat`, `catatan`.
+- Warna: `warna`, `sorot`. Tampil sampai baris selesai, atau selama `lama` detik.
+- Promosi: pakai hanya klaim yang ada di situs atau dokumen produknya. Jangan mengarang harga, angka, atau testimoni.
 
 ## Yang sering salah
 - `suasana` hanya `pagi`, `sore`, `tegang`, `malam`. Siang memakai `pagi`. Untuk emosi santai pakai `netral` atau `tenang`.
