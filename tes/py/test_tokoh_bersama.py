@@ -16,3 +16,12 @@ def test_kartu_dan_suara_terkunci():
     with pytest.raises(ValueError, match="dimas@2"):
         tokoh.simpan(k)
     assert f.read_bytes() == awal
+
+
+def test_ciri_pilihan_boleh_kosong_tetapi_tidak_boleh_salah():
+    k = json.loads((AKAR / "tokoh/ayu@3.json").read_text("utf8"))
+    assert tokoh.periksa(k) == []
+    k["wajah"]["mata"]["bulu"] = 9
+    k["kepala"]["anting"] = {"jenis": "cincn"}
+    g = "\n".join(tokoh.periksa(k))
+    assert "wajah.mata.bulu: 9 di luar batas" in g and "cincin" in g and "kepala.anting.warna" in g

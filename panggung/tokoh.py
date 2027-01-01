@@ -24,6 +24,11 @@ SKEMA = {
     "pakaian.bawah": (True, {"jenis": ["celana", "rok", "sarung", "gamis"], "warna": "warna"}),
     "gerak": (True, {"cepat": (0.5, 1.7), "lentur": (0, 0.7), "ancang": (0, 0.2), "berat": (0, 1), "gelisah": (0, 1), "bungkuk": (-0.05, 0.25)}),
 }
+# ciri pilihan: boleh tidak ada, tetapi bila ada harus benar
+PILIHAN = {
+    "wajah.mata.bulu": (0.4, 1.6), "wajah.rona": (0, 1), "wajah.mulut.warna": "warna",
+    "kepala.anting.jenis": ["butir", "cincin"], "kepala.anting.warna": "warna", "kepala.anting.ukuran": (0.05, 0.16),
+}
 BENTUK = ("duri", "ekor", "bulat")
 
 
@@ -37,8 +42,19 @@ def _ambil(k, jalur):
     return k
 
 
+def _nilai(di, v, b):
+    if isinstance(b, tuple) and (isinstance(v, bool) or not isinstance(v, (int, float)) or not b[0] <= v <= b[1]):
+        return f"{di}: {v} di luar batas {b[0]} sampai {b[1]}"
+    if isinstance(b, list) and v not in b:
+        return f'{di}: "{v}" tidak ada. {pilihan(v, b)}'
+    if b == "warna" and not HEX.fullmatch(str(v)):
+        return f'{di}: "{v}" bukan warna. Tulis seperti "#dca06e"'
+
+
 def periksa(k: dict) -> list[str]:
-    g = []
+    g = [x for di, b in PILIHAN.items() if (v := _ambil(k, di)) is not None and (x := _nilai(di, v, b))]
+    if _ambil(k, "kepala.anting") and not _ambil(k, "kepala.anting.warna"):
+        g.append("kepala.anting.warna: belum diisi")
     if not re.fullmatch(r"[a-z][a-z0-9_]*@\d+", str(k.get("id", ""))):
         g.append(f'id: "{k.get("id")}" harus seperti "pak_budi@1"')
     for jalur, (wajib, isi) in SKEMA.items():
@@ -54,12 +70,8 @@ def periksa(k: dict) -> list[str]:
             di, v = f"{jalur}.{n}".lstrip("."), d.get(n)
             if v is None:
                 g.append(f"{di}: belum diisi" + (f" ({b[0]} sampai {b[1]})" if isinstance(b, tuple) else f". Pilih: {', '.join(b)}" if isinstance(b, list) else ""))
-            elif isinstance(b, tuple) and (isinstance(v, bool) or not isinstance(v, (int, float)) or not b[0] <= v <= b[1]):
-                g.append(f"{di}: {v} di luar batas {b[0]} sampai {b[1]}")
-            elif isinstance(b, list) and v not in b:
-                g.append(f'{di}: "{v}" tidak ada. {pilihan(v, b)}')
-            elif b == "warna" and not HEX.fullmatch(str(v)):
-                g.append(f'{di}: "{v}" bukan warna. Tulis seperti "#dca06e"')
+            elif x := _nilai(di, v, b):
+                g.append(x)
     r = _ambil(k, "kepala.rambut") or {}
     if not (r.get("garis") or r.get("kerudung") or r.get("botak")):
         g.append('kepala.rambut: isi "garis" ([[bujur, lintang], ...]; lintang 30 = dahi, -40 = tengkuk), "kerudung", atau "botak": true')

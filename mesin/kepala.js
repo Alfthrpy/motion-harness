@@ -76,7 +76,7 @@ function wajah(ctx, kartu, w, sudut, g) {
   const letak = (b, l, r = 1) => { const p = proyeksi(b, l, sudut, r); p.sx = campur(1, p.sempit, 0.75); return p; };
   ctx.lineCap = ctx.lineJoin = 'round';
 
-  const pipi = w.pipi ?? 0;
+  const pipi = Math.max(w.pipi ?? 0, f.rona ?? 0);
   if (pipi > 0.01) for (const s of [-1, 1]) {
     const p = letak(s * 40, f.mata.lintang - 20);
     if (p.z <= 0) continue;
@@ -84,6 +84,15 @@ function wajah(ctx, kartu, w, sudut, g) {
     elips(ctx, p.x, p.y, 0.17 * p.sx, 0.1); ctx.fill();
   }
 
+  /** Bulu mata: garis kelopak atas yang tebal, melebar ke sudut luar, dengan dua helai. n = -1 untuk mata tersenyum yang tertutup. */
+  const bulu = (p, s, rx, y, n = 1) => {
+    if (!f.mata.bulu) return;
+    const u = f.mata.ukuran * f.mata.bulu, X = p.x + s * rx * 1.05;
+    ctx.strokeStyle = g.fitur; ctx.lineWidth = g.tipis * 1.05;
+    ctx.beginPath(); ctx.moveTo(p.x - s * rx * 0.9, y - u * 0.05); ctx.quadraticCurveTo(p.x + s * rx * 0.3, y + u * 0.34 * Math.max(n, 0), X + s * u * 0.8 * p.sx, y + u * 0.42); ctx.stroke();
+    ctx.lineWidth = g.tipis * 0.75;
+    for (const [a, b, c] of [[0.1, 0.62, 0.95], [-0.5, 0.05, 1.05]]) { ctx.beginPath(); ctx.moveTo(X + s * u * a * p.sx, y + u * 0.18); ctx.lineTo(X + s * u * b * p.sx, y + u * c); ctx.stroke(); }
+  };
   // tatapan menggeser mata di permukaan wajah
   const gx = jepit(w.tatap_x ?? 0, -1, 1), gy = jepit(w.tatap_y ?? 0, -1, 1);
   const mata = [];
@@ -100,7 +109,7 @@ function wajah(ctx, kartu, w, sudut, g) {
       const naik = senyum > 0.75 ? u * 0.95 : -u * 0.12;
       ctx.beginPath(); ctx.moveTo(p.x - u * 1.25 * p.sx, p.y - naik * 0.3);
       ctx.quadraticCurveTo(p.x, p.y + naik, p.x + u * 1.25 * p.sx, p.y - naik * 0.3);
-      ctx.lineWidth = g.tipis * 1.25; ctx.strokeStyle = g.fitur; ctx.stroke();
+      ctx.lineWidth = g.tipis * 1.25; ctx.strokeStyle = g.fitur; ctx.stroke(); bulu(p, s, u * p.sx, p.y - naik * 0.1, -1);
       continue;
     }
     ctx.save();
@@ -123,6 +132,7 @@ function wajah(ctx, kartu, w, sudut, g) {
       ctx.beginPath(); ctx.moveTo(p.x - u * 1.25 * p.sx, atas - m); ctx.lineTo(p.x + u * 1.25 * p.sx, atas + m);
       ctx.lineWidth = g.tipis; ctx.strokeStyle = g.fitur; ctx.stroke();
     }
+    bulu(p, s, Math.max(rx, buka < 0.9 ? u * 1.15 * p.sx : 0), buka < 0.9 ? p.y + ry * (buka * 2 - 1) : p.y + ry * 0.72);
   }
 
   for (const s of [-1, 1]) {
@@ -157,7 +167,8 @@ function wajah(ctx, kartu, w, sudut, g) {
       rongga.moveTo(m.x - L, m.y + l - miring);
       rongga.bezierCurveTo(m.x - L * 0.55, m.y + a, m.x + L * 0.55, m.y + a, m.x + L, m.y + l + miring);
       rongga.bezierCurveTo(m.x + L * 0.85, m.y - h * 1.15, m.x - L * 0.85, m.y - h * 1.15, m.x - L, m.y + l - miring);
-      rongga.closePath(); ctx.fillStyle = '#4a1720'; ctx.fill(rongga);
+      rongga.closePath(); if (f.mulut.warna) { ctx.lineWidth = g.tipis * 2.3; ctx.strokeStyle = f.mulut.warna; ctx.stroke(rongga); }
+      ctx.fillStyle = '#4a1720'; ctx.fill(rongga);
       ctx.save(); ctx.clip(rongga);
       elips(ctx, m.x, m.y - h * 0.95, L * 0.62, h * 0.5); ctx.fillStyle = '#d3606a'; ctx.fill();
       if (bulat < 0.5 && buka > 0.2) { ctx.fillStyle = '#fffaf0'; ctx.fillRect(m.x - L, m.y + Math.max(l, 0) * 0.3 + h * 0.02, L * 2, h); }
@@ -165,6 +176,11 @@ function wajah(ctx, kartu, w, sudut, g) {
       ctx.lineWidth = g.tipis * 0.9; ctx.strokeStyle = g.fitur; ctx.stroke(rongga);
     } else {
       const l = senyum * 0.13, gelombang = (w.gelombang ?? 0) * 0.05;
+      if (f.mulut.warna) { // bibir: dua lengkung di atas dan satu di bawah garis mulut
+        const A = L * 0.74, y = m.y + l * 0.1, h = 0.05;
+        ctx.beginPath(); ctx.moveTo(m.x - A, y); ctx.quadraticCurveTo(m.x - A * 0.45, y + h * 1.5, m.x, y + h * 0.75); ctx.quadraticCurveTo(m.x + A * 0.45, y + h * 1.5, m.x + A, y);
+        ctx.quadraticCurveTo(m.x, y - h * 2.6 - l * 0.6, m.x - A, y); ctx.closePath(); ctx.fillStyle = f.mulut.warna; ctx.fill();
+      }
       ctx.beginPath(); ctx.moveTo(m.x - L, m.y + l - miring);
       ctx.bezierCurveTo(m.x - L * 0.4, m.y - l + gelombang, m.x + L * 0.4, m.y - l - gelombang, m.x + L, m.y + l + miring);
       ctx.lineWidth = g.tipis; ctx.strokeStyle = g.fitur; ctx.stroke();
@@ -220,7 +236,9 @@ export function gambarKepala(ctx, kartu, w, sudut, g) {
   const butir = (r.gumpal ?? []).map((b) => ({ b, p: proyeksi(b.bujur, b.lintang, susul, b.r ?? 1) })).sort((a, b) => a.p.z - b.p.z);
   const telinga = [-1, 1].map((s) => proyeksi(s * 90, k.telinga?.lintang ?? -6, sudut, 1.0));
   const gambarTelinga = (p, u = 1) => { elips(ctx, p.x, p.y, 0.15 * campur(0.75, 1, p.sempit) * u, 0.19 * u); isiGaris(ctx, g.kulit, g);
-    ctx.beginPath(); ctx.arc(p.x, p.y, 0.075 * u, -1.2, 1.6); ctx.lineWidth = g.tipis * 0.7; ctx.strokeStyle = g.garisKulit; ctx.stroke(); };
+    ctx.beginPath(); ctx.arc(p.x, p.y, 0.075 * u, -1.2, 1.6); ctx.lineWidth = g.tipis * 0.7; ctx.strokeStyle = g.garisKulit; ctx.stroke();
+    const a = k.anting; if (!a) return; const q = (a.ukuran ?? 0.09) * u, y = p.y - 0.19 * u - q * 0.7, x = p.x - (sudut.susul ?? 0) * 0.12;
+    if (a.jenis === 'cincin') { for (const [w, c] of [[g.tipis * 1.9, g.garis], [g.tipis * 0.95, a.warna]]) { elips(ctx, x, y - q * 0.4, q * 1.15, q * 1.35); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); } } else { elips(ctx, x, y, q, q); isiGaris(ctx, a.warna, g, g.tipis * 1.4); } };
 
   // di belakang kepala
   for (const { b, p } of butir) if (p.z < 0) gumpal(ctx, b, p, sudut, g);

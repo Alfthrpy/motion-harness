@@ -14,8 +14,9 @@
        "pada_kata": "Dimas"
       },
       {
-       "lakukan": "angkat_bahu",
-       "pada_kata": "budek"
+       "lakukan": "angguk",
+       "pada_kata": "budek",
+       "kali": 1
       }
      ],
      "emosi": "gugup",
@@ -345,7 +346,7 @@
     },
     {
      "emosi": "kaget",
-     "kamera": "sedang_raka",
+     "kamera": "dekat_raka",
      "tokoh": "raka",
      "teks": "Pak? Pak Dimas!"
     },

@@ -1,14 +1,14 @@
 {
  "badan": {
-  "bahu": 0.8,
-  "kaki": 0.78,
-  "lebar": 0.32,
-  "lengan": 0.27,
-  "pinggul": 0.95,
-  "tebal": 0.7,
-  "tebalKaki": 0.08,
-  "tebalLengan": 0.066,
-  "tinggi": 0.6
+  "kaki": 0.62,
+  "tinggi": 0.46,
+  "lebar": 0.33,
+  "tebal": 0.76,
+  "bahu": 0.76,
+  "pinggul": 1.12,
+  "lengan": 0.255,
+  "tebalLengan": 0.056,
+  "tebalKaki": 0.066
  },
  "cara_bicara": "pendek, datar, menagih dengan sopan",
  "gerak": {
@@ -25,112 +25,155 @@
   "huruf kecil semua"
  ],
  "kepala": {
-  "jari": 0.28,
-  "lebar": 1.0,
+  "jari": 0.285,
+  "lebar": 0.98,
+  "tinggi": 1.0,
+  "anting": {
+   "jenis": "cincin",
+   "warna": "#f2b632",
+   "ukuran": 0.1
+  },
   "rambut": {
-   "tebal": 0.09,
+   "tebal": 0.11,
    "garis": [
     [
      -180,
-     -34
+     -40
     ],
     [
      -112,
-     -32
+     -36
     ],
     [
-     -84,
-     -10
+     -88,
+     -14
     ],
     [
-     -72,
-     10
+     -76,
+     6
     ],
     [
-     -60,
+     -62,
+     16
+    ],
+    [
+     -44,
+     26
+    ],
+    [
+     -22,
+     40
+    ],
+    [
+     4,
+     52
+    ],
+    [
+     20,
+     44
+    ],
+    [
+     40,
      30
-    ],
-    [
-     -30,
-     33
-    ],
-    [
-     0,
-     30
-    ],
-    [
-     30,
-     34
     ],
     [
      60,
-     38
+     18
     ],
     [
-     72,
-     14
+     74,
+     6
     ],
     [
-     84,
-     -8
+     88,
+     -14
     ],
     [
      112,
-     -32
+     -36
     ]
    ],
    "kilap": [
     [
-     -24,
+     -26,
      0.05
     ],
     [
-     30,
-     0.04
+     34,
+     0.045
     ]
    ],
    "panjang": {
-    "panjang": 1.25,
-    "lebar": 0.98
-   }
-  },
-  "tinggi": 1.0
+    "panjang": 1.55,
+    "lebar": 0.92
+   },
+   "gumpal": [
+    {
+     "bentuk": "bulat",
+     "bujur": 180,
+     "lintang": 62,
+     "ukuran": 0.3,
+     "r": 1.12,
+     "warna": "#e8604c"
+    },
+    {
+     "bentuk": "bulat",
+     "bujur": 180,
+     "lintang": 66,
+     "ukuran": 0.4,
+     "r": 1.42
+    }
+   ]
+  }
  },
  "nama": "Ayu",
  "pakaian": {
   "atas": {
-   "jenis": "kaus",
-   "lengan": "pendek",
-   "warna": "#7fa8c9"
+   "jenis": "kemeja",
+   "warna": "#f0a9a0",
+   "kerah": "#fff6ea",
+   "lengan": "pendek"
   },
   "bawah": {
    "jenis": "rok",
-   "warna": "#4a4a55"
-  }
+   "warna": "#7a3f5c",
+   "panjang": 0.24,
+   "mekar": 1.55
+  },
+  "sepatu": "#e8604c",
+  "sabuk": "#5d2d45"
  },
  "peran": "penjaga kantin kantor yang juga pemilik WiFi",
  "sifat": "datar, hitung-hitungan, tidak pernah buru-buru",
  "wajah": {
-  "alis": {
-   "lengkung": 0.03,
-   "panjang": 0.12,
-   "tebal": 0.04,
-   "tinggi": 16
-  },
   "mata": {
-   "jarak": 20,
-   "lintang": 0.045,
-   "ukuran": 0.09
+   "jarak": 21,
+   "lintang": -3,
+   "ukuran": 0.112,
+   "bulu": 0.85
+  },
+  "rona": 0.55,
+  "alis": {
+   "tinggi": 18,
+   "panjang": 0.12,
+   "tebal": 0.032,
+   "lengkung": 0.055
+  },
+  "hidung": {
+   "lintang": -11,
+   "maju": 0.035,
+   "lebar": 0.03
   },
   "mulut": {
-   "lebar": 0.1,
-   "lintang": -28
+   "lintang": -29,
+   "lebar": 0.14,
+   "warna": "#cf5f5f"
   }
  },
  "warna": {
-  "garisKulit": "#b0764f",
-  "kulit": "#e0b089",
-  "rambut": "#221a16"
+  "kulit": "#e6b48c",
+  "garisKulit": "#a5694a",
+  "rambut": "#4a2c24"
  },
  "suara": {
   "dalang": "F1"

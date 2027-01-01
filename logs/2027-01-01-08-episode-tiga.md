@@ -3,8 +3,8 @@
 ## Posisi sekarang
 - Tiket: T-048 (ruang penulis)
 - Terakhir berhasil: naskah `video/episode-tiga/naskah.txt`, 60 detik dengan suara dalang
-- Sedang dicoba: draf 540x960 dirender, menunggu penilaian pemilik
-- Langkah berikutnya: perbaiki catatan pemilik, lalu `node alat/render.mjs video/episode-tiga --mode final --sampel 1`
+- Sedang dicoba: final 1080p dengan Ayu baru
+- Langkah berikutnya: bila render terputus, ulangi `node alat/render.mjs video/episode-tiga --mode final --sampel 1`
 
 ## Catatan
 - Permintaan pemilik: Ember membuat lagi, semenit, ceritanya jangan flop.
@@ -16,3 +16,7 @@
 - `tokoh/ayu@3`: rambut sebahu; `ayu@2` terbaca sebagai laki-laki berambut cepak.
 - Rangkaian gerak bebas memakai tangan yang memegang tas sehingga tas menutup wajah. `pindahTangan` di `mesin/benda.js` mencerminkannya ke tangan kosong; `tangan` di aksi memaksa sisi.
 - Temuan yang dibiarkan: wajah Dimas kecil pada 10,5 sampai 12,6 detik, karena ia sedang berjalan masuk.
+- Ayu dirombak di `tokoh/ayu@3`. Penyebab aslinya: mesin wajah tidak punya ciri perempuan, jadi mengganti rambut saja tidak cukup. Ditambah bulu mata, bibir, rona pipi, dan anting (SPEC-004).
+
+## Keputusan pemilik
+- Draf: "lumayan lucu lah", tetapi Ayu tidak terlihat perempuan. Ayu baru belum dinilai.
