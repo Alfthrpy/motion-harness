@@ -4,7 +4,7 @@
 Musik diterapkan, antarmuka dipermudah atau diberi sakelar, tampilan dirombak supaya tidak generik.
 
 ## Posisi sekarang
-- Tiket: T-045 `tinjau`; T-043 `doing` (pustaka dan model musik belum diadu); T-044 `blocked` (uji model murah butuh batas biaya baru). T-046 tetap `tinjau` dengan kriteria baru.
+- Tiket: T-045 `doing` (menunggu T-044); T-043 `doing` (pustaka dan model musik belum diadu); T-044 `blocked` (uji model murah butuh batas biaya baru). T-046 tetap `tinjau` dengan kriteria baru.
 - **Langkah berikutnya:** pemilik mendengarkan `out/musik/` dan memilih lagu yang layak dipertahankan. Yang ditolak ditulis ulang di `panggung/lagu.py`.
 - Sesudah itu T-042 (antrean cacat mesin dan `selera.md`).
 
