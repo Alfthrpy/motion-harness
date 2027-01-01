@@ -57,7 +57,9 @@ export class Pelaku {
   letak(t) {
     let i = this.ruas.length - 1; while (i > 0 && this.ruas[i].t > t) i--;
     const r = this.ruas[i], u = r.lama ? halus((t - r.t) / r.lama) : 1;
-    return { x: r.dari[0] + (r.ke[0] - r.dari[0]) * u, y: r.dari[1] + (r.ke[1] - r.dari[1]) * u, z: r.dari[2] + (r.ke[2] - r.dari[2]) * u, ruas: r, u };
+    const y = r.dari[1] + (r.ke[1] - r.dari[1]) * u;
+    if (r.jalur) { const q = titikJalur(r.jalur, u); return { x: q.x, y, z: q.z, arah: q.arah, ruas: r, u }; }
+    return { x: r.dari[0] + (r.ke[0] - r.dari[0]) * u, y, z: r.dari[2] + (r.ke[2] - r.dari[2]) * u, ruas: r, u };
   }
   sudutKe(nama, t) {
     const p = this.letak(t), q = this.dunia.letak(nama, t, this.nama);
@@ -67,7 +69,7 @@ export class Pelaku {
   arah(ke, t0) {
     const h0 = this.nilai('hadap', t0), d = derajat;
     const tetap = { kiri: -62, kanan: 62 }[ke];
-    if (tetap !== undefined) { const k = this.sudutKe('kamera', t0); return { sudut: () => k + d(tetap), angguk: 0 }; }
+    if (tetap !== undefined) { return { sudut: () => h0 + d(tetap), angguk: 0 }; } // kiri dan kanan menurut penonton saat tokoh menghadapnya
     if (ke === 'atas' || ke === 'bawah') return { sudut: () => h0, angguk: ke === 'atas' ? 0.42 : -0.42 };
     if (ke === 'depan') return { sudut: (t) => this.nilai('hadap', t), angguk: 0 };
     const q = this.dunia.letak(ke, t0, this.nama), p = this.letak(t0);
@@ -150,7 +152,7 @@ export class Pelaku {
 
     const kaki = [{ x: 0, y: 0 }, { x: 0, y: 0 }], r = q.ruas; // langkah: telapak yang menapak diam di lantai
     if (r.langkah && t > r.t && t < r.t + r.lama) {
-      const s = q.u * r.jarak, c = 0.3 + s / (2 * r.langkah), arah = lipat(Math.atan2(r.ke[0] - r.dari[0], r.ke[2] - r.dari[2]) - arahKam);
+      const s = q.u * r.jarak, c = 0.3 + s / (2 * r.langkah), arah = lipat((q.arah ?? Math.atan2(r.ke[0] - r.dari[0], r.ke[2] - r.dari[2])) - arahKam);
       const tepi = jepit(Math.min(s, r.jarak - s) / (r.langkah * 0.5));
       for (const i of [0, 1]) {
         const ci = c + i * 0.5, n = Math.floor(ci), f = ci - n, ayun = jepit((f - 0.6) / 0.4);
@@ -171,6 +173,13 @@ export class Pelaku {
   }
 }
 
+/** Titik pada jalur berbelok di bagian u (0-1), dengan arah yang dihaluskan di tikungan. */
+function titikJalur(J, u) {
+  const P = (v) => { const ruas = J.slice(1).map((b, i) => Math.hypot(b[0] - J[i][0], b[1] - J[i][1])), total = ruas.reduce((a, b) => a + b, 0); let s = jepit(v) * total, i = 0; while (i < ruas.length - 1 && s > ruas[i]) s -= ruas[i++]; const k = ruas[i] ? s / ruas[i] : 0; return [J[i][0] + (J[i + 1][0] - J[i][0]) * k, J[i][1] + (J[i + 1][1] - J[i][1]) * k]; };
+  const h = 0.035, r = [0, 0]; for (const d of [-1, -0.5, 0, 0.5, 1]) { const q = P(u + d * h * Math.min(1, u / h, (1 - u) / h)); r[0] += q[0] / 5; r[1] += q[1] / 5; }
+  const a = P(u - 0.04), b = P(u + 0.04); return { x: r[0], z: r[1], arah: Math.atan2(b[0] - a[0], b[1] - a[1]) };
+}
+
 const DUA = ['kiri', 'kanan'];
 const AKSI = {
   nengok(e, t) { this.nengok(e.ke, t); },
@@ -181,12 +190,13 @@ const AKSI = {
     if (this.nilai('duduk', t) > 0.5) { AKSI.berdiri.call(this, e, t); t += 0.45; }
     let dx = q.x - p.x, dz = q.z - p.z, j = Math.hypot(dx, dz);
     if (q.tokoh) { const sisa = Math.max(0, j - 0.85); dx *= sisa / (j || 1); dz *= sisa / (j || 1); j = sisa; } // berhenti di depan orangnya
+    const jalur = this.dunia.rute?.([p.x, p.z], [p.x + dx, p.z + dz]); if (jalur?.length > 2) j = jalur.slice(1).reduce((n, a, i) => n + Math.hypot(a[0] - jalur[i][0], a[1] - jalur[i][1]), 0);
     if (j < 0.05) return;
     const kecepatan = 1.0 * this.g.cepat * (e.cepat ?? 1), lama = e.lama ?? Math.max(0.5, (j / kecepatan) * 1.25);
     const pj = 0.46 * (this.kartu.badan.kaki / 0.6) * Math.sqrt(e.cepat ?? 1), n = Math.max(1, Math.round(j / pj));
-    this.ruas.push({ t, lama, dari: [p.x, p.y, p.z], ke: [p.x + dx, q.lantai ?? p.y, p.z + dz], jarak: j, langkah: j / n });
-    const s = Math.atan2(dx, dz); this.pasang('tatap', t - 0.05, s); this.pasang('kepala', t, (u) => this.nilai('hadap', u)); this.pasang('hadap', t - 0.02, s, { lama: 0.45 }); this.pasang('angguk', t, 0);
-    const akhir = q.hadap !== undefined ? derajat(q.hadap) : q.tokoh ? s : null;
+    this.ruas.push({ t, lama, dari: [p.x, p.y, p.z], ke: [p.x + dx, q.lantai ?? p.y, p.z + dz], jarak: j, langkah: j / n, ...(jalur?.length > 2 ? { jalur } : {}) });
+    const s = jalur?.length > 2 ? (u) => this.letak(Math.min(t + lama, Math.max(t, u + 0.12))).arah : Math.atan2(dx, dz); this.pasang('tatap', t - 0.05, s); this.pasang('kepala', t, (u) => this.nilai('hadap', u)); this.pasang('hadap', t - 0.02, s, { lama: 0.45 }); this.pasang('angguk', t, 0);
+    const akhir = q.hadap !== undefined ? derajat(q.hadap) : q.tokoh ? Math.atan2(q.x - p.x - dx, q.z - p.z - dz) : null;
     if (akhir !== null) this.pasang('hadap', t + lama * 0.86, akhir);
   },
   duduk(e, t) {
@@ -205,7 +215,7 @@ const AKSI = {
     this.tangan(s, t, { samping: x * 0.9, atas: jepit(-0.08 + a.angguk * 1.2, -0.5, 0.75), depan: Math.max(0.12, Math.cos(d)) * 0.9 }, { lentur: Math.max(0.5, this.g.lentur) });
     this.pasang(`tunjuk_${s}`, t, 1, { lama: 0.2 }); const akhir = t + (e.lama ?? 1.3); this.tangan(s, akhir, this.diam); this.pasang(`tunjuk_${s}`, akhir, 0, { lama: 0.2 });
   },
-  lambai(e, t) { this.tangan('kanan', t, { samping: 0.5, atas: 0.62, depan: 0.2 }); for (let i = 0; i < 3; i++) this.denyut.push({ k: 'tangan_kanan_samping', t: t + 0.3 + i * 0.34, lama: 0.34, v: -0.4 }); this.tangan('kanan', t + 1.45, this.diam); },
+  lambai(e, t) { this.tangan('kanan', t, { samping: 0.78, atas: 0.42, depan: 0.05 }); for (let i = 0; i < 3; i++) this.denyut.push({ k: 'tangan_kanan_samping', t: t + 0.3 + i * 0.34, lama: 0.34, v: -0.26 }); this.tangan('kanan', t + 1.45, this.diam); },
   angguk(e, t) { for (let i = 0; i < jepit(e.kali ?? 2, 1, 4); i++) this.denyut.push({ k: 'angguk', t: t + i * 0.3, lama: 0.34, v: -0.3 / (1 + i * 0.35) }); },
   geleng(e, t) { const n = jepit(e.kali ?? 2, 1, 4) * 2; for (let i = 0; i < n; i++) this.denyut.push({ k: 'kepala', t: t + i * 0.2, lama: 0.3, v: (i % 2 ? 1 : -1) * 0.42 * (1 - (i / n) * 0.45) }); this.kedip.push(t); },
   kaget(e, t) {

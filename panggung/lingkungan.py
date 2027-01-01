@@ -56,8 +56,13 @@ def periksa() -> list[dict]:
         catat(f"Model {nama}", "ada" if any((MODEL / nama).glob("*")) else "", nama != "whisper-small",
               "uv run panggung unduh-model")
     catat("dalang", "terpasang" if importlib.util.find_spec("dalang") else "", True, "uv sync")
-    bpy = importlib.util.find_spec("bpy") is not None
-    catat("Blender (bpy)", "terpasang" if bpy else "", False, "uv sync --extra blender (hanya untuk membuat set baru)")
+    try:
+        from .pabrik.set import perintah_blender
+        blender = perintah_blender()
+        info = "paket bpy" if blender[-1] != "-P" else blender[0]
+    except ValueError:
+        info = ""
+    catat("Blender", info, False, "pasang Blender lalu isi BLENDER=<jalur blender> di .env, atau: uv sync --extra blender. Hanya untuk membuat set baru")
     gpu = _jalan("nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader")
     catat("GPU NVIDIA", gpu, False, "tanpa GPU tetap bisa, tetapi render jauh lebih lambat")
     catat("Kunci ElevenLabs", "terpasang" if kunci("ELEVENLABS_API_KEY") else "", False,

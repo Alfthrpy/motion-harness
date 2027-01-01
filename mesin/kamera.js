@@ -21,20 +21,14 @@ export class Kamera {
       const D = k.dari, K = k.ke;
       return this.kunci(k, sampai, () => ({ px: D[0], py: D[1], pz: D[2], tx: K[0], ty: K[1], tz: K[2], fov: k.fov ?? 40 }));
     }
-    if (k.bidik === 'lebar' || (!orang.length && k.bidik !== 'benda')) {
-      const s = set.kamera?.lebar ?? { dari: [0, 1.7, 6], ke: [0, 1.1, 0], fov: 46 };
-      return this.kunci(k, sampai, () => ({ px: s.dari[0], py: s.dari[1], pz: s.dari[2], tx: s.ke[0], ty: s.ke[1], tz: s.ke[2], fov: s.fov ?? 46 }));
-    }
+    if (k.bidik === 'lebar' || (!orang.length && k.bidik !== 'benda')) return this.kunci(k, sampai, this.lebar(k, sampai, utama));
     if (k.bidik === 'benda') {
       const f = (t) => dunia.letak(k.benda ?? siapa[0], t) ?? { x: 0, y: 1, z: 0 };
       pusat = (t) => { const q = f(t); return { x: q.x, y: q.y, z: q.z }; }; tinggi = k.bingkai ?? 0.8; naik += 0.3;
     } else if (k.bidik === 'dua' && orang.length > 1) {
-      const a = orang[0](t0), b = orang[1](t0), lebar = Math.hypot(a.x - b.x, a.z - b.z);
       pusat = (t) => { const p = orang[0](t), q = orang[1](t); return { x: (p.x + q.x) / 2, y: Math.max(p.y, q.y) - 0.34, z: (p.z + q.z) / 2 }; };
-      let tegak = Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2; if (Math.cos(tegak - utama) < 0) tegak += Math.PI;
-      arah = utama + jepit(lipat(tegak - utama), -0.6, 0.6);
-      const tampak = lebar * Math.abs(Math.sin(Math.atan2(b.x - a.x, b.z - a.z) - arah));
-      tinggi = Math.max(1.9, (tampak + 1.05) / this.rasio);
+      const ukur = (h) => { const a = orang[0](t0), b = orang[1](t0); return Math.max(1.9, (Math.hypot(a.x - b.x, a.z - b.z) * Math.abs(Math.sin(Math.atan2(b.x - a.x, b.z - a.z) - h)) + 1.15) / this.rasio); };
+      arah = k.sisi !== undefined ? utama : this.cariSudut(siapa, pusat, ukur, utama, t0, sampai, 9); tinggi = ukur(arah);
     } else if (k.bidik === 'bahu' && orang.length > 1) { // dari balik bahu orang kedua, menghadap orang pertama
       const a = orang[0], b = orang[1], p = a(t0), q = b(t0), s = Math.atan2(q.x - p.x, q.z - p.z);
       const sisi = Math.sign(Math.sin(utama - s)) || 1; arah = s + sisi * 0.36;
@@ -44,6 +38,7 @@ export class Kamera {
     } else {
       tinggi = TINGGI[k.bidik] ?? TINGGI.sedang;
       const H = tinggi; pusat = (t) => { const c = orang[0](t); return { x: c.x, y: c.y - H * 0.16, z: c.z }; };
+      if (k.sisi === undefined) arah = this.cariSudut(siapa.slice(0, 1), pusat, () => k.bingkai ?? H, utama, t0, sampai, 0);
       samping = k.ruang ?? 0;
     }
     if (k.bingkai) tinggi = k.bingkai;
@@ -54,6 +49,41 @@ export class Kamera {
       const P = this.masuk(c, arah, jarak, c.y + 0.06 + naik);
       return { px: P.x, py: P.y, pz: P.z, tx: c.x, ty: c.y, tz: c.z, fov: this.bukaan(tinggi, P.j) };
     });
+  }
+  /** Bidikan lebar: semua tokoh yang hadir masuk bingkai, dari sisi depan set. */
+  lebar(k, sampai, utama) {
+    const s = this.set.kamera?.lebar ?? { dari: [0, 1.7, 6], ke: [0, 1.1, 0], fov: 50 }, n = this.dunia.hadir?.() ?? [], T = [k.t + 0.05, (k.t + sampai) / 2, sampai - 0.05], P = n.flatMap((o) => T.map((t) => this.dunia.kepala(o, t))).filter(Boolean);
+    if (!P.length || k.tetap) return () => ({ px: s.dari[0], py: s.dari[1], pz: s.dari[2], tx: s.ke[0], ty: s.ke[1], tz: s.ke[2], fov: s.fov ?? 50 });
+    const x0 = Math.min(...P.map((p) => p.x)), x1 = Math.max(...P.map((p) => p.x)), z = P.reduce((a, p) => a + p.z, 0) / P.length, zd = Math.max(...P.map((p) => p.z)), b = this.set.batas;
+    const fov = 50, perlu = Math.max(x1 - x0 + 1.5, 2.1) / this.rasio, j = perlu / 2 / Math.tan(derajat(fov) / 2), maks = b ? b[3] + 0.3 : 12, pz = Math.min(maks, Math.max(zd + j, zd + 2.6)), cx = (x0 + x1) / 2, sempit = jepit(Math.atan(perlu / 2 / Math.max(0.5, pz - zd)) * 2 * 180 / Math.PI, 30, 72);
+    return () => ({ px: cx * 0.8, py: 1.62, pz, tx: cx, ty: 1.12, tz: z, fov: sempit });
+  }
+  /** Cari arah kamera (radian) tempat wajah terlihat, tidak terhalang, dan tetap di sisi yang sama dengan bidikan lain. */
+  cariSudut(siapa, pusat, ukur, utama, t0, sampai, tahan) {
+    const D = this.dunia, akhir = Math.min(sampai, t0 + 6), T = [0.12, 0.5, 0.9].map((u) => t0 + (akhir - t0) * u), semua = D.hadir?.() ?? siapa, fov = this.gaya.kamera.fov, garis = semua.length > 1 ? this.garisArah(semua, siapa, t0) : null; let pilih = utama, murah = Infinity;
+    for (let d = -180; d < 180; d += 9) {
+      const h = utama + derajat(d), tinggi = ukur(h), ingin = tinggi / 2 / Math.tan(derajat(fov) / 2); let n = Math.abs(d) * 0.008;
+      for (const t of T) {
+        const c = pusat(t), P = this.masuk(c, h, ingin, c.y + 0.06);
+        if (P.j < ingin * 0.8) n += (0.8 - P.j / ingin) * 5; if (P.j < 1.0) n += 2;
+        for (const s of siapa) { const q = D.kepala(s, t), y = Math.abs(lipat((D.arahKepala?.(s, t) ?? utama) - Math.atan2(P.x - q.x, P.z - q.z))); n += y < 0.2 ? 0.12 : y < 0.95 ? 0 : y < 1.4 ? (y - 0.95) * 2.2 : 1 + (y - 1.4) * 4;
+          n += this.terhalang(P, q, s, semua, t, 1.0) * 3.2 + this.terhalang(P, { ...q, y: q.y - 0.5 }, s, semua, t, 0.3) * 0.7; }
+        if (garis && Math.sign(garis(P)) !== garis.sisi) n += 0.5;
+      }
+      if (n < murah - 1e-6) { murah = n; pilih = h; }
+    }
+    return pilih;
+  }
+  /** Garis antara dua orang yang berbicara; kamera sebaiknya tetap di satu sisinya. */
+  garisArah(semua, siapa, t) {
+    const a = this.dunia.kepala(siapa[0], t), lain = semua.filter((n) => n !== siapa[0]).map((n) => this.dunia.kepala(n, t)).filter(Boolean).sort((p, q) => Math.hypot(p.x - a.x, p.z - a.z) - Math.hypot(q.x - a.x, q.z - a.z))[0]; if (!lain) return null;
+    let [p, q] = [a, lain]; if (p.x > q.x || (p.x === q.x && p.z > q.z)) [p, q] = [q, p]; const f = (o) => (q.x - p.x) * (o.z - p.z) - (q.z - p.z) * (o.x - p.x); const s = this.set.kamera?.lebar?.dari ?? [0, 1.6, 5]; f.sisi = Math.sign(f({ x: s[0], z: s[2] })) || 1; return f;
+  }
+  terhalang(P, q, siapa, semua, t, ketat) {
+    for (const n of semua) { if (n === siapa) continue; const o = this.dunia.kepala(n, t); if (!o) continue; const dx = q.x - P.x, dz = q.z - P.z, l = Math.hypot(dx, dz), u = ((o.x - P.x) * dx + (o.z - P.z) * dz) / (l * l); if (u > -0.05 && u < 0.97 && Math.abs((o.x - P.x) * dz - (o.z - P.z) * dx) / l < 0.3 + 0.16 * ketat) return 1; }
+    for (const [hx, hz, h, w, d, y0 = 0, y1 = 9] of this.set.halang ?? []) { const a = derajat(h), C = Math.cos(a), S = Math.sin(a);
+      for (let i = 1; i < 24; i++) { const u = i / 24, y = P.y + (q.y - P.y) * u; if (y < y0 || y > y1 + 0.16 * ketat) continue; const dx = P.x + (q.x - P.x) * u - hx, dz = P.z + (q.z - P.z) * u - hz; if (Math.abs(dx * C - dz * S) < w / 2 + 0.05 && Math.abs(dx * S + dz * C) < d / 2 + 0.05) return 1; } }
+    return 0;
   }
   bukaan(tinggi, jarak) { return jepit((2 * Math.atan(tinggi / 2 / jarak) * 180) / Math.PI, 12, 68); }
   /** Letak kamera; ditarik masuk bila menembus batas set, dan bukaannya melebar agar bingkai tetap sama. */

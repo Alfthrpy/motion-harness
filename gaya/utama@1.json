@@ -6,9 +6,9 @@
   "tokoh": { "terang": "rgba(255,246,214,0.34)", "bayang": "rgba(96,34,70,0.20)", "cahaya": [-0.5, 0.7], "kilap": "rgba(255,255,255,0.16)", "pipi": "#e8705f", "tekstur": 0.05, "tepi": null },
   "suasana": {
     "pagi": { "matahari": "#fff0d0", "kuat": 2.1, "langit": "#cfe6f2", "isi": 1.35, "warna_tokoh": "#fffaf2", "latar": "#dfeef2", "angkat": [0.0, 0.004, 0.01], "gain": [1.02, 1.01, 1.0], "jenuh": 1.05 },
-    "sore": { "matahari": "#ffc98a", "kuat": 2.6, "langit": "#f3cfa6", "isi": 1.1, "warna_tokoh": "#ffeedb", "latar": "#f2c794", "angkat": [0.014, 0.004, 0.016], "gain": [1.06, 1.0, 0.93], "jenuh": 1.08 },
+    "sore": { "matahari": "#ffc98a", "kuat": 2.6, "langit": "#f3cfa6", "isi": 1.1, "warna_tokoh": "#fff3e6", "latar": "#f2c794", "angkat": [0.014, 0.004, 0.016], "gain": [1.02, 1.0, 0.97], "jenuh": 1.0 },
     "tegang": { "matahari": "#ffd9a8", "kuat": 1.5, "langit": "#8aa0a8", "isi": 0.7, "warna_tokoh": "#eadfd6", "latar": "#7d8d93", "angkat": [0.0, 0.008, 0.016], "gain": [1.0, 0.99, 0.95], "jenuh": 0.86 },
-    "malam": { "matahari": "#9db7ff", "kuat": 0.9, "langit": "#34406b", "isi": 0.75, "warna_tokoh": "#cfd3ee", "latar": "#1c2346", "angkat": [0.008, 0.01, 0.03], "gain": [0.92, 0.96, 1.08], "jenuh": 0.95 }
+    "malam": { "matahari": "#9db7ff", "kuat": 0.9, "langit": "#34406b", "isi": 0.75, "warna_tokoh": "#e2dbe4", "latar": "#1c2346", "angkat": [0.008, 0.01, 0.03], "gain": [0.97, 0.96, 1.04], "jenuh": 1.0 }
   },
   "akhir": { "vinyet": 0.22, "grain": 0.025, "fokus": 1.0, "blur": 0.5 },
   "huruf": { "subtitle": "Baloo 2", "ukuran": 0.062, "isi": "#fffdf6", "garis": "#2b1f22" },

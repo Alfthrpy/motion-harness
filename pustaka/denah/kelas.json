@@ -1,0 +1,306 @@
+{
+ "id": "kelas@1",
+ "nama": "Ruang kelas",
+ "jenis": "dalam",
+ "guna": "guru dan murid, ujian, masa sekolah",
+ "ukuran": [
+  6.6,
+  5.0,
+  3.0
+ ],
+ "lantai": "semen:#b9a78e",
+ "dinding": {
+  "atas": "cat:#f0e3bf",
+  "bawah": "cat:#5f9a86",
+  "tinggi_bawah": 1.05,
+  "lis": "#3f6b5d"
+ },
+ "benda": [
+  {
+   "nama": "papan",
+   "jenis": "papan_tulis",
+   "letak": {
+    "hub": "di_dinding",
+    "ke": "dinding_belakang",
+    "geser": 0,
+    "tinggi": 1.1
+   },
+   "besar": 1.25,
+   "teks": [
+    "Matematika",
+    "12 x 8 = ?"
+   ]
+  },
+  {
+   "nama": "meja_guru",
+   "jenis": "meja",
+   "letak": {
+    "hub": "area",
+    "x": 0.68,
+    "z": -0.5
+   }
+  },
+  {
+   "nama": "kursi_guru",
+   "jenis": "kursi",
+   "letak": {
+    "hub": "di_belakang",
+    "ke": "meja_guru"
+   }
+  },
+  {
+   "nama": "meja1",
+   "jenis": "meja",
+   "letak": {
+    "hub": "area",
+    "x": -0.62,
+    "z": 0.15
+   },
+   "besar": 0.85,
+   "menghadap": "belakang"
+  },
+  {
+   "nama": "kursi1",
+   "jenis": "kursi",
+   "letak": {
+    "hub": "di_belakang",
+    "ke": "meja1"
+   },
+   "menghadap": "meja1"
+  },
+  {
+   "nama": "meja2",
+   "jenis": "meja",
+   "letak": {
+    "hub": "area",
+    "x": 0.1,
+    "z": 0.3
+   },
+   "besar": 0.85,
+   "menghadap": "belakang"
+  },
+  {
+   "nama": "kursi2",
+   "jenis": "kursi",
+   "letak": {
+    "hub": "di_belakang",
+    "ke": "meja2"
+   },
+   "menghadap": "meja2"
+  },
+  {
+   "nama": "jendela",
+   "jenis": "jendela",
+   "letak": {
+    "hub": "di_dinding",
+    "ke": "dinding_kiri",
+    "geser": -0.35,
+    "tinggi": 1.15
+   }
+  },
+  {
+   "nama": "jendela2",
+   "jenis": "jendela",
+   "letak": {
+    "hub": "di_dinding",
+    "ke": "dinding_kiri",
+    "geser": 0.45,
+    "tinggi": 1.15
+   }
+  },
+  {
+   "nama": "jam",
+   "jenis": "jam",
+   "letak": {
+    "hub": "di_dinding",
+    "ke": "dinding_belakang",
+    "geser": 0.72,
+    "tinggi": 2.2
+   },
+   "pukul": [
+    9,
+    10
+   ]
+  },
+  {
+   "nama": "peta",
+   "jenis": "gambar",
+   "letak": {
+    "hub": "di_dinding",
+    "ke": "dinding_belakang",
+    "geser": -0.85,
+    "tinggi": 1.35
+   }
+  },
+  {
+   "nama": "rak",
+   "jenis": "rak_buku",
+   "letak": {
+    "hub": "menempel",
+    "ke": "dinding_belakang",
+    "geser": 1
+   },
+   "besar": 0.75
+  },
+  {
+   "nama": "buku",
+   "jenis": "buku_tumpuk",
+   "letak": {
+    "hub": "di_atas",
+    "ke": "meja_guru",
+    "geser": [
+     0.7,
+     0
+    ]
+   }
+  },
+  {
+   "nama": "buku1",
+   "jenis": "buku_tumpuk",
+   "letak": {
+    "hub": "di_atas",
+    "ke": "meja1",
+    "geser": [
+     -0.7,
+     0
+    ]
+   },
+   "besar": 0.8
+  },
+  {
+   "nama": "pensil",
+   "jenis": "alat_tulis",
+   "letak": {
+    "hub": "di_atas",
+    "ke": "meja2",
+    "geser": [
+     0.7,
+     0
+    ]
+   }
+  },
+  {
+   "nama": "neon",
+   "jenis": "lampu_neon",
+   "letak": {
+    "hub": "di_bawah_atap",
+    "geser": [
+     -0.4,
+     0
+    ]
+   }
+  },
+  {
+   "nama": "neon2",
+   "jenis": "lampu_neon",
+   "letak": {
+    "hub": "di_bawah_atap",
+    "geser": [
+     0.4,
+     0
+    ]
+   }
+  },
+  {
+   "nama": "tanaman",
+   "jenis": "tanaman",
+   "letak": {
+    "hub": "menempel",
+    "ke": "dinding_belakang",
+    "geser": -1
+   }
+  },
+  {
+   "nama": "pintu",
+   "jenis": "pintu",
+   "letak": {
+    "hub": "menempel",
+    "ke": "dinding_depan",
+    "geser": -0.75
+   },
+   "warna": "#5f9a86"
+  },
+  {
+   "nama": "mading",
+   "jenis": "papan_tulis",
+   "letak": {
+    "hub": "di_dinding",
+    "ke": "dinding_depan",
+    "geser": 0.15,
+    "tinggi": 1.2
+   },
+   "teks": [
+    "MADING",
+    "Lomba 17-an"
+   ],
+   "warna": "#c99a62",
+   "tinta": "#5a3526",
+   "besar": 0.9
+  }
+ ],
+ "titik": [
+  {
+   "nama": "depan_papan",
+   "letak": {
+    "hub": "area",
+    "x": -0.1,
+    "z": -0.8
+   }
+  },
+  {
+   "nama": "samping_meja_guru",
+   "letak": {
+    "hub": "area",
+    "x": 0.32,
+    "z": -0.5
+   }
+  },
+  {
+   "nama": "tengah",
+   "letak": {
+    "hub": "area",
+    "x": -0.25,
+    "z": -0.2
+   }
+  },
+  {
+   "nama": "pintu_masuk",
+   "letak": {
+    "hub": "area",
+    "x": 0.88,
+    "z": 0.6
+   },
+   "menghadap": "kiri"
+  },
+  {
+   "nama": "kursi_guru",
+   "jenis": "duduk",
+   "pada": "kursi_guru",
+   "geser": 0
+  },
+  {
+   "nama": "atas_meja_guru",
+   "jenis": "taruh",
+   "pada": "meja_guru",
+   "geser": [
+    -0.2,
+    0.3
+   ]
+  },
+  {
+   "nama": "lihat_papan",
+   "jenis": "pandang",
+   "pada": "papan"
+  },
+  {
+   "nama": "lihat_jam",
+   "jenis": "pandang",
+   "pada": "jam"
+  },
+  {
+   "nama": "lihat_jendela",
+   "jenis": "pandang",
+   "pada": "jendela"
+  }
+ ]
+}

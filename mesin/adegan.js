@@ -7,6 +7,7 @@ import { Pelaku } from './gerak.js';
 import { Kamera } from './kamera.js';
 import { BENDA, RiwayatBenda } from './benda.js';
 import { Akhir } from './akhir.js';
+import { buatRute } from './rute.js';
 import * as alatGambar from './waktu.js';
 
 const ambil = async (jalur) => { const r = await fetch(jalur); if (!r.ok) throw new Error(`Aset tidak ditemukan: ${jalur}`); return r.json(); };
@@ -25,11 +26,11 @@ export class Adegan {
     this.kanvas = kanvas ?? document.createElement('canvas'); this.kanvas.width = this.w; this.kanvas.height = this.h; this.c = this.kanvas.getContext('2d', { willReadFrequently: true });
     const r = (this.r = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }));
     r.setSize(this.w, this.h, false); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
-    this.adegan = new THREE.Scene(); this.adegan.background = new THREE.Color(this.suasana.latar);
+    this.adegan = new THREE.Scene(); this.adegan.background = this.langit(this.suasana, R.seed ?? R.id);
     this.kam = new THREE.PerspectiveCamera(32, this.w / this.h, 0.1, 60); this.akhir = new Akhir(this.w, this.h, gaya, this.suasana, mati);
     await this.muatSet(R);
 
-    const dunia = (this.dunia = { seed: R.seed ?? R.id ?? 'panggung', titik: this.set.titik, emosi, letak: (n, t, dari) => this.letak(n, t, dari), kepala: (n, t) => this.kepala(n, t), tangan: (n, s, t) => this.tangan(n, s, t) });
+    const dunia = (this.dunia = { seed: R.seed ?? R.id ?? 'panggung', titik: this.set.titik, emosi, rute: buatRute(this.set.halang, this.set.batas), letak: (n, t, dari) => this.letak(n, t, dari), kepala: (n, t) => this.kepala(n, t), hadir: () => [...this.pelaku.keys()], arahKepala: (n, t) => this.pelaku.get(n)?.nilai('kepala', t), tangan: (n, s, t) => this.tangan(n, s, t) });
     this.pelaku = new Map(); this.benda = new Map(); this.potretKam = { x: 0, z: 5 };
     for (const d of R.benda ?? []) { if (!BENDA[d.jenis] && !d.modul) throw new Error(`Benda "${d.jenis}" tidak ada. Pilih: ${Object.keys(BENDA).join(', ')}`); this.benda.set(d.nama, new RiwayatBenda(d, dunia)); }
     const kartu = Object.fromEntries(await Promise.all([...new Set(R.tokoh.map((t) => t.kartu))].map(async (k) => [k, await ambil(`/tokoh/${k}.json`)])));
@@ -56,13 +57,23 @@ export class Adegan {
       const peta = await new THREE.TextureLoader().loadAsync(`${akar}/cahaya-${R.suasana}.webp`).catch(() => { throw new Error(`Aset tidak ditemukan: ${akar}/cahaya-${R.suasana}.webp. Panggang suasana "${R.suasana}" untuk set ini`); });
       peta.flipY = false; peta.channel = 1; peta.colorSpace = THREE.SRGBColorSpace; this.kisi = set.kisi?.[R.suasana];
       glb.scene.traverse((o) => { if (!o.isMesh) return; const m = o.material; if (m.map) { m.map.anisotropy = 8; m.map.colorSpace = THREE.SRGBColorSpace; }
-        const pancar = m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 0.01;
-        o.material = new THREE.MeshBasicMaterial({ map: m.map ?? null, color: pancar ? m.emissive.clone() : m.color, vertexColors: !!o.geometry.attributes.color, transparent: m.transparent || m.opacity < 1, opacity: m.opacity, side: m.side, ...(pancar ? {} : { lightMap: peta, lightMapIntensity: Math.PI * (set.skala_cahaya?.[R.suasana] ?? 1) }) });
-        if (pancar && o.material.map) o.material.map = m.emissiveMap ?? m.map; if (o.material.transparent) o.material.depthWrite = false; });
-      this.adegan.add(glb.scene); this.glb = glb.scene;
+        const nama = m.name, kaca = nama === 'kaca', pancar = /^!?pancar:/.test(nama) || (nama.startsWith('pancar_malam') && R.suasana === 'malam');
+        const sama = { map: m.map ?? null, side: m.side }; if (kaca) { o.material = new THREE.MeshBasicMaterial({ color: S.langit, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide }); return; }
+        o.material = new THREE.MeshBasicMaterial(pancar ? { ...sama, color: nama.startsWith('pancar_malam') ? '#ffc873' : '#ffffff' } : { ...sama, lightMap: peta, lightMapIntensity: Math.PI * (set.skala_cahaya?.[R.suasana] ?? 1) }); });
+      this.adegan.add(glb.scene); this.depan = glb.scene.getObjectByName('depan');
       const bayang = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: this.gaya.warna.bayangan, opacity: set.bayangan ?? 0.34 })); bayang.rotation.x = -Math.PI / 2; bayang.position.y = 0.006; bayang.receiveShadow = true; this.adegan.add(bayang);
     }
     if (set.kode) { const m = await import(`${akar}/${set.kode}`); this.setHidup = await m.bangun({ THREE, adegan: this.adegan, gaya: this.gaya, suasana: S, set, ...alatGambar }); }
+  }
+
+  /** Langit lukisan: gradasi, awan bertepi tegas, dan dua lapis bukit. Terlihat di luar jendela dan di set luar ruangan. */
+  langit(S, seed) {
+    const k = document.createElement('canvas'); k.width = 2048; k.height = 1024; const c = k.getContext('2d'), a = new THREE.Color(S.latar), b = new THREE.Color(S.langit), malam = a.getHSL({}).l < 0.35;
+    const w = (x, g) => '#' + x.clone().multiplyScalar(g).getHexString(); const q = c.createLinearGradient(0, 120, 0, 540); q.addColorStop(0, w(b, malam ? 0.55 : 0.86)); q.addColorStop(1, w(a.clone().lerp(new THREE.Color('#fff4df'), malam ? 0.06 : 0.45), 1)); c.fillStyle = q; c.fillRect(0, 0, 2048, 1024);
+    if (malam) { c.fillStyle = '#f4ead6'; for (let i = 0; i < 260; i++) { c.globalAlpha = 0.25 + acak(seed, 'bt', i) * 0.6; c.beginPath(); c.arc(acak(seed, 'bx', i) * 2048, acak(seed, 'by', i) * 470, 0.8 + acak(seed, 'br', i) * 1.5, 0, 7); c.fill(); } c.globalAlpha = 1; }
+    for (let i = 0; i < 16; i++) { const x = acak(seed, 'ax', i) * 2048, y = 230 + acak(seed, 'ay', i) * 220, s = 26 + acak(seed, 'as', i) * 34; for (const [dy, t] of [[7, malam ? 0.1 : 0.55], [0, malam ? 0.16 : 0.9]]) { c.fillStyle = `rgba(255,248,232,${t * 0.8})`; c.beginPath(); for (let j = -3; j <= 3; j++) { const r = s * (1 - Math.abs(j) * 0.22) * (0.8 + acak(seed, i, j) * 0.4); for (const o of [-2048, 0, 2048]) { c.moveTo(x + o + j * s * 0.75 + r, y + dy); c.arc(x + o + j * s * 0.75, y + dy, r, Math.PI, 0); } } c.fill(); } }
+    for (const [lapis, dasar, tinggi, g] of [[0, 500, 46, 0.78], [1, 522, 30, 0.6]]) { c.fillStyle = w(a.clone().lerp(new THREE.Color(malam ? '#20304a' : '#4f8a72'), 0.35 + lapis * 0.3), malam ? 0.8 : g + 0.2); c.beginPath(); c.moveTo(0, 1024); for (let x = 0; x <= 2048; x += 8) { const u = (x / 2048) * Math.PI * 2; c.lineTo(x, dasar - tinggi * (0.5 + 0.28 * Math.sin(u * 5 + lapis * 2) + 0.22 * Math.sin(u * 11 + lapis))); } c.lineTo(2048, 1024); c.fill(); }
+    const x = new THREE.CanvasTexture(k); x.colorSpace = THREE.SRGBColorSpace; x.mapping = THREE.EquirectangularReflectionMapping; return x;
   }
 
   /** Modul buatan agen: {bangun(alat, isi) -> {gambar(t)}}; lihat SPEC-011. */
@@ -127,6 +138,7 @@ export class Adegan {
   atur(t) {
     const k = this.kamera.pada(t); this.kamSekarang = { x: k.px, z: k.pz }; this.potretKam = this.kamSekarang;
     this.kam.position.set(k.px, k.py, k.pz); this.kam.fov = k.fov; this.kam.updateProjectionMatrix(); this.kam.up.set(Math.sin(k.miring), Math.cos(k.miring), 0); this.kam.lookAt(k.tx, k.ty, k.tz); this.fokus = Math.hypot(k.px - k.tx, k.pz - k.tz, k.py - k.ty);
+    if (this.depan) this.depan.visible = k.pz < this.set.depan - 0.05; // dinding depan hanya ada bila kamera di dalam ruangan
     this.keadaan = {};
     for (const P of this.pelaku.values()) {
       const p = P.pose(t, this.kamSekarang, this.gaya.kamera.curang), c = P.c; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, P.kanvas.width, P.kanvas.height);
@@ -153,6 +165,17 @@ export class Adegan {
   subtitle(t) {
     const s = (this.R.subtitle ?? []).find((x) => t >= x.t && t < x.sampai); if (!s) return; const c = this.c, H = this.gaya.huruf, u = this.w * 0.088, u2 = Math.min(1, 0.86 + (t - s.t) * 2.2);
     c.save(); c.translate(this.w / 2, this.h * (s.y ?? 0.7)); c.font = `800 ${u}px "Baloo 2"`; const lebar = c.measureText(s.teks).width, z = Math.min(1, (this.w * 0.88) / lebar) * u2; c.scale(z, z); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = u * 0.24; c.strokeStyle = H.garis; c.strokeText(s.teks, 0, 0); c.fillStyle = s.warna ?? H.isi; c.fillText(s.teks, 0, 0); c.restore();
+  }
+
+  /** Bunyi yang lahir dari gerak: telapak menapak, benda diambil dan ditaruh, badan duduk. */
+  bunyi() {
+    const B = [];
+    for (const P of this.pelaku.values()) {
+      for (const r of P.ruas) { if (!r.langkah) continue; let lalu = null;
+        for (let t = r.t; t <= r.t + r.lama; t += 0.008) { const s = P.letak(t).u * r.jarak, c = 0.3 + s / (2 * r.langkah), n = [Math.floor(c), Math.floor(c + 0.5)]; if (lalu && (n[0] !== lalu[0] || n[1] !== lalu[1])) B.push({ t, nama: 'langkah', siapa: P.nama }); lalu = n; } B.push({ t: r.t + r.lama * 0.97, nama: 'langkah', siapa: P.nama }); }
+      for (const e of this.R.tokoh.find((x) => x.nama === P.nama).kejadian ?? []) if (['ambil', 'taruh', 'duduk'].includes(e.lakukan)) B.push({ t: e.t + (e.lakukan === 'duduk' ? 0.42 : 0), nama: e.lakukan, siapa: P.nama });
+    }
+    return B.map((b) => ({ ...b, t: +b.t.toFixed(3) })).sort((a, b) => a.t - b.t);
   }
 
   /** Data layar untuk pemeriksaan mutu: letak kepala dan subtitle dalam bagian layar 0-1. */

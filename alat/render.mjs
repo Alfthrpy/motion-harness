@@ -21,29 +21,29 @@ const R = JSON.parse(await readFile(join(folder, 'rencana.json'), 'utf8'));
 const fps = R.fps / M.tiap, w = 2 * Math.round((R.ukuran[0] * M.skala) / 2), h = 2 * Math.round((R.ukuran[1] * M.skala) / 2);
 const mati = (opsi('mati', '') || '').split(',').filter(Boolean);
 
-/** Sidik semua kode dan aset yang dipakai: mengubah gaya atau tokoh membatalkan frame lama. */
-async function sidikDasar() {
+const RUANG = R.ruang ?? [{ mulai: 0, sampai: R.durasi, ...R }];
+/** Sidik semua kode dan aset yang dipakai satu ruang: mengubah gaya atau tokoh membatalkan frame lama. */
+async function sidikDasar(Q) {
   const s = createHash('sha256');
   const baca = async (d) => { for (const f of (await readdir(d, { withFileTypes: true, recursive: true })).filter((x) => x.isFile()).sort((a, b) => (a.parentPath + a.name < b.parentPath + b.name ? -1 : 1))) s.update(f.name).update(await readFile(join(f.parentPath, f.name))); };
-  for (const d of ['mesin', 'pustaka', `set/${R.set}`]) await baca(join(AKAR, d));
-  for (const f of [`gaya/${R.gaya}.json`, ...new Set(R.tokoh.map((t) => `tokoh/${t.kartu}.json`))]) s.update(await readFile(join(AKAR, f)));
-  for (const m of R.modul ?? []) s.update(await readFile(m.jalur ? join(AKAR, m.jalur) : join(AKAR, 'modul', `${m.nama}.js`)).catch(() => ''));
-  const { subtitle, modul, kamera, tokoh, durasi, ...tetap } = R;
+  for (const d of ['mesin', 'pustaka', `set/${Q.set}`]) await baca(join(AKAR, d));
+  for (const f of [`gaya/${Q.gaya}.json`, ...new Set(Q.tokoh.map((t) => `tokoh/${t.kartu}.json`))]) s.update(await readFile(join(AKAR, f)));
+  for (const m of Q.modul ?? []) s.update(await readFile(m.jalur ? join(AKAR, m.jalur) : join(AKAR, 'modul', `${m.nama}.js`)).catch(() => ''));
+  const { subtitle, modul, kamera, tokoh, durasi, sampai, ...tetap } = Q;
   return s.update(JSON.stringify([tetap, w, h, M.sampel, mati, tokoh.map(({ kejadian, ucapan, tekanan, ...x }) => x)])).digest('hex');
 }
 /** Kejadian memengaruhi frame setelahnya saja (dengan jeda untuk ancang-ancang), jadi sidik dihitung dari riwayat sampai t. */
-const PAYAH = 0.6;
-function sidikFrame(dasar, t) {
-  const lalu = (a) => (a ?? []).filter((x) => x.t <= t + PAYAH);
-  const kam = lalu(R.kamera), batas = (R.kamera ?? []).find((k) => k.t > t + PAYAH)?.t;
-  return createHash('sha256').update(JSON.stringify([dasar, t.toFixed(4), kam, batas, R.tokoh.map((x) => [lalu(x.kejadian), (x.ucapan ?? []).filter((u) => Math.abs(u.t - t) < 0.6), lalu(x.tekanan?.map((v) => ({ t: v })))]), (R.subtitle ?? []).filter((s) => s.t <= t && s.sampai > t), R.modul])).digest('hex').slice(0, 24);
+const PAYAH = 1.2;
+function sidikFrame(dasar, Q, t) {
+  const lalu = (a) => (a ?? []).filter((x) => x.t <= t + PAYAH), batas = (Q.kamera ?? []).find((k) => k.t > t + PAYAH)?.t;
+  return createHash('sha256').update(JSON.stringify([dasar, t.toFixed(4), lalu(Q.kamera), batas, Q.tokoh.map((x) => [lalu(x.kejadian), (x.ucapan ?? []).filter((u) => Math.abs(u.t - t) < 0.8), lalu(x.tekanan?.map((v) => ({ t: v })))]), (Q.subtitle ?? []).filter((s) => s.t <= t && s.sampai > t), Q.modul])).digest('hex').slice(0, 24);
 }
 
-async function halaman(peramban, alamat) {
+async function halaman(peramban, alamat, mulai = 0) {
   const p = await peramban.newPage({ viewport: { width: 400, height: 300 } });
   let galat = ''; p.on('pageerror', (e) => { galat = e.message; }); p.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) galat ||= m.text(); });
   await p.goto(`${alamat}/mesin/panggung.html`); await p.waitForFunction(() => document.title === 'ok', null, { timeout: 30000 }).catch(() => { throw new Error(galat || 'halaman mesin gagal dimuat'); });
-  const hasil = await p.evaluate(([r, o]) => window.siapkan(r, o), [R, { lebar: w, tinggi: h, sampel: M.sampel, mati }]).catch((e) => { throw new Error(e.message.replace(/^.*?Error: /s, '').split('\n')[0]); });
+  const hasil = await p.evaluate(([r, o]) => window.siapkan(r, o), [R, { lebar: w, tinggi: h, sampel: M.sampel, mati, mulai }]).catch((e) => { throw new Error(e.message.replace(/^.*?Error: /s, '').split('\n')[0]); });
   return { p, peringatan: hasil.galat };
 }
 
@@ -51,18 +51,22 @@ const server = await layani(), gpu = process.env.PANGGUNG_GPU;
 const peramban = await chromium.launch({ args: gpu === '0' ? [] : ['--ignore-gpu-blocklist', '--enable-gpu-rasterization', ...(process.platform === 'linux' && !gpu ? [] : ['--use-angle=' + (process.platform === 'win32' ? 'd3d11' : 'default')])] });
 let kode = 0;
 try {
-  if (opsi('lihat')) {
-    const { p, peringatan } = await halaman(peramban, server.alamat); await mkdir(join(folder, 'lihat'), { recursive: true }); const jadi = [];
+  if (arg.includes('--laporan')) { // data letak di layar dan bunyi dari gerak, tanpa menggambar
+    const { p } = await halaman(peramban, server.alamat), B = await p.evaluate(() => window.bunyi()), langkah = +opsi('tiap', 0.2), L = await p.evaluate((w) => window.laporan(w), Array.from({ length: Math.ceil(R.durasi / langkah) }, (_, i) => i * langkah));
+    await writeFile(join(folder, 'laporan.json'), JSON.stringify({ ...B, layar: L })); console.log(JSON.stringify({ laporan: join(folder, 'laporan.json'), peringatan: B.galat }));
+  } else if (opsi('lihat')) {
+    const { p, peringatan } = await halaman(peramban, server.alamat, +opsi('lihat').split(',')[0]); await mkdir(join(folder, 'lihat'), { recursive: true }); const jadi = [];
     for (const t of opsi('lihat').split(',').map(Number)) { const f = join(folder, 'lihat', `${t.toFixed(2)}.png`); await writeFile(f, Buffer.from(await p.evaluate((x) => window.ambilGambar(x), t), 'base64')); jadi.push(f); }
     console.log(JSON.stringify({ frame: jadi, peringatan }));
   } else {
-    const dasar = await sidikDasar(), simpan = join(folder, `frame-${mode}`); await mkdir(simpan, { recursive: true });
+    const dasar = await Promise.all(RUANG.map(sidikDasar)), diRuang = (t) => { const i = RUANG.findIndex((r) => t < r.sampai - 1e-6); return i < 0 ? RUANG.length - 1 : i; }, simpan = join(folder, `frame-${mode}`); await mkdir(simpan, { recursive: true });
     const dari = +opsi('dari', 0), sampai = Math.min(+opsi('sampai', R.durasi), R.durasi), n0 = Math.round(dari * fps), n1 = Math.round(sampai * fps);
-    const semua = Array.from({ length: n1 - n0 }, (_, i) => { const t = (n0 + i) / fps; return { i, t, f: join(simpan, `${sidikFrame(dasar, t)}.jpg`) }; });
+    const semua = Array.from({ length: n1 - n0 }, (_, i) => { const t = (n0 + i) / fps, q = diRuang(t); return { i, t, q, f: join(simpan, `${sidikFrame(dasar[q], RUANG[q], t)}.jpg`) }; });
     const antre = semua.filter((x) => arg.includes('--ulang') || !existsSync(x.f)), total = antre.length, mulai = process.hrtime.bigint(); let jadi = 0, peringatan = [];
     const pekerja = Math.max(1, Math.min(+opsi('pekerja', Math.max(1, Math.min(6, cpus().length - 1))), total || 1));
-    if (total) await Promise.all(Array.from({ length: pekerja }, async () => { const H = await halaman(peramban, server.alamat); peringatan = H.peringatan;
-      for (let x; (x = antre.shift());) { const b = Buffer.from(await H.p.evaluate(([t, m]) => window.ambilGambar(t, 'image/jpeg', m), [x.t, M.mutu]), 'base64'); await writeFile(x.f + '.tmp', b); await rename(x.f + '.tmp', x.f); if (++jadi % 60 === 0) console.error(`${jadi}/${total} frame`); } }));
+    if (total) await Promise.all(Array.from({ length: pekerja }, async () => { const H = await halaman(peramban, server.alamat, antre[0]?.t ?? 0); peringatan = H.peringatan; let q = antre[0]?.q;
+      for (let x; (x = antre.splice(Math.max(0, antre.findIndex((a) => a.q === q)), 1)[0]);) { q = x.q; // satu pekerja bertahan di satu ruang selama bisa
+        const b = Buffer.from(await H.p.evaluate(([t, m]) => window.ambilGambar(t, 'image/jpeg', m), [x.t, M.mutu]), 'base64'); await writeFile(x.f + '.tmp', b); await rename(x.f + '.tmp', x.f); if (++jadi % 60 === 0) console.error(`${jadi}/${total} frame`); } }));
     const detik = Number(process.hrtime.bigint() - mulai) / 1e9, daftar = join(simpan, 'daftar.txt');
     await writeFile(daftar, semua.map((x) => `file '${x.f.replaceAll('\\', '/').replaceAll("'", "'\\''")}'\nduration ${(1 / fps).toFixed(6)}`).join('\n') + '\n');
     const audio = join(folder, 'audio.wav'), ada = existsSync(audio) && !arg.includes('--bisu'), keluar = join(folder, `${mode}.mp4`);

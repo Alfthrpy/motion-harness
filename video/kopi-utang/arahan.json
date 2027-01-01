@@ -1,0 +1,191 @@
+{
+ "judul": "Bayar Besok",
+ "set": "warkop@1",
+ "suasana": "sore",
+ "musik": "lucu",
+ "suara": "dalang",
+ "tokoh": [
+  "raka@1",
+  "bu_sari@1"
+ ],
+ "adegan": [
+  {
+   "niat": "Raka mau kopi gratis lagi; Bu Sari sudah hafal akal-akalannya",
+   "posisi": {
+    "raka": "pintu_masuk",
+    "bu_sari": "kasir"
+   },
+   "emosi": {
+    "raka": "senang",
+    "bu_sari": "datar"
+   },
+   "benda": {
+    "kopi": {
+     "jenis": "gelas",
+     "di": "atas_etalase"
+    }
+   },
+   "baris": [
+    {
+     "diam": 1.5,
+     "kamera": "lebar",
+     "aksi": [
+      {
+       "siapa": "raka",
+       "lakukan": "jalan",
+       "ke": "depan_etalase"
+      },
+      {
+       "siapa": "bu_sari",
+       "lakukan": "nengok",
+       "ke": "raka",
+       "tunda": 0.6
+      }
+     ]
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Bu Sari, kopi satu. Kayak biasa!",
+     "emosi": "senang",
+     "kamera": "sedang_raka",
+     "aksi": [
+      {
+       "lakukan": "lambai",
+       "pada_kata": "Bu"
+      }
+     ]
+    },
+    {
+     "tokoh": "bu_sari",
+     "teks": "Kayak biasa itu maksudnya kopi, atau utang?",
+     "emosi": "curiga",
+     "kamera": "dekat_bu_sari",
+     "tekan": [
+      "utang"
+     ],
+     "aksi": [
+      {
+       "siapa": "raka",
+       "lakukan": "emosi",
+       "jadi": "gugup",
+       "sesudah_kata": "utang"
+      }
+     ]
+    },
+    {
+     "diam": 0.9,
+     "kamera": "dekat_raka",
+     "aksi": [
+      {
+       "siapa": "raka",
+       "lakukan": "lirik",
+       "ke": "kiri",
+       "tunda": 0.1
+      },
+      {
+       "siapa": "raka",
+       "lakukan": "lirik",
+       "ke": "kanan",
+       "tunda": 0.5
+      }
+     ]
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Dua-duanya, Bu. Sekalian langganan.",
+     "emosi": "gugup",
+     "kamera": "dekat_raka",
+     "aksi": [
+      {
+       "lakukan": "garuk_kepala",
+       "pada_kata": "Sekalian"
+      }
+     ]
+    },
+    {
+     "tokoh": "bu_sari",
+     "teks": "Utangmu sudah empat puluh tiga gelas, Raka. Empat puluh tiga!",
+     "emosi": "marah",
+     "kamera": "sedang_bu_sari",
+     "tekan": [
+      "empat#2"
+     ],
+     "aksi": [
+      {
+       "lakukan": "tunjuk",
+       "ke": "raka",
+       "pada_kata": "Empat#2"
+      },
+      {
+       "siapa": "raka",
+       "lakukan": "kaget",
+       "sesudah_kata": "Empat#2"
+      }
+     ]
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Wah, berarti saya pelanggan paling setia.",
+     "emosi": "bangga",
+     "kamera": "dekat_raka",
+     "gerak_kamera": "dorong"
+    },
+    {
+     "diam": 1.1,
+     "kamera": "dekat_bu_sari",
+     "aksi": [
+      {
+       "siapa": "bu_sari",
+       "lakukan": "emosi",
+       "jadi": "datar"
+      }
+     ]
+    },
+    {
+     "tokoh": "bu_sari",
+     "teks": "Ini kopi terakhir. Besok bayar.",
+     "emosi": "kesal",
+     "kamera": "dua_raka_bu_sari",
+     "aksi": [
+      {
+       "lakukan": "ambil",
+       "benda": "kopi",
+       "pada_kata": "kopi"
+      },
+      {
+       "lakukan": "beri",
+       "benda": "kopi",
+       "ke": "raka",
+       "pada_kata": "Besok"
+      }
+     ]
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Besok kan Ibu libur.",
+     "emosi": "sinis",
+     "kamera": "dekat_raka"
+    },
+    {
+     "diam": 1.3,
+     "kamera": "sangat_dekat_bu_sari",
+     "aksi": [
+      {
+       "siapa": "bu_sari",
+       "lakukan": "emosi",
+       "jadi": "marah",
+       "tunda": 0.5
+      }
+     ],
+     "bunyi": [
+      {
+       "nama": "jeng",
+       "tunda": 0.5
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "id": "kopi-utang"
+}

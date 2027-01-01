@@ -7,3 +7,7 @@ out/
 .env.*
 !.env.example
 *.blend1
+# hasil kerja video: yang disimpan hanya arahan.json dan naskah.txt
+video/*/*
+!video/*/arahan.json
+!video/*/naskah.txt
