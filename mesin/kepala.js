@@ -14,7 +14,9 @@ export function proyeksi(bujur, lintang, { putar, angguk }, r = 1) {
 }
 
 /** Tinggi garis rambut pada bujur tertentu, dari titik kendali [[bujur, lintang], ...]. */
-export function garisRambut(titik, bujur) {
+const URUT = new WeakMap();
+export function garisRambut(asli, bujur) {
+  let titik = URUT.get(asli); if (!titik) URUT.set(asli, (titik = [...asli].sort((a, b) => a[0] - b[0]))); // kartu buatan agen sering tidak berurutan
   const b = (lipat(derajat(bujur)) * 180) / Math.PI;
   const t = [[titik.at(-1)[0] - 360, titik.at(-1)[1]], ...titik, [titik[0][0] + 360, titik[0][1]]];
   const j = t.findIndex((p) => p[0] > b), i = j < 0 ? t.length - 1 : Math.max(1, j);

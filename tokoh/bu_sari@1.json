@@ -1,24 +1,100 @@
 {
-  "id": "bu_sari@1", "nama": "Bu Sari", "peran": "pemilik warung",
-  "sifat": "tenang, tajam, sulit dibohongi", "cara_bicara": "pendek, menusuk, sopan", "kata_khas": ["nak", "oh gitu"],
-  "warna": { "kulit": "#c98f63", "garisKulit": "#7c4630", "rambut": "#1f7a6b" },
-  "kepala": {
-    "jari": 0.3, "lebar": 1.0, "tinggi": 1.02,
-    "rambut": { "tebal": 0.12, "kerudung": { "lebar": 56, "tinggi": 46, "lintang": -3 }, "panjang": { "panjang": 1.35, "lebar": 0.92 },
-      "gumpal": [] }
+ "id": "bu_sari@1",
+ "nama": "Bu Sari",
+ "peran": "pemilik warung",
+ "sifat": "tenang, tajam, sulit dibohongi",
+ "cara_bicara": "pendek, menusuk, sopan",
+ "kata_khas": [
+  "nak",
+  "oh gitu"
+ ],
+ "warna": {
+  "kulit": "#c98f63",
+  "garisKulit": "#7c4630",
+  "rambut": "#1f7a6b"
+ },
+ "kepala": {
+  "jari": 0.3,
+  "lebar": 1.0,
+  "tinggi": 1.02,
+  "rambut": {
+   "tebal": 0.12,
+   "kerudung": {
+    "lebar": 56,
+    "tinggi": 46,
+    "lintang": -3
+   },
+   "panjang": {
+    "panjang": 1.35,
+    "lebar": 0.92
+   },
+   "gumpal": []
+  }
+ },
+ "wajah": {
+  "mata": {
+   "jarak": 20,
+   "lintang": 4,
+   "ukuran": 0.09
   },
-  "wajah": {
-    "mata": { "jarak": 20, "lintang": 4, "ukuran": 0.09 },
-    "alis": { "tinggi": 16, "panjang": 0.13, "tebal": 0.045, "lengkung": 0.05 },
-    "hidung": { "lintang": -8, "maju": 0.05, "lebar": 0.05 },
-    "mulut": { "lintang": -25, "lebar": 0.14 }
+  "alis": {
+   "tinggi": 16,
+   "panjang": 0.13,
+   "tebal": 0.045,
+   "lengkung": 0.05
   },
-  "badan": { "kaki": 0.52, "tinggi": 0.52, "lebar": 0.5, "tebal": 0.9, "bahu": 0.84, "pinggul": 1.12, "lengan": 0.26, "tebalLengan": 0.085, "tebalKaki": 0.09 },
-  "pakaian": {
-    "atas": { "jenis": "gamis", "warna": "#b8476b", "lengan": "panjang" },
-    "bawah": { "jenis": "gamis", "warna": "#b8476b", "panjang": 0.1, "mekar": 1.35, "pinggang": false }, "sepatu": "#6b4630",
-    "hiasan": [{ "jenis": "celemek", "warna": "#f3dfb6" }]
+  "hidung": {
+   "lintang": -8,
+   "maju": 0.05,
+   "lebar": 0.05
   },
-  "gerak": { "cepat": 0.85, "lentur": 0.18, "ancang": 0.06, "berat": 0.8, "gelisah": 0.25, "bungkuk": 0.03 },
-  "suara": { "dalang": "F3" }
+  "mulut": {
+   "lintang": -25,
+   "lebar": 0.14
+  }
+ },
+ "badan": {
+  "kaki": 0.52,
+  "tinggi": 0.52,
+  "lebar": 0.5,
+  "tebal": 0.9,
+  "bahu": 0.84,
+  "pinggul": 1.12,
+  "lengan": 0.26,
+  "tebalLengan": 0.085,
+  "tebalKaki": 0.09
+ },
+ "pakaian": {
+  "atas": {
+   "jenis": "gamis",
+   "warna": "#b8476b",
+   "lengan": "panjang"
+  },
+  "bawah": {
+   "jenis": "gamis",
+   "warna": "#b8476b",
+   "panjang": 0.1,
+   "mekar": 1.35,
+   "pinggang": false
+  },
+  "sepatu": "#6b4630",
+  "hiasan": [
+   {
+    "jenis": "celemek",
+    "warna": "#f3dfb6"
+   }
+  ]
+ },
+ "gerak": {
+  "cepat": 0.85,
+  "lentur": 0.18,
+  "ancang": 0.06,
+  "berat": 0.8,
+  "gelisah": 0.25,
+  "bungkuk": 0.03
+ },
+ "suara": {
+  "dalang": "F3"
+ },
+ "bawaan": true
 }

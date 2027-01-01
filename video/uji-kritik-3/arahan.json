@@ -1,0 +1,240 @@
+{
+ "judul": "Peta Terbalik",
+ "set": "kapal@1",
+ "suasana": "malam",
+ "musik": "lucu",
+ "tokoh": [
+  "ayu@1",
+  "raka@1"
+ ],
+ "adegan": [
+  {
+   "niat": "Kapten Ayu ingin kapal tiba di tujuan, Raka menutupi bahwa peta terbalik.",
+   "posisi": {
+    "ayu": "kursi_pilot",
+    "raka": "depan_konsol"
+   },
+   "emosi": {
+    "ayu": "kesal",
+    "raka": "gugup"
+   },
+   "benda": {
+    "kertas": {
+     "jenis": "kertas",
+     "di": "atas_konsol"
+    }
+   },
+   "baris": [
+    {
+     "tokoh": "raka",
+     "teks": "Laporan, Kapten. Bintang itu sudah tiga kali lewat. Saya hitung, lho.",
+     "emosi": "gugup",
+     "kamera": "dua_ayu_raka",
+     "aksi": [
+      {
+       "lakukan": "tunjuk",
+       "ke": "atas",
+       "pada_kata": "Bintang"
+      }
+     ]
+    },
+    {
+     "tokoh": "ayu",
+     "teks": "Mustahil. Peta ini baru saya beli di pelabuhan.",
+     "emosi": "kesal",
+     "kamera": "sedang_ayu",
+     "tekan": [
+      "baru"
+     ],
+     "aksi": [
+      {
+       "lakukan": "ambil",
+       "benda": "kertas",
+       "tangan": "kanan",
+       "pada_kata": "Peta"
+      }
+     ]
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Itu masalahnya, Kapten. Petanya terbalik.",
+     "emosi": "gugup",
+     "kamera": "dekat_raka",
+     "tekan": [
+      "terbalik"
+     ],
+     "aksi": [
+      {
+       "lakukan": "lirik",
+       "ke": "kertas",
+       "pada_kata": "terbalik"
+      }
+     ]
+    },
+    {
+     "tokoh": "ayu",
+     "teks": "Terbalik?",
+     "emosi": "kaget",
+     "kamera": "dekat_ayu"
+    },
+    {
+     "diam": 0.8,
+     "kamera": "dekat_raka",
+     "aksi": [
+      {
+       "siapa": "raka",
+       "lakukan": "gemetar",
+       "lama": 0.6
+      }
+     ]
+    },
+    {
+     "tokoh": "ayu",
+     "teks": "Kenapa tidak bilang dari tadi?",
+     "emosi": "marah",
+     "kamera": "sedang_ayu",
+     "tekan": [
+      "tadi"
+     ],
+     "aksi": [
+      {
+       "lakukan": "lipat_tangan",
+       "pada_kata": "Kenapa"
+      }
+     ]
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Saya kira Kapten sengaja, lho. Santai.",
+     "emosi": "gugup",
+     "kamera": "dekat_raka",
+     "tekan": [
+      "sengaja"
+     ],
+     "aksi": [
+      {
+       "lakukan": "angkat_bahu",
+       "pada_kata": "Santai"
+      }
+     ]
+    },
+    {
+     "tokoh": "ayu",
+     "teks": "Balikkan petanya. Gerak.",
+     "emosi": "marah",
+     "kamera": "sedang_ayu",
+     "tekan": [
+      "Gerak"
+     ],
+     "aksi": [
+      {
+       "lakukan": "beri",
+       "benda": "kertas",
+       "ke": "raka",
+       "pada_kata": "Balikkan"
+      }
+     ]
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Siap. Eh... ini bukan peta kita.",
+     "emosi": "kaget",
+     "kamera": "dekat_raka",
+     "tekan": [
+      "bukan"
+     ],
+     "aksi": [
+      {
+       "lakukan": "pikir",
+       "pada_kata": "Eh"
+      }
+     ]
+    },
+    {
+     "diam": 0.7,
+     "kamera": "dekat_ayu",
+     "aksi": [
+      {
+       "siapa": "ayu",
+       "lakukan": "geleng",
+       "kali": 1
+      }
+     ]
+    },
+    {
+     "tokoh": "ayu",
+     "teks": "Lalu apa itu?",
+     "emosi": "curiga",
+     "kamera": "dekat_ayu",
+     "aksi": [
+      {
+       "lakukan": "condong",
+       "sejauh": 0.4,
+       "pada_kata": "apa"
+      }
+     ]
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Daftar menu kafetaria. Kopinya diskon sampai jam dua.",
+     "emosi": "malu",
+     "kamera": "dekat_raka",
+     "tekan": [
+      "menu"
+     ],
+     "aksi": [
+      {
+       "lakukan": "tunjuk",
+       "ke": "kertas",
+       "pada_kata": "menu"
+      }
+     ]
+    },
+    {
+     "tokoh": "ayu",
+     "teks": "Jadi kita tersesat karena menu?",
+     "emosi": "sinis",
+     "kamera": "dekat_ayu",
+     "tekan": [
+      "menu"
+     ],
+     "aksi": [
+      {
+       "lakukan": "pikir",
+       "pada_kata": "karena"
+      }
+     ]
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Tapi kopinya diskon, Kapten.",
+     "emosi": "gugup",
+     "kamera": "dua_ayu_raka",
+     "aksi": [
+      {
+       "lakukan": "angkat_bahu",
+       "pada_kata": "diskon"
+      }
+     ]
+    },
+    {
+     "tokoh": "ayu",
+     "teks": "Pesan dua. Lalu balikkan petanya.",
+     "emosi": "datar",
+     "kamera": "sedang_ayu",
+     "tekan": [
+      "dua"
+     ],
+     "aksi": [
+      {
+       "lakukan": "tunjuk",
+       "ke": "depan",
+       "pada_kata": "Pesan"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "id": "uji-kritik-3"
+}

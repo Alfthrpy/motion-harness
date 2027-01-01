@@ -1,0 +1,415 @@
+{
+ "adegan": [
+  {
+   "baris": [
+    {
+     "aksi": [
+      {
+       "ke": "bangku_kiri",
+       "lakukan": "tunjuk",
+       "pada_kata": "amankan"
+      }
+     ],
+     "emosi": "bangga",
+     "kamera": "lebar",
+     "tekan": [
+      "amankan"
+     ],
+     "teks": "Bangku kiri sudah saya amankan, Mbah.",
+     "tokoh": "pak_darmo"
+    },
+    {
+     "aksi": [
+      {
+       "kali": 1,
+       "lakukan": "geleng",
+       "pada_kata": "Walah"
+      }
+     ],
+     "emosi": "sinis",
+     "kamera": "sedang_mbah_tun",
+     "teks": "Walah, diamankan dari siapa?",
+     "tokoh": "mbah_tun"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "lipat_tangan",
+       "pada_kata": "belakangan"
+      }
+     ],
+     "emosi": "bangga",
+     "kamera": "sedang_pak_darmo",
+     "teks": "Dari yang datang belakangan.",
+     "tokoh": "pak_darmo"
+    },
+    {
+     "aksi": [
+      {
+       "ke": "atas",
+       "lakukan": "lirik",
+       "pada_kata": "panas"
+      }
+     ],
+     "emosi": "kesal",
+     "kamera": "sedang_mbah_tun",
+     "teks": "Saya di kanan panas, Pak.",
+     "tokoh": "mbah_tun"
+    },
+    {
+     "aksi": [
+      {
+       "ke": "bangku_kiri",
+       "lakukan": "tunjuk",
+       "pada_kata": "dapat"
+      }
+     ],
+     "emosi": "bangga",
+     "gerak_kamera": "dorong",
+     "kamera": "sedang_pak_darmo",
+     "tekan": [
+      "lapor"
+     ],
+     "teks": "Aturan taman, Mbah. Yang lapor duluan dapat.",
+     "tokoh": "pak_darmo"
+    },
+    {
+     "aksi": [
+      {
+       "ke": "bangku_kiri",
+       "lakukan": "tunjuk",
+       "pada_kata": "bangku"
+      }
+     ],
+     "emosi": "tenang",
+     "kamera": "sedang_mbah_tun",
+     "teks": "Kemarin bangku itu buat saya.",
+     "tokoh": "mbah_tun"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "tangan_pinggang",
+       "pada_kata": "giliran"
+      }
+     ],
+     "emosi": "kesal",
+     "kamera": "sedang_pak_darmo",
+     "teks": "Kemarin lain. Hari ini giliran saya.",
+     "tokoh": "pak_darmo"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "condong",
+       "pada_kata": "Pak",
+       "sejauh": 0.5
+      }
+     ],
+     "emosi": "kesal",
+     "kamera": "sedang_mbah_tun",
+     "teks": "Rebutan kursi sama nenek, Pak?",
+     "tokoh": "mbah_tun"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "garuk_kepala",
+       "siapa": "pak_darmo",
+       "tunda": 0.2
+      }
+     ],
+     "diam": 1.0,
+     "kamera": "dekat_pak_darmo"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "angkat_bahu",
+       "pada_kata": "rebutan"
+      }
+     ],
+     "emosi": "gugup",
+     "kamera": "sedang_pak_darmo",
+     "teks": "Saya tidak rebutan. Saya mengamankan.",
+     "tokoh": "pak_darmo"
+    },
+    {
+     "emosi": "curiga",
+     "kamera": "dekat_mbah_tun",
+     "teks": "Untuk siapa? Jawab jujur.",
+     "tokoh": "mbah_tun"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "lipat_tangan",
+       "pada_kata": "Titik"
+      }
+     ],
+     "emosi": "gugup",
+     "kamera": "sedang_pak_darmo",
+     "teks": "Untuk yang berhak. Titik.",
+     "tokoh": "pak_darmo"
+    },
+    {
+     "aksi": [
+      {
+       "kali": 1,
+       "lakukan": "angguk",
+       "pada_kata": "tetangga"
+      }
+     ],
+     "emosi": "tenang",
+     "jeda": 0.5,
+     "kamera": "sedang_mbah_tun",
+     "tekan": [
+      "tetangga"
+     ],
+     "teks": "Yang berhak saya. Janji tetangga, Pak.",
+     "tokoh": "mbah_tun"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "pikir",
+       "pada_kata": "apa"
+      }
+     ],
+     "emosi": "bingung",
+     "kamera": "dekat_pak_darmo",
+     "teks": "Janji apa, Mbah?",
+     "tokoh": "pak_darmo"
+    },
+    {
+     "aksi": [
+      {
+       "ke": "bangku_kiri",
+       "lakukan": "tunjuk",
+       "pada_kata": "kiri"
+      }
+     ],
+     "emosi": "tenang",
+     "kamera": "sedang_mbah_tun",
+     "teks": "Bapak janji jaga bangku kiri buat saya.",
+     "tokoh": "mbah_tun"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "tangan_pinggang",
+       "pada_kata": "duduk"
+      }
+     ],
+     "emosi": "bangga",
+     "kamera": "sedang_pak_darmo",
+     "teks": "Itu dulu. Sekarang saya yang duduk.",
+     "tokoh": "pak_darmo"
+    },
+    {
+     "aksi": [
+      {
+       "kali": 2,
+       "lakukan": "geleng",
+       "pada_kata": "Ingkar"
+      }
+     ],
+     "emosi": "sinis",
+     "kamera": "dekat_mbah_tun",
+     "teks": "Walah. Ingkar janji sama tetangga?",
+     "tokoh": "mbah_tun"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "tepuk_jidat",
+       "siapa": "pak_darmo",
+       "tunda": 0.2
+      }
+     ],
+     "diam": 0.9,
+     "kamera": "dekat_pak_darmo"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "santai",
+       "pada_kata": "Baiklah"
+      }
+     ],
+     "emosi": "netral",
+     "jeda": 0.4,
+     "kamera": "sedang_pak_darmo",
+     "teks": "Baiklah. Mbah pindah ke kiri saja.",
+     "tokoh": "pak_darmo"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "berdiri",
+       "siapa": "mbah_tun",
+       "tunda": 0
+      },
+      {
+       "ke": "bangku_kiri",
+       "lakukan": "jalan",
+       "siapa": "mbah_tun",
+       "tunda": 0.7
+      },
+      {
+       "di": "bangku_kiri",
+       "lakukan": "duduk",
+       "siapa": "mbah_tun",
+       "tunda": 2.2
+      }
+     ],
+     "diam": 3.0,
+     "kamera": "lebar"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "santai",
+       "pada_kata": "adem"
+      }
+     ],
+     "emosi": "senang",
+     "kamera": "sedang_mbah_tun",
+     "teks": "Nah, adem. Ada pohonnya.",
+     "tokoh": "mbah_tun"
+    },
+    {
+     "aksi": [
+      {
+       "kali": 1,
+       "lakukan": "angguk",
+       "pada_kata": "amankan"
+      }
+     ],
+     "emosi": "bangga",
+     "kamera": "sedang_pak_darmo",
+     "tekan": [
+      "amankan"
+     ],
+     "teks": "Kan? Makanya saya amankan.",
+     "tokoh": "pak_darmo"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "condong",
+       "pada_kata": "saya",
+       "sejauh": -0.3
+      }
+     ],
+     "bunyi": [
+      {
+       "nama": "jeng",
+       "tunda": 0.3
+      }
+     ],
+     "emosi": "kaget",
+     "kamera": "dekat_mbah_tun",
+     "teks": "Ternyata Bapak jaga buat saya?",
+     "tokoh": "mbah_tun"
+    },
+    {
+     "aksi": [
+      {
+       "ke": "mbah_tun",
+       "lakukan": "nengok",
+       "siapa": "pak_darmo",
+       "tunda": 0.2
+      }
+     ],
+     "diam": 0.8,
+     "kamera": "dekat_pak_darmo"
+    },
+    {
+     "aksi": [
+      {
+       "ke": "bangku_kiri",
+       "lakukan": "tunjuk",
+       "pada_kata": "janji"
+      }
+     ],
+     "emosi": "tenang",
+     "kamera": "sedang_pak_darmo",
+     "tekan": [
+      "janji"
+     ],
+     "teks": "Dari kemarin, Mbah. Jaga janji.",
+     "tokoh": "pak_darmo"
+    },
+    {
+     "aksi": [
+      {
+       "kali": 1,
+       "lakukan": "angguk",
+       "pada_kata": "Pak"
+      }
+     ],
+     "emosi": "tawa",
+     "kamera": "sedang_mbah_tun",
+     "teks": "Pakai rebutan segala, Pak.",
+     "tokoh": "mbah_tun"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "angkat_bahu",
+       "pada_kata": "semangat"
+      }
+     ],
+     "emosi": "senang",
+     "kamera": "sedang_pak_darmo",
+     "teks": "Tidak rebutan, Mbah tidak semangat.",
+     "tokoh": "pak_darmo"
+    },
+    {
+     "aksi": [
+      {
+       "ke": "bangku_kiri",
+       "lakukan": "tunjuk",
+       "pada_kata": "lagi"
+      }
+     ],
+     "emosi": "senang",
+     "kamera": "sedang_mbah_tun",
+     "teks": "Besok bangku kiri buat saya lagi ya?",
+     "tokoh": "mbah_tun"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "angkat_tangan",
+       "pada_kata": "Lapor"
+      }
+     ],
+     "emosi": "bangga",
+     "kamera": "lebar",
+     "teks": "Siap, Mbah. Sudah saya amankan. Lapor selesai.",
+     "tokoh": "pak_darmo"
+    }
+   ],
+   "emosi": {
+    "mbah_tun": "tenang",
+    "pak_darmo": "bangga"
+   },
+   "niat": "Pak Darmo mengklaim bangku kiri, Mbah Tun menuntut bangku favoritnya yang dijanjikan untuknya",
+   "posisi": {
+    "mbah_tun": "bangku_kanan",
+    "pak_darmo": "jalan_setapak"
+   }
+  }
+ ],
+ "judul": "Janji Tetangga",
+ "musik": "lucu",
+ "set": "taman@1",
+ "suasana": "sore",
+ "tokoh": [
+  "mbah_tun@1",
+  "pak_darmo@1"
+ ],
+ "id": "janji-tetangga"
+}

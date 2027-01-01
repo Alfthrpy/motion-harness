@@ -48,9 +48,10 @@ def panggil(model: str, pesan: list, batas: float, maks: int = 12000, alat: list
             raise Habis(f"biaya Rp{b['rupiah']:.0f} mendekati batas Rp{batas:.0f}")
     isi = {"model": nama, "messages": pesan, "max_tokens": maks, "temperature": 0.7, **({"tools": alat} if alat else {})}
     for ke in range(4):
+        mulai = time.time()
         try:
             r = urllib.request.Request((kunci("LLM_BASE_URL") or "https://kenari.id/v1").rstrip("/") + "/chat/completions", data=json.dumps(isi).encode(), headers={"Authorization": f"Bearer {kunci('LLM_API_KEY') or 'proxy'}", "Content-Type": "application/json", "User-Agent": "motion-harness"})
-            with urllib.request.urlopen(r, timeout=240) as h:
+            with urllib.request.urlopen(r, timeout=900) as h:
                 d = json.load(h)
             if not d.get("choices"):  # kadang HTTP 200 berisi galat penyedia
                 raise ConnectionError(str(d.get("error") or d)[:200])
@@ -66,7 +67,7 @@ def panggil(model: str, pesan: list, batas: float, maks: int = 12000, alat: list
         b = json.loads(f.read_text()) if f.is_file() else {"rupiah": 0.0, "panggilan": 0}
         b = {"rupiah": round(b["rupiah"] + rp, 2), "panggilan": b["panggilan"] + 1}
         f.write_text(json.dumps(b))
-    return d["choices"][0]["message"], {"masuk": a, "keluar": c, "rupiah": round(rp, 2), "henti": d["choices"][0].get("finish_reason")}
+    return d["choices"][0]["message"], {"masuk": a, "keluar": c, "rupiah": round(rp, 2), "detik": round(time.time() - mulai, 1), "henti": d["choices"][0].get("finish_reason")}
 
 
 def ambil_json(s: str):
@@ -171,7 +172,7 @@ def satu(peran, model, i, ulang, batas, putaran):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("peran", choices=["arahan", "set", "gerak", "modul"])
-    a.add_argument("--model", default="deepseek", choices=MODEL)
+    a.add_argument("--model", default="ember", choices=MODEL)
     a.add_argument("--ulang", type=int, default=1)
     a.add_argument("--batas", type=float, default=10000)
     a.add_argument("--putaran", type=int, default=3)

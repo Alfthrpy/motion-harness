@@ -123,7 +123,10 @@ def suara(aksi: str, id: str = "", penyedia: str = "", tokoh_: str = "", pilih: 
         if aksi == "pilih":
             if pilih not in D:
                 raise ValueError(f'pilih: suara "{pilih}" tidak ada di {nama}. {pilihan(pilih, D)}')
-            k.setdefault("suara", {})[nama] = pilih
+            kini = k.setdefault("suara", {}).get(nama)
+            if kini and kini != pilih:  # kartu dipakai bersama; suara tokoh tidak boleh berubah di video lain
+                raise ValueError(f'{tokoh_} sudah memakai suara {nama} "{kini}" di semua video. Pakai itu. Bila video ini memang perlu suara lain, tulis di arahan: "suara": {{"penyedia": "{nama}", "tokoh": {{"{tokoh_.split("@")[0]}": "{pilih}"}}}}')
+            k["suara"][nama] = pilih
             video.tulis(f, k)
             return _jawab({"tokoh": tokoh_, nama: pilih}, "suara('buat')")
         kata = set(f"{k.get('peran', '')} {k.get('sifat', '')} {k.get('cara_bicara', '')}".lower().replace(",", " ").split())

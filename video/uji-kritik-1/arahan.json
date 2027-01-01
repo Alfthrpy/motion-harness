@@ -1,0 +1,156 @@
+{
+ "judul": "Tawar Jeruk",
+ "set": "pasar@1",
+ "suasana": "pagi",
+ "musik": "lucu",
+ "tokoh": [
+  "raka@1",
+  "bu_sari@1"
+ ],
+ "adegan": [
+  {
+   "niat": "Raka mau jeruk murah; Bu Sari mempertahankan harga sampai hitungannya sendiri kacau.",
+   "posisi": {
+    "raka": "pembeli",
+    "bu_sari": "pedagang"
+   },
+   "emosi": {
+    "raka": "netral",
+    "bu_sari": "tenang"
+   },
+   "benda": {
+    "kantong": {
+     "jenis": "kantong",
+     "di": "atas_lapak"
+    },
+    "uang": {
+     "jenis": "uang",
+     "di": "atas_lapak"
+    }
+   },
+   "baris": [
+    {
+     "tokoh": "raka",
+     "teks": "Bu, jeruk sekilo berapa?",
+     "emosi": "netral",
+     "kamera": "lebar"
+    },
+    {
+     "tokoh": "bu_sari",
+     "teks": "Lima belas, nak. Manis.",
+     "emosi": "tenang",
+     "kamera": "sedang_bu_sari",
+     "tekan": [
+      "lima"
+     ]
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Kalau dua kilo, dua puluh lima?",
+     "emosi": "netral",
+     "kamera": "sedang_raka",
+     "tekan": [
+      "lima"
+     ]
+    },
+    {
+     "tokoh": "bu_sari",
+     "teks": "Ya... eh, tiga puluh.",
+     "emosi": "bingung",
+     "kamera": "dekat_bu_sari",
+     "tekan": [
+      "tiga"
+     ]
+    },
+    {
+     "diam": 0.8,
+     "kamera": "dekat_raka"
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Berarti satu kilo dua belas setengah?",
+     "emosi": "senang",
+     "kamera": "sedang_raka",
+     "tekan": [
+      "setengah"
+     ]
+    },
+    {
+     "tokoh": "bu_sari",
+     "teks": "Lho, kok jadi...",
+     "emosi": "bingung",
+     "kamera": "dekat_bu_sari"
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Sepuluh ribu saja, Bu. Santai.",
+     "emosi": "netral",
+     "kamera": "sedang_raka",
+     "tekan": [
+      "sepuluh"
+     ],
+     "aksi": [
+      {
+       "lakukan": "angkat_bahu",
+       "pada_kata": "santai"
+      }
+     ]
+    },
+    {
+     "tokoh": "bu_sari",
+     "teks": "Dua belas. Itu sudah rugi.",
+     "emosi": "kesal",
+     "kamera": "dekat_bu_sari",
+     "tekan": [
+      "rugi"
+     ]
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Dua kilo dua puluh lima, kan?",
+     "emosi": "netral",
+     "kamera": "sedang_raka",
+     "tekan": [
+      "lima"
+     ]
+    },
+    {
+     "tokoh": "bu_sari",
+     "teks": "Ya sudah, dua puluh lima.",
+     "emosi": "bingung",
+     "kamera": "sedang_bu_sari"
+    },
+    {
+     "diam": 0.7,
+     "kamera": "dekat_raka"
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Berarti satu kilo dua belas setengah. Saya ambil satu, bayar sepuluh.",
+     "emosi": "senang",
+     "kamera": "sedang_raka",
+     "tekan": [
+      "sepuluh"
+     ],
+     "aksi": [
+      {
+       "lakukan": "tunjuk",
+       "ke": "kantong",
+       "pada_kata": "ambil"
+      }
+     ]
+    },
+    {
+     "tokoh": "bu_sari",
+     "teks": "Ambil dua, bayar dua puluh lima. Jeruknya manis, kamu jangan.",
+     "emosi": "kesal",
+     "kamera": "dekat_bu_sari",
+     "tekan": [
+      "jangan"
+     ]
+    }
+   ]
+  }
+ ],
+ "id": "uji-kritik-1"
+}

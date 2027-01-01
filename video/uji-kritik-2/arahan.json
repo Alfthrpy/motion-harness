@@ -1,0 +1,248 @@
+{
+ "judul": "Mikrofon Hidup",
+ "set": "kantor@1",
+ "suasana": "pagi",
+ "musik": "lucu",
+ "tokoh": [
+  "dimas@1",
+  "raka@1"
+ ],
+ "adegan": [
+  {
+   "niat": "Dimas ingin rapat daring tampak mulus, Raka berusaha memberi tahu bahwa mikrofon Dimas hidup.",
+   "posisi": {
+    "dimas": "kursi_bos",
+    "raka": "depan_meja"
+   },
+   "emosi": {
+    "dimas": "tenang",
+    "raka": "gugup"
+   },
+   "benda": {
+    "ponsel": {
+     "jenis": "ponsel",
+     "di": "atas_meja"
+    }
+   },
+   "baris": [
+    {
+     "tokoh": "dimas",
+     "teks": "Rapat dimulai. Laporan sudah saya baca semua.",
+     "emosi": "tenang",
+     "kamera": "lebar",
+     "tekan": [
+      "semua"
+     ],
+     "aksi": [
+      {
+       "lakukan": "tunjuk",
+       "ke": "ponsel",
+       "pada_kata": "Rapat"
+      }
+     ]
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Pak, mikrofon Bapak...",
+     "emosi": "gugup",
+     "kamera": "sedang_raka",
+     "tekan": [
+      "mikrofon"
+     ],
+     "aksi": [
+      {
+       "lakukan": "tunjuk",
+       "ke": "ponsel",
+       "pada_kata": "mikrofon"
+      }
+     ]
+    },
+    {
+     "tokoh": "dimas",
+     "teks": "Saya tahu. Mikrofon saya mati. Santai.",
+     "emosi": "tenang",
+     "kamera": "sedang_dimas",
+     "tekan": [
+      "mati"
+     ],
+     "aksi": [
+      {
+       "lakukan": "angkat_bahu",
+       "pada_kata": "Santai"
+      }
+     ]
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Lampunya merah, Pak.",
+     "emosi": "kesal",
+     "kamera": "sedang_raka",
+     "tekan": [
+      "merah"
+     ],
+     "aksi": [
+      {
+       "lakukan": "tunjuk",
+       "ke": "ponsel",
+       "pada_kata": "merah"
+      }
+     ]
+    },
+    {
+     "tokoh": "dimas",
+     "teks": "Merah itu tanda aman.",
+     "emosi": "datar",
+     "kamera": "dekat_dimas",
+     "tekan": [
+      "aman"
+     ]
+    },
+    {
+     "tokoh": "dimas",
+     "teks": "Jangan potong. Saya sedang membangun budaya terbuka.",
+     "emosi": "bangga",
+     "kamera": "sedang_dimas",
+     "gerak_kamera": "dorong",
+     "tekan": [
+      "terbuka"
+     ],
+     "aksi": [
+      {
+       "lakukan": "tangan_pinggang",
+       "pada_kata": "budaya"
+      }
+     ]
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Justru itu, Pak. Suara Bapak masuk.",
+     "emosi": "panik",
+     "kamera": "dekat_raka",
+     "tekan": [
+      "masuk"
+     ]
+    },
+    {
+     "tokoh": "dimas",
+     "teks": "Bagus. Semua dengar sinergi saya.",
+     "emosi": "bangga",
+     "kamera": "sedang_dimas",
+     "tekan": [
+      "sinergi"
+     ],
+     "aksi": [
+      {
+       "lakukan": "angkat_tangan",
+       "pada_kata": "sinergi"
+      }
+     ]
+    },
+    {
+     "tokoh": "dimas",
+     "teks": "Bos juga tidak baca laporan. Kita sama.",
+     "emosi": "sinis",
+     "kamera": "sedang_dimas",
+     "tekan": [
+      "sama"
+     ],
+     "aksi": [
+      {
+       "lakukan": "condong",
+       "sejauh": 0.4,
+       "pada_kata": "Kita"
+      }
+     ]
+    },
+    {
+     "diam": 0.9,
+     "kamera": "sedang_raka",
+     "aksi": [
+      {
+       "siapa": "raka",
+       "lakukan": "angkat_bahu"
+      }
+     ]
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Pak, enam belas peserta tertawa.",
+     "emosi": "takut",
+     "kamera": "sedang_raka",
+     "tekan": [
+      "tertawa"
+     ],
+     "bunyi": [
+      {
+       "nama": "notif",
+       "tunda": 0.2
+      }
+     ],
+     "aksi": [
+      {
+       "lakukan": "tunjuk",
+       "ke": "ponsel",
+       "pada_kata": "tertawa"
+      }
+     ]
+    },
+    {
+     "tokoh": "dimas",
+     "teks": "Kenapa? Apa yang lucu?",
+     "emosi": "bingung",
+     "kamera": "sedang_dimas",
+     "tekan": [
+      "lucu"
+     ],
+     "aksi": [
+      {
+       "lakukan": "pikir",
+       "pada_kata": "lucu"
+      }
+     ]
+    },
+    {
+     "tokoh": "raka",
+     "teks": "Mikrofonnya hidup, Pak.",
+     "emosi": "datar",
+     "kamera": "dekat_raka",
+     "tekan": [
+      "hidup"
+     ]
+    },
+    {
+     "diam": 1.2,
+     "kamera": "sedang_dimas",
+     "bunyi": [
+      {
+       "nama": "jeng",
+       "tunda": 0.1
+      }
+     ],
+     "aksi": [
+      {
+       "siapa": "dimas",
+       "lakukan": "kaget"
+      }
+     ]
+    },
+    {
+     "tokoh": "dimas",
+     "teks": "Rapat ditutup. Sinergi saya selesai.",
+     "emosi": "malu",
+     "kamera": "sedang_dimas",
+     "tekan": [
+      "selesai"
+     ],
+     "aksi": [
+      {
+       "lakukan": "angkat_tangan",
+       "pada_kata": "selesai"
+      }
+     ],
+     "jeda": 0.7
+    }
+   ]
+  }
+ ],
+ "id": "uji-kritik-2"
+}

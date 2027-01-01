@@ -77,9 +77,9 @@ def periksa(k: dict) -> list[str]:
 def simpan(k: dict) -> dict:
     g = periksa(k)
     f = AKAR / "tokoh" / f"{k.get('id')}.json"
-    if not g and f.is_file() and json.loads(f.read_text("utf8")).get("disetujui"):
+    if not g and f.is_file() and (json.loads(f.read_text("utf8")).get("disetujui") or json.loads(f.read_text("utf8")).get("bawaan")):
         n, v = k["id"].split("@")
-        g.append(f"{k['id']} sudah disetujui dan dipakai video lain. Simpan perubahan sebagai {n}@{int(v) + 1}")
+        g.append(f"{k['id']} adalah tokoh bersama dan dipakai video lain. Simpan perubahan sebagai {n}@{int(v) + 1}")
     if g:
         raise GalatTokoh("Kartu belum bisa dipakai:\n- " + "\n- ".join(g[:10]))
     k.pop("disetujui", None)  # hanya pemilik yang menyetujui

@@ -1,0 +1,176 @@
+{
+ "judul": "Satu Level",
+ "set": "ruang_tamu@1",
+ "suasana": "sore",
+ "musik": "lucu",
+ "tokoh": [
+  "gilang@1",
+  "mbah_tun@1"
+ ],
+ "adegan": [
+  {
+   "niat": "Gilang mau pamer jago main gim, Mbah Tun ternyata jauh lebih jago dan menghalangi pamerannya.",
+   "posisi": {
+    "gilang": "sofa_kiri",
+    "mbah_tun": "sofa_kanan"
+   },
+   "emosi": {
+    "gilang": "senang",
+    "mbah_tun": "tenang"
+   },
+   "benda": {
+    "ponsel": {
+     "jenis": "ponsel",
+     "di": "atas_meja"
+    }
+   },
+   "baris": [
+    {
+     "tokoh": "gilang",
+     "teks": "Mbah, main gim yuk? Satu level.",
+     "emosi": "senang",
+     "kamera": "dua_gilang_mbah_tun",
+     "aksi": [
+      {
+       "lakukan": "ambil",
+       "benda": "ponsel",
+       "pada_kata": "gim"
+      }
+     ]
+    },
+    {
+     "tokoh": "mbah_tun",
+     "teks": "Walah, gim apa nduk?",
+     "emosi": "tenang",
+     "kamera": "dekat_mbah_tun"
+    },
+    {
+     "tokoh": "gilang",
+     "teks": "Balap mobil. Serius, Mbah. Aku jago.",
+     "emosi": "bangga",
+     "kamera": "sedang_gilang",
+     "tekan": [
+      "jago"
+     ]
+    },
+    {
+     "tokoh": "mbah_tun",
+     "teks": "Oh gitu. Tekan yang hijau, ya?",
+     "emosi": "datar",
+     "kamera": "dekat_mbah_tun",
+     "tekan": [
+      "hijau"
+     ],
+     "aksi": [
+      {
+       "lakukan": "tunjuk",
+       "ke": "ponsel",
+       "pada_kata": "hijau"
+      }
+     ]
+    },
+    {
+     "diam": 0.8,
+     "kamera": "dekat_gilang",
+     "aksi": [
+      {
+       "siapa": "gilang",
+       "lakukan": "kaget"
+      }
+     ]
+    },
+    {
+     "tokoh": "gilang",
+     "teks": "Mbah, kok malah ngebut?",
+     "emosi": "kaget",
+     "kamera": "sedang_gilang"
+    },
+    {
+     "tokoh": "mbah_tun",
+     "teks": "Nduk, rem itu buat yang takut.",
+     "emosi": "tenang",
+     "kamera": "dekat_mbah_tun",
+     "tekan": [
+      "rem"
+     ]
+    },
+    {
+     "tokoh": "gilang",
+     "teks": "Itu tikungan tajam!",
+     "emosi": "panik",
+     "kamera": "sedang_gilang"
+    },
+    {
+     "tokoh": "mbah_tun",
+     "teks": "Walah, tikungan kok diladeni.",
+     "emosi": "sinis",
+     "kamera": "dekat_mbah_tun"
+    },
+    {
+     "tokoh": "gilang",
+     "teks": "Mbah, itu jurang!",
+     "emosi": "panik",
+     "kamera": "sedang_gilang"
+    },
+    {
+     "tokoh": "mbah_tun",
+     "teks": "Walah, jurang kok ditakuti.",
+     "emosi": "sinis",
+     "kamera": "dekat_mbah_tun"
+    },
+    {
+     "diam": 0.9,
+     "kamera": "dekat_gilang",
+     "aksi": [
+      {
+       "siapa": "gilang",
+       "lakukan": "emosi",
+       "jadi": "kesal"
+      }
+     ]
+    },
+    {
+     "tokoh": "gilang",
+     "teks": "Satu level lagi, Mbah. Jangan curang.",
+     "emosi": "kesal",
+     "kamera": "sedang_gilang",
+     "tekan": [
+      "curang"
+     ]
+    },
+    {
+     "tokoh": "mbah_tun",
+     "teks": "Curang? Aku belum pakai tangan kiri.",
+     "emosi": "sinis",
+     "kamera": "dekat_mbah_tun",
+     "tekan": [
+      "tangan"
+     ]
+    },
+    {
+     "tokoh": "gilang",
+     "teks": "Serius?",
+     "emosi": "bingung",
+     "kamera": "dekat_gilang"
+    },
+    {
+     "tokoh": "mbah_tun",
+     "teks": "Satu level? Naik tiga, nduk. Biar cepat.",
+     "emosi": "senang",
+     "kamera": "dua_gilang_mbah_tun",
+     "tekan": [
+      "Naik"
+     ],
+     "gerak_kamera": "dorong",
+     "aksi": [
+      {
+       "lakukan": "angkat_bahu",
+       "pada_kata": "Naik"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "id": "uji-kritik-4"
+}
