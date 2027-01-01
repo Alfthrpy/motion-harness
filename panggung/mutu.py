@@ -1,0 +1,127 @@
+"""Pemeriksaan teknis (SPEC-012 lapis 1). Hanya cacat yang bisa diukur; bagus atau tidaknya dinilai manusia."""
+import json
+import subprocess
+from pathlib import Path
+
+import numpy as np
+
+from .video import folder, muat, node
+
+UBIN = 90
+
+
+def _baris(R, t):
+    b = next((b for b in R["baris"] if b["mulai"] - 0.1 <= t <= b["selesai"] + 0.3), None)
+    return b["di"] if b else None
+
+
+def _kamera(R, t):
+    r = next((r for r in R["ruang"] if t < r["sampai"]), R["ruang"][-1])
+    return r, next((k for k in reversed(r["kamera"]) if k["t"] <= t + 1e-6), r["kamera"][0])
+
+
+def tata_letak(R: dict, L: dict) -> list[dict]:
+    """Dari data letak: wajah terpotong, subtitle di wajah, tokoh saling menutupi, kaki meluncur, kamera di dalam benda."""
+    hasil = []
+    rasio = R["ukuran"][0] / R["ukuran"][1]
+    lalu = {}
+
+    def catat(jenis, t, isi, saran):
+        hasil.append({"jenis": jenis, "t": round(t, 2), "baris": _baris(R, t), "isi": isi, "saran": saran})
+    for f in L["layar"]:
+        t = f["t"]
+        r, k = _kamera(R, t)
+        sub = next((s for s in r["subtitle"] if s["t"] <= t < s["sampai"]), None)
+        bicara = next((b["tokoh"] for b in R["baris"] if b["mulai"] <= t <= b["selesai"] and b["teks"]), None)
+        fokus = k.get("siapa") or ([bicara] if bicara and k["bidik"] == "lebar" else [])
+        fokus = [fokus] if isinstance(fokus, str) else fokus
+        for n, o in f["tokoh"].items():
+            x, y = o["kepala"]
+            jx, jy = o["jari"], o["jari"] * rasio
+            lepas = max(-(x - jx), x + jx - 1) / (2 * jx)
+            if n in fokus[:1 if k["bidik"] == "bahu" else 2] and k["bidik"] != "benda" and k.get("gerak") != "geser":
+                if o["jarak"] < 0 or lepas > 0.3 or y - jy * 0.9 < -0.02 or y + jy > 1:
+                    catat("wajah_terpotong", t, f"wajah {n} keluar bingkai", "ganti ukuran bidikan, atau pakai bidikan dua/lebar bila tokoh berpindah")
+                elif abs(o["putar"]) > 2.2 and n == bicara:
+                    catat("wajah_membelakangi", t, f"{n} bicara sambil membelakangi kamera", "pakai bahu_<lawan>_<pembicara>, atau suruh nengok ke kamera")
+                if sub and o["jarak"] > 0 and abs(x - 0.5) < jx + 0.25 and y + jy * 0.72 > 0.655 and y - jy * 0.6 < 0.735:
+                    catat("subtitle_di_wajah", t, f"subtitle menutupi wajah {n}", "pakai bidikan lebih lebar")
+                for m, q in f["tokoh"].items():
+                    if m != n and 0 < q["jarak"] < o["jarak"] and k["bidik"] != "bahu":
+                        d = np.hypot(q["kepala"][0] - x, (q["kepala"][1] - y) / rasio)
+                        if d < 0.55 * (q["jari"] + jx) and n == bicara:
+                            catat("wajah_tertutup", t, f"{m} menutupi wajah {n}", "pindahkan posisi salah satu tokoh, atau ganti sudut kamera")
+            p = lalu.get(n)
+            if p and p[0] == f["ruang"] and t - p[1] < 0.06 and p[3] == f["kamera"]:
+                for i, tapak in enumerate(o["tapak"]):
+                    if tapak["menapak"] and p[2][i]["menapak"] and abs(tapak["x"] - p[2][i]["x"]) > 0.03:
+                        catat("kaki_meluncur", t, f"telapak {n} bergeser {abs(tapak['x'] - p[2][i]['x']) * 100:.0f} cm saat menapak", "laporkan; ini cacat mesin, bukan arahan")
+            lalu[n] = (f["ruang"], t, o["tapak"], f["kamera"])
+    return _gabung(hasil)
+
+
+def _gabung(h: list[dict], jeda=0.5) -> list[dict]:
+    """Temuan yang sama dan berdekatan menjadi satu rentang."""
+    hasil = []
+    for x in h:
+        q = next((q for q in reversed(hasil) if q["jenis"] == x["jenis"] and q["isi"] == x["isi"] and x["t"] - q["sampai"] <= jeda), None)
+        if q:
+            q["sampai"] = x["t"]
+        else:
+            hasil.append({**x, "sampai": x["t"]})
+    return hasil
+
+
+def irama(R: dict) -> list[dict]:
+    h = []
+    for r in R["ruang"]:
+        K = r["kamera"]
+        for a, b in zip(K, K[1:] + [{"t": r["sampai"], "gerak": ""}]):
+            if b["t"] - a["t"] < 0.35:
+                h.append({"jenis": "potongan_kilat", "t": a["t"], "sampai": b["t"], "baris": _baris(R, a["t"]), "isi": f"bidikan hanya {b['t'] - a['t']:.2f} detik", "saran": "gabungkan dengan bidikan sebelumnya"})
+            ramai = any(a["t"] <= e["t"] < b["t"] and e["lakukan"] != "nengok" for x in r["tokoh"] for e in x["kejadian"])
+            if b["t"] - a["t"] > 7.5 and not ramai:
+                h.append({"jenis": "bidikan_mati", "t": a["t"], "sampai": b["t"], "baris": _baris(R, a["t"] + 0.2), "isi": f"{b['t'] - a['t']:.1f} detik satu bidikan tanpa aksi", "saran": "tambah reaksi atau potong ke lawan bicara"})
+    return h
+
+
+def video(R: dict, f: Path) -> list[dict]:
+    """Dari MP4: frame kosong, gambar macet, panjang audio, kenyaringan."""
+    from .bunyi import ukur
+    h = []
+    p = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-vf", f"fps=5,scale={UBIN}:160,format=gray", "-f", "rawvideo", "-"], capture_output=True)
+    g = np.frombuffer(p.stdout, np.uint8).reshape(-1, 160, UBIN).astype(float)
+    if not len(g):
+        return [{"jenis": "video_rusak", "t": 0, "isi": "video tidak bisa dibaca", "saran": "render ulang"}]
+    for i in np.flatnonzero(g.std((1, 2)) < 4):
+        h.append({"jenis": "frame_kosong", "t": i / 5, "baris": _baris(R, i / 5), "isi": "gambar hampir satu warna", "saran": "periksa kamera pada waktu ini"})
+    diam = np.abs(np.diff(g, axis=0)).mean((1, 2)) < 0.004
+    n = 0
+    for i, d in enumerate([*diam, False]):
+        n = n + 1 if d else 0
+        if n == 8:
+            h.append({"jenis": "gambar_macet", "t": (i - 7) / 5, "baris": _baris(R, i / 5), "isi": "gambar tidak berubah lebih dari 1,5 detik", "saran": "render ulang; tokoh seharusnya selalu bernapas"})
+    d = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,duration", "-of", "json", str(f)], capture_output=True, text=True).stdout)["streams"]
+    lama = {s["codec_type"]: float(s.get("duration", 0)) for s in d}
+    if "audio" not in lama:
+        h.append({"jenis": "tanpa_suara", "t": 0, "isi": "video tidak punya suara", "saran": "jalankan suara lalu render ulang"})
+    else:
+        if abs(lama["audio"] - lama["video"]) > 0.15:
+            h.append({"jenis": "panjang_beda", "t": 0, "isi": f"gambar {lama['video']:.2f} detik, suara {lama['audio']:.2f} detik", "saran": "render ulang tanpa --dari dan --sampai"})
+        u = ukur(f)
+        if abs(u["lufs"] + 14) > 1.2 or u["puncak_db"] > -0.3:
+            h.append({"jenis": "kenyaringan", "t": 0, "isi": f"{u['lufs']} LUFS, puncak {u['puncak_db']} dB; target -14 dan di bawah -0,3", "saran": "jalankan suara ulang"})
+    return _gabung([{"baris": None, **x} for x in h])
+
+
+def periksa(id_: str) -> dict:
+    R, d = muat(id_, "rencana.json"), folder(id_)
+    node(d, "--laporan", "--tiap", "0.1")
+    L = json.loads((d / "laporan.json").read_text("utf8"))
+    h = tata_letak(R, L) + irama(R)
+    f = next((d / n for n in ("final.mp4", "draf.mp4") if (d / n).is_file()), None)
+    if f:
+        h += video(R, f)
+    h.sort(key=lambda x: x["t"])
+    (d / "temuan.json").write_text(json.dumps(h, ensure_ascii=False, indent=1), "utf8")
+    return {"temuan": h[:12], "jumlah": len(h), "video": f.name if f else "belum dirender; hanya tata letak yang diperiksa", "catatan": "Bersih di sini berarti tidak ada cacat teknis yang terukur, bukan berarti videonya bagus."}

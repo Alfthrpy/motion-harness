@@ -1,0 +1,165 @@
+{
+ "id": "nina@1",
+ "nama": "Nina",
+ "peran": "siswi SMA",
+ "sifat": "cerdas, blak-blakan, mudah bosan",
+ "cara_bicara": "cepat, ceplas-ceplos",
+ "kata_khas": [
+  "jujur ya",
+  "logikanya"
+ ],
+ "warna": {
+  "kulit": "#e8b48a",
+  "garisKulit": "#9a5d40",
+  "rambut": "#43291f"
+ },
+ "kepala": {
+  "jari": 0.29,
+  "lebar": 0.98,
+  "tinggi": 1.0,
+  "rambut": {
+   "tebal": 0.09,
+   "garis": [
+    [
+     -180,
+     -30
+    ],
+    [
+     -112,
+     -28
+    ],
+    [
+     -84,
+     -6
+    ],
+    [
+     -72,
+     14
+    ],
+    [
+     -60,
+     38
+    ],
+    [
+     -30,
+     36
+    ],
+    [
+     0,
+     38
+    ],
+    [
+     30,
+     36
+    ],
+    [
+     60,
+     38
+    ],
+    [
+     72,
+     14
+    ],
+    [
+     84,
+     -6
+    ],
+    [
+     112,
+     -28
+    ]
+   ],
+   "kilap": [
+    [
+     -24,
+     0.05
+    ],
+    [
+     34,
+     0.04
+    ]
+   ],
+   "gumpal": [
+    {
+     "bentuk": "ekor",
+     "bujur": 180,
+     "lintang": 40,
+     "ukuran": 0.3,
+     "panjang": 1.35,
+     "r": 1.3
+    }
+   ]
+  }
+ },
+ "wajah": {
+  "mata": {
+   "jarak": 21,
+   "lintang": -4,
+   "ukuran": 0.1
+  },
+  "alis": {
+   "tinggi": 16,
+   "panjang": 0.12,
+   "tebal": 0.04,
+   "lengkung": 0.05
+  },
+  "hidung": {
+   "lintang": -10,
+   "maju": 0.05,
+   "lebar": 0.04
+  },
+  "mulut": {
+   "lintang": -29,
+   "lebar": 0.14
+  },
+  "kacamata": {
+   "ukuran": 0.24,
+   "warna": "#2b1f22",
+   "bentuk": "bulat"
+  }
+ },
+ "badan": {
+  "kaki": 0.5,
+  "tinggi": 0.42,
+  "lebar": 0.34,
+  "tebal": 0.76,
+  "bahu": 0.88,
+  "pinggul": 1.0,
+  "lengan": 0.24,
+  "tebalLengan": 0.062,
+  "tebalKaki": 0.072
+ },
+ "pakaian": {
+  "atas": {
+   "jenis": "kemeja",
+   "warna": "#fbf6ea",
+   "kerah": "#ffffff",
+   "lengan": "pendek"
+  },
+  "bawah": {
+   "jenis": "rok",
+   "warna": "#5d7396",
+   "panjang": 0.2,
+   "mekar": 1.3
+  },
+  "sepatu": "#2b2326",
+  "hiasan": [
+   {
+    "jenis": "saku",
+    "bujur": 0.6,
+    "tinggi": 0.64
+   }
+  ]
+ },
+ "gerak": {
+  "cepat": 1.35,
+  "lentur": 0.4,
+  "ancang": 0.1,
+  "berat": 0.2,
+  "gelisah": 0.55,
+  "bungkuk": 0
+ },
+ "suara": {
+  "dalang": "F1"
+ }
+}

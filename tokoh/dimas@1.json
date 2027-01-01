@@ -1,0 +1,156 @@
+{
+ "id": "dimas@1",
+ "nama": "Dimas",
+ "peran": "manajer kantor",
+ "sifat": "gila kerja, tersinggung bila dikoreksi",
+ "cara_bicara": "rapi, penuh istilah",
+ "kata_khas": [
+  "sinergi",
+  "secepatnya"
+ ],
+ "warna": {
+  "kulit": "#d9a077",
+  "garisKulit": "#8a5138",
+  "rambut": "#26222b"
+ },
+ "kepala": {
+  "jari": 0.27,
+  "lebar": 0.86,
+  "tinggi": 1.14,
+  "rambut": {
+   "tebal": 0.1,
+   "garis": [
+    [
+     -180,
+     -34
+    ],
+    [
+     -112,
+     -30
+    ],
+    [
+     -84,
+     -4
+    ],
+    [
+     -70,
+     18
+    ],
+    [
+     -50,
+     44
+    ],
+    [
+     -20,
+     40
+    ],
+    [
+     10,
+     32
+    ],
+    [
+     40,
+     40
+    ],
+    [
+     58,
+     34
+    ],
+    [
+     70,
+     14
+    ],
+    [
+     84,
+     -4
+    ],
+    [
+     112,
+     -30
+    ]
+   ],
+   "kilap": [
+    [
+     10,
+     0.09
+    ],
+    [
+     24,
+     0.04
+    ]
+   ],
+   "gumpal": [
+    {
+     "bentuk": "bulat",
+     "bujur": -14,
+     "lintang": 62,
+     "ukuran": 0.36,
+     "gepeng": 0.55
+    }
+   ]
+  }
+ },
+ "wajah": {
+  "mata": {
+   "jarak": 19,
+   "lintang": 4,
+   "ukuran": 0.075
+  },
+  "alis": {
+   "tinggi": 14,
+   "panjang": 0.15,
+   "tebal": 0.05,
+   "lengkung": -0.01
+  },
+  "hidung": {
+   "lintang": -10,
+   "maju": 0.18,
+   "lebar": 0.05
+  },
+  "mulut": {
+   "lintang": -31,
+   "lebar": 0.15
+  }
+ },
+ "badan": {
+  "kaki": 0.78,
+  "tinggi": 0.56,
+  "lebar": 0.4,
+  "tebal": 0.72,
+  "bahu": 0.98,
+  "pinggul": 0.84,
+  "lengan": 0.33,
+  "tebalLengan": 0.066,
+  "tebalKaki": 0.072
+ },
+ "pakaian": {
+  "atas": {
+   "jenis": "jas",
+   "warna": "#4b4a63",
+   "dalam": "#fbf6ea",
+   "lengan": "panjang"
+  },
+  "bawah": {
+   "jenis": "celana",
+   "warna": "#3c3b52"
+  },
+  "sepatu": "#5a3526",
+  "hiasan": [
+   {
+    "jenis": "kartu",
+    "warna": "#e4572e"
+   }
+  ]
+ },
+ "gerak": {
+  "cepat": 1.05,
+  "lentur": 0.12,
+  "ancang": 0.05,
+  "berat": 0.45,
+  "gelisah": 0.4,
+  "bungkuk": -0.02
+ },
+ "suara": {
+  "dalang": "M1"
+ }
+}

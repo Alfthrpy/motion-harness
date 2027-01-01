@@ -9,7 +9,7 @@ import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promise
 import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { AKAR, layani } from './layani.mjs';
+import { AKAR, layani, TERPUTUS } from './layani.mjs';
 
 const MODE = { lihat: { skala: 0.5, sampel: 1, tiap: 1, mutu: 0.9 }, draf: { skala: 0.5, sampel: 1, tiap: 2, mutu: 0.92 }, final: { skala: 1, sampel: 5, tiap: 1, mutu: 0.97 } };
 const arg = process.argv.slice(2), folder = resolve(arg[0] ?? '.');
@@ -48,7 +48,7 @@ async function halaman(peramban, alamat, mulai = 0) {
 }
 
 const server = await layani(), gpu = process.env.PANGGUNG_GPU;
-const peramban = await chromium.launch({ args: gpu === '0' ? [] : ['--ignore-gpu-blocklist', '--enable-gpu-rasterization', ...(process.platform === 'linux' && !gpu ? [] : ['--use-angle=' + (process.platform === 'win32' ? 'd3d11' : 'default')])] });
+const peramban = await chromium.launch({ args: gpu === '0' ? TERPUTUS : [...TERPUTUS, '--ignore-gpu-blocklist', '--enable-gpu-rasterization', ...(process.platform === 'linux' && !gpu ? [] : ['--use-angle=' + (process.platform === 'win32' ? 'd3d11' : 'default')])] });
 let kode = 0;
 try {
   if (arg.includes('--laporan')) { // data letak di layar dan bunyi dari gerak, tanpa menggambar

@@ -47,37 +47,59 @@ export function rangka(kartu, p) {
 
 const garisBulat = (ctx, warna, tebal) => { ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = tebal; ctx.strokeStyle = warna; ctx.stroke(); };
 
-function siku(a, b, L, arah) { // letak siku dari dua ruas sama panjang
-  const dx = b.x - a.x, dy = b.y - a.y, j = Math.max(1e-4, Math.hypot(dx, dy));
-  const h = Math.sqrt(Math.max(0, L * L - (j * j) / 4)) * 0.85;
-  return { x: (a.x + b.x) / 2 + (-dy / j) * h * arah, y: (a.y + b.y) / 2 + (dx / j) * h * arah };
+/** Letak siku dari dua ruas sama panjang. Siku memilih arah luar dan bawah; saat berpindah sisi, lengan lurus dulu supaya tidak meloncat. */
+function siku(a, b, L, putar, s) {
+  const dx = b.x - a.x, dy = b.y - a.y, j = Math.max(1e-4, Math.hypot(dx, dy)), tekuk = jepit((1 - j / (2 * L) - 0.06) / 0.2), h = Math.sqrt(Math.max(0, L * L - (j * j) / 4)) * tekuk * tekuk * (3 - 2 * tekuk); // lengan yang hampir terulur menekuk ke belakang, jadi dari depan tampak lurus
+  const nx = -dy / j, ny = dx / j, suka = nx * (s * Math.cos(putar) * 0.62 - Math.sin(putar) * 0.75) - ny, k = jepit(suka * 3.5, -1, 1);
+  return { x: (a.x + b.x) / 2 + nx * h * k, y: (a.y + b.y) / 2 + ny * h * k };
+}
+export const sikuUji = siku;
+const antara = (a, b, u) => ({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u });
+
+/** Telapak dengan empat jari dan ibu jari. buka: 0 menggantung, 1 terbuka lebar. Ujung pergelangan di (h), arah mengikuti lengan bawah. */
+function telapak(ctx, h, arah, t, g, warna, s, buka, tunjuk) {
+  const ibu = jepit((Math.sin(arah) * s + Math.cos(arah) * 0.7) * 2.2, -1, 1), sisi = ibu < 0 ? -1 : 1, garis = g.tebalM * 1.7;
+  const jari = [0, 1, 2, 3].map((n) => { const v = (1.5 - n) / 1.5, a = sisi * v * campur(0.1, 0.5, buka) * (1 - tunjuk), p = campur(campur(0.5, 0.98, buka) * (n === 0 || n === 3 ? 0.84 : 1), n === 0 ? 1.45 : 0.12, tunjuk), q = { x: t * 0.72, y: sisi * v * t * 0.42 }; return { a: q, b: { x: q.x + Math.cos(a) * t * p, y: q.y + Math.sin(a) * t * p } }; });
+  const jempol = { a: { x: t * 0.35, y: ibu * t * 0.3 }, b: { x: t * campur(0.98, 0.82, buka), y: ibu * t * campur(0.66, 1.18, buka) } };
+  ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(arah);
+  const ruas = (r) => { ctx.beginPath(); ctx.moveTo(r.a.x, r.a.y); ctx.lineTo(r.b.x, r.b.y); }, tapak = () => { ctx.beginPath(); ctx.ellipse(t * 0.5, 0, t * 0.62, t * 0.6, 0, 0, 7); };
+  const wj = t * 0.35, wi = t * 0.4;
+  ruas(jempol); garisBulat(ctx, g.garis, wi + garis); for (const r of jari) { ruas(r); garisBulat(ctx, g.garis, wj + garis); } tapak(); ctx.lineWidth = garis; ctx.strokeStyle = g.garis; ctx.stroke();
+  for (const r of jari) { ruas(r); garisBulat(ctx, warna, wj); } tapak(); ctx.fillStyle = warna; ctx.fill();
+  ctx.lineCap = 'round'; ctx.lineWidth = g.tebalM * 0.5; ctx.strokeStyle = g.garisKulit; ctx.globalAlpha = 1 - tunjuk;
+  for (let n = 0; n < 3; n++) { const a = antara(jari[n].a, jari[n + 1].a, 0.5), b = antara(jari[n].b, jari[n + 1].b, 0.5); ctx.beginPath(); ctx.moveTo(a.x + t * 0.05, a.y); ctx.lineTo(campur(a.x, b.x, 0.82 * (1 - buka * 0.75)), campur(a.y, b.y, 0.82 * (1 - buka * 0.75))); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  if (Math.abs(ibu) > 0.25) { ruas({ a: antara(jempol.a, jempol.b, 0.55), b: jempol.b }); garisBulat(ctx, g.garis, wi + garis * 0.9); }
+  ruas(jempol); garisBulat(ctx, warna, wi); ctx.restore();
 }
 
-function lengan(ctx, kartu, r, i, p, g) {
-  const b = kartu.badan, s = i ? 1 : -1, a = r.bahu[i], h = r.tangan[i], tebal = b.tebalLengan;
-  // siku menekuk ke luar dan ke bawah; berbalik halus saat tangan naik di atas bahu
-  const e = siku(a, h, b.lengan, s * (Math.cos(p.putar_badan) >= -0.2 ? 1 : -1) * (h.y > a.y + 0.08 ? -1 : 1) * -1);
-  const jalan = () => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(e.x, e.y, h.x, h.y); };
-  const atas = kartu.pakaian.atas, pendek = atas.lengan === 'pendek';
-  jalan(); garisBulat(ctx, g.garis, tebal + g.tebalM * 2);
-  ctx.beginPath(); ctx.arc(h.x, h.y, tebal * 0.72 + g.tebalM, 0, 7); ctx.fillStyle = g.garis; ctx.fill();
-  jalan(); garisBulat(ctx, pendek ? g.kulit : atas.warna, tebal);
+
+/** tahap "belakang" menggambar tepi bahu sebelum badan; lengan di depan lalu menyatu dengan baju tanpa garis penutup di pundak. */
+function lengan(ctx, kartu, r, i, p, g, tahap = 'utuh') {
+  const b = kartu.badan, s = i ? 1 : -1, a = r.bahu[i], h = r.tangan[i], tebal = b.tebalLengan, atas = kartu.pakaian.atas, pendek = atas.lengan === 'pendek';
+  const e = siku(a, h, b.lengan, p.putar_badan, s), garis = g.tebalM * 2, arah = Math.atan2(h.y - e.y, h.x - e.x), W = pendek ? tebal * 1.34 : tebal * 1.12;
+  const jalan = (dari = a) => { const q = antara(e, a, 0.3), w = antara(e, h, 0.3); ctx.beginPath(); ctx.moveTo(dari.x, dari.y); ctx.lineTo(q.x, q.y); ctx.quadraticCurveTo(e.x, e.y, w.x, w.y); ctx.lineTo(h.x, h.y); };
+  const gores = (warna, lebar, ujung) => { ctx.lineCap = ujung; ctx.lineJoin = 'round'; ctx.lineWidth = lebar; ctx.strokeStyle = warna; ctx.stroke(); };
+  const bulat = (warna, lebar) => { ctx.beginPath(); ctx.arc(a.x, a.y, lebar / 2, 0, 7); ctx.fillStyle = warna; ctx.fill(); };
+  if (tahap === 'belakang') { const q = antara(a, e, Math.min(0.66, (W * 0.8) / b.lengan)); bulat(g.garis, W + garis); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(q.x, q.y); gores(g.garis, W + garis, 'butt'); return; }
+  const utuh = tahap === 'utuh', mulai = utuh ? a : antara(a, e, Math.min(0.6, (W * 0.62) / b.lengan)), tunjuk = jepit((i ? p.tunjuk_kanan : p.tunjuk_kiri) ?? 0);
+  const buka = Math.max(jepit((h.y - a.y + 0.1) / 0.16), jepit((Math.abs(h.x - a.x) / b.lengan - 1.05) / 0.35)) * (1 - tunjuk) * (1 - jepit((i ? p.pegang_kanan : p.pegang_kiri) ?? 0));
+  const wajah = jepit((Math.abs(h.x - r.kepala.x) / r.R - 0.6) / 0.25); // di depan wajah tangan mengepal supaya mulut tetap terlihat
+  telapak(ctx, h, arah, tebal * 0.98, g, g.kulit, s, buka * wajah, tunjuk);
+  if (utuh) bulat(g.garis, W + garis);
   if (pendek) {
-    const q = { x: campur(a.x, e.x, 0.6), y: campur(a.y, e.y, 0.6) };
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(q.x, q.y); garisBulat(ctx, g.garis, tebal * 1.22 + g.tebalM * 1.6);
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(q.x, q.y); garisBulat(ctx, atas.warna, tebal * 1.22);
+    const q = antara(a, e, 0.66), lipit = antara(a, e, 0.66 + g.tebalM / b.lengan);
+    jalan(antara(a, e, 0.5)); gores(g.garis, tebal + garis, 'butt'); jalan(antara(a, e, 0.45)); gores(g.kulit, tebal, 'butt');
+    ctx.beginPath(); ctx.moveTo(mulai.x, mulai.y); ctx.lineTo(lipit.x, lipit.y); gores(g.garis, W + garis, 'butt');
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(q.x, q.y); gores(atas.warna, W, 'butt'); bulat(atas.warna, W);
+  } else {
+    jalan(mulai); gores(g.garis, W + garis, 'butt'); jalan(); gores(atas.warna, W, 'butt'); bulat(atas.warna, W);
+    const m = { x: Math.cos(arah), y: Math.sin(arah) }, c = (u, v) => [h.x + m.x * u - m.y * v, h.y + m.y * u + m.x * v]; // manset
+    ctx.beginPath(); ctx.moveTo(...c(0, -W / 2)); ctx.quadraticCurveTo(...c(tebal * 0.16, 0), ...c(0, W / 2)); gores(g.garis, g.tebalM * 0.9, 'round');
   }
-  ctx.beginPath(); ctx.arc(h.x, h.y, tebal * 0.72, 0, 7); ctx.fillStyle = g.kulit; ctx.fill();
-  const arah = Math.atan2(h.y - e.y, h.x - e.x);
-  if ((i ? p.tunjuk_kanan : p.tunjuk_kiri) > 0.3) {
-    const u = { x: h.x + Math.cos(arah) * tebal * 1.9, y: h.y + Math.sin(arah) * tebal * 1.9 };
-    ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.lineTo(u.x, u.y); garisBulat(ctx, g.garis, tebal * 0.42 + g.tebalM * 1.5);
-    ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.lineTo(u.x, u.y); garisBulat(ctx, g.kulit, tebal * 0.42);
-  } else { // ibu jari kecil supaya tangan terbaca
-    ctx.beginPath(); ctx.arc(h.x + Math.cos(arah + 1.1 * s) * tebal * 0.62, h.y + Math.sin(arah + 1.1 * s) * tebal * 0.62, tebal * 0.26, 0, 7);
-    ctx.fillStyle = g.kulit; ctx.fill(); ctx.lineWidth = g.tebalM * 0.45; ctx.strokeStyle = g.garis; ctx.stroke();
-  }
+  if (!utuh) return; // lengan di belakang badan tetap bergaris penuh
 }
+
 
 function kakiSatu(ctx, kartu, r, i, p, g, d) {
   const k = r.kaki[i], b = kartu.badan, bawah = kartu.pakaian.bawah, tebal = b.tebalKaki;
@@ -192,12 +214,13 @@ export function gambarTokoh(ctx, kartu, p, gaya) {
   for (const i of jauh) lengan(ctx, kartu, r, i, p, g);
   for (const i of urut) if (!(d > 0.5 && depan)) kakiSatu(ctx, kartu, r, i, p, g, d);
   if (!(d > 0.5 && depan)) rok(ctx, kartu, r, p, g, d);
+  for (const i of [0, 1]) if (!jauh.includes(i)) lengan(ctx, kartu, r, i, p, g, 'belakang');
   torso(ctx, kartu, r, p, g);
   if (d > 0.5 && depan) { for (const i of urut) kakiSatu(ctx, kartu, r, i, p, g, d); rok(ctx, kartu, r, p, g, d); }
-  const dekat = [0, 1].filter((i) => !jauh.includes(i)), atasKepala = dekat.filter((i) => r.tangan[i].y > r.leher.y - 0.02);
-  for (const i of dekat) if (!atasKepala.includes(i)) lengan(ctx, kartu, r, i, p, g);
+  const dekat = [0, 1].filter((i) => !jauh.includes(i)), atasKepala = dekat.filter((i) => r.tangan[i].y > r.leher.y - 0.06);
+  for (const i of dekat) if (!atasKepala.includes(i)) lengan(ctx, kartu, r, i, p, g, 'depan');
   kepala();
   if (!kepalaDepan) rambutBelakang();
-  for (const i of atasKepala) lengan(ctx, kartu, r, i, p, g);
+  for (const i of atasKepala) lengan(ctx, kartu, r, i, p, g, 'depan');
   return r;
 }

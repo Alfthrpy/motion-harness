@@ -1,0 +1,141 @@
+{
+ "id": "gilang@1",
+ "nama": "Gilang",
+ "peran": "anak SD",
+ "sifat": "penasaran, tidak bisa diam, polos",
+ "cara_bicara": "bertanya terus",
+ "kata_khas": [
+  "kenapa",
+  "serius?"
+ ],
+ "warna": {
+  "kulit": "#d69a68",
+  "garisKulit": "#8a5136",
+  "rambut": "#4a2c1c"
+ },
+ "kepala": {
+  "jari": 0.27,
+  "lebar": 1.1,
+  "tinggi": 1.0,
+  "rambut": {
+   "tebal": 0.07,
+   "garis": [
+    [
+     -180,
+     -34
+    ],
+    [
+     -112,
+     -30
+    ],
+    [
+     -84,
+     -10
+    ],
+    [
+     -68,
+     16
+    ],
+    [
+     -50,
+     28
+    ],
+    [
+     -25,
+     20
+    ],
+    [
+     0,
+     30
+    ],
+    [
+     25,
+     20
+    ],
+    [
+     50,
+     28
+    ],
+    [
+     68,
+     16
+    ],
+    [
+     84,
+     -10
+    ],
+    [
+     112,
+     -30
+    ]
+   ],
+   "gumpal": [
+    {
+     "bentuk": "duri",
+     "bujur": 0,
+     "lintang": 88,
+     "ukuran": 0.18,
+     "condong": 0.8
+    }
+   ]
+  }
+ },
+ "wajah": {
+  "mata": {
+   "jarak": 23,
+   "lintang": -4,
+   "ukuran": 0.125
+  },
+  "alis": {
+   "tinggi": 20,
+   "panjang": 0.1,
+   "tebal": 0.045,
+   "lengkung": 0.04
+  },
+  "hidung": {
+   "lintang": -13,
+   "maju": 0.04,
+   "lebar": 0.05
+  },
+  "mulut": {
+   "lintang": -30,
+   "lebar": 0.17
+  }
+ },
+ "badan": {
+  "kaki": 0.34,
+  "tinggi": 0.34,
+  "lebar": 0.34,
+  "tebal": 0.9,
+  "bahu": 0.88,
+  "pinggul": 1.02,
+  "lengan": 0.19,
+  "tebalLengan": 0.064,
+  "tebalKaki": 0.075
+ },
+ "pakaian": {
+  "atas": {
+   "jenis": "kaus",
+   "warna": "#4f9d8f",
+   "lengan": "pendek",
+   "pola": "garis",
+   "warna2": "#f6ead2"
+  },
+  "bawah": {
+   "jenis": "celana",
+   "warna": "#c8452f"
+  },
+  "sepatu": "#f6ead2"
+ },
+ "gerak": {
+  "cepat": 1.5,
+  "lentur": 0.6,
+  "ancang": 0.16,
+  "berat": 0.1,
+  "gelisah": 1.0,
+  "bungkuk": 0
+ },
+ "suara": {
+  "dalang": "F4"
+ }
+}

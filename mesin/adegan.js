@@ -81,7 +81,7 @@ export class Adegan {
     this.modul = [];
     for (const m of daftar) { const kode = await import(m.jalur ?? `/modul/${m.nama}.js`);
       const grup = new THREE.Group(); grup.name = `modul:${m.nama}`; const q = m.di ? this.tempat(m.di) : null; if (q) { grup.position.set(q.x, q.y, q.z); if (q.hadap) grup.rotation.y = derajat(q.hadap); } this.adegan.add(grup);
-      const hidup = await kode.bangun({ THREE, grup, adegan: grup, gaya: this.gaya, suasana: this.suasana, set: this.set, seed: this.dunia.seed, letak: (n, t) => this.letak(n, t), ...alatGambar }, m.isi ?? {});
+      const hidup = await kode.bangun({ THREE, grup, adegan: grup, gaya: this.gaya, suasana: this.suasana, set: this.set, seed: this.dunia.seed, letak: (n, t) => this.letak(n, t), kanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), ...alatGambar }, m.isi ?? {});
       if (typeof hidup?.gambar !== 'function') throw new Error(`Modul "${m.nama}": bangun() harus mengembalikan {gambar(t)}`); this.modul.push({ ...m, grup, hidup }); }
   }
 
@@ -143,6 +143,7 @@ export class Adegan {
     for (const P of this.pelaku.values()) {
       const p = P.pose(t, this.kamSekarang, this.gaya.kamera.curang), c = P.c; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, P.kanvas.width, P.kanvas.height);
       c.setTransform(P.rapat, 0, 0, -P.rapat, P.kanvas.width / 2, P.kanvas.height - BAWAH * P.rapat);
+      for (const b of this.benda.values()) { const h = b.tahap.filter((x) => x.t <= t).at(-1); if (h?.pegang === P.nama) p[`pegang_${h.sisi ?? 'kanan'}`] = 1; }
       const r = gambarTokoh(c, P.kartu, p, this.g); if (this.gaya.tokoh.sesudah) this.bubuh(P); P.tekstur.needsUpdate = true;
       P.mesh.position.set(p.letak.x, p.letak.y, p.letak.z); P.mesh.rotation.y = p.arahKam; P.mesh.material.color.copy(this.warnaDi(p.letak.x, p.letak.z));
       const tinggi = p.naik; P.bayang.position.set(p.letak.x + Math.cos(p.arahKam) * p.geser, p.letak.y + 0.012, p.letak.z); P.bayang.material.opacity = 0.62 / (1 + tinggi * 5); P.bayang.scale.setScalar(1 + tinggi); P.bayang.visible = !(p.duduk > 0.5);
