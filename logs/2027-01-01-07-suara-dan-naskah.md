@@ -3,8 +3,8 @@
 ## Posisi sekarang
 - Tiket: T-049 (cacat episode Ember), T-048 (ruang penulis)
 - Terakhir berhasil: naskah `video/episode-dua/naskah.txt` dibacakan dalang polos, 109 detik
-- Sedang dicoba: render draf `episode-dua`
-- Langkah berikutnya: lihat draf, kirim ke pemilik untuk dinilai
+- Sedang dicoba: draf `episode-dua` (115 detik, 540x960) sudah dikirim, menunggu penilaian pemilik
+- Langkah berikutnya: perbaiki catatan pemilik, lalu render final
 
 ## Catatan
 - Pemilik: naskah tidak dimengerti, intonasi dan potongan kata tidak cocok, suaranya jelek. Penyebab di K-019.
