@@ -56,7 +56,11 @@ export class Kamera {
     if (!P.length || k.tetap) return () => ({ px: s.dari[0], py: s.dari[1], pz: s.dari[2], tx: s.ke[0], ty: s.ke[1], tz: s.ke[2], fov: s.fov ?? 50 });
     const x0 = Math.min(...P.map((p) => p.x)), x1 = Math.max(...P.map((p) => p.x)), z = P.reduce((a, p) => a + p.z, 0) / P.length, zd = Math.max(...P.map((p) => p.z)), b = this.set.batas;
     const fov = 50, perlu = Math.max(x1 - x0 + 1.5, 2.1) / this.rasio, j = perlu / 2 / Math.tan(derajat(fov) / 2), maks = b ? b[3] + 0.3 : 12, pz = Math.min(maks, Math.max(zd + j, zd + 2.6)), cx = (x0 + x1) / 2, sempit = jepit(Math.atan(perlu / 2 / Math.max(0.5, pz - zd)) * 2 * 180 / Math.PI, 30, 72);
-    return () => ({ px: cx * 0.8, py: 1.62, pz, tx: cx, ty: 1.12, tz: z, fov: sempit });
+    // bila satu tokoh menutupi yang lain, kamera bergeser menyamping secukupnya
+    const R = pz - z; let pilih = { px: cx * 0.8, pz }, murah = Infinity;
+    for (let d = -48; d <= 48; d += 6) { const h = derajat(d), q = { px: cx * 0.8 + Math.sin(h) * R, pz: z + Math.cos(h) * R }; if (b) { q.px = jepit(q.px, b[0] + 0.2, b[1] - 0.2); q.pz = Math.min(q.pz, maks); }
+      let c = Math.abs(d) * 0.012; for (const t of T) for (const o of n) { const e = this.dunia.kepala(o, t); if (e) c += this.terhalang({ x: q.px, y: 1.62, z: q.pz }, e, o, n, t, 1) * 1.5; } if (c < murah - 1e-6) { murah = c; pilih = q; } }
+    return () => ({ px: pilih.px, py: 1.62, pz: pilih.pz, tx: cx, ty: 1.12, tz: z, fov: sempit });
   }
   /** Cari arah kamera (radian) tempat wajah terlihat, tidak terhalang, dan tetap di sisi yang sama dengan bidikan lain. */
   cariSudut(siapa, pusat, ukur, utama, t0, sampai, tahan) {

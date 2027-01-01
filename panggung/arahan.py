@@ -310,6 +310,14 @@ def _periksa_rangkaian(di, r):
     return g
 
 
+_SAMA = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "–": "-", "—": "-"})
+
+
+def _baku(t: str) -> list[str]:
+    """Menyamakan bentuk tanda baca yang setara (kutip lurus/lengkung, elipsis); kata dan nadanya tetap dibandingkan persis."""
+    return [k for k in t.translate(_SAMA).replace("…", "...").split() if k != "-"]
+
+
 def _dialog(naskah: str) -> list[tuple[str, str]]:
     """Naskah pemilik: "NAMA: kalimat" per baris. Baris lain dianggap keterangan."""
     return [(m[1].strip().lower().replace(" ", "_"), " ".join(m[2].split())) for m in re.finditer(r"^\s*([\w .]{1,30}?)\s*(?:\([^)]*\))?\s*:\s*(\S.*)$", naskah, re.M)]
@@ -323,8 +331,8 @@ def banding_naskah(A: dict) -> list[str]:
     if not mau:
         return ['naskah: tidak ada dialog yang terbaca. Tulis per baris: "NAMA: kalimat"']
     # satu kalimat naskah boleh dipecah menjadi beberapa baris arahan; yang dibandingkan adalah kata-kata berurutan
-    a = [(k, n, i) for i, (n, t) in enumerate(mau) for k in t.split()]
-    b = [(k, str(x.get("tokoh")), f"adegan[{i}].baris[{j}]") for i, s in enumerate(A["adegan"]) if isinstance(s, dict) for j, x in enumerate(s.get("baris") or []) if isinstance(x, dict) for k in str(x.get("teks") or "").split()]
+    a = [(k, n, i) for i, (n, t) in enumerate(mau) for k in _baku(t)]
+    b = [(k, str(x.get("tokoh")), f"adegan[{i}].baris[{j}]") for i, s in enumerate(A["adegan"]) if isinstance(s, dict) for j, x in enumerate(s.get("baris") or []) if isinstance(x, dict) for k in _baku(str(x.get("teks") or ""))]
     for p, q in zip(a, b):
         if p[0] != q[0]:
             return [f'{q[2]}.teks: "{q[0]}" seharusnya "{p[0]}". Dialog naskah pemilik tidak boleh diubah: "{mau[p[2]][1]}"']

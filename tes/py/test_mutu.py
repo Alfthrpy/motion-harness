@@ -1,0 +1,64 @@
+"""Setiap cacat punya contoh yang sengaja dirusak (SPEC-012)."""
+import copy
+import subprocess
+
+import numpy as np
+import pytest
+from panggung import bunyi, mutu
+
+ORANG = {"kepala": [0.5, 0.35], "jari": 0.18, "jarak": 3.0, "putar": 0.2, "tangan": [[0.3, 0.8], [0.7, 0.8]], "tapak": [{"x": 0.0, "menapak": True}, {"x": 0.2, "menapak": True}], "letak": [0, 0, 0]}
+R = {"ukuran": [1080, 1920], "durasi": 6.0, "baris": [{"di": "adegan[0].baris[0]", "mulai": 0, "selesai": 5, "tokoh": "a", "teks": "Halo."}],
+     "ruang": [{"mulai": 0, "sampai": 6.0, "subtitle": [{"t": 0, "sampai": 5, "teks": "Halo."}], "kamera": [{"t": 0, "bidik": "dekat", "siapa": "a"}], "tokoh": [{"nama": "a", "kejadian": [{"t": 1, "lakukan": "angguk"}]}]}]}
+L = {"layar": [{"ruang": 0, "t": i * 0.05, "kamera": [0, 1, 3], "tokoh": {"a": copy.deepcopy(ORANG), "b": {**copy.deepcopy(ORANG), "kepala": [1.4, 0.3]}}} for i in range(20)]}
+
+
+def jenis(r, l):
+    return {x["jenis"] for x in mutu.tata_letak(r, l) + mutu.irama(r)}
+
+
+def test_bersih():
+    assert jenis(R, L) == set()
+
+
+@pytest.mark.parametrize("cacat,ubah", [
+    ("wajah_terpotong", lambda r, l: [f["tokoh"]["a"].update(kepala=[1.05, 0.3]) for f in l["layar"]]),
+    ("wajah_membelakangi", lambda r, l: [f["tokoh"]["a"].update(putar=-3) for f in l["layar"]]),
+    ("subtitle_di_wajah", lambda r, l: [f["tokoh"]["a"].update(kepala=[0.5, 0.68]) for f in l["layar"]]),
+    ("wajah_tertutup", lambda r, l: [f["tokoh"]["b"].update(kepala=[0.52, 0.36], jarak=1.5) for f in l["layar"]]),
+    ("kaki_meluncur", lambda r, l: [f["tokoh"]["a"]["tapak"][0].update(x=i * 0.05) for i, f in enumerate(l["layar"])]),
+    ("potongan_kilat", lambda r, l: r["ruang"][0]["kamera"].append({"t": 5.8, "bidik": "lebar"})),
+    ("bidikan_mati", lambda r, l: (r["ruang"][0].update(sampai=12), r["ruang"][0]["tokoh"][0].update(kejadian=[]))),
+])
+def test_cacat_tertangkap(cacat, ubah):
+    r, l = copy.deepcopy(R), copy.deepcopy(L)
+    ubah(r, l)
+    assert cacat in jenis(r, l)
+
+
+def _mp4(f, gambar, suara):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", gambar, *(["-f", "lavfi", "-i", suara] if suara else []), "-t", "4", "-pix_fmt", "yuv420p", *(["-shortest"] if suara else []), str(f)], check=True)
+    return {x["jenis"] for x in mutu.video({**R, "durasi": 4}, f)}
+
+
+def test_cacat_video(tmp_path):
+    f = tmp_path / "a.mp4"
+    assert {"frame_kosong", "gambar_macet", "tanpa_suara"} <= _mp4(f, "color=black:s=90x160:r=15", None)
+    h = _mp4(f, "testsrc2=s=90x160:r=15", "sine=frequency=300:sample_rate=44100,volume=0.02")
+    assert "kenyaringan" in h and "frame_kosong" not in h and "gambar_macet" not in h
+
+
+def test_semua_bunyi_sehat():
+    for n, (f, _) in bunyi.BUNYI.items():
+        x = f(np.random.default_rng(1))
+        assert np.isfinite(x).all() and 0.05 < np.abs(x).max() < 8, n
+        assert np.array_equal(x, f(np.random.default_rng(1))), n
+
+
+@pytest.mark.parametrize("m", bunyi.LAGU)
+def test_campuran_akhir(m, tmp_path):
+    sr = 44100
+    t = np.arange(sr * 2) / sr
+    bicara = (np.sin(2 * np.pi * 180 * t) * (np.sin(2 * np.pi * 4 * t) > 0) * 0.2).astype(np.float32)
+    r = {"id": "x", "durasi": 8.0, "musik": m, "klip": [{"t": 3, "kunci": [0, 0]}], "bunyi": [], "ruang": [{"set": "warkop@1", "suasana": "malam", "mulai": 0, "sampai": 8.0}]}
+    h = bunyi.campur(r, {(0, 0): (bicara, sr, [], [])}, [{"t": 1, "nama": "langkah"}], tmp_path / "a.wav")
+    assert abs(h["lufs"] + 14) <= 1 and h["puncak_db"] <= -0.5

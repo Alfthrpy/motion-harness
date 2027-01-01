@@ -3,11 +3,11 @@ import functools
 import io
 from contextlib import redirect_stdout
 
-from mcp.server.fastmcp import FastMCP, Image
+from mcp.server.mcpserver import Image, MCPServer
 
 from . import alat
 
-server = FastMCP("panggung", instructions="Membuat video motion dengan tokoh 2D di ruang 3D. Mulai dengan mulai(id), lalu panduan('arahan'). Arahan menempel ke kata, bukan detik. Jangan mengubah naskah pemilik. Jangan menyatakan hasil bagus; minta pemilik menilai.")
+server = MCPServer("panggung", instructions="Membuat video motion dengan tokoh 2D di ruang 3D. Mulai dengan mulai(id), lalu panduan('arahan'). Arahan menempel ke kata, bukan detik. Jangan mengubah naskah pemilik. Jangan menyatakan hasil bagus; minta pemilik menilai.")
 
 
 def _alat(f):

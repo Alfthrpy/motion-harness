@@ -672,13 +672,13 @@ def semak(b, w, h, d, o, r):
         b.bola(h * r.uniform(0.34, 0.48), r.uniform(-w / 3, w / 3), h * r.uniform(0.3, 0.5), r.uniform(-d / 5, d / 5), "semak:" + r.choice(["#5d9a4c", "#4c8a46", "#77ab55"]), gepeng=0.9)
 
 
-@benda("lampu_jalan", [0.5, 3.2, 0.4], lampu=(2.9, 1.2))
+@benda("lampu_jalan", [0.5, 3.2, 0.4], lampu=(2.6, 1.2))
 def lampu_jalan(b, w, h, d, o, r):
     "tiang lampu jalan"
     c = "logam:" + _w(o, "#3f5d57")
     b.putar([(0.11, 0), (0.1, 0.12), (0.045, 0.18), (0.035, h - 0.5), (0, h - 0.5)], 0, 0, 0, c, sisi=12)
     b.putar([(0.05, h - 0.5), (0.13, h - 0.42), (0.16, h - 0.16), (0.03, h), (0, h)], 0, 0, 0, c, sisi=6)
-    b.bola(0.1, 0, h - 0.3, 0.05, "pancar:#ffe2a0")
+    b.bola(0.1, 0, h - 0.56, 0, "pancar:#ffe2a0")
 
 
 @benda("pagar", [2.0, 0.9, 0.08])

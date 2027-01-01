@@ -1,0 +1,44 @@
+# Menulis arahan
+
+Arahan adalah satu JSON. Kamu menulis siapa, apa, dan pada kata apa. Detik dihitung mesin dari suara.
+
+```json
+{"judul": "Bayar Besok", "set": "warkop@1", "suasana": "sore", "musik": "lucu",
+ "tokoh": ["raka@1", "bu_sari@1"],
+ "adegan": [{
+   "niat": "Raka mau kopi gratis lagi, Bu Sari sudah hafal",
+   "posisi": {"raka": "pintu_masuk", "bu_sari": "kasir"},
+   "emosi": {"raka": "senang", "bu_sari": "datar"},
+   "benda": {"kopi": {"jenis": "gelas", "di": "atas_etalase"}},
+   "baris": [
+     {"diam": 1.5, "kamera": "lebar", "aksi": [{"siapa": "raka", "lakukan": "jalan", "ke": "depan_etalase"}]},
+     {"tokoh": "raka", "teks": "Bu Sari, kopi satu.", "emosi": "senang", "kamera": "sedang_raka", "aksi": [{"lakukan": "lambai", "pada_kata": "Bu"}]},
+     {"tokoh": "bu_sari", "teks": "Kopi, atau utang?", "emosi": "curiga", "kamera": "dekat_bu_sari", "tekan": ["utang"],
+      "aksi": [{"siapa": "raka", "lakukan": "emosi", "jadi": "gugup", "sesudah_kata": "utang"}]}
+   ]}]}
+```
+
+## Urutan kerja
+1. `cari("set")`, `cari("tokoh")`, `cari("aksi")`, `cari("kamera")`. Pakai nama persis dari jawabannya.
+2. Tulis arahan, kirim dengan `tulis_arahan`. Perbaiki semua galat sekaligus.
+3. `suara("buat")`, lalu `lihat`, lalu `render("draf")`, lalu `periksa`.
+
+## Isi satu baris
+| Kunci | Isi |
+|---|---|
+| `tokoh`, `teks` | siapa bicara dan kalimatnya |
+| `diam` | detik tanpa kata; pengganti `teks` |
+| `emosi`, `tempo`, `kepada` | berlaku mulai baris ini |
+| `tekan` | kata yang ditekan dalam kalimat ini |
+| `kamera`, `gerak_kamera` | misalnya `dekat_raka`, `dorong` |
+| `aksi` | daftar; `siapa` kosong berarti pembicara |
+| `bunyi` | efek, misalnya `{"nama": "jeng", "tunda": 0.5}` |
+| `jeda` | detik hening setelah baris |
+
+Waktu aksi: `pada_kata`, `sebelum_kata`, `sesudah_kata`, atau `tunda` (detik dari awal baris). Kata kedua yang sama ditulis `"pulang#2"`.
+
+## Yang sering salah
+- Menoleh ke lawan bicara, berkedip, mulut, dan langkah kaki sudah otomatis. Jangan ditulis.
+- `ambil` dulu baru `beri` atau `taruh`.
+- Tokoh harus punya `posisi` sebelum bicara.
+- Naskah pemilik tidak boleh diubah satu kata pun.

@@ -1,0 +1,112 @@
+import copy
+import json
+
+import numpy as np
+import pytest
+from panggung.arahan import banding_naskah, bentuk_mulut, cari_kata, periksa, potong_subtitle, susun
+from panggung.lingkungan import AKAR
+
+A = {"id": "tes", **json.loads((AKAR / "contoh/kopi-utang.json").read_text("utf8"))}
+
+
+def suara_palsu(a):
+    h = {}
+    for i, s in enumerate(a["adegan"]):
+        for j, b in enumerate(s["baris"]):
+            if b.get("teks"):
+                k = b["teks"].split()
+                h[i, j] = (np.ones(int(44100 * 0.3 * len(k)), np.float32) * 0.1, 44100, [{"teks": w, "mulai": n * 0.3, "selesai": n * 0.3 + 0.28} for n, w in enumerate(k)], [])
+    return h
+
+
+def test_contoh_sah():
+    assert periksa(A) == []
+
+
+@pytest.mark.parametrize("ubah,cari", [
+    (lambda a: a["adegan"][0]["baris"][1].update(tokoh="rakaa"), 'baris[1].tokoh: "rakaa"'),
+    (lambda a: a["adegan"][0]["baris"][1].update(emosi="senag"), 'Maksudmu "senang"?'),
+    (lambda a: a["adegan"][0]["baris"][1].update(kamera="dekat_rak"), "baris[1].kamera"),
+    (lambda a: a["adegan"][0]["baris"][1]["aksi"][0].update(pada_kata="pulang"), "Kata yang ada"),
+    (lambda a: a["adegan"][0]["baris"][1]["aksi"][0].update(lakukan="salto"), "rangkai sendiri"),
+    (lambda a: a["adegan"][0]["posisi"].update(raka="kasirr"), 'Maksudmu "kasir"?'),
+    (lambda a: a["adegan"][0]["posisi"].update(raka="kasir"), "dipakai lebih dari satu tokoh"),
+    (lambda a: a.update(set="warkop"), 'Maksudmu "warkop@1"?'),
+    (lambda a: a["adegan"][0].update(dialog=[]), '"dialog" tidak dikenal'),
+    (lambda a: a["adegan"][0].pop("niat"), "niat"),
+])
+def test_galat_menyebut_letak_dan_saran(ubah, cari):
+    a = copy.deepcopy(A)
+    ubah(a)
+    g = periksa(a)
+    assert any(cari in x for x in g), g
+
+
+def test_semua_galat_sekaligus():
+    a = copy.deepcopy(A)
+    for n in (1, 2, 4):
+        a["adegan"][0]["baris"][n]["emosi"] = "xx"
+    assert len([x for x in periksa(a) if "emosi" in x]) == 3
+
+
+def test_masukan_kacau_tidak_meledak():
+    for a in ({}, [], {"tokoh": "raka@1", "adegan": [1]}, {"tokoh": ["raka@1"], "adegan": [{"baris": ["x", {}]}]}, {"tokoh": ["raka@1"], "set": "warkop@1", "adegan": [{"niat": "x", "posisi": {"raka": "kasir"}, "baris": [{"tokoh": "raka", "teks": "a", "aksi": ["x", {}], "kamera": 5}]}]}):
+        assert periksa(a), a
+
+
+NASKAH = "RAKA: Bu, kopi satu.\nBU SARI: “Bayar dulu…” katanya."
+
+
+def _n(*b):
+    return {"naskah": NASKAH, "adegan": [{"baris": [{"tokoh": t, "teks": x} for t, x in b]}]}
+
+
+def test_naskah_pemilik():
+    sah = [("raka", "Bu, kopi satu."), ("bu_sari", '"Bayar dulu..." katanya.')]
+    assert banding_naskah(_n(*sah)) == []
+    assert banding_naskah(_n(("raka", "Bu,"), ("raka", "kopi satu."), sah[1])) == []  # dipecah, tetapi utuh
+    for rusak in ([("raka", "Bu, kopi dua."), sah[1]], [("raka", "Bu, kopi satu!"), sah[1]], [sah[0]], [*sah, ("raka", "Oke.")], [("bu_sari", "Bu, kopi satu."), sah[1]], [("raka", "Bu, kopi satu lagi."), sah[1]]):
+        assert banding_naskah(_n(*rusak)), rusak
+
+
+def test_kata_ke_dua():
+    assert cari_kata("Empat puluh. Empat!", "empat#2") == 2
+    assert cari_kata("Empat puluh.", "empat#2") is None
+
+
+def test_mulut_tertutup_pada_bibir_dan_hening():
+    k = [{"teks": "mama", "mulai": 0.0, "selesai": 0.4}, {"teks": "apa", "mulai": 1.4, "selesai": 1.8}]
+    m = bentuk_mulut(k, 10.0)
+    def pada(t):
+        return [x for x in m if x["t"] <= t][-1]["buka"]
+    assert min(x["buka"] for x in m if 10.0 <= x["t"] <= 10.1) < 0.1, "m harus menutup"
+    assert min(x["buka"] for x in m if 11.45 <= x["t"] <= 11.75) < 0.1, "p harus menutup"
+    assert pada(11.0) < 0.05, "hening harus menutup"
+    assert max(x["buka"] for x in m) > 0.5
+
+
+def test_subtitle_tidak_tumpang_tindih():
+    k = [{"teks": w, "mulai": i * 0.3, "selesai": i * 0.3 + 0.25} for i, w in enumerate("Utangmu sudah empat puluh tiga gelas, Raka.".split())]
+    s = potong_subtitle(k, 0)
+    assert " ".join(x["teks"] for x in s).split() == [x["teks"] for x in k]
+    assert all(a["sampai"] <= b["t"] + 1e-6 for a, b in zip(s, s[1:]))
+
+
+def test_rencana_dan_kata():
+    S = suara_palsu(A)
+    R = susun(A, S)
+    b = next(x for x in R["baris"] if x["teks"].startswith("Utangmu"))
+    empat2 = [k for k in b["kata"] if k["teks"].lower().startswith("empat")][1]
+    tunjuk = next(e for t in R["ruang"][0]["tokoh"] for e in t["kejadian"] if e["lakukan"] == "tunjuk")
+    assert abs(tunjuk["t"] - (empat2["mulai"] - 0.06)) < 0.002
+    assert R["ruang"][-1]["sampai"] == R["durasi"]
+
+
+def test_ganti_tempat_membuat_ruang_baru():
+    a = copy.deepcopy(A)
+    a["adegan"].append({"niat": "pulang", "set": "taman@1", "suasana": "malam", "posisi": {"raka": next(k for k, v in json.loads((AKAR / "set/taman@1/set.json").read_text("utf8"))["titik"].items() if v["jenis"] == "berdiri")}, "baris": [{"tokoh": "raka", "teks": "Besok lagi."}]})
+    assert periksa(a) == []
+    R = susun(a, suara_palsu(a))
+    assert [r["set"] for r in R["ruang"]] == ["warkop@1", "taman@1"]
+    assert R["ruang"][0]["sampai"] == R["ruang"][1]["mulai"]
+    assert [t["nama"] for t in R["ruang"][1]["tokoh"]] == ["raka"]

@@ -6,7 +6,7 @@ import { layani, TERPUTUS } from './layani.mjs';
 const [jalur, isi = '{}', set = 'uji@1', di = ''] = process.argv.slice(2), BATAS = 20000;
 const s = await layani(), b = await chromium.launch({ args: TERPUTUS }), galat = [];
 const R = (modul) => ({ id: 'uji', seed: 'uji', gaya: 'utama@1', set, suasana: 'sore', fps: 30, durasi: 6, ukuran: [360, 640], tokoh: [], benda: [], kamera: [{ t: 0, bidik: 'lebar' }], subtitle: [], modul });
-const keluar = (h) => { console.log(JSON.stringify(h)); process.exit(0); };
+const keluar = (h) => process.stdout.write(JSON.stringify(h) + '\n', () => process.exit(0)); // tunggu pipa selesai; gambar bisa lebih dari 64 KB
 const jam = setTimeout(() => keluar({ lolos: false, galat: [`lebih dari ${BATAS / 1000} detik; kemungkinan perulangan tanpa akhir`] }), BATAS);
 async function foto(modul, waktu) {
   const p = await b.newPage(); let e = ''; p.on('pageerror', (x) => { e ||= x.message; });

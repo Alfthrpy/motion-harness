@@ -93,7 +93,7 @@ def rakit(denah: dict):
             b.bidang((x0, 0.012, z1), (1, 0, 0), (0, 0, -1), x1 - x0, z1 - z0, p["bahan"], rapat=0.6)
     else:
         # lantai memanjang ke depan supaya tidak habis di bidikan lebar
-        b.bidang((-W / 2, 0, D / 2 + 1.5), (1, 0, 0), (0, 0, -1), W, D + 1.5, lantai)
+        b.bidang((-W / 2, 0, D / 2 + 4.2), (1, 0, 0), (0, 0, -1), W, D + 4.2, lantai)
         dn = denah.get("dinding") or {}
         atas, bawah, tb = dn.get("atas", "cat:#e9c79a"), dn.get("bawah"), float(dn.get("tinggi_bawah", 0.95)) if dn.get("bawah") else 0.0
         b.nama = "_dinding"
@@ -167,7 +167,7 @@ def perintah_blender() -> list[str]:
 
 
 def panggang(J, warna, lampu, matahari, isi, sampel, kerja: Path) -> dict:
-    np.savez(kerja / "jala.npz", P=J["P"], N=J["N"], uc=J["uc"], F=J["F"][J["kena"]], B=J["B"][J["kena"]], depan=J["depan"][J["kena"]], warna=warna, lampu=np.array(lampu, float).reshape(-1, 4), matahari=np.array(matahari, float), isi=np.array(isi, float))
+    np.savez(kerja / "jala.npz", P=J["P"], N=J["N"], uc=J["uc"], F=J["F"][J["kena"]], B=J["B"][J["kena"]], depan=J["depan"][J["kena"]], warna=warna, tembus=np.array([n.startswith("pancar") for n in J["bahan"]]), lampu=np.array(lampu, float).reshape(-1, 4), matahari=np.array(matahari, float), isi=np.array(isi, float))
     cmd = perintah_blender()
     gpu = os.environ.get("PANGGUNG_GPU", "1")
     p = subprocess.run([*cmd, str(Path(__file__).with_name("panggang.py")), *(["--"] if len(cmd) > 1 else []), str(kerja / "jala.npz"), str(kerja), str(J["atlas"]), str(sampel), gpu], capture_output=True, text=True)

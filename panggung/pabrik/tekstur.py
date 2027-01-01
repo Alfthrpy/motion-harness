@@ -97,7 +97,7 @@ def buat(bahan: str) -> Image.Image:
             gx, gy = (x * 4) % 1 - 0.5, (y * 4 + (np.floor(x * 4) % 2) * 0.5) % 1 - 0.5
             v = v * 0.5 + np.where(np.abs(gx) + np.abs(gy) * 0.7 < 0.17, 0.75, 0) + np.where(np.abs(np.abs(gx) + np.abs(gy) * 0.7 - 0.25) < 0.018, -0.35, 0)
     elif jenis in ("plester", "semen", "pasir"):
-        v = lebar * 0.42 + sapuan.T * 0.18 + np.where(kecil > 0.72, 0.22, 0) - np.where(kecil < -0.78, 0.22, 0)
+        v = lebar * 0.24 + sapuan.T * 0.1 + np.where(kecil > 0.74, 0.1, 0) - np.where(kecil < -0.8, 0.1, 0)
     elif jenis == "logam":
         v = derau(r, 2, 30, lapis=2) * 0.16 + lebar * 0.2
     elif jenis == "pelat":

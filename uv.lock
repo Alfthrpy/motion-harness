@@ -590,7 +590,7 @@ dev = [
 requires-dist = [
     { name = "bpy", marker = "extra == 'blender'", specifier = "==5.3.1" },
     { name = "dalang", git = "https://github.com/Alfthrpy/dalang?rev=6a1fd74" },
-    { name = "mcp" },
+    { name = "mcp", specifier = ">=2,<3" },
     { name = "numpy" },
     { name = "pillow" },
     { name = "soundfile" },

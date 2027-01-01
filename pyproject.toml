@@ -6,7 +6,7 @@ readme = "INDEX.md"
 requires-python = "==3.13.*"
 dependencies = [
     "dalang",
-    "mcp",
+    "mcp>=2,<3",
     "numpy",
     "pillow",
     "soundfile",

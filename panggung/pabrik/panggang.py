@@ -31,13 +31,20 @@ def utama(jalur, keluar, ukuran, sampel, gpu):
 
     P, N, bahan = D["P"], D["N"], []
     gambar = bpy.data.images.new("peta", ukuran, ukuran, alpha=True, float_buffer=True)
-    for c in D["warna"]:
+    for c, tembus in zip(D["warna"], D["tembus"]):
         m = bpy.data.materials.new("b")
         m.use_nodes = True
         m.node_tree.nodes.clear()
         d, o, t = (m.node_tree.nodes.new(n) for n in ("ShaderNodeBsdfDiffuse", "ShaderNodeOutputMaterial", "ShaderNodeTexImage"))
         d.inputs["Color"].default_value = (*map(float, c), 1)
-        m.node_tree.links.new(d.outputs[0], o.inputs["Surface"])
+        if tembus:  # bola lampu tidak boleh mengurung cahayanya sendiri
+            jalur, campur, bening = (m.node_tree.nodes.new(n) for n in ("ShaderNodeLightPath", "ShaderNodeMixShader", "ShaderNodeBsdfTransparent"))
+            m.node_tree.links.new(jalur.outputs["Is Shadow Ray"], campur.inputs[0])
+            m.node_tree.links.new(d.outputs[0], campur.inputs[1])
+            m.node_tree.links.new(bening.outputs[0], campur.inputs[2])
+            m.node_tree.links.new(campur.outputs[0], o.inputs["Surface"])
+        else:
+            m.node_tree.links.new(d.outputs[0], o.inputs["Surface"])
         t.image = gambar
         m.node_tree.nodes.active = t
         bahan.append(m)
@@ -138,15 +145,19 @@ def bersihkan(keluar, daftar, ukuran):
     masuk, redam = T.nodes.new("CompositorNodeImage"), T.nodes.new("CompositorNodeDenoise")
     T.links.new(masuk.outputs[0], redam.inputs[0])
     T.links.new(redam.outputs[0], akhir.inputs[0])
+    mentah = {n: np.load(f"{keluar}/{n}.npy") for n in daftar}
+    terisi = sum(a.sum(-1) for a in mentah.values()) > 1e-7  # gelap bukan berarti kosong: piksel dianggap kosong hanya bila semua cahaya nol
     for nama in daftar:
         a = np.load(f"{keluar}/{nama}.npy")
         im = bpy.data.images.new(nama, ukuran, ukuran, float_buffer=True, alpha=False)
         penuh = np.ones((ukuran, ukuran, 4), np.float32)
         isi = a.copy()  # bagian kosong diisi tetangganya supaya hitamnya tidak ikut tercampur saat diredam
+        ada = terisi.copy()
         for _ in range(6):
-            kosong = isi.sum(-1) < 1e-7
             for g in ((0, 1), (1, 0), (0, -1), (-1, 0)):
-                isi = np.where((kosong & (isi.sum(-1) < 1e-7))[..., None], np.roll(isi, g, (0, 1)), isi)
+                q = np.roll(ada, g, (0, 1)) & ~ada
+                isi = np.where(q[..., None], np.roll(isi, g, (0, 1)), isi)
+                ada |= q
         penuh[..., :3] = isi[::-1]
         im.pixels.foreach_set(penuh.reshape(-1))
         im.filepath_raw, im.file_format = f"{keluar}/{nama}_m.exr", "OPEN_EXR"
