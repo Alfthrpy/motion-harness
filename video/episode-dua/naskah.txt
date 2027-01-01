@@ -8,7 +8,7 @@ BU_SARI: Itu buat si Manis, di rumah Mbah Tun. Kasihan, dari kemarin dia belum m
 BU_SARI: Sebentar lagi Mbah Tun datang mengambilnya. Saya ke belakang dulu, ya.
 (diam, Raka menatap piring kosong)
 RAKA: Ya ampun. Saya makan jatah cucunya Mbah Tun.
-ADEGAN 2 - warkop@1, tegang - Raka berbohong dan Pak Darmo menyelidikinya seperti kasus besar
+ADEGAN 2 - warkop@1, pagi - Raka berbohong dan Pak Darmo menyelidikinya seperti kasus besar
 BU_SARI: Lho, piringnya kok sudah kosong? Raka, gorengannya mana?
 RAKA: Anu, Bu. Tadi gorengannya dimakan kucing.
 PAK_DARMO: Selamat pagi. Saya dengar di sini ada pencurian.
@@ -23,7 +23,7 @@ PAK_DARMO: Terus kenapa remah gorengannya ada di baju Mas Raka?
 RAKA: Soalnya tadi kucingnya sempat saya peluk, Pak. Biar dia tidak kabur.
 PAK_DARMO: Kalau sudah dipeluk, kenapa masih bisa kabur?
 RAKA: Saya kegelian, Pak.
-ADEGAN 3 - warkop@1, sore - Mbah Tun datang, Raka mengaku, lalu tahu siapa si Manis sebenarnya
+ADEGAN 3 - warkop@1, pagi - Mbah Tun datang, Raka mengaku, lalu tahu siapa si Manis sebenarnya
 MBAH_TUN: Permisi. Bu Sari, gorengan buat si Manis sudah ada?
 (diam, semua menoleh ke Raka)
 PAK_DARMO: Yang sabar ya, Mbah. Gorengannya sudah tidak tertolong.

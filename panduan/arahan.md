@@ -61,6 +61,7 @@ Waktu aksi: `pada_kata`, `sebelum_kata`, `sesudah_kata`, atau `tunda` (detik dar
 - `"jam": "08:40"` di arahan atau di satu adegan mengatur jam dinding. Isi bila waktu penting bagi cerita.
 - Gerak satu tangan dan benda yang diterima otomatis memakai tangan yang kosong. Tokoh tidak bisa memegang tiga benda: `taruh` dulu.
 - Aksi `jalan`, `ambil`, `taruh`, dan `beri` tidak boleh hilang saat memperbaiki temuan. Perbaiki posisinya. Bila terpaksa dibuang, sertakan `"buang_aksi": "alasan"`.
+- Makanan: taruh `{"jenis": "gorengan"}` dan `{"jenis": "piring_kosong"}` di titik yang sama, lalu `ambil` dan `makan` gorengannya dengan jeda sekitar 2,2 detik. Piringnya otomatis tinggal kosong.
 - `ambil` dulu baru `beri` atau `taruh`. Tokoh hanya meraih benda dalam jarak sekitar 1 m. Benda yang sudah dibawa sejak awal ditulis `"ponsel": {"jenis": "ponsel", "dipegang": "raka"}`.
 - Dua tokoh tidak boleh berdiri di titik yang sama, termasuk tujuan `jalan`.
 - Tokoh harus punya `posisi` sebelum bicara.

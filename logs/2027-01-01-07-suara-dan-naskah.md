@@ -3,8 +3,8 @@
 ## Posisi sekarang
 - Tiket: T-049 (cacat episode Ember), T-048 (ruang penulis)
 - Terakhir berhasil: naskah `video/episode-dua/naskah.txt` dibacakan dalang polos, 109 detik
-- Sedang dicoba: menunggu pemilik menilai naskah dan suara
-- Langkah berikutnya: setelah disetujui, Ember menyutradarai `episode-dua`, lalu render draf
+- Sedang dicoba: render draf `episode-dua`
+- Langkah berikutnya: lihat draf, kirim ke pemilik untuk dinilai
 
 ## Catatan
 - Pemilik: naskah tidak dimengerti, intonasi dan potongan kata tidak cocok, suaranya jelek. Penyebab di K-019.
@@ -13,8 +13,12 @@
 - Penyedia `kenari` ditulis, belum pernah menghasilkan suara: Kenari menjawab 402 saldo tidak cukup. TTS tidak termasuk paket.
 - Bobot `latarDepan` 11 membuat kamera pasar memotret dari belakang dan tidak menolong warkop; kembali ke 5.
 
+- Edge TTS dicoba atas permintaan pemilik: jalan tanpa kunci, tetapi suara Ardi sering menggantung dari cloud. Tidak dipasang.
+- Ember menyutradarai `episode-dua`; agen pengembang memoles posisi, bidikan, dan gerak sesudahnya.
+- Baru: benda `gorengan` dan `piring_kosong`, aksi `makan`. Diperbaiki: benda di tangan tokoh duduk tergambar di belakang badan; makanan yang habis muncul lagi di adegan berikutnya.
+
 ## Keputusan pemilik
-Belum ada.
+- Dalang dipilih, dibandingkan dengan Edge: "masih bagus dalang sih jir".
 
 ## Belum / jebakan
 - K1 dan K3 di titik `kasir` belum beres; bobot kamera saja tidak cukup, kemungkinan letak `kasir` atau meja yang harus digeser.

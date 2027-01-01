@@ -106,7 +106,7 @@ def _aksi_cerita(A: dict) -> dict[tuple, int]:
     for i, s in enumerate(A["adegan"]):
         for b in s["baris"]:
             for x in b.get("aksi") or []:
-                if x.get("lakukan") in ("jalan", "ambil", "taruh", "beri"):
+                if x.get("lakukan") in ("jalan", "ambil", "taruh", "beri", "makan"):
                     k = (i, x.get("siapa") or b.get("tokoh"), x["lakukan"], x.get("benda") or "")
                     n[k] = n.get(k, 0) + 1
     return n
@@ -134,6 +134,9 @@ def tulis_arahan(id: str, arahan: dict | str, baris: str = "") -> dict:
         except json.JSONDecodeError as e:
             raise ValueError(f"JSON rusak di baris {e.lineno} kolom {e.colno}: {e.msg}. Di sekitar: {arahan[max(0, e.pos - 40):e.pos + 20]!r}") from None
     alasan = str(arahan.pop("buang_aksi", "") or "").strip() if isinstance(arahan, dict) else ""
+    if not baris and isinstance(arahan, dict) and "adegan" not in arahan and isinstance(arahan.get("naskah"), int) and (video.folder(id) / "arahan.json").is_file():
+        nomor = [f"{i}.{j}" for i, s in enumerate(video.muat(id)["adegan"]) for j, b in enumerate(s["baris"]) if b.get("teks")]  # satu baris dikirim tanpa menyebut letaknya
+        baris = nomor[arahan["naskah"] - 1] if 0 < arahan["naskah"] <= len(nomor) else ""
     if baris:
         a, _, b = baris.partition(".")
         A = video.muat(id)
@@ -142,7 +145,8 @@ def tulis_arahan(id: str, arahan: dict | str, baris: str = "") -> dict:
         elif not (a.isdigit() and b.isdigit() and int(a) < len(A["adegan"]) and int(b) < len(A["adegan"][int(a)]["baris"])):
             raise ValueError(f'baris "{baris}" tidak ada. Tulis adegan.baris, misalnya 0.2. Adegan: {[len(s["baris"]) for s in A["adegan"]]} baris, dihitung dari 0')
         else:
-            A["adegan"][int(a)]["baris"][int(b)] = arahan
+            lama_ = A["adegan"][int(a)]["baris"][int(b)]
+            A["adegan"][int(a)]["baris"][int(b)] = arahan if {"teks", "diam", "naskah"} & set(arahan) else {**{k: lama_[k] for k in ("tokoh", "teks", "diam") if k in lama_}, **arahan}
         arahan = A
     from .cerita import catatan
     d = video.folder(id)

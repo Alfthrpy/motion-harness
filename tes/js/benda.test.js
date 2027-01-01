@@ -16,3 +16,11 @@ test('badan tokoh duduk tidak berputar menembus sandaran', () => {
   const p = pelaku([{ t: 1, lakukan: 'nengok', ke: 'kiri_jauh' }], { hadap: 90, duduk: { tinggi: 0.45 } });
   assert.ok(Math.abs(p.nilai('hadap', 4) - Math.PI / 2) < 0.55); p.pose(4, KAM);
 });
+test('makan: benda ada di tangan, mengecil, lalu habis dan tangannya bebas', async () => {
+  const { RiwayatBenda, GIGIT } = await import('../../mesin/benda.js');
+  const R = { benda: [{ nama: 'g', jenis: 'gorengan', di: 'meja' }], tokoh: orang({ raka: [{ t: 1, lakukan: 'ambil', benda: 'g' }, { t: 2, lakukan: 'makan', benda: 'g' }, { t: 6, lakukan: 'pikir' }] }) };
+  assert.deepEqual(tetapkanTangan(R), []); assert.equal(R.tokoh[0].kejadian[2].tangan, 'kanan');
+  const b = new RiwayatBenda(R.benda[0], { tangan: () => ({ x: 0, y: 1, z: 0, pegang: true }), letak: () => ({ x: 1, y: 1, z: 1 }) });
+  b.gigit = GIGIT.slice(0, 2).map((x) => 2 + x); b.pindah(1, { pegang: 'raka' }); b.pindah(2 + GIGIT[2], { habis: true });
+  assert.ok(b.sisa(2) === 1 && b.sisa(3.5) < 0.5); assert.ok(b.letak(3)); assert.equal(b.letak(5), null);
+});

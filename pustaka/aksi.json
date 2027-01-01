@@ -7,6 +7,7 @@
   "berdiri":         { "guna": "bangkit dari duduk", "isi": {}, "wajib": [] },
   "ambil":           { "guna": "mengambil benda di dekatnya", "isi": { "benda": "nama benda", "tangan": "kiri atau kanan" }, "wajib": ["benda"] },
   "taruh":           { "guna": "menaruh benda yang dipegang", "isi": { "benda": "nama benda", "di": "titik set; kosong = kembali ke tempat asal" }, "wajib": ["benda"] },
+  "makan":           { "guna": "memakan benda yang dipegang: tiga gigitan selama 2 detik, lalu habis. ambil dulu", "isi": { "benda": "nama benda, misalnya gorengan" }, "wajib": ["benda"] },
   "beri":            { "guna": "menyerahkan benda yang dipegang", "isi": { "benda": "nama benda", "ke": "tokoh" }, "wajib": ["benda", "ke"] },
   "tunjuk":          { "guna": "menunjuk sesuatu", "isi": { "ke": "sama seperti nengok" }, "wajib": ["ke"] },
   "lambai":          { "guna": "melambaikan tangan", "isi": {}, "wajib": [] },

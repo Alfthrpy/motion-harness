@@ -585,6 +585,7 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
     musik = [{"t": 0.0, "lagu": A.get("musik", "tanpa")}]
     set_, suasana = A.get("set"), A.get("suasana", "sore")
     posisi, emosi, benda = {}, {}, {}
+    habis: set[str] = set()
     vid = A.get("id", "video")
     for i, s in enumerate(A["adegan"]):
         baru_set = s.get("set") or set_
@@ -595,7 +596,8 @@ def susun(A: dict, suara: dict, P: dict | None = None) -> dict:
         set_, suasana = baru_set, baru_suasana
         posisi = {**posisi, **(s.get("posisi") or {})}
         emosi = {**emosi, **(s.get("emosi") or {})}
-        benda = {**benda, **(s.get("benda") or {})}
+        benda = {**{n: b for n, b in benda.items() if n not in habis}, **(s.get("benda") or {})}  # yang sudah dimakan tidak muncul lagi
+        habis = {x["benda"] for b in s["baris"] for x in b.get("aksi") or [] if x.get("lakukan") == "makan" and x.get("benda")}
         if not sambung:
             if ruang:
                 ruang[-1]["sampai"] = round(t, 3)

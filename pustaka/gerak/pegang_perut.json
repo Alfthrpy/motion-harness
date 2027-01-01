@@ -1,0 +1,51 @@
+{
+ "nama": "pegang_perut",
+ "guna": "memegang perut sambil membungkuk kesal",
+ "langkah": [
+  {
+   "badan": {
+    "condong": 0.25
+   },
+   "kepala": {
+    "angkat": -15
+   },
+   "lama": 0.3,
+   "tangan_kanan": {
+    "atas": -0.2,
+    "depan": 0.5
+   },
+   "tangan_kiri": {
+    "atas": -0.2,
+    "depan": 0.5
+   }
+  },
+  {
+   "badan": {
+    "condong": 0.35
+   },
+   "kepala": {
+    "angkat": -20
+   },
+   "lama": 0.7,
+   "wajah": {
+    "alis_miring": -0.8,
+    "senyum": -0.5
+   }
+  },
+  {
+   "badan": {
+    "condong": 0.1
+   },
+   "lama": 0.4,
+   "tangan_kanan": {
+    "atas": 0,
+    "depan": 0.1
+   },
+   "tangan_kiri": {
+    "atas": 0,
+    "depan": 0.1
+   }
+  }
+ ],
+ "status": "karantina"
+}

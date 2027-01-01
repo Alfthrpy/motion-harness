@@ -5,7 +5,7 @@ import { acak, campur, derajat, jepit } from './waktu.js';
 import { gambarTokoh, rangka } from './badan.js';
 import { Pelaku } from './gerak.js';
 import { Kamera, kenaKotak } from './kamera.js';
-import { BENDA, PIPIH, RiwayatBenda, tetapkanTangan } from './benda.js';
+import { BENDA, GIGIT, PIPIH, RiwayatBenda, tetapkanTangan } from './benda.js';
 import { Akhir } from './akhir.js';
 import { buatRute } from './rute.js';
 import { gambarKartu, muatKartu } from './kartu.js';
@@ -32,7 +32,7 @@ export class Adegan {
     await this.muatSet(R);
 
     const dunia = (this.dunia = { seed: R.seed ?? R.id ?? 'panggung', titik: this.set.titik, emosi, rute: buatRute(this.set.halang, this.set.batas), letak: (n, t, dari) => this.letak(n, t, dari), kepala: (n, t) => this.kepala(n, t), hadir: () => [...this.pelaku.keys()], arahKepala: (n, t) => this.pelaku.get(n)?.nilai('kepala', t), tangan: (n, s, t) => this.tangan(n, s, t),
-      bendaRebah: (t) => [...this.benda.values()].flatMap((b) => { const h = b.tahap.filter((x) => x.t <= t).at(-1) ?? b.tahap[0]; if (h.pegang || PIPIH.has(b.data.jenis)) return []; const q = this.letak(h.titik, t), [w, l] = BENDA[b.data.jenis], s = b.data.besar ?? 1; return q ? [{ x: q.x, y: q.y + (l * s) / 2, z: q.z, r: (Math.max(w, l) * s) / 2 }] : []; }) });
+      bendaRebah: (t) => [...this.benda.values()].flatMap((b) => { const h = b.tahap.filter((x) => x.t <= t).at(-1) ?? b.tahap[0]; if (h.pegang || h.habis || PIPIH.has(b.data.jenis)) return []; const q = this.letak(h.titik, t), [w, l] = BENDA[b.data.jenis], s = b.data.besar ?? 1; return q ? [{ x: q.x, y: q.y + (l * s) / 2, z: q.z, r: (Math.max(w, l) * s) / 2 }] : []; }) });
     this.pelaku = new Map(); this.benda = new Map(); this.potretKam = { x: 0, z: 5 };
     for (const d of R.benda ?? []) { if (!BENDA[d.jenis] && !d.modul) throw new Error(`Benda "${d.jenis}" tidak ada. Pilih: ${Object.keys(BENDA).join(', ')}`); this.benda.set(d.nama, new RiwayatBenda(d, dunia)); }
     const kartu = Object.fromEntries(await Promise.all([...new Set(R.tokoh.map((t) => t.kartu))].map(async (k) => [k, await ambil(`/tokoh/${k}.json`)])));
@@ -125,9 +125,10 @@ export class Adegan {
     return { x: q.x + Math.cos(a) * r.x + Math.sin(a) * 0.04, y: q.y + r.y - 0.03, z: q.z - Math.sin(a) * r.x + Math.cos(a) * 0.04, pegang: true };
   }
   catatBenda(P, d) {
-    for (const e of d.kejadian ?? []) { const b = this.benda.get(e.benda); if (!b) { if (['ambil', 'taruh', 'beri'].includes(e.lakukan)) this.galat.push(`${d.nama}: benda "${e.benda}" tidak ada`); continue; }
+    for (const e of d.kejadian ?? []) { const b = this.benda.get(e.benda); if (!b) { if (['ambil', 'taruh', 'beri', 'makan'].includes(e.lakukan)) this.galat.push(`${d.nama}: benda "${e.benda}" tidak ada`); continue; }
       const sisi = e.tangan ?? 'kanan';
       if (e.lakukan === 'ambil') b.pindah(e.t, { pegang: d.nama, sisi }); if (e.lakukan === 'taruh') b.pindah(e.t, { titik: e.di ?? b.asal });
+      if (e.lakukan === 'makan') { b.pindah(e.t, { pegang: d.nama, sisi }); b.gigit = GIGIT.slice(0, 2).map((x) => e.t + x); b.pindah(e.t + GIGIT[2], { habis: true }); }
       if (e.lakukan === 'beri') b.pindah(e.t + 0.45, { pegang: e.ke, sisi: e.terima ?? 'kanan' }); }
   }
 
@@ -137,7 +138,7 @@ export class Adegan {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(LEBAR, TINGGI).translate(0, TINGGI / 2 - BAWAH, 0), new THREE.MeshBasicMaterial({ map: x, transparent: true, premultipliedAlpha: true, alphaTest: 0.03, color: this.suasana.warna_tokoh }));
     m.castShadow = true; m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: x, alphaTest: 0.5 }); this.adegan.add(m);
     // Kartu datar di tengah kursi akan terpotong papan duduk. Saat duduk, kedalamannya saja yang dimajukan ke tepi kursi; gambarnya tidak bergeser.
-    P.maju = { value: 0 }; m.material.onBeforeCompile = (s) => { s.uniforms.maju = P.maju; s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float maju;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 q = projectionMatrix * (mvPosition + vec4(0.0, 0.0, maju, 0.0)); gl_Position.z = q.z / q.w * gl_Position.w; }'); };
+    P.maju = { value: 0 }; this.majukan(m.material, P.maju);
     const bayang = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: this.noda(), transparent: true, depthWrite: false, color: this.gaya.warna.bayangan })); bayang.renderOrder = 1; this.adegan.add(bayang);
     Object.assign(P, { kanvas: k, c: k.getContext('2d'), tekstur: x, mesh: m, bayang, rapat });
   }
@@ -145,8 +146,10 @@ export class Adegan {
   siapkanBenda(rapat) {
     for (const b of this.benda.values()) { const [w, h, f] = BENDA[b.data.jenis], s = b.data.besar ?? 1, k = document.createElement('canvas'), R = rapat * 1.3; k.width = Math.ceil(w * R); k.height = Math.ceil(h * R); const c = k.getContext('2d'); c.translate(k.width / 2, k.height - 2); c.scale(R, -R); f(c, this.g, b.data);
       const x = new THREE.CanvasTexture(k); x.colorSpace = THREE.SRGBColorSpace; x.premultiplyAlpha = true;
-      b.mesh = new THREE.Mesh(new THREE.PlaneGeometry(w * s, h * s).translate(0, (h * s) / 2, 0), new THREE.MeshBasicMaterial({ map: x, transparent: true, premultipliedAlpha: true, alphaTest: 0.05, color: this.suasana.warna_tokoh })); b.mesh.castShadow = true; b.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: x, alphaTest: 0.5 }); this.adegan.add(b.mesh); }
+      b.mesh = new THREE.Mesh(new THREE.PlaneGeometry(w * s, h * s).translate(0, (h * s) / 2, 0), new THREE.MeshBasicMaterial({ map: x, transparent: true, premultipliedAlpha: true, alphaTest: 0.05, color: this.suasana.warna_tokoh })); b.maju = { value: 0 }; this.majukan(b.mesh.material, b.maju); b.mesh.castShadow = true; b.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: x, alphaTest: 0.5 }); this.adegan.add(b.mesh); }
   }
+  /** Majukan kedalaman saja sejauh maju.value meter; letak di gambar tidak berubah. */
+  majukan(bahan, maju) { bahan.onBeforeCompile = (s) => { s.uniforms.maju = maju; s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float maju;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 q = projectionMatrix * (mvPosition + vec4(0.0, 0.0, maju, 0.0)); gl_Position.z = q.z / q.w * gl_Position.w; }'); }; }
   hadapDi(P, t) { return P.nilai('hadap', t); }
   /** Jarak dari titik duduk ke tepi depan kursi. */
   dalamKursi(q) {
@@ -175,7 +178,7 @@ export class Adegan {
       const tinggi = p.naik; P.bayang.position.set(p.letak.x + Math.cos(p.arahKam) * p.geser, p.letak.y + 0.012, p.letak.z); P.bayang.material.opacity = 0.62 / (1 + tinggi * 5); P.bayang.scale.setScalar(1 + tinggi); P.bayang.visible = !(p.duduk > 0.5);
       this.keadaan[P.nama] = { p, r };
     }
-    for (const b of this.benda.values()) { const q = b.letak(t); b.mesh.visible = !!q; if (!q) continue; const rebah = !q.pegang && PIPIH.has(b.data.jenis); b.mesh.rotation.order = 'YXZ'; b.mesh.rotation.set(rebah ? -Math.PI / 2 : 0, rebah ? derajat(b.data.putar ?? 12) : Math.atan2(k.px - q.x, k.pz - q.z), 0);
+    for (const b of this.benda.values()) { const q = b.letak(t); b.mesh.visible = !!q; if (!q) continue; b.mesh.scale.setScalar(b.sisa(t)); b.maju.value = q.pegang ? this.pelaku.get(b.tahap.filter((x) => x.t <= t).at(-1)?.pegang)?.maju.value ?? 0 : 0; const rebah = !q.pegang && PIPIH.has(b.data.jenis); b.mesh.rotation.order = 'YXZ'; b.mesh.rotation.set(rebah ? -Math.PI / 2 : 0, rebah ? derajat(b.data.putar ?? 12) : Math.atan2(k.px - q.x, k.pz - q.z), 0);
       if (rebah) { const s = (BENDA[b.data.jenis][1] * (b.data.besar ?? 1)) / 2, a = b.mesh.rotation.y; b.mesh.position.set(q.x + Math.sin(a) * s, q.y + 0.008, q.z + Math.cos(a) * s); } else b.mesh.position.set(q.x, q.y, q.z); }
     this.setHidup?.gambar?.(t); for (const m of this.modul) { const on = t >= (m.mulai ?? -1) && t <= (m.sampai ?? 1e9); m.grup.visible = on; if (on) m.hidup.gambar(t - Math.max(0, m.mulai ?? 0), t); }
   }

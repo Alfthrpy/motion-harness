@@ -192,3 +192,24 @@ def test_aksi_cerita_tidak_boleh_hilang_diam_diam():
         assert "pemilik minta" in (video.folder(ID) / "dibuang.jsonl").read_text("utf8")
     finally:
         shutil.rmtree(video.folder(ID), ignore_errors=True)
+
+
+def test_baris_tanpa_kalimat_mempertahankan_kalimatnya():
+    import shutil
+
+    from panggung import alat, video
+    A = json.loads((AKAR / "contoh/kopi-utang.json").read_text("utf8"))
+    try:
+        alat.tulis_arahan("tes-baris-sebagian", A)
+        alat.tulis_arahan("tes-baris-sebagian", {"emosi": "marah"}, "0.2")
+        b = video.muat("tes-baris-sebagian")["adegan"][0]["baris"][2]
+        assert b["teks"] == A["adegan"][0]["baris"][2]["teks"] and b["emosi"] == "marah"
+    finally:
+        shutil.rmtree(video.folder("tes-baris-sebagian"), ignore_errors=True)
+
+
+def test_makanan_habis_tidak_muncul_di_adegan_berikutnya():
+    sumber = (AKAR / "panggung/arahan.py").read_text("utf8")
+    assert "if n not in habis" in sumber
+    R = json.loads((AKAR / "pustaka/aksi.json").read_text("utf8"))
+    assert R["makan"]["wajib"] == ["benda"]

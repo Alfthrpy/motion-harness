@@ -1,4 +1,5 @@
 // Mesin gerak: kejadian bermakna ("nengok ke Sari") menjadi pose pada waktu t. Semua berupa fungsi waktu.
+import { GIGIT } from './benda.js';
 import { acak, derau, derajat, gunduk, halus, jepit, lipat, pegas, saluran } from './waktu.js';
 import { keLayar } from './badan.js';
 
@@ -231,6 +232,11 @@ const AKSI = {
   lipat_tangan(e, t) { this.tangan('kiri', t, { samping: -0.5, atas: -0.34, depan: 0.3 }); this.tangan('kanan', t + 0.07, { samping: -0.48, atas: -0.42, depan: 0.3 }); },
   tangan_pinggang(e, t) { for (const s of DUA) if (!e.penuh?.includes(s)) this.tangan(s, t, { samping: 0.03, atas: -0.68, depan: 0.05 }); },
   pikir(e, t) { const s = e.tangan ?? 'kanan'; this.tangan(s, t, { samping: -0.34, atas: 0.04, depan: 0.25 }); if (!this.pegangLain(e)) this.tangan(s === 'kiri' ? 'kanan' : 'kiri', t, { samping: -0.46, atas: -0.42, depan: 0.3 }); this.pasang('miring_kepala', t, 0.1); this.pasang('tatap_y', t, 0.7); this.pasang('tatap_y', t + 1.4, 0); },
+  makan(e, t) {
+    const s = e.tangan ?? 'kanan', dekat = { samping: -0.36, atas: 0.09, depan: 0.5 }; this.tangan(s, t, dekat, { lama: 0.32 });
+    for (const x of GIGIT) { this.pasang('buka', t + x - 0.2, 0.9); this.pasang('buka', t + x, 0.05); this.denyut.push({ k: 'angguk', t: t + x - 0.14, lama: 0.3, v: -0.14 }, { k: `tangan_${s}_atas`, t: t + x + 0.06, lama: 0.5, v: -0.16 }); for (let i = 0; i < 2; i++) this.denyut.push({ k: 'lebar', t: t + x + 0.1 + i * 0.22, lama: 0.22, v: -0.3 }, { k: 'pipi', t: t + x + 0.1 + i * 0.22, lama: 0.24, v: 0.5 }); }
+    this.pasang('senyum', t + 0.5, 0.6); this.tangan(s, t + GIGIT[2] + 0.25, this.diam);
+  },
   tepuk_jidat(e, t) { const s = e.tangan ?? 'kanan'; this.tangan(s, t, { samping: -0.42, atas: 0.78, depan: 0.5 }, { lama: 0.3, lentur: 0.2 }); this.denyut.push({ k: 'angguk', t: t + 0.16, lama: 0.5, v: -0.3 }); this.kedip.push(t + 0.16, t + 0.28, t + 0.4); this.tangan(s, t + 1.1, this.diam); },
   garuk_kepala(e, t) { const s = e.tangan ?? 'kanan'; this.tangan(s, t, { samping: 0.15, atas: 1.0, depan: 0.05 }); for (let i = 0; i < 4; i++) this.denyut.push({ k: `tangan_${s}_atas`, t: t + 0.35 + i * 0.2, lama: 0.2, v: 0.1 }); this.pasang('miring_kepala', t, -0.14); this.tangan(s, t + 1.35, this.diam); this.pasang('miring_kepala', t + 1.35, 0); },
   angkat_tangan(e, t) { for (const s of DUA) { this.tangan(s, t, { samping: 0.48, atas: 0.8, depan: 0.1 }); this.tangan(s, t + (e.lama ?? 1.2), this.diam); } },

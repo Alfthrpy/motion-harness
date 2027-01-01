@@ -14,6 +14,8 @@ export const BENDA = {
   tas: [0.42, 0.44, (c, g, i) => { c.beginPath(); c.arc(0, 0.27, 0.07, 0, Math.PI); garis(c, g); kotak(c, -0.16, 0.01, 0.32, 0.29, 0.06); garis(c, g, i.warna ?? '#3f6b8c'); kotak(c, -0.11, 0.03, 0.22, 0.12, 0.03); garis(c, g, i.warna2 ?? '#34597a'); }],
   kantong: [0.32, 0.36, (c, g, i) => { c.beginPath(); c.arc(0, 0.24, 0.055, 0, Math.PI); garis(c, g); c.beginPath(); c.moveTo(-0.11, 0.25); c.quadraticCurveTo(-0.15, 0.04, -0.09, 0.01); c.lineTo(0.09, 0.01); c.quadraticCurveTo(0.15, 0.04, 0.11, 0.25); c.closePath(); garis(c, g, i.warna ?? '#e5533d'); }],
   piring: [0.34, 0.14, (c, g, i) => { c.beginPath(); c.ellipse(0, 0.03, 0.14, 0.024, 0, 0, 7); garis(c, g, '#fbf6ea'); c.beginPath(); c.ellipse(0, 0.055, 0.085, 0.04, 0, 0, 7); garis(c, g, i.warna ?? '#e9b44c'); }],
+  piring_kosong: [0.34, 0.1, (c, g) => { c.beginPath(); c.ellipse(0, 0.035, 0.14, 0.026, 0, 0, 7); garis(c, g, '#fbf6ea'); c.beginPath(); c.ellipse(0, 0.038, 0.085, 0.012, 0, 0, 7); c.lineWidth = 0.006; c.strokeStyle = '#cdbfa6'; c.stroke(); }],
+  gorengan: [0.22, 0.16, (c, g, i) => { c.beginPath(); c.moveTo(-0.075, 0.03); c.bezierCurveTo(-0.1, 0.1, -0.03, 0.135, 0.01, 0.115); c.bezierCurveTo(0.07, 0.14, 0.1, 0.07, 0.078, 0.032); c.bezierCurveTo(0.04, 0.005, -0.04, 0.005, -0.075, 0.03); c.closePath(); garis(c, g, i.warna ?? '#e0983a'); c.fillStyle = '#b8691f'; for (const [x, y] of [[-0.035, 0.07], [0.02, 0.055], [0.045, 0.09], [-0.005, 0.095]]) { c.beginPath(); c.ellipse(x, y, 0.011, 0.007, 0.5, 0, 7); c.fill(); } }],
   uang: [0.26, 0.16, (c, g, i) => { c.save(); c.rotate(-0.08); kotak(c, -0.1, 0.015, 0.2, 0.1, 0.006); garis(c, g, i.warna ?? '#e07a8b'); c.beginPath(); c.arc(0, 0.065, 0.026, 0, 7); c.fillStyle = '#fbe9dc'; c.fill(); c.restore(); }],
   bola: [0.3, 0.3, (c, g, i) => { c.beginPath(); c.arc(0, 0.12, 0.11, 0, 7); garis(c, g, i.warna ?? '#f2a541'); c.beginPath(); c.arc(0.05, 0.12, 0.11, 2.2, 4.1); garis(c, g); }],
   bunga: [0.24, 0.42, (c, g, i) => { c.beginPath(); c.moveTo(0, 0.01); c.quadraticCurveTo(0.02, 0.15, 0, 0.27); c.lineWidth = 0.02; c.strokeStyle = '#3d7a4a'; c.stroke(); for (let k = 0; k < 5; k++) { const a = k * 1.257; c.beginPath(); c.arc(Math.cos(a) * 0.045, 0.3 + Math.sin(a) * 0.045, 0.035, 0, 7); garis(c, g, i.warna ?? '#e4572e'); } c.beginPath(); c.arc(0, 0.3, 0.028, 0, 7); c.fillStyle = '#f6d365'; c.fill(); }],
@@ -23,6 +25,8 @@ export const BENDA = {
   kotak: [0.44, 0.38, (c, g, i) => { kotak(c, -0.17, 0.01, 0.34, 0.27, 0.01); garis(c, g, i.warna ?? '#c99a62'); c.fillStyle = i.pita ?? '#e8d6ae'; c.fillRect(-0.03, 0.015, 0.06, 0.26); }],
 };
 
+/** Detik tiap gigitan sesudah aksi makan dimulai. */
+export const GIGIT = [0.42, 1.12, 1.82];
 /** Benda tipis rebah saat tidak dipegang; benda lain berdiri. */
 export const PIPIH = new Set(['kertas', 'amplop', 'uang', 'buku', 'ponsel', 'kunci', 'kabel']);
 
@@ -38,6 +42,7 @@ export function tetapkanTangan(R) {
     if (k === 'ambil') {
       const dari = Object.keys(isi).find((o) => letak(o, e.benda)), s = letak(n, e.benda) ?? kosong(n, e.tangan); if (dari && dari !== n) isi[dari][letak(dari, e.benda)] = null;
       if (!s) penuh(n, e.benda, e.t); e.tangan = s ?? 'kanan'; H[e.tangan] = e.benda;
+    } else if (k === 'makan') { e.tangan = letak(n, e.benda) ?? kosong(n, e.tangan) ?? 'kanan'; if (H[e.tangan] === e.benda) H[e.tangan] = null;
     } else if (k === 'taruh') { e.tangan = letak(n, e.benda) ?? e.tangan ?? 'kanan'; if (H[e.tangan] === e.benda) H[e.tangan] = null; }
     else if (k === 'beri') {
       e.tangan = letak(n, e.benda) ?? e.tangan ?? 'kanan'; if (H[e.tangan] === e.benda) H[e.tangan] = null; if (!isi[e.ke]) continue;
@@ -56,7 +61,9 @@ export class RiwayatBenda {
     this.data = data; this.dunia = dunia; this.asal = data.di; this.tahap = [{ t: -99, titik: data.di, pegang: data.dipegang, sisi: data.sisi }];
   }
   pindah(t, tujuan) { this.tahap.push({ t, ...tujuan }); this.tahap.sort((a, b) => a.t - b.t); }
-  diTahap(h, t) { return h.pegang ? this.dunia.tangan(h.pegang, h.sisi ?? 'kanan', t) : this.dunia.letak(h.titik, t); }
+  /** Ukuran sisa makanan: mengecil tiap gigitan. */
+  sisa(t) { return Math.max(0.3, 1 - 0.27 * (this.gigit ?? []).filter((x) => x <= t).length); }
+  diTahap(h, t) { return h.habis ? null : h.pegang ? this.dunia.tangan(h.pegang, h.sisi ?? 'kanan', t) : this.dunia.letak(h.titik, t); }
   letak(t) {
     let i = this.tahap.length - 1; while (i > 0 && this.tahap[i].t > t) i--;
     const b = this.diTahap(this.tahap[i], t); if (!i) return b;
