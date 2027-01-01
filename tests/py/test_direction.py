@@ -3,10 +3,10 @@ import json
 
 import numpy as np
 import pytest
-from panggung.arahan import banding_naskah, bentuk_mulut, cari_kata, periksa, potong_subtitle, susun
-from panggung.lingkungan import AKAR
+from stage.direction import banding_naskah, bentuk_mulut, cari_kata, periksa, potong_subtitle, susun
+from stage.environment import AKAR
 
-A = {"id": "tes", **json.loads((AKAR / "contoh/kopi-utang.json").read_text("utf8"))}
+A = {"id": "tes", **json.loads((AKAR / "examples/kopi-utang.json").read_text("utf8"))}
 
 
 def suara_palsu(a):
@@ -113,13 +113,13 @@ def test_ganti_tempat_membuat_ruang_baru():
 
 
 def test_kamera_dua_tanpa_posisi_memberi_saran():
-    from panggung.arahan import urai_kamera
+    from stage.direction import urai_kamera
     assert "posisi" in urai_kamera("dua_raka_ayu", [], [])[1]
     assert "raka" in urai_kamera("dua_raka_ayu", ["raka"], [])[1]
 
 
 def test_naskah_lewat_nomor():
-    from panggung.arahan import isi_naskah, nomori_naskah
+    from stage.direction import isi_naskah, nomori_naskah
     N = "ADEGAN 1 - warkop\nRAKA: Bu, kopi.\n(diam)\nBU_SARI: Utang?\nRAKA: Besok.\n"
     assert nomori_naskah(N).splitlines()[1:4] == ["[1] RAKA: Bu, kopi.", "(diam)", "[2] BU_SARI: Utang?"]
 
@@ -136,9 +136,9 @@ def test_naskah_lewat_nomor():
 
 def test_naskah_panjang_sampai_utuh_ke_agen():
     import shutil
-    from panggung import alat, video
+    from stage import tools, video
     try:
-        h = alat.mulai("tes-naskah-panjang", "x", "\n".join(f"RAKA: kalimat ke {i} yang cukup panjang supaya naskahnya besar." for i in range(120)))
+        h = tools.mulai("tes-naskah-panjang", "x", "\n".join(f"RAKA: kalimat ke {i} yang cukup panjang supaya naskahnya besar." for i in range(120)))
         assert "[120]" in h["naskah_pemilik"]
     finally:
         shutil.rmtree(video.folder("tes-naskah-panjang"), ignore_errors=True)
@@ -146,11 +146,11 @@ def test_naskah_panjang_sampai_utuh_ke_agen():
 
 def test_ganti_isi_satu_adegan():
     import shutil
-    from panggung import alat, video
-    A = json.loads((AKAR / "contoh/kopi-utang.json").read_text("utf8"))
+    from stage import tools, video
+    A = json.loads((AKAR / "examples/kopi-utang.json").read_text("utf8"))
     try:
-        alat.tulis_arahan("tes-ganti-adegan", A)
-        alat.tulis_arahan("tes-ganti-adegan", {"benda": {"kopi": {"jenis": "gelas", "dipegang": "bu_sari"}}}, "0")
+        tools.tulis_arahan("tes-ganti-adegan", A)
+        tools.tulis_arahan("tes-ganti-adegan", {"benda": {"kopi": {"jenis": "gelas", "dipegang": "bu_sari"}}}, "0")
         B = video.muat("tes-ganti-adegan")["adegan"][0]
         assert B["benda"]["kopi"]["dipegang"] == "bu_sari" and len(B["baris"]) == len(A["adegan"][0]["baris"])
     finally:
@@ -165,7 +165,7 @@ def test_subtitle_mengikuti_frasa():
 
 
 def test_jam_dinding_salah_ditolak():
-    A = json.loads((AKAR / "contoh/kopi-utang.json").read_text("utf8"))
+    A = json.loads((AKAR / "examples/kopi-utang.json").read_text("utf8"))
     A["jam"] = "jam delapan"
     assert any("08:40" in x for x in periksa(A))
 
@@ -174,21 +174,21 @@ def test_aksi_cerita_tidak_boleh_hilang_diam_diam():
     """H2: Ember pernah menghapus aksi supaya temuan pemeriksa hilang."""
     import shutil
 
-    from panggung import alat, video
+    from stage import tools, video
     ID = "tes-jaga-aksi"
-    A = json.loads((AKAR / "contoh/kopi-utang.json").read_text("utf8"))
-    assert alat._aksi_cerita(A)
+    A = json.loads((AKAR / "examples/kopi-utang.json").read_text("utf8"))
+    assert tools._aksi_cerita(A)
     try:
-        alat.tulis_arahan(ID, A)
+        tools.tulis_arahan(ID, A)
         (video.folder(ID) / "rencana.json").write_text("{}")
         B = json.loads(json.dumps(A))
         for s in B["adegan"]:
             for b in s["baris"]:
                 b["aksi"] = [x for x in b.get("aksi") or [] if x["lakukan"] not in ("jalan", "ambil", "taruh", "beri")]
         with pytest.raises(ValueError, match="aksi cerita hilang"):
-            alat.tulis_arahan(ID, B)
-        assert alat._aksi_cerita(video.muat(ID)) == alat._aksi_cerita(A)
-        alat.tulis_arahan(ID, {**B, "buang_aksi": "pemilik minta duduk saja"})
+            tools.tulis_arahan(ID, B)
+        assert tools._aksi_cerita(video.muat(ID)) == tools._aksi_cerita(A)
+        tools.tulis_arahan(ID, {**B, "buang_aksi": "pemilik minta duduk saja"})
         assert "pemilik minta" in (video.folder(ID) / "dibuang.jsonl").read_text("utf8")
     finally:
         shutil.rmtree(video.folder(ID), ignore_errors=True)
@@ -197,11 +197,11 @@ def test_aksi_cerita_tidak_boleh_hilang_diam_diam():
 def test_baris_tanpa_kalimat_mempertahankan_kalimatnya():
     import shutil
 
-    from panggung import alat, video
-    A = json.loads((AKAR / "contoh/kopi-utang.json").read_text("utf8"))
+    from stage import tools, video
+    A = json.loads((AKAR / "examples/kopi-utang.json").read_text("utf8"))
     try:
-        alat.tulis_arahan("tes-baris-sebagian", A)
-        alat.tulis_arahan("tes-baris-sebagian", {"emosi": "marah"}, "0.2")
+        tools.tulis_arahan("tes-baris-sebagian", A)
+        tools.tulis_arahan("tes-baris-sebagian", {"emosi": "marah"}, "0.2")
         b = video.muat("tes-baris-sebagian")["adegan"][0]["baris"][2]
         assert b["teks"] == A["adegan"][0]["baris"][2]["teks"] and b["emosi"] == "marah"
     finally:
@@ -209,16 +209,16 @@ def test_baris_tanpa_kalimat_mempertahankan_kalimatnya():
 
 
 def test_makanan_habis_tidak_muncul_di_adegan_berikutnya():
-    sumber = (AKAR / "panggung/arahan.py").read_text("utf8")
+    sumber = (AKAR / "stage/direction.py").read_text("utf8")
     assert "if n not in habis" in sumber
-    R = json.loads((AKAR / "pustaka/aksi.json").read_text("utf8"))
+    R = json.loads((AKAR / "library/actions.json").read_text("utf8"))
     assert R["makan"]["wajib"] == ["benda"]
 
 
 def test_jalan_boleh_menuju_meja_dan_benda():
-    from panggung import arahan
+    from stage import direction
     a = {"id": "uji", "judul": "x", "set": "warkop@1", "suasana": "pagi", "tokoh": ["raka@1"], "adegan": [{"niat": "x", "posisi": {"raka": "pintu_masuk"}, "emosi": {"raka": "netral"}, "benda": {"kopi": {"jenis": "gelas", "di": "atas_etalase"}}, "baris": [{"diam": 2, "aksi": [{"siapa": "raka", "lakukan": "jalan", "ke": "kopi"}]}, {"diam": 2, "aksi": [{"siapa": "raka", "lakukan": "jalan", "ke": "atas_meja"}]}]}]}
-    assert not [g for g in arahan.periksa(a) if ".ke" in g]
+    assert not [g for g in direction.periksa(a) if ".ke" in g]
 
 
 def _tamu(baris):
@@ -226,22 +226,22 @@ def _tamu(baris):
 
 
 def test_tokoh_masuk_dan_keluar_lewat_pintu():
-    from panggung import arahan
+    from stage import direction
     masuk = {"diam": 2, "aksi": [{"siapa": "pak_darmo", "lakukan": "jalan", "ke": "tengah"}]}
     a = _tamu([{"diam": 1}, masuk, {"diam": 2, "aksi": [{"siapa": "pak_darmo", "lakukan": "jalan", "ke": "luar"}]}])
-    assert arahan.periksa(a) == []
-    t = {x["nama"]: x for x in arahan.susun(a, {})["ruang"][0]["tokoh"]}
+    assert direction.periksa(a) == []
+    t = {x["nama"]: x for x in direction.susun(a, {})["ruang"][0]["tokoh"]}
     assert t["pak_darmo"]["di"] == "pintu_masuk" and 1.3 < t["pak_darmo"]["muncul"] < 1.4 and "muncul" not in t["raka"]
-    g = arahan.periksa(_tamu([{"tokoh": "pak_darmo", "teks": "Halo."}, masuk]))
+    g = direction.periksa(_tamu([{"tokoh": "pak_darmo", "teks": "Halo."}, masuk]))
     assert any("masih di luar" in x for x in g)
 
 
 def test_pendengar_menanggapi_tanpa_ditulis():
     import numpy as np
-    from panggung import arahan
+    from stage import direction
     teks = "Bu, saya mau pesan kopi satu saja ya."
     kata = [{"teks": w, "mulai": i * 0.4, "selesai": i * 0.4 + 0.35} for i, w in enumerate(teks.split())]
     a = _tamu([{"tokoh": "raka", "teks": teks}] * 4)
-    t = {x["nama"]: x for x in arahan.susun(a, {(0, j): (np.zeros(3600), 1000, kata, []) for j in range(4)})["ruang"][0]["tokoh"]}
+    t = {x["nama"]: x for x in direction.susun(a, {(0, j): (np.zeros(3600), 1000, kata, []) for j in range(4)})["ruang"][0]["tokoh"]}
     s = [e for e in t["bu_sari"]["kejadian"] if e["lakukan"] == "_simak"]
     assert len(s) >= 3 and s[0]["rasa"] == "curiga" and "pak_darmo" not in t

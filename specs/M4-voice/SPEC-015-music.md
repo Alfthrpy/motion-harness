@@ -21,7 +21,7 @@ Pemilik menilai musik sekarang jelek (2027-01-01). Spec ini menggantikannya.
 | B. Lagu ditulis kode, dimainkan sampel alat asli | Panjang dan hentinya bisa pas dengan cerita | Mutu komposisi belum tentu bagus |
 | C. Model pembuat musik, lokal atau awan | Ragam paling banyak | Berat atau berbayar; lisensi bobot dan hasil harus dicek |
 
-Ketiganya memenuhi kontrak yang sama: suasana dan durasi masuk; WAV, tempo, letak ketukan, bagian, dan lisensi keluar. Yang dipakai B, ditambah musik milik pemilik sebagai A: [ADR-005](../../docs/adr/005-sumber-musik.md). C tidak diuji.
+Ketiganya memenuhi kontrak yang sama: suasana dan durasi masuk; WAV, tempo, letak ketukan, bagian, dan lisensi keluar. Yang dipakai B, ditambah musik milik pemilik sebagai A: [ADR-005](../../docs/adr/005-music-source.md). C tidak diuji.
 
 ## Musik mengikuti cerita
 - Tiap adegan punya musiknya sendiri, boleh `tanpa`.

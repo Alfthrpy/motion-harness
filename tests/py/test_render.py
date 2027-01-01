@@ -8,7 +8,7 @@ import subprocess
 import time
 
 import pytest
-from panggung.lingkungan import AKAR
+from stage.environment import AKAR
 
 R0 = {"id": "tes-render", "fps": 30, "durasi": 4.0, "ukuran": [180, 320], "ruang": [
     {"id": "r0", "seed": "s", "mulai": 0, "sampai": 2.4, "gaya": "utama@1", "set": "warkop@1", "suasana": "sore", "fps": 30, "ukuran": [180, 320],
@@ -20,7 +20,7 @@ R0["ruang"][1]["tokoh"][0]["di"] = next(k for k, v in json.loads((AKAR / "set/ta
 
 
 def perintah(d, *a):
-    return ["node", str(AKAR / "alat/render.mjs"), str(d), *map(str, a)]
+    return ["node", str(AKAR / "tools/render.mjs"), str(d), *map(str, a)]
 
 
 def jalan(d, *a):

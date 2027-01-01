@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-023: Penyedia ElevenLabs cukup dengan API key
 
-Spec: [SPEC-007 Suara dan waktu](../../specs/M4-suara/SPEC-007-suara-dan-waktu.md)
+Spec: [SPEC-007 Suara dan waktu](../../specs/M4-voice/SPEC-007-voice-and-timing.md)
 
 ## Kriteria selesai
 - [x] Pengguna hanya mengisi `.env`; `suara periksa` membedakan kunci kosong, salah, dan kuota habis
@@ -19,5 +19,5 @@ Spec: [SPEC-007 Suara dan waktu](../../specs/M4-suara/SPEC-007-suara-dan-waktu.m
 - [x] Izin komersial dan syarat paket dicatat
 
 ## Bukti
-- `tes/py/test_suara.py` memakai tiruan API ElevenLabs. **Belum pernah dicoba dengan kunci asli**; langkahnya di `docs/uji/lokal.md`.
-- Paket gratis tidak untuk komersial dan wajib mencantumkan ElevenLabs di judul; rinciannya di `docs/lisensi.md`.
+- `tests/py/test_voice.py` memakai tiruan API ElevenLabs. **Belum pernah dicoba dengan kunci asli**; langkahnya di `docs/testing/local.md`.
+- Paket gratis tidak untuk komersial dan wajib mencantumkan ElevenLabs di judul; rinciannya di `docs/licenses.md`.

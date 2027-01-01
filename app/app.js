@@ -51,14 +51,14 @@ async function beranda() {
       pilihan('musik', 'Musik', [['', 'Agen yang pilih'], ...M.suasana.map((x) => [x.id, besar(x.id)]), ['tanpa', 'Tanpa musik'], ...M.sendiri.map((x) => [x.id, x.nama])], ''),
       pilihan('mode', 'Kamu mengecek', [['ringkas', 'Cerita dan draf'], ['penuh', 'Cerita, papan, dan draf'], ['bebas', 'Tidak usah, langsung jadi']], 'ringkas'),
       pilihan('suara', 'Suara', [['dalang', 'dalang, gratis'], ['kenari', 'Kenari (Gemini/ElevenLabs), berbayar'], ['elevenlabs', 'ElevenLabs langsung, berbayar']], 'dalang'),
-      h('fieldset', { class: 'penuh gaya' }, h('legend', {}, 'Gaya gambar'), [['utama@1', 'Utama', 'gaya-utama'], ['kertas@1', 'Kertas', 'gaya-kertas'], ['cetak@1', 'Cetak', 'gaya-cetak']].map(([v, n, f]) => h('label', {}, h('input', { type: 'radio', name: 'gaya', value: v, checked: v === 'utama@1' }), h('img', { src: `/gambar/${f}.jpg`, alt: '' }), n))));
+      h('fieldset', { class: 'penuh gaya' }, h('legend', {}, 'Gaya gambar'), [['utama@1', 'Utama', 'style-utama'], ['kertas@1', 'Kertas', 'style-kertas'], ['cetak@1', 'Cetak', 'style-cetak']].map(([v, n, f]) => h('label', {}, h('input', { type: 'radio', name: 'gaya', value: v, checked: v === 'utama@1' }), h('img', { src: `/gambar/${f}.jpg`, alt: '' }), n))));
   };
   const kirim = h('button', { class: 'tombol utama', type: 'submit' }, d.llm ? 'Buat videonya' : 'Simpan dulu');
   const balon = h('form', { class: 'balon', onsubmit: async (e) => { e.preventDefault(); kirim.disabled = true; try { const r = await minta('/api/video', Object.fromEntries(new FormData(e.target))); location.hash = `#/v/${r.id}`; } catch (x) { kabar(x.message, true); kirim.disabled = false; } } },
     jenis, judul, teks, contoh, lanjut, h('div', { class: 'baris-form' }, kirim, ganti),
     !d.llm && h('p', { class: 'kecil' }, 'Kunci LLM belum diisi, jadi belum ada yang menulis ceritanya. ', h('a', { href: '#/pengaturan' }, 'Isi kuncinya')));
   const rak = h('section', { class: 'rak', 'aria-label': 'Video' });
-  isi.replaceChildren(h('section', { class: 'sampul' }, h('picture', {}, h('source', { media: '(max-width:820px)', srcset: '/gambar/sampul-kecil.jpg' }), h('img', { src: '/gambar/sampul.jpg', alt: 'Raka berdiri di Warkop Bu Sari' })), balon), rak);
+  isi.replaceChildren(h('section', { class: 'sampul' }, h('picture', {}, h('source', { media: '(max-width:820px)', srcset: '/gambar/cover-small.jpg' }), h('img', { src: '/gambar/cover.jpg', alt: 'Raka berdiri di Warkop Bu Sari' })), balon), rak);
   gantiMode = rupa; rupa();
   let lalu = '';
   const segar = async (D) => {
@@ -125,9 +125,9 @@ async function tinjau(id) {
         D.tahap && !versi && h('button', { class: 'tombol tanda', onclick: () => { const b = diWaktu(media.currentTime); tulisDi(b?.baris ?? '', media.currentTime); } }, lengkap() ? 'Catat di sini' : 'Ada yang salah di sini'),
         D.ada['final.mp4'] > 0 && D.status === 'jadi' && h('a', { class: 'tombol utama', href: `/berkas/${id}/final.mp4?unduh`, download: '' }, 'Unduh MP4')));
     }
-    if (bekerja) isiKiri.push(h('div', { class: 'bekerja' }, h('img', { src: '/gambar/kerja.jpg', alt: '' }), h('div', { class: 'balon' }, h('h2', { id: 'kSebut' }), h('div', { class: 'batang', id: 'kBatang' }, h('i')), h('p', { class: 'redup kecil', id: 'kBiaya' }), h('ul', { class: 'jejak', id: 'kJejak' }), h('div', {}, h('button', { class: 'tombol', onclick: coba(() => kirim('agen', { aksi: 'henti' })) }, 'Hentikan')))));
+    if (bekerja) isiKiri.push(h('div', { class: 'bekerja' }, h('img', { src: '/gambar/working.jpg', alt: '' }), h('div', { class: 'balon' }, h('h2', { id: 'kSebut' }), h('div', { class: 'batang', id: 'kBatang' }, h('i')), h('p', { class: 'redup kecil', id: 'kBiaya' }), h('ul', { class: 'jejak', id: 'kJejak' }), h('div', {}, h('button', { class: 'tombol', onclick: coba(() => kirim('agen', { aksi: 'henti' })) }, 'Hentikan')))));
     else if (!D.tahap) isiKiri.push(lanjut());
-    else if (!media) isiKiri.push(h('div', { class: 'bekerja tumpuk' }, h('img', { src: '/gambar/sampul-kecil.jpg', alt: '' }), h('div', { class: 'balon' }, h('p', {}, D.milik_naskah ? 'Naskahmu dipakai kata demi kata. Cek tempat dan emosinya.' : 'Baca dulu ceritanya. Ketuk Ubah di kalimat yang belum pas.'), h('p', { class: 'kecil redup' }, `Biaya sejauh ini Rp${D.biaya.toLocaleString('id-ID')}`))));
+    else if (!media) isiKiri.push(h('div', { class: 'bekerja tumpuk' }, h('img', { src: '/gambar/cover-small.jpg', alt: '' }), h('div', { class: 'balon' }, h('p', {}, D.milik_naskah ? 'Naskahmu dipakai kata demi kata. Cek tempat dan emosinya.' : 'Baca dulu ceritanya. Ketuk Ubah di kalimat yang belum pas.'), h('p', { class: 'kecil redup' }, `Biaya sejauh ini Rp${D.biaya.toLocaleString('id-ID')}`))));
     kiri.replaceChildren(...[...kepala, ...isiKiri].filter(Boolean)); if (bekerja) majuGambar();
   }
   function majuGambar() {
@@ -207,7 +207,7 @@ async function pengaturan(ulang) {
     h('section', {}, h('h2', {}, d.kunci.LLM_API_KEY ? 'Agen siap bekerja' : 'Isi satu kunci ini dulu'), isian('LLM_API_KEY', 'Kunci LLM', 'Agen memakainya untuk menulis cerita. Bawaannya Kenari. Kunci disimpan di PC ini saja dan tidak pernah ditampilkan lagi.', true),
       lengkap() && [isian('LLM_BASE_URL', 'Alamat LLM', 'Kosongkan untuk Kenari. Penyedia lain berformat OpenAI juga bisa.', false, 'https://kenari.id/v1'), isian('LLM_MODEL', 'Model', 'Kosongkan untuk Muse Ember 1.1.', false, d.kunci.model_bawaan), isian('ELEVENLABS_API_KEY', 'Kunci ElevenLabs', 'Hanya bila ingin suara awan. Paket gratisnya tidak boleh dipakai komersial.', true)]),
     h('section', {}, h('h2', {}, K.length ? `${K.length} program belum terpasang` : 'Semua program sudah terpasang'), lengkap() && h('p', { class: 'redup kecil' }, d.mesin), daftar(lengkap() ? d.program : K), h('button', { class: 'tombol', onclick: coba(() => pengaturan(true)) }, 'Periksa lagi')),
-    lengkap() && h('section', {}, h('h2', {}, 'Musikmu sendiri'), h('p', {}, 'Taruh berkas MP3, WAV, OGG, FLAC, atau M4A di folder ', h('code', {}, 'musik/'), '. Lagunya langsung muncul di pilihan musik. Pastikan kamu boleh memakainya untuk video yang tayang.')),
+    lengkap() && h('section', {}, h('h2', {}, 'Musikmu sendiri'), h('p', {}, 'Taruh berkas MP3, WAV, OGG, FLAC, atau M4A di folder ', h('code', {}, 'music/'), '. Lagunya langsung muncul di pilihan musik. Pastikan kamu boleh memakainya untuk video yang tayang.')),
     !lengkap() && h('p', { class: 'redup' }, 'Model lain, suara ElevenLabs, dan musik sendiri ada di Mode lengkap.')));
   gantiMode = gambar; gambar();
 }

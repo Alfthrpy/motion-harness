@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-012: Format kartu tokoh dan lembar tokoh
 
-Spec: [SPEC-004 Kartu tokoh](../../specs/M2-tokoh/SPEC-004-kartu-tokoh.md)
+Spec: [SPEC-004 Kartu tokoh](../../specs/M2-characters/SPEC-004-character-cards.md)
 
 ## Kriteria selesai
 - [x] Kartu diperiksa skema; galat menyebut bagian dan batas yang benar
@@ -16,4 +16,4 @@ Spec: [SPEC-004 Kartu tokoh](../../specs/M2-tokoh/SPEC-004-kartu-tokoh.md)
 - [x] Kartu yang disetujui tidak bisa ditimpa
 
 ## Bukti
-- `test_modul.py::test_tokoh` dan `test_tokoh_bersama.py`. `panggung lembar <id>` membuat lembar. Kartu bawaan dan yang disetujui terkunci.
+- `test_modules.py::test_tokoh` dan `test_shared_character.py`. `stage lembar <id>` membuat lembar. Kartu bawaan dan yang disetujui terkunci.

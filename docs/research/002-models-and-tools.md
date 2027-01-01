@@ -9,7 +9,7 @@ Diperiksa 2027-01-01. Harga berubah; periksa ulang sebelum dipakai menghitung.
 | `meta/muse-spark-1.3` | 1,25 | 4,25 | teks, gambar, video, file |
 | `meta/muse-wonder` | 4,00 | 20,00 | teks, gambar, video, audio, file |
 
-Semua di atas tercatat mendukung tool dan keluaran terstruktur. Kemampuan membuat adegan sudah diuji lewat Kenari; lihat [ADR-004](../adr/004-model-per-peran.md).
+Semua di atas tercatat mendukung tool dan keluaran terstruktur. Kemampuan membuat adegan sudah diuji lewat Kenari; lihat [ADR-004](../adr/004-model-per-role.md).
 
 ### Kenari (dipakai proyek ini, rupiah per sejuta token)
 | Model | Masuk | Keluar | Menerima |

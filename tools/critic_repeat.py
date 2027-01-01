@@ -1,12 +1,12 @@
-"""Ulangi penilaian penonton pada video uji-kritik yang sudah disiapkan, untuk mengukur apakah model konsisten.  python alat/ulang_kritik.py 2"""
+"""Ulangi penilaian penonton pada video uji-kritik yang sudah disiapkan, untuk mengukur apakah model konsisten.  python tools/critic_repeat.py 2"""
 import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from alat.penonton import tonton  # noqa: E402
-from alat.uji_model import D  # noqa: E402
+from tools.viewer import tonton  # noqa: E402
+from tools.model_trial import D  # noqa: E402
 
 
 def satu(x):
@@ -18,7 +18,7 @@ def satu(x):
         return {"nomor": i, "ulang": u, "galat": str(e)[:200]}
 
 
-with ThreadPoolExecutor(3) as k, (D / "kritik-ulang.jsonl").open("a", encoding="utf8") as f:
+with ThreadPoolExecutor(3) as k, (D / "critic-repeat.jsonl").open("a", encoding="utf8") as f:
     for h in k.map(satu, [(i, u) for u in range(2, 2 + int(sys.argv[1])) for i in range(1, 11)]):
         f.write(json.dumps(h, ensure_ascii=False) + "\n")
         f.flush()

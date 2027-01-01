@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-010: Garis, bahan, dan cahaya tokoh
 
-Spec: [SPEC-003 Kitab gaya](../../specs/M1-gaya-render/SPEC-003-kitab-gaya.md)
+Spec: [SPEC-003 Kitab gaya](../../specs/M1-style-render/SPEC-003-style-bible.md)
 
 ## Kriteria selesai
 - [x] Garis tetap terbaca dekat dan jauh, serta tidak berkedip saat kamera bergerak

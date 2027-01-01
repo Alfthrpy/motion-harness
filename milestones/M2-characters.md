@@ -14,8 +14,8 @@ Pemeran awal disetujui, dan gerakan yang tidak ada di daftar bisa dirangkai mode
 Semua tokoh terasa bergerak sama. Pemisahnya adalah sifat gerak di kartu tokoh.
 
 ## Spec
-- [SPEC-004 Kartu tokoh](../specs/M2-tokoh/SPEC-004-kartu-tokoh.md)
-- [SPEC-005 Mesin gerak](../specs/M2-tokoh/SPEC-005-mesin-gerak.md)
+- [SPEC-004 Kartu tokoh](../specs/M2-characters/SPEC-004-character-cards.md)
+- [SPEC-005 Mesin gerak](../specs/M2-characters/SPEC-005-motion-engine.md)
 
 ## Tiket
 Lihat [papan tiket](../tickets/README.md).

@@ -1,4 +1,4 @@
-"""Perintah `panggung`. Perilakunya sama dengan alat MCP."""
+"""Perintah `stage`. Perilakunya sama dengan alat MCP."""
 import argparse
 import json
 import sys
@@ -14,7 +14,7 @@ def _json(s: str):
 
 
 def utama(argumen=None) -> int:
-    p = argparse.ArgumentParser(prog="panggung", description="Harness video motion: tokoh 2D hidup di ruang 3D")
+    p = argparse.ArgumentParser(prog="stage", description="Harness video motion: tokoh 2D hidup di ruang 3D")
     s = p.add_subparsers(dest="perintah", required=True)
     b = lambda n, h: s.add_parser(n, help=h)
     b("lengkap", "periksa kelengkapan PC dan cara memasang yang kurang")
@@ -51,70 +51,70 @@ def utama(argumen=None) -> int:
     q = b("setujui", "pemilik menyetujui tokoh, gerak, atau modul (tidak tersedia untuk agen di MCP)")
     q.add_argument("nama")
     a = p.parse_args(argumen)
-    from . import lingkungan
+    from . import environment
     c = a.perintah
     if c == "lengkap":
         kurang = 0
-        print(lingkungan.mesin())
-        for k in lingkungan.periksa():
+        print(environment.mesin())
+        for k in environment.periksa():
             kurang += k["wajib"] and not k["ada"]
             print(f"{'ada   ' if k['ada'] else 'KURANG' if k['wajib'] else 'tidak '} {k['nama']}: {k['info'] if k['ada'] else k['cara']}")
         return 1 if kurang else 0
     if c == "unduh-model":
-        lingkungan.unduh_model()
+        environment.unduh_model()
         return 0
     if c == "mcp":
         from .server import server
         server.run()
         return 0
     if c == "app":
-        from .aplikasi import jalan
+        from .app import jalan
         jalan(a.port, not a.jangan_buka)
         return 0
     if c == "kerjakan":
-        from .agen import kerjakan
+        from .agent import kerjakan
         _cetak(kerjakan(a.id, a.langkah))
         return 0
-    from . import alat
+    from . import tools
     if c == "mulai":
-        _cetak(alat.mulai(a.id, a.kebutuhan, Path(a.naskah).read_text("utf8") if a.naskah else ""))
+        _cetak(tools.mulai(a.id, a.kebutuhan, Path(a.naskah).read_text("utf8") if a.naskah else ""))
     elif c == "panduan":
-        _cetak(alat.panduan(a.topik))
+        _cetak(tools.panduan(a.topik))
     elif c == "cari":
-        _cetak(alat.cari(a.jenis, " ".join(a.kata)))
+        _cetak(tools.cari(a.jenis, " ".join(a.kata)))
     elif c == "arahan":
-        _cetak(alat.tulis_arahan(a.id, Path(a.berkas).read_text("utf8"), a.baris))
+        _cetak(tools.tulis_arahan(a.id, Path(a.berkas).read_text("utf8"), a.baris))
     elif c == "suara":
-        _cetak(alat.suara(a.aksi, a.id, a.penyedia, a.tokoh, a.pilih))
+        _cetak(tools.suara(a.aksi, a.id, a.penyedia, a.tokoh, a.pilih))
     elif c == "lihat":
-        _cetak(alat.lihat(a.id, [float(x) for x in a.waktu.split(",")] if a.waktu else None, a.baris))
+        _cetak(tools.lihat(a.id, [float(x) for x in a.waktu.split(",")] if a.waktu else None, a.baris))
     elif c == "buat":
         isi = _json(a.isi)
         if a.kode:
             isi["kode"] = Path(a.kode).read_text("utf8")
-        _cetak(alat.buat(a.jenis, isi))
+        _cetak(tools.buat(a.jenis, isi))
     elif c == "periksa":
-        _cetak(alat.periksa(a.id))
+        _cetak(tools.periksa(a.id))
     elif c == "render":
-        from . import tinjauan, video
+        from . import review, video
         if a.mode == "final" and not a.tanpa_tinjau:
-            tinjauan.jaga(a.id, "final")
+            review.jaga(a.id, "final")
         _cetak(video.render(a.id, a.mode, a.dari, a.sampai))
     elif c == "set":
-        from .pabrik.set import bangun
-        gpu = next(k["ada"] for k in lingkungan.periksa() if k["nama"] == "GPU NVIDIA") if a.sampel is None else False
-        from .pabrik.foto import foto
+        from .factory.set import bangun
+        gpu = next(k["ada"] for k in environment.periksa() if k["nama"] == "GPU NVIDIA") if a.sampel is None else False
+        from .factory.photo import foto
         denah = json.loads(Path(a.denah).read_text("utf8"))
         _cetak({**bangun(denah, sampel=a.sampel or (256 if gpu else 24), atlas=a.atlas), **foto(denah["id"])})
     elif c == "foto":
-        from .pabrik.foto import foto
+        from .factory.photo import foto
         _cetak(foto(a.set))
     elif c == "lembar":
-        from . import tokoh
-        _cetak(tokoh.lembar(*a.tokoh))
+        from . import characters
+        _cetak(characters.lembar(*a.tokoh))
     elif c == "setujui":
-        from . import modul, tokoh
-        _cetak(tokoh.setujui(a.nama) if "@" in a.nama else modul.setujui(a.nama))
+        from . import modules, characters
+        _cetak(characters.setujui(a.nama) if "@" in a.nama else modules.setujui(a.nama))
     return 0
 
 

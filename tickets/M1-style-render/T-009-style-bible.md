@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-009: Kitab gaya versi 1
 
-Spec: [SPEC-003 Kitab gaya](../../specs/M1-gaya-render/SPEC-003-kitab-gaya.md)
+Spec: [SPEC-003 Kitab gaya](../../specs/M1-style-render/SPEC-003-style-bible.md)
 
 ## Kriteria selesai
 - [x] Semua bagian di SPEC-003 terisi dan dibaca kode, bukan hanya ditulis

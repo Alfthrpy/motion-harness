@@ -14,8 +14,8 @@ Satu adegan dengan tokoh dan set tampil menyatu di empat suasana, dan pemilik me
 Gaya bagus di gambar diam tetapi berkedip atau terlalu lambat saat bergerak.
 
 ## Spec
-- [SPEC-002 Kontrak render](../specs/M1-gaya-render/SPEC-002-kontrak-render.md)
-- [SPEC-003 Kitab gaya](../specs/M1-gaya-render/SPEC-003-kitab-gaya.md)
+- [SPEC-002 Kontrak render](../specs/M1-style-render/SPEC-002-render-contract.md)
+- [SPEC-003 Kitab gaya](../specs/M1-style-render/SPEC-003-style-bible.md)
 
 ## Tiket
 Lihat [papan tiket](../tickets/README.md).

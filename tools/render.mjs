@@ -1,6 +1,6 @@
-// Merender rencana.json. Dipakai lewat `panggung render`, bisa juga langsung:
-//   node alat/render.mjs <folder video> [--mode draf|final] [--dari 0 --sampai 5] [--pekerja 3] [--sampel 1 = tanpa blur gerak, 5x lebih cepat] [--ulang]
-//   node alat/render.mjs <folder video> --lihat 0.5,1.2,3 [--mode lihat]
+// Merender rencana.json. Dipakai lewat `stage render`, bisa juga langsung:
+//   node tools/render.mjs <folder video> [--mode draf|final] [--dari 0 --sampai 5] [--pekerja 3] [--sampel 1 = tanpa blur gerak, 5x lebih cepat] [--ulang]
+//   node tools/render.mjs <folder video> --lihat 0.5,1.2,3 [--mode lihat]
 // Frame disimpan dengan sidik isi yang memengaruhinya, sehingga render bisa dilanjutkan dan hanya bagian berubah yang diulang.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -9,7 +9,7 @@ import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promise
 import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { AKAR, layani, TERPUTUS } from './layani.mjs';
+import { AKAR, layani, TERPUTUS } from './serve.mjs';
 
 const MODE = { lihat: { skala: 0.5, sampel: 1, tiap: 1, mutu: 0.9 }, draf: { skala: 0.5, sampel: 1, tiap: 2, mutu: 0.92 }, final: { skala: 1, sampel: 5, tiap: 1, mutu: 0.97 } };
 const arg = process.argv.slice(2), folder = resolve(arg[0] ?? '.');
@@ -26,10 +26,10 @@ const RUANG = R.ruang ?? [{ mulai: 0, sampai: R.durasi, ...R }];
 async function sidikDasar(Q) {
   const s = createHash('sha256');
   const baca = async (d) => { for (const f of (await readdir(d, { withFileTypes: true, recursive: true })).filter((x) => x.isFile()).sort((a, b) => (a.parentPath + a.name < b.parentPath + b.name ? -1 : 1))) s.update(f.name).update(await readFile(join(f.parentPath, f.name))); };
-  for (const d of ['mesin', 'pustaka', `set/${Q.set}`]) await baca(join(AKAR, d));
-  for (const f of [`gaya/${Q.gaya}.json`, ...new Set(Q.tokoh.map((t) => `tokoh/${t.kartu}.json`))]) s.update(await readFile(join(AKAR, f)));
+  for (const d of ['engine', 'library', `set/${Q.set}`]) await baca(join(AKAR, d));
+  for (const f of [`styles/${Q.gaya}.json`, ...new Set(Q.tokoh.map((t) => `characters/${t.kartu}.json`))]) s.update(await readFile(join(AKAR, f)));
   for (const j of new Set((Q.kartu ?? []).flatMap((k) => [k.logo, k.gambar]).filter(Boolean))) s.update(await readFile(join(AKAR, j)).catch(() => ''));
-  for (const m of Q.modul ?? []) s.update(await readFile(m.jalur ? join(AKAR, m.jalur) : join(AKAR, 'modul', `${m.nama}.js`)).catch(() => ''));
+  for (const m of Q.modul ?? []) s.update(await readFile(m.jalur ? join(AKAR, m.jalur) : join(AKAR, 'modules', `${m.nama}.js`)).catch(() => ''));
   const { subtitle, modul, kartu, kamera, tokoh, durasi, sampai, ...tetap } = Q;
   return s.update(JSON.stringify([tetap, w, h, M.sampel, mati, tokoh.map(({ kejadian, ucapan, tekanan, ...x }) => x)])).digest('hex');
 }
@@ -43,7 +43,7 @@ function sidikFrame(dasar, Q, t) {
 async function halaman(peramban, alamat, mulai = 0) {
   const p = await peramban.newPage({ viewport: { width: 400, height: 300 } });
   let galat = ''; p.on('pageerror', (e) => { galat = e.message; }); p.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) galat ||= m.text(); });
-  await p.goto(`${alamat}/mesin/panggung.html`); await p.waitForFunction(() => document.title === 'ok', null, { timeout: 30000 }).catch(() => { throw new Error(galat || 'halaman mesin gagal dimuat'); });
+  await p.goto(`${alamat}/engine/stage.html`); await p.waitForFunction(() => document.title === 'ok', null, { timeout: 30000 }).catch(() => { throw new Error(galat || 'halaman mesin gagal dimuat'); });
   const hasil = await p.evaluate(([r, o]) => window.siapkan(r, o), [R, { lebar: w, tinggi: h, sampel: M.sampel, mati, mulai }]).catch((e) => { throw new Error(e.message.replace(/^.*?Error: /s, '').split('\n')[0]); });
   return { p, peringatan: hasil.galat };
 }

@@ -1,5 +1,5 @@
 // Benda kecil bergambar 2D yang bisa dipegang. Digambar dengan garis yang sama dengan tokoh agar menyatu.
-import { halus, jepit } from './waktu.js';
+import { halus, jepit } from './time.js';
 
 const garis = (c, g, isi) => { c.lineWidth = 0.014; c.strokeStyle = g.garis; c.lineJoin = c.lineCap = 'round'; c.stroke(); if (isi) { c.fillStyle = isi; c.fill(); } };
 const kotak = (c, x, y, w, h, r = 0.01) => { c.beginPath(); c.roundRect(x, y, w, h, r); };

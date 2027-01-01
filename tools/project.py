@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Pelacak proyek. Status hanya ditulis di file tiket; papan dibuat dari situ.
 
-python3 alat/proyek.py lanjut   posisi terakhir dan tiket yang siap
-python3 alat/proyek.py papan    buat ulang papan tiket, daftar kesalahan, dan status di INDEX.md
-python3 alat/proyek.py cek      periksa konsistensi; keluar dengan kode 1 bila ada masalah
+python3 tools/project.py lanjut   posisi terakhir dan tiket yang siap
+python3 tools/project.py papan    buat ulang papan tiket, daftar kesalahan, dan status di INDEX.md
+python3 tools/project.py cek      periksa konsistensi; keluar dengan kode 1 bila ada masalah
 """
 import re
 import sys
@@ -57,7 +57,7 @@ def rel(path: Path, dari: Path) -> str:
 
 def keluaran(akar: Path) -> dict[Path, str]:
     milestone, spec, tiket = muat(akar)
-    papan = ["# Papan tiket", "", "Dibuat oleh `python3 alat/proyek.py papan`. Jangan disunting; ubah status di file tiket.", ""]
+    papan = ["# Papan tiket", "", "Dibuat oleh `python3 tools/project.py papan`. Jangan disunting; ubah status di file tiket.", ""]
     ringkas = ["| Milestone | Isi | Spec | Selesai | Ditinjau |", "|---|---|---|---|---|"]
     for m in milestone:
         punya = [t for t in tiket if t.get("milestone") == m["id"]]
@@ -81,7 +81,7 @@ def keluaran(akar: Path) -> dict[Path, str]:
     salah = ["# Kesalahan dan pelajaran", "",
              "Cari kata kunci pekerjaanmu di sini sebelum mulai. Salin [_TEMPLATE.md](_TEMPLATE.md) untuk menambah.",
              "`terbuka` = belum ada pencegah yang terbukti; `dicegah` = sudah menjadi aturan atau tes.", "",
-             "Dibuat oleh `python3 alat/proyek.py papan`. Jangan disunting.", "",
+             "Dibuat oleh `python3 tools/project.py papan`. Jangan disunting.", "",
              "| # | Pelajaran | Kata kunci | Status |", "|---|---|---|---|"]
     for p in sorted((akar / "mistakes").glob("K-*.md")):
         teks = p.read_text(encoding="utf-8")
@@ -177,7 +177,7 @@ def periksa(akar: Path) -> list[str]:
                 masalah.append(f"{rel(p, akar)}: tautan rusak {tuju}")
     for p, isi in keluaran(akar).items():
         if not p.exists() or p.read_text(encoding="utf-8") != isi:
-            masalah.append(f"{rel(p, akar)}: belum mutakhir. Jalankan: python3 alat/proyek.py papan")
+            masalah.append(f"{rel(p, akar)}: belum mutakhir. Jalankan: python3 tools/project.py papan")
     return masalah
 
 

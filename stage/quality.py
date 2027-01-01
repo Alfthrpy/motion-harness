@@ -114,7 +114,7 @@ def irama(R: dict) -> list[dict]:
 
 def video(R: dict, f: Path) -> list[dict]:
     """Dari MP4: frame kosong, gambar macet, panjang audio, kenyaringan."""
-    from .bunyi import ukur
+    from .sound import ukur
     h = []
     p = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-vf", f"fps=5,scale={UBIN}:160,format=gray", "-f", "rawvideo", "-"], capture_output=True)
     g = np.frombuffer(p.stdout, np.uint8).reshape(-1, 160, UBIN).astype(float)

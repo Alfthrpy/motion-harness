@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-034: Pustaka, pencarian, dan versi
 
-Spec: [SPEC-011 Kebebasan dan pustaka](../../specs/M6-kebebasan/SPEC-011-kebebasan-dan-pustaka.md)
+Spec: [SPEC-011 Kebebasan dan pustaka](../../specs/M6-freedom/SPEC-011-freedom-and-library.md)
 
 ## Kriteria selesai
 - [x] Jalur karantina sampai pustaka berjalan
@@ -16,4 +16,4 @@ Spec: [SPEC-011 Kebebasan dan pustaka](../../specs/M6-kebebasan/SPEC-011-kebebas
 - [x] Video lama tetap memakai versi lama
 
 ## Bukti
-- `tes/py/test_pustaka.py`: karantina, modul kembar, dan versi lama tetap terkunci.
+- `tests/py/test_library.py`: karantina, modul kembar, dan versi lama tetap terkunci.

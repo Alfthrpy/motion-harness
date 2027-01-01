@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-006: Tutup gerbang M0
 
-Spec: [SPEC-001 Uji gerbang](../../specs/M0-gerbang/SPEC-001-uji-gerbang.md)
+Spec: [SPEC-001 Uji gerbang](../../specs/M0-gate/SPEC-001-gate-tests.md)
 
 ## Kriteria selesai
 - [ ] **[pemilik]** Keempat pertanyaan SPEC-001 dijawab dengan bukti

@@ -1,8 +1,8 @@
 import json
 
 import pytest
-from panggung import modul, tokoh
-from panggung.lingkungan import AKAR
+from stage import modules, characters
+from stage.environment import AKAR
 
 BAIK = "export function bangun(alat, isi) { const { THREE, grup } = alat; const m = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshBasicMaterial({color:'#f00'})); grup.add(m); return { gambar(t) { m.position.set(Math.sin(t), 1, 0); } }; }"
 ISI = "return { gambar(t) {} }; }"
@@ -13,19 +13,19 @@ ISI = "return { gambar(t) {} }; }"
     "window['fe'+'tch']('/x')", "globalThis.x = 1", "[].constructor.constructor('return 1')()", "eval('1')", "document.cookie", "Math.random()", "Date.now()", "performance.now()", "setTimeout(()=>{}, 1)", "localStorage.a = 1",
 ])
 def test_larangan(jahat):
-    assert modul.periksa_kode("export function bangun(alat, isi) { " + jahat + "; " + ISI)
+    assert modules.periksa_kode("export function bangun(alat, isi) { " + jahat + "; " + ISI)
 
 
 def test_kata_di_komentar_boleh():
-    assert modul.periksa_kode("// tanpa fetch dan window\n" + BAIK) == []
+    assert modules.periksa_kode("// tanpa fetch dan window\n" + BAIK) == []
 
 
 def _uji(kode, nama):
-    f = AKAR / "modul" / f"_tes_{nama}.js"
+    f = AKAR / "modules" / f"_tes_{nama}.js"
     f.parent.mkdir(exist_ok=True)
     f.write_text(kode, "utf8")
     try:
-        return modul.uji(f, {}, "uji@1")
+        return modules.uji(f, {}, "uji@1")
     finally:
         f.unlink()
 
@@ -57,15 +57,15 @@ def test_peramban_terputus(serang):
 
 
 def test_gerak_di_luar_batas():
-    with pytest.raises(modul.GalatModul, match="di luar batas"):
-        modul.buat_gerak("patah", [{"lama": 0.3, "kepala": {"putar": 400}}], "kepala berputar penuh")
+    with pytest.raises(modules.GalatModul, match="di luar batas"):
+        modules.buat_gerak("patah", [{"lama": 0.3, "kepala": {"putar": 400}}], "kepala berputar penuh")
 
 
 def test_tokoh():
-    for f in (AKAR / "tokoh").glob("*.json"):
-        assert tokoh.periksa(json.loads(f.read_text("utf8"))) == [], f.name
-    assert tokoh.figuran(7) == tokoh.figuran(7) != tokoh.figuran(8)
-    k = json.loads((AKAR / "tokoh/raka@1.json").read_text("utf8"))
+    for f in (AKAR / "characters").glob("*.json"):
+        assert characters.periksa(json.loads(f.read_text("utf8"))) == [], f.name
+    assert characters.figuran(7) == characters.figuran(7) != characters.figuran(8)
+    k = json.loads((AKAR / "characters/raka@1.json").read_text("utf8"))
     k["kepala"]["jari"], k["warna"]["kulit"] = 2, "coklat"
-    g = tokoh.periksa(k)
+    g = characters.periksa(k)
     assert "kepala.jari: 2 di luar batas 0.22 sampai 0.36" in g and any("bukan warna" in x for x in g)

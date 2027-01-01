@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-017: Pemeran awal
 
-Spec: [SPEC-004 Kartu tokoh](../../specs/M2-tokoh/SPEC-004-kartu-tokoh.md)
+Spec: [SPEC-004 Kartu tokoh](../../specs/M2-characters/SPEC-004-character-cards.md)
 
 ## Kriteria selesai
 - [x] Minimal 6 tokoh utama asli dan pembuat figuran
@@ -16,5 +16,5 @@ Spec: [SPEC-004 Kartu tokoh](../../specs/M2-tokoh/SPEC-004-kartu-tokoh.md)
 - [ ] **[pemilik]** Menyetujui setiap lembar tokoh
 
 ## Bukti
-- Delapan tokoh bawaan dan `buat(figuran)`. Siluet berdampingan: `panggung lembar raka@1 bu_sari@1 ...`.
-- Persetujuan pemilik: `panggung setujui <tokoh>`.
+- Delapan tokoh bawaan dan `buat(figuran)`. Siluet berdampingan: `stage lembar raka@1 bu_sari@1 ...`.
+- Persetujuan pemilik: `stage setujui <tokoh>`.

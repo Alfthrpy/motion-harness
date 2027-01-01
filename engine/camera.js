@@ -1,5 +1,5 @@
 // Kamera dari bidikan bermakna ("dekat raka"), bukan koordinat. Posisi dihitung dari tinggi bingkai yang diinginkan.
-import { campur, derajat, derau, halus, jepit, lipat, saluran } from './waktu.js';
+import { campur, derajat, derau, halus, jepit, lipat, saluran } from './time.js';
 
 const TINGGI = { sangat_dekat: 1.25, dekat: 1.6, sedang: 2.05, penuh: 2.7 }; // tinggi bingkai dalam meter
 /** Bagian garis P ke q (0-1) tempat garis masuk ke kotak [x, z, putar, lebar, dalam, y0, y1]; tak hingga bila tidak kena. */

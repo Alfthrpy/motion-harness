@@ -8,7 +8,7 @@ status: doing
 ---
 # T-043: Uji buta sumber musik
 
-Spec: [SPEC-015 Musik latar](../../specs/M4-suara/SPEC-015-musik.md)
+Spec: [SPEC-015 Musik latar](../../specs/M4-voice/SPEC-015-music.md)
 
 ## Kriteria selesai
 - [ ] Satu video yang sama memakai musik lama, tanpa musik, pustaka, lagu dari sampel, dan model musik
@@ -17,6 +17,6 @@ Spec: [SPEC-015 Musik latar](../../specs/M4-suara/SPEC-015-musik.md)
 - [x] Sumber bawaan ditulis di ADR
 
 ## Bukti
-- Video `kopi-utang` dengan musik lama, tanpa musik, dan lagu dari sampel: `out/musik/kopi-utang-{lama,tanpa,baru}.mp4`. Pustaka rekaman dan model musik belum ikut diadu, jadi kriteria pertama belum dicentang.
-- Kedua kumpulan sampel berlisensi CC0, dibaca dari repo aslinya pada commit yang dikunci ([aset/SUMBER.md](../../aset/SUMBER.md)).
-- [ADR-005](../../docs/adr/005-sumber-musik.md).
+- Video `kopi-utang` dengan musik lama, tanpa musik, dan lagu dari sampel: `out/music/kopi-utang-{lama,tanpa,baru}.mp4`. Pustaka rekaman dan model musik belum ikut diadu, jadi kriteria pertama belum dicentang.
+- Kedua kumpulan sampel berlisensi CC0, dibaca dari repo aslinya pada commit yang dikunci ([assets/SOURCES.md](../../assets/SOURCES.md)).
+- [ADR-005](../../docs/adr/005-music-source.md).

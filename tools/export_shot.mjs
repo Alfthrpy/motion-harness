@@ -2,11 +2,11 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { layani, TERPUTUS } from './layani.mjs';
+import { layani, TERPUTUS } from './serve.mjs';
 const [folder, keluar, dari, sampai, fps = '30'] = process.argv.slice(2), R = JSON.parse(await readFile(join(resolve(folder), 'rencana.json'), 'utf8')), d = resolve(keluar);
 await mkdir(d, { recursive: true }); const s = await layani(), b = await chromium.launch({ args: TERPUTUS });
 try {
-  const p = await b.newPage(); await p.goto(`${s.alamat}/mesin/panggung.html`); await p.waitForFunction(() => document.title === 'ok');
+  const p = await b.newPage(); await p.goto(`${s.alamat}/engine/stage.html`); await p.waitForFunction(() => document.title === 'ok');
   await p.evaluate(([r, t]) => window.siapkan(r, { lebar: 540, tinggi: 960, mulai: t, rapat: 900 }), [R, +dari]); const bingkai = [];
   for (let i = 0; i < Math.round((sampai - dari) * fps); i++) {
     const t = +dari + i / fps, h = await p.evaluate((t) => { const A = window.A; A.atur(t); const k = A.kamera.pada(t), l = (m) => { const g = m.geometry; g.computeBoundingBox(); const q = g.boundingBox; return { pos: m.position.toArray(), putar: m.rotation.y, kotak: [q.min.x, q.min.y, q.max.x, q.max.y], warna: m.material.color.toArray() }; };

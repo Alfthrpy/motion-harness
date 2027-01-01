@@ -2,7 +2,7 @@
 Status: diterima sementara (2027-01-01). Ditinjau lagi setelah pemilik menilai video.
 
 ## Konteks
-Hasil [uji-model](../riset/uji-model/) lewat Kenari, dengan panduan repo ini dan perbaikan dari pesan galat, paling banyak tiga putaran. "Sah" berarti lolos pemeriksa, **bukan** berarti bagus.
+Hasil [model-trials](../research/model-trials/) lewat Kenari, dengan panduan repo ini dan perbaikan dari pesan galat, paling banyak tiga putaran. "Sah" berarti lolos pemeriksa, **bukan** berarti bagus.
 
 | Peran | Model | Sah | Sah langsung | Rata-rata Rp per tugas |
 |---|---|---|---|---|

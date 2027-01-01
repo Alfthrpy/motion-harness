@@ -1,4 +1,4 @@
-"""Efek suara, suara ruangan, dan campuran akhir. Efek disintesis dari kode; musik dimainkan musik.py."""
+"""Efek suara, suara ruangan, dan campuran akhir. Efek disintesis dari kode; musik dimainkan music.py."""
 import math
 import subprocess
 from pathlib import Path
@@ -6,8 +6,8 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from .musik import musik
-from .suara import SR, ubah_sr
+from .music import musik
+from .voice import SR, ubah_sr
 
 BUNYI: dict[str, tuple] = {}
 

@@ -3,7 +3,7 @@ import asyncio
 import json
 import time
 
-from . import llm, tinjauan
+from . import llm, review
 from .video import folder
 
 SISTEM = """Kamu membuat video motion dengan alat panggung. Selalu mulai dengan mulai(id), lalu ikuti langkah_berikutnya di setiap jawaban alat.
@@ -37,7 +37,7 @@ def kerjakan(id_: str, langkah: int = 40) -> dict:
                 pesan.append({"role": "assistant", "content": m.get("content") or "", **({"tool_calls": P} if P else {})})
                 tulis(jenis="biaya", **u)
                 if not P:
-                    if tinjauan.menunggu(tinjauan.baca(id_)) or ((d / "final.mp4").is_file() and not tinjauan.terbuka(tinjauan.baca(id_))):
+                    if review.menunggu(review.baca(id_)) or ((d / "final.mp4").is_file() and not review.terbuka(review.baca(id_))):
                         hasil = "diserahkan"
                         break
                     pesan.append({"role": "user", "content": "Jawaban terpotong. Pikirkan lebih singkat dan langsung panggil alat." if u["henti"] == "length" else "Belum ada yang diserahkan. Panggil mulai(id) dan ikuti langkah_berikutnya."})

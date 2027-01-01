@@ -9,4 +9,4 @@ Modul yang sah dilaporkan gagal dengan alasan memori habis.
 `process.exit()` dipanggil sebelum pipa selesai ditulis.
 
 ## Pencegahan
-Keluar di dalam panggilan balik `stdout.write`. `tes/py/test_modul.py` menguji modul sah dari ujung ke ujung.
+Keluar di dalam panggilan balik `stdout.write`. `tests/py/test_modules.py` menguji modul sah dari ujung ke ujung.

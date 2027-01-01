@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-029: Kamera dan komposisi
 
-Spec: [SPEC-009 Cerita dan kamera](../../specs/M5-sutradara/SPEC-009-cerita-dan-kamera.md)
+Spec: [SPEC-009 Cerita dan kamera](../../specs/M5-director/SPEC-009-story-and-camera.md)
 
 ## Kriteria selesai
 - [x] Arah pandang, ruang kepala, dan area aman dijaga kode
@@ -16,4 +16,4 @@ Spec: [SPEC-009 Cerita dan kamera](../../specs/M5-sutradara/SPEC-009-cerita-dan-
 - [ ] **[pemilik]** Perpindahan perhatian mudah diikuti
 
 ## Bukti
-- `tes/js/kamera.test.js`: sepuluh set, semua pasangan titik, delapan jenis bidikan.
+- `tests/js/camera.test.js`: sepuluh set, semua pasangan titik, delapan jenis bidikan.

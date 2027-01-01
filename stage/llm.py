@@ -4,7 +4,7 @@ import time
 import urllib.error
 import urllib.request
 
-from .lingkungan import kunci
+from .environment import kunci
 
 HARGA = {"muse-ember-1-1": (1500, 5500), "deepseek-v4-1-flash-1214": (1625, 3000)}  # rupiah per sejuta token di Kenari, diperiksa 2027-01-01
 BAWAAN = "muse-ember-1-1"

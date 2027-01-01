@@ -8,9 +8,9 @@ status: todo
 ---
 # T-049: Perbaiki cacat yang lolos dari pemeriksa
 
-Spec: [SPEC-012 Pemeriksaan mutu](../../specs/M7-mutu/SPEC-012-pemeriksaan-mutu.md)
+Spec: [SPEC-012 Pemeriksaan mutu](../../specs/M7-quality/SPEC-012-quality-checks.md)
 
-Daftar, penyebab, dan urutannya: [docs/cacat/episode-ember.md](../../docs/cacat/episode-ember.md).
+Daftar, penyebab, dan urutannya: [docs/defects/episode-ember.md](../../docs/defects/episode-ember.md).
 
 ## Kriteria selesai
 - [ ] Pemeriksa menangkap K1 sampai K6, B2, dan B4 pada arahan episode-ember yang sekarang

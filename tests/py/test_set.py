@@ -2,12 +2,12 @@ import copy
 import json
 
 import pytest
-from panggung.lingkungan import AKAR
-from panggung.pabrik.denah import susun, tindih
-from panggung.pabrik.katalog import KATALOG
-from panggung.pabrik.set import GalatSet, rakit
+from stage.environment import AKAR
+from stage.factory.layout import susun, tindih
+from stage.factory.catalog import KATALOG
+from stage.factory.set import GalatSet, rakit
 
-DENAH = {f.stem: json.loads(f.read_text("utf8")) for f in (AKAR / "pustaka/denah").glob("*.json")}
+DENAH = {f.stem: json.loads(f.read_text("utf8")) for f in (AKAR / "library/layouts").glob("*.json")}
 
 
 @pytest.mark.parametrize("n", DENAH)

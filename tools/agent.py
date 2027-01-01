@@ -1,6 +1,6 @@
 """Agen model murah yang memegang alat panggung, dari satu kalimat sampai MP4.
 
-  python alat/agen.py <id> "<kebutuhan>" [--model deepseek|ember] [--langkah 40] [--lupa 8] [--batas 10000]
+  python tools/agent.py <id> "<kebutuhan>" [--model deepseek|ember] [--langkah 40] [--lupa 8] [--batas 10000]
 --lupa N menghapus seluruh percakapan setelah langkah ke-N, untuk membuktikan pekerjaan bisa dilanjutkan dari file (SPEC-010).
 """
 import argparse
@@ -11,10 +11,10 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from alat.uji_model import D, panggil  # noqa: E402
-from panggung import alat  # noqa: E402
-from panggung.lingkungan import AKAR  # noqa: E402
-from panggung.server import server  # noqa: E402
+from tools.model_trial import D, panggil  # noqa: E402
+from stage import tools  # noqa: E402
+from stage.environment import AKAR  # noqa: E402
+from stage.server import server  # noqa: E402
 
 SISTEM = """Kamu membuat video motion dengan alat panggung sampai MP4 draf selesai dan bersih, tanpa bertanya. Selalu mulai dengan mulai(id). Ikuti langkah_berikutnya di setiap jawaban alat.
 Sebelum menulis arahan, baca panduan arahan, cerita, dan kamera, dan lihat bahan lewat cari. Kamu tidak bisa melihat gambar; andalkan periksa. Setelah render draf selesai dan periksa tidak punya temuan, jawab singkat tanpa memanggil alat."""
@@ -28,10 +28,10 @@ def main():
     alat_ = [{"type": "function", "function": {"name": t.name, "description": t.description, "parameters": getattr(t, "input_schema", None) or t.inputSchema}} for t in asyncio.run(server.list_tools())]
     awal = [{"role": "system", "content": SISTEM}, {"role": "user", "content": f"id: {a.id}\nKebutuhan: {a.kebutuhan}"}]
     if a.naskah:
-        alat.mulai(a.id, a.kebutuhan, Path(a.naskah).read_text("utf8"))
+        tools.mulai(a.id, a.kebutuhan, Path(a.naskah).read_text("utf8"))
         awal[1]["content"] += "\nNaskah pemilik sudah tersimpan; mulai(id) menampilkannya."
     pesan, biaya, mulai, n = list(awal), 0.0, time.time(), 0
-    catat = (D / f"agen-{a.id}.jsonl").open("w", encoding="utf8")
+    catat = (D / f"agent-{a.id}.jsonl").open("w", encoding="utf8")
     def tulis(**k):
         catat.write(json.dumps(k, ensure_ascii=False) + "\n")
         catat.flush()
@@ -49,7 +49,7 @@ def main():
             nama = c["function"]["name"]
             try:
                 isi = json.loads(c["function"]["arguments"] or "{}")
-                fungsi = getattr(alat, nama) if nama in {t["function"]["name"] for t in alat_} else None
+                fungsi = getattr(tools, nama) if nama in {t["function"]["name"] for t in alat_} else None
                 if fungsi is None:
                     raise ValueError(f'alat "{nama}" tidak ada. Pilih: {", ".join(t["function"]["name"] for t in alat_)}')
                 if nama == "suara" and "tokoh" in isi:
@@ -69,7 +69,7 @@ def main():
     terpaksa = False
     if not (AKAR / "video" / a.id / "draf.mp4").is_file() and (AKAR / "video" / a.id / "rencana.json").is_file():
         print("--- langkah habis; arahan terakhir dirender apa adanya ---", flush=True)
-        alat.render(a.id, tunggu=7200)
+        tools.render(a.id, tunggu=7200)
         terpaksa = True
     h = {"id": a.id, "terpaksa": terpaksa, "model": a.model, "langkah": n, "rupiah": round(biaya, 2), "menit": round((time.time() - mulai) / 60, 1), "selesai": (terpaksa or not panggilan) and (AKAR / "video" / a.id / "draf.mp4").is_file()}
     tulis(**h)

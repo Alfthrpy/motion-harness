@@ -5,8 +5,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import numpy as np
 import pytest
-from panggung import suara as S
-from panggung.suara.elevenlabs import ElevenLabs
+from stage import voice as S
+from stage.voice.elevenlabs import ElevenLabs
 
 KUNCI = "rahasia-uji-9f8e7d6c5b4a"
 
@@ -104,7 +104,7 @@ def test_periksa_membedakan(palsu, monkeypatch):
     assert "kuota habis" in S.penyedia("elevenlabs").periksa()["pesan"]
     palsu.mode = "salah"
     assert "kunci salah" in S.penyedia("elevenlabs").periksa()["pesan"]
-    monkeypatch.setattr("panggung.suara.elevenlabs.kunci", lambda _: "")
+    monkeypatch.setattr("stage.voice.elevenlabs.kunci", lambda _: "")
     assert "kunci kosong" in S.penyedia("elevenlabs").periksa()["pesan"]
 
 
@@ -125,7 +125,7 @@ def test_dalang_selalu_polos(monkeypatch):
     """K-005 dan K-019: emosi dan penekanan dalang mengolah suara dengan vocoder."""
     import inspect
 
-    from panggung.suara import dalang_
+    from stage.voice import dalang_
     sumber = inspect.getsource(dalang_)
     assert '"netral", ()' in sumber and "EMOSI" not in sumber
 
@@ -135,7 +135,7 @@ def test_kenari_saldo_habis_dan_kunci_tidak_bocor(monkeypatch):
     import urllib.error
     import urllib.request
 
-    from panggung.suara import kenari
+    from stage.voice import kenari
     monkeypatch.setenv("LLM_API_KEY", KUNCI)
 
     def tolak(r, timeout):

@@ -3,10 +3,10 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { AKAR, layani, TERPUTUS } from '../../alat/layani.mjs';
+import { AKAR, layani, TERPUTUS } from '../../tools/serve.mjs';
 let s, b; before(async () => { s = await layani(); b = await chromium.launch({ args: TERPUTUS }); }); after(async () => { await b.close(); s.tutup(); });
 const sets = (await readdir(`${AKAR}/set`)).filter((x) => x.endsWith('@1') && x !== 'uji@1');
-async function halaman(R) { const p = await b.newPage(); await p.goto(`${s.alamat}/mesin/panggung.html`); await p.waitForFunction(() => document.title === 'ok'); await p.evaluate((r) => window.siapkan(r, { lebar: 54, tinggi: 96, rapat: 40 }), R); return p; }
+async function halaman(R) { const p = await b.newPage(); await p.goto(`${s.alamat}/engine/stage.html`); await p.waitForFunction(() => document.title === 'ok'); await p.evaluate((r) => window.siapkan(r, { lebar: 54, tinggi: 96, rapat: 40 }), R); return p; }
 const dasar = (set, x) => ({ id: 'k', seed: 'k', gaya: 'utama@1', set, suasana: 'sore', fps: 30, ukuran: [1080, 1920], subtitle: [], ...x });
 
 for (const set of sets) test(`kamera di ${set}`, { concurrency: true, timeout: 100000 }, async () => {

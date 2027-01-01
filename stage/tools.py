@@ -5,11 +5,11 @@ import subprocess
 import sys
 import time
 
-from . import modul, mutu, tinjauan, tokoh, video
-from .arahan import GERAK_KAM, nomori_naskah, pustaka
-from .lingkungan import AKAR
-from .musik import milik
-from .saran import pilihan
+from . import modules, quality, review, characters, video
+from .direction import GERAK_KAM, nomori_naskah, pustaka
+from .environment import AKAR
+from .music import milik
+from .suggest import pilihan
 
 BATAS = 6000
 
@@ -19,7 +19,7 @@ def _jawab(d: dict, lanjut: str, batas: int = BATAS) -> dict:
     s = json.dumps(d, ensure_ascii=False)
     if len(s) <= batas:
         return d
-    f = AKAR / "out/jawaban.json"
+    f = AKAR / "out/answer.json"
     f.parent.mkdir(exist_ok=True)
     f.write_text(s, "utf8")
     return {"ringkas": s[: batas - 400], "lengkap": str(f), "langkah_berikutnya": lanjut}
@@ -42,20 +42,20 @@ def mulai(id: str, kebutuhan: str = "", naskah: str = "") -> dict:
     video.tulis(c, C)
     ada = {n: (d / f).is_file() for n, f in (("arahan", "arahan.json"), ("suara", "audio.wav"), ("lembar", "lembar.jpg"), ("draf", "draf.mp4"), ("final", "final.mp4"))}
     if not ada["arahan"]:
-        lanjut = "Baca panduan('arahan'), pilih bahan dengan cari(), lalu tulis_arahan()" + (". Dialog ditulis sebagai nomornya: {\"naskah\": 1, \"emosi\": ..., \"kamera\": ..., \"aksi\": [...]}, tanpa tokoh dan teks; semua nomor dipakai sekali dan berurutan" if (d / "naskah.txt").is_file() else "")
+        lanjut = "Baca panduan('direction'), pilih bahan dengan cari(), lalu tulis_arahan()" + (". Dialog ditulis sebagai nomornya: {\"naskah\": 1, \"emosi\": ..., \"kamera\": ..., \"aksi\": [...]}, tanpa tokoh dan teks; semua nomor dipakai sekali dan berurutan" if (d / "naskah.txt").is_file() else "")
     elif not ada["suara"]:
         lanjut = "suara('buat')"
     elif not ada["draf"]:
         lanjut = "periksa() untuk tata letak, perbaiki temuannya, lihat() bila bisa melihat gambar, lalu render('draf')"
     else:
         lanjut = "periksa(), lalu render('final') bila bersih"
-    info, dulu = tinjauan.untuk_agen(id)
+    info, dulu = review.untuk_agen(id)
     lanjut = dulu or lanjut
     return _jawab({"id": id, "baru": baru, **({"tinjauan": info} if info else {}), "kebutuhan": C["kebutuhan"], "sudah_ada": ada, **({"naskah_pemilik": nomori_naskah((d / "naskah.txt").read_text("utf8"))[:12000]} if (d / "naskah.txt").is_file() else {}), **({"arahan": json.loads((d / "arahan.json").read_text("utf8"))} if ada["arahan"] else {})}, lanjut, 24000)
 
 
 def panduan(topik: str = "") -> str:
-    ada = {f.stem: f for f in sorted((AKAR / "panduan").glob("*.md"))}
+    ada = {f.stem: f for f in sorted((AKAR / "guides").glob("*.md"))}
     if topik not in ada:
         return f"Topik: {', '.join(ada)}" if not topik else f'topik "{topik}" tidak ada. {pilihan(topik, ada)}'
     return ada[topik].read_text("utf8")
@@ -66,7 +66,7 @@ def cari(jenis: str, kata: str = "") -> dict:
     P = pustaka()
     baca = lambda f: json.loads(f.read_text("utf8"))
     if jenis == "tokoh":
-        D = {i: {k: v for k, v in baca(AKAR / "tokoh" / f"{i}.json").items() if k in ("nama", "peran", "sifat", "cara_bicara", "kata_khas")} for i in P["tokoh"]}
+        D = {i: {k: v for k, v in baca(AKAR / "characters" / f"{i}.json").items() if k in ("nama", "peran", "sifat", "cara_bicara", "kata_khas")} for i in P["tokoh"]}
     elif jenis == "set":
         D = {}
         for i in P["set"]:
@@ -78,26 +78,26 @@ def cari(jenis: str, kata: str = "") -> dict:
     elif jenis in ("aksi", "emosi"):
         D = {k: {x: y for x, y in v.items() if x in ("guna", "isi", "wajib") and y} for k, v in P[jenis].items()}
     elif jenis == "bunyi":
-        from .bunyi import BUNYI
+        from .sound import BUNYI
         D = {k: v[1] for k, v in BUNYI.items()}
     elif jenis in ("modul", "gerak"):
-        D = {f.stem: {k: v for k, v in baca(f).items() if k in ("guna", "isi", "contoh", "status")} for f in (AKAR / ("modul" if jenis == "modul" else "pustaka/gerak")).glob("*.json")}
+        D = {f.stem: {k: v for k, v in baca(f).items() if k in ("guna", "isi", "contoh", "status")} for f in (AKAR / ("modules" if jenis == "modul" else "library/gestures")).glob("*.json")}
     elif jenis == "benda":
         D = dict.fromkeys(P["benda"], "bisa dipegang")
     elif jenis == "benda_set":
-        from .pabrik.katalog import KATALOG
+        from .factory.catalog import KATALOG
         D = {k: {"ukuran": [v["w"], v["h"], v["d"]] if "w" in v else v.get("ukuran"), "guna": v.get("guna", "")} for k, v in KATALOG.items()}
     elif jenis == "kamera":
         D = {"lebar": "seluruh ruangan dan tokoh", "sangat_dekat_<tokoh>": "mata dan mulut", "dekat_<tokoh>": "kepala dan bahu", "sedang_<tokoh>": "pinggang ke atas", "penuh_<tokoh>": "kepala sampai kaki", "dua_<a>_<b>": "dua orang", "bahu_<a>_<b>": "dari belakang a melihat b", "benda_<benda>": "benda dari dekat", "gerak_kamera": list(GERAK_KAM)}
     elif jenis == "musik":
-        from .lagu import LAGU, SUASANA
+        from .songs import LAGU, SUASANA
         D = {"suasana": {k: {"guna": v, "lagu": {n: L["rasa"] for n, L in LAGU.items() if L["suasana"] == k}} for k, v in SUASANA.items()}, "tanpa": "hening; kuat untuk bagian yang serius", "perintah_di_baris": {"henti": "musik putus di kata itu", "masuk": "musik mulai lagi; boleh ganti lagu", "naik": "lebih keras", "turun": "lebih pelan"}}
         D |= {n: "musik milik pemilik" for n in milik()}
     else:
         raise ValueError(f'jenis "{jenis}" tidak ada. {pilihan(jenis, ["tokoh", "set", "aksi", "emosi", "benda", "bunyi", "modul", "gerak", "kamera", "musik", "benda_set"])}')
     if kata:
         D = {k: v for k, v in D.items() if all(w in (k + json.dumps(v, ensure_ascii=False)).lower() for w in kata.lower().split())}
-    return _jawab({jenis: D}, "Nama di atas dipakai persis di arahan" if D else "Tidak ada yang cocok. Buat sendiri lewat buat(); baca panduan('buat')")
+    return _jawab({jenis: D}, "Nama di atas dipakai persis di arahan" if D else "Tidak ada yang cocok. Buat sendiri lewat buat(); baca panduan('create')")
 
 
 def _aksi_cerita(A: dict) -> dict[tuple, int]:
@@ -148,7 +148,7 @@ def tulis_arahan(id: str, arahan: dict | str, baris: str = "") -> dict:
             lama_ = A["adegan"][int(a)]["baris"][int(b)]
             A["adegan"][int(a)]["baris"][int(b)] = arahan if {"teks", "diam", "naskah"} & set(arahan) else {**{k: lama_[k] for k in ("tokoh", "teks", "diam") if k in lama_}, **arahan}
         arahan = A
-    from .cerita import catatan
+    from .story import catatan
     d = video.folder(id)
     lama = video.muat(id) if (d / "rencana.json").is_file() and (d / "arahan.json").is_file() else None
     A = video.simpan_arahan(id, arahan, (lambda A: _jaga_aksi(id, lama, A, alasan)) if lama else None)
@@ -157,14 +157,14 @@ def tulis_arahan(id: str, arahan: dict | str, baris: str = "") -> dict:
 
 def suara(aksi: str, id: str = "", penyedia: str = "", tokoh_: str = "", pilih: str = "") -> dict:
     """aksi: periksa, daftar, usul, pilih, biaya, buat."""
-    from . import suara as S
+    from . import voice as S
     if aksi == "periksa":
         return _jawab({n: S.penyedia(n).periksa() for n in ([penyedia] if penyedia else S.PENYEDIA)}, "suara('buat') bila siap")
     nama = penyedia or "dalang"
     if aksi == "daftar":
         return _jawab({"suara": S.penyedia(nama).suara()}, "suara('usul', tokoh_='...') untuk usulan dari kartu")
     if aksi in ("usul", "pilih"):
-        f = AKAR / "tokoh" / f"{tokoh_}.json"
+        f = AKAR / "characters" / f"{tokoh_}.json"
         if not f.is_file():
             raise ValueError(f'tokoh_ "{tokoh_}" tidak ada. {pilihan(tokoh_, pustaka()["tokoh"])}')
         k, D = json.loads(f.read_text("utf8")), S.penyedia(nama).suara()
@@ -178,14 +178,14 @@ def suara(aksi: str, id: str = "", penyedia: str = "", tokoh_: str = "", pilih: 
             video.tulis(f, k)
             return _jawab({"tokoh": tokoh_, nama: pilih}, "suara('buat')")
         kata = set(f"{k.get('peran', '')} {k.get('sifat', '')} {k.get('cara_bicara', '')}".lower().replace(",", " ").split())
-        pakai = {json.loads(q.read_text("utf8")).get("suara", {}).get(nama) for q in (AKAR / "tokoh").glob("*.json") if q != f}
+        pakai = {json.loads(q.read_text("utf8")).get("suara", {}).get(nama) for q in (AKAR / "characters").glob("*.json") if q != f}
         urut = sorted(D, key=lambda s: (s in pakai, -len(kata & set(str(D[s]).lower().replace(",", " ").split()))))[:3]
         if not S.penyedia(nama).berbayar:
             import soundfile as sf
             contoh = f"Halo, saya {k['nama']}. {' '.join(str(x).capitalize() + '.' for x in k.get('kata_khas', [])[:2])}"
             keluar = {}
             for s, (x, sr, *_) in zip(urut, S.buat(nama, [{"teks": contoh, "suara": s} for s in urut])):
-                g = AKAR / "out/contoh-suara" / f"{tokoh_}-{s}.wav"
+                g = AKAR / "out/voice-samples" / f"{tokoh_}-{s}.wav"
                 g.parent.mkdir(parents=True, exist_ok=True)
                 sf.write(g, x, sr)
                 keluar[s] = {"ciri": D[s], "contoh": str(g)}
@@ -209,20 +209,20 @@ def buat(jenis: str, isi: dict | str) -> dict:
     """Buat tokoh, set, gerak, atau modul. Hasil gerak dan modul masuk karantina sampai disetujui pemilik."""
     isi = json.loads(isi) if isinstance(isi, str) else isi
     if jenis == "tokoh":
-        return _jawab(tokoh.simpan(isi), f"Lihat lembarnya, lalu suara('usul', tokoh_='{isi['id']}')")
+        return _jawab(characters.simpan(isi), f"Lihat lembarnya, lalu suara('usul', tokoh_='{isi['id']}')")
     if jenis == "figuran":
-        return _jawab(tokoh.simpan(tokoh.figuran(int(isi["nomor"]))), "Pakai id ini di arahan.tokoh")
+        return _jawab(characters.simpan(characters.figuran(int(isi["nomor"]))), "Pakai id ini di arahan.tokoh")
     if jenis == "gerak":
-        return _jawab(modul.buat_gerak(isi.get("nama", ""), isi.get("langkah") or [], isi.get("guna", "")), "Pakai sebagai aksi di arahan, lalu lihat() barisnya")
+        return _jawab(modules.buat_gerak(isi.get("nama", ""), isi.get("langkah") or [], isi.get("guna", "")), "Pakai sebagai aksi di arahan, lalu lihat() barisnya")
     if jenis == "modul":
-        return _jawab(modul.buat_modul(isi.get("nama", ""), isi.get("kode", ""), {k: v for k, v in isi.items() if k in ("guna", "isi", "contoh", "pembuat", "lisensi")}, isi.get("set", "uji@1"), isi.get("ganti", False)), "Lihat gambarnya, lalu pasang di adegan.modul")
+        return _jawab(modules.buat_modul(isi.get("nama", ""), isi.get("kode", ""), {k: v for k, v in isi.items() if k in ("guna", "isi", "contoh", "pembuat", "lisensi")}, isi.get("set", "uji@1"), isi.get("ganti", False)), "Lihat gambarnya, lalu pasang di adegan.modul")
     if jenis == "set":
-        from .pabrik.set import GalatSet, rakit
+        from .factory.set import GalatSet, rakit
         if (AKAR / "set" / str(isi.get("id")) / "set.json").is_file() and not isi.pop("timpa", False):
             n, _, v = str(isi["id"]).partition("@")
             raise GalatSet([f"{isi['id']} sudah ada dan mungkin dipakai video lain. Pakai id {n}@{int(v or 1) + 1}"])
         rakit(isi)  # galat denah muncul sekarang, sebelum pekerjaan panjang
-        f = AKAR / "out/denah" / f"{isi['id']}.json"
+        f = AKAR / "out/layouts" / f"{isi['id']}.json"
         video.tulis(f, isi)
         return _latar("set", f"set-{isi['id']}", ["set", str(f)])
     raise ValueError(f'jenis "{jenis}" tidak ada. {pilihan(jenis, ["tokoh", "figuran", "gerak", "modul", "set"])}')
@@ -237,7 +237,7 @@ def _segar(id_: str) -> None:
 
 def periksa(id: str) -> dict:
     _segar(id)
-    h = mutu.periksa(id)
+    h = quality.periksa(id)
     lanjut = "Perbaiki temuan dari yang paling awal, lalu suara('buat') dan periksa() lagi" if h["jumlah"] else "render('draf')" if h["video"].startswith("belum") else "render('final'), lalu minta pemilik menilai"
     f = video.folder(id) / "dibuang.jsonl"
     if f.is_file():
@@ -256,13 +256,13 @@ def render(id: str, mode: str = "draf", tunggu: int = 50) -> dict:
 
 def _latar(apa: str, nama: str, perintah: list[str], tunggu: int = 50) -> dict:
     """Jalankan perintah CLI di latar; keadaannya di file supaya bisa ditanya oleh proses lain."""
-    d = AKAR / "out/kerja"
+    d = AKAR / "out/jobs"
     d.mkdir(parents=True, exist_ok=True)
     catat, keluar = d / f"{nama}.json", d / f"{nama}.log"
     K = json.loads(catat.read_text("utf8")) if catat.is_file() else {}
     if not (K and _hidup(K["pid"])) and not (K and not K.get("dibaca")):
         with keluar.open("w") as f:
-            p = subprocess.Popen([sys.executable, "-m", "panggung", *perintah], stdout=f, stderr=subprocess.STDOUT, cwd=AKAR, start_new_session=os.name != "nt")
+            p = subprocess.Popen([sys.executable, "-m", "stage", *perintah], stdout=f, stderr=subprocess.STDOUT, cwd=AKAR, start_new_session=os.name != "nt")
         K = {"pid": p.pid, "mulai": time.time(), "dibaca": False}
         _ANAK[p.pid] = p
         video.tulis(catat, K)

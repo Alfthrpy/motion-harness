@@ -1,11 +1,11 @@
 <!doctype html><meta charset="utf-8"><title>muat</title><style>body{margin:0;background:#efe4cf}canvas{display:block}</style><canvas id="k"></canvas>
 <script type="module">
 // Lembar pemeriksa tangan: pose yang sering dipakai x beberapa tokoh, diperbesar.
-import { Pelaku } from '/mesin/gerak.js'; import { gambarTokoh } from '/mesin/badan.js';
-const json = async (j) => (await fetch(j)).json(), E = await json('/pustaka/emosi.json'), G = await json('/gaya/utama@1.json'), g = { tebal: G.garis.tebal, tipis: G.garis.tipis, garis: G.garis.warna, fitur: G.garis.warna, ...G.tokoh };
+import { Pelaku } from '/engine/motion.js'; import { gambarTokoh } from '/engine/body.js';
+const json = async (j) => (await fetch(j)).json(), E = await json('/library/emotions.json'), G = await json('/styles/utama@1.json'), g = { tebal: G.garis.tebal, tipis: G.garis.tipis, garis: G.garis.warna, fitur: G.garis.warna, ...G.tokoh };
 const pose = [['diam', 0, null, 2], ['diam 40°', 40, null, 2], ['samping', 90, null, 2], ['lambai', 0, 'lambai', 0.75], ['tunjuk', 20, { lakukan: 'tunjuk', ke: 'sana' }, 0.9], ['pinggang', 0, 'tangan_pinggang', 1.5], ['lipat', 0, 'lipat_tangan', 1.5], ['pikir', 20, 'pikir', 1.5], ['garuk', 0, 'garuk_kepala', 0.8], ['angkat', 0, 'angkat_tangan', 1], ['bahu', 0, 'angkat_bahu', 0.6]];
 const ids = (new URLSearchParams(location.search).get('id') ?? 'raka@1,bu_sari@1,dimas@1').split(','), k = document.getElementById('k'); k.width = innerWidth; k.height = innerHeight; const c = k.getContext('2d'); c.font = '600 16px system-ui'; c.textAlign = 'center';
 const w = k.width / pose.length, h = k.height / ids.length, dunia = { seed: 'l', emosi: E, titik: {}, letak: (n) => (n === 'kamera' ? { x: 0, y: 1.5, z: 6 } : { x: 2, y: 1.2, z: 1 }) };
-for (const [j, id] of ids.entries()) { const t = await json(`/tokoh/${id}.json`); pose.forEach(([n, a, e, s], i) => { const P = new Pelaku(t, { nama: id, letak: [0, 0, 0], hadap: a, kejadian: e ? [{ t: 0, ...(e.lakukan ? e : { lakukan: e }) }] : [] }, dunia), p = P.pose(s, { x: 0, y: 1.5, z: 6 }, 0), z = (h - 34) / 1.85; c.save(); c.translate(w * (i + 0.5), h * (j + 1) - 26); c.scale(z, -z); gambarTokoh(c, t, p, g); c.restore(); c.fillStyle = '#2b1f22'; c.fillText(n, w * (i + 0.5), h * (j + 1) - 5); }); }
+for (const [j, id] of ids.entries()) { const t = await json(`/characters/${id}.json`); pose.forEach(([n, a, e, s], i) => { const P = new Pelaku(t, { nama: id, letak: [0, 0, 0], hadap: a, kejadian: e ? [{ t: 0, ...(e.lakukan ? e : { lakukan: e }) }] : [] }, dunia), p = P.pose(s, { x: 0, y: 1.5, z: 6 }, 0), z = (h - 34) / 1.85; c.save(); c.translate(w * (i + 0.5), h * (j + 1) - 26); c.scale(z, -z); gambarTokoh(c, t, p, g); c.restore(); c.fillStyle = '#2b1f22'; c.fillText(n, w * (i + 0.5), h * (j + 1) - 5); }); }
 document.title = 'ok';
 </script>

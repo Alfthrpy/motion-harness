@@ -48,7 +48,7 @@ Waktu aksi: `pada_kata`, `sebelum_kata`, `sesudah_kata`, atau `tunda` (detik dar
 
 ## Kartu: menunjukkan produk
 ```json
-"kartu": [{"jenis": "ponsel", "pada_kata": "webnya", "merek": "...", "logo": "aset/merek/.../logo.svg", "alamat": "...", "label": "Judul", "ketik": "...", "tombol": "Buat"}]
+"kartu": [{"jenis": "ponsel", "pada_kata": "webnya", "merek": "...", "logo": "assets/brands/.../logo.svg", "alamat": "...", "label": "Judul", "ketik": "...", "tombol": "Buat"}]
 ```
 - `ponsel`: layar naik dari bawah dan `ketik` terketik. Di baris berikutnya tulis `{"jenis": "ponsel", "hasil": ["BAB I", "..."]}` untuk menampilkan hasilnya; kartu yang bersambung menjadi satu.
 - `penutup`: layar penuh dengan `merek`, `teks` (daftar baris; `*kata*` diberi stabilo), `gambar`, `alamat`, `catatan`.

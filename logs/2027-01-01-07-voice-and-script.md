@@ -4,7 +4,7 @@
 - Tiket: T-049 (cacat episode Ember), T-048 (ruang penulis)
 - Terakhir berhasil: naskah `video/episode-dua/naskah.txt` dibacakan dalang polos, 109 detik
 - Terakhir berhasil: final `episode-dua` 1080x1920, 30 fps, 115 detik, 3455 frame dalam 56 menit dengan `--sampel 1`, tanpa peringatan
-- Langkah berikutnya: cacat yang tersisa di `docs/cacat/episode-ember.md` (K1, K3, H3, B6, C2)
+- Langkah berikutnya: cacat yang tersisa di `docs/defects/episode-ember.md` (K1, K3, H3, B6, C2)
 
 ## Catatan
 - Pemilik: naskah tidak dimengerti, intonasi dan potongan kata tidak cocok, suaranya jelek. Penyebab di K-019.
@@ -23,6 +23,6 @@
 - Draf `episode-dua` disetujui: "boleh lah hahaha". Lanjut final 1080p.
 
 ## Belum / jebakan
-- Final dengan 5 sampel blur di cloud tanpa GPU hanya 0,27 fps (lebih dari 3 jam). Pakai `node alat/render.mjs <folder> --mode final --sampel 1`, sekitar 1,1 fps; frame yang sudah jadi dilanjutkan bila terputus.
+- Final dengan 5 sampel blur di cloud tanpa GPU hanya 0,27 fps (lebih dari 3 jam). Pakai `node tools/render.mjs <folder> --mode final --sampel 1`, sekitar 1,1 fps; frame yang sudah jadi dilanjutkan bila terputus.
 - K1 dan K3 di titik `kasir` belum beres; bobot kamera saja tidak cukup, kemungkinan letak `kasir` atau meja yang harus digeser.
 - Hasil final 381 MB (crf 17). Untuk dikirim, dikodekan ulang ke crf 21 menjadi 56 MB.

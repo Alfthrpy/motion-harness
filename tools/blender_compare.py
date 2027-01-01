@@ -1,7 +1,7 @@
-"""Merender shot hasil adu_ekspor.mjs langsung di Blender, dengan set dan tokoh yang sama (T-003).
+"""Merender shot hasil export_shot.mjs langsung di Blender, dengan set dan tokoh yang sama (T-003).
 
-  python alat/adu_blender.py <folder ekspor> [--mesin EEVEE|CYCLES] [--sampel 32] [--skala 100] [--frame 0,10]
-Memakai bpy, atau: blender -b -P alat/adu_blender.py -- <folder ekspor> ...
+  python tools/blender_compare.py <folder ekspor> [--mesin EEVEE|CYCLES] [--sampel 32] [--skala 100] [--frame 0,10]
+Memakai bpy, atau: blender -b -P tools/blender_compare.py -- <folder ekspor> ...
 """
 import argparse
 import json
@@ -34,7 +34,7 @@ def main():
     J = json.loads((d / "shot.json").read_text())
     B0 = J["bingkai"][0]
     T = json.loads((AKAR / "set" / B0["set"] / "set.json").read_text("utf8"))
-    G = json.loads((AKAR / "gaya" / f"{B0['gaya']}.json").read_text("utf8"))["suasana"][B0["suasana"]]
+    G = json.loads((AKAR / "styles" / f"{B0['gaya']}.json").read_text("utf8"))["suasana"][B0["suasana"]]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     import addon_utils
     addon_utils.enable("io_scene_gltf2")
@@ -69,8 +69,8 @@ def main():
     cahaya("SUN", 2.6 * G["kuat"], T["matahari"], rgb(G["matahari"]), angle=math.radians(2.5))
     if T["jenis"] != "luar":
         cahaya("AREA", 260 * G["isi"], (0.3, 2.3, T["batas"][3] - 0.9), rgb(G["matahari"]), (0, 0.9, -0.5), size=2.6)
-    from panggung.pabrik.set import rakit
-    for x, y, z, k in rakit(json.loads((AKAR / "set" / B0["set"] / "denah.json").read_text("utf8")))[3]:
+    from stage.factory.set import rakit
+    for x, y, z, k in rakit(json.loads((AKAR / "set" / B0["set"] / "layout.json").read_text("utf8")))[3]:
         cahaya("POINT", 40 * k * LAMPU.get(B0["suasana"], 0.3), (x, y, z), rgb("#ffca85"), shadow_soft_size=0.09)
 
     K = bpy.data.cameras.new("k")
@@ -99,8 +99,8 @@ def main():
     if a.mesin == "CYCLES":
         S.render.engine = "CYCLES"
         S.cycles.samples, S.cycles.use_denoising = a.sampel, True
-        sys.path.insert(0, str(AKAR / "panggung/pabrik"))
-        from panggang import pakai_gpu
+        sys.path.insert(0, str(AKAR / "stage/factory"))
+        from bake import pakai_gpu
         print("alat:", pakai_gpu(S))
     else:
         S.render.engine = next(x for x in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT") if x in {i.identifier for i in S.render.bl_rna.properties["engine"].enum_items} | {"BLENDER_EEVEE"})

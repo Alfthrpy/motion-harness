@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-008: Render paralel, lanjut, dan sebagian
 
-Spec: [SPEC-002 Kontrak render](../../specs/M1-gaya-render/SPEC-002-kontrak-render.md)
+Spec: [SPEC-002 Kontrak render](../../specs/M1-style-render/SPEC-002-render-contract.md)
 
 ## Kriteria selesai
 - [x] Render yang dihentikan paksa bisa dilanjutkan dan hasil akhirnya sama

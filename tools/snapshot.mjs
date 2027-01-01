@@ -1,8 +1,8 @@
-// Potret satu halaman lokal: node alat/intip.mjs <halaman> <png> [lebar] [tinggi]. Halaman selesai bila document.title = "ok".
+// Potret satu halaman lokal: node tools/snapshot.mjs <halaman> <png> [lebar] [tinggi]. Halaman selesai bila document.title = "ok".
 import { mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { chromium } from 'playwright';
-import { layani } from './layani.mjs';
+import { layani } from './serve.mjs';
 const [halaman, keluar, w = 2000, h = 1200] = process.argv.slice(2);
 const s = await layani();
 const b = await chromium.launch();

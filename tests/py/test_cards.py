@@ -2,10 +2,10 @@
 import copy
 import json
 
-from panggung.arahan import _pasang_kartu, periksa
-from panggung.lingkungan import AKAR
+from stage.direction import _pasang_kartu, periksa
+from stage.environment import AKAR
 
-CONTOH = json.loads((AKAR / "contoh/malas.json").read_text("utf8"))
+CONTOH = json.loads((AKAR / "examples/malas.json").read_text("utf8"))
 
 
 def _ubah(**isi):
@@ -22,14 +22,14 @@ def test_contoh_promo_sah():
 def test_salah_tulis_disebut():
     assert "ponsel" in _ubah(jenis="ponsl")[0]
     assert "ketik" in _ubah(ketikan="x")[0]
-    assert "aset/merek" in _ubah(logo="aset/merek/tidak-ada.svg")[0]
+    assert "assets/brands" in _ubah(logo="assets/brands/tidak-ada.svg")[0]
     assert "#2c3a9e" in _ubah(warna="biru")[0]
     assert "hasil" in _ubah(hasil="BAB I")[0]
     assert _ubah(sesudah_kata="takada")
 
 
 def test_gambar_di_luar_aset_ditolak():
-    assert _ubah(logo="../.env") and _ubah(logo="/etc/passwd") and _ubah(logo="aset/../docs/x.png")
+    assert _ubah(logo="../.env") and _ubah(logo="/etc/passwd") and _ubah(logo="assets/../docs/x.png")
 
 
 def test_kartu_bersambung_menjadi_satu():

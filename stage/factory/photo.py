@@ -4,8 +4,8 @@ import math
 
 from PIL import Image, ImageDraw
 
-from ..lingkungan import AKAR
-from .tekstur import huruf
+from ..environment import AKAR
+from .textures import huruf
 
 
 def denah_atas(S: dict, lebar=900) -> Image.Image:
@@ -34,7 +34,7 @@ def foto(id_: str, suasana=("sore", "malam")) -> dict:
     S = json.loads((AKAR / "set" / id_ / "set.json").read_text("utf8"))
     T = [n for n, v in S["titik"].items() if v["jenis"] in ("berdiri", "duduk")]
     a, b = T[0], max(T, key=lambda n: math.dist(S["titik"][T[0]]["pos"], S["titik"][n]["pos"]))
-    d, G = AKAR / "out/foto" / id_, []
+    d, G = AKAR / "out/photos" / id_, []
     for su in suasana:
         ruang = {"id": "foto", "seed": "foto", "mulai": 0, "sampai": 3, "gaya": S.get("gaya", "utama@1"), "set": id_, "suasana": su, "fps": 30, "ukuran": [1080, 1920], "subtitle": [],
                  "kamera": [{"t": 0, "bidik": "lebar"}, {"t": 1, "bidik": "sedang", "siapa": "a"}, {"t": 2, "bidik": "sedang", "siapa": "b"}],

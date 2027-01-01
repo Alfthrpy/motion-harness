@@ -9,7 +9,7 @@ Panggilan penulis cerita berulang kali kembali kosong: `finish_reason: length`, 
 Tugas terbuka seperti menulis cerita membuat Muse Ember 1.1 terus menimbang. Jatah habis sebelum satu kata jawaban ditulis.
 
 ## Pencegahan
-`reasoning_effort: medium` saat menulis dan menyutradarai (`alat/naskah.py`, `alat/agen.py`). Tugas yang sama selesai dengan 5.841 token dalam 21 detik. Saat jawaban kosong, lihat `finish_reason` dan jumlah token sebelum mengulang.
+`reasoning_effort: medium` saat menulis dan menyutradarai (`tools/script.py`, `tools/agent.py`). Tugas yang sama selesai dengan 5.841 token dalam 21 detik. Saat jawaban kosong, lihat `finish_reason` dan jumlah token sebelum mengulang.
 
 ## Asal
-Log `2027-01-01-06-episode-ember`.
+Log `2027-01-01-06-ember-episode`.

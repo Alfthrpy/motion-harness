@@ -9,5 +9,5 @@ Video 60 detik buatan Ember kehilangan satu tokoh selama 15 detik: ia berjalan m
 Arah jalan memutar dibaca dari ruas jalan yang aktif. Aksi lain menggantikan ruas itu sehingga arahnya kosong. Tes hanya mencoba tiap aksi sendirian.
 
 ## Pencegahan
-- Tes di `tes/js/gerak.test.js` memotong jalan memutar dengan lima aksi lain pada empat jeda.
+- Tes di `tests/js/motion.test.js` memotong jalan memutar dengan lima aksi lain pada empat jeda.
 - `periksa` berhenti dengan pesan jelas bila letak tokoh bukan angka.

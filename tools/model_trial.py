@@ -1,7 +1,7 @@
 """Mengukur model murah memakai panduan dan pemeriksa yang sama dengan alat agen.
 
-  python alat/uji_model.py <peran> [--model deepseek|ember] [--ulang 1] [--batas 10000] [--hanya 0,3]
-peran: arahan, set, gerak, modul. Biaya total lintas menjalankan dicatat di docs/riset/uji-model/biaya.json dan dihentikan pada batas.
+  python tools/model_trial.py <peran> [--model deepseek|ember] [--ulang 1] [--batas 10000] [--hanya 0,3]
+peran: direction, set, gesture, module. Biaya total lintas menjalankan dicatat di docs/research/model-trials/cost.json dan dihentikan pada batas.
 Lewat Kenari; alamat dan kunci dari LLM_BASE_URL dan LLM_API_KEY di .env, atau disisipkan proxy.
 """
 import argparse
@@ -16,11 +16,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from panggung import alat, arahan, modul  # noqa: E402
-from panggung.lingkungan import AKAR, kunci  # noqa: E402
+from stage import tools, direction, modules  # noqa: E402
+from stage.environment import AKAR, kunci  # noqa: E402
 
 MODEL = {"deepseek": ("deepseek-v4-1-flash-1214", 1625, 3000), "ember": ("muse-ember-1-1", 1500, 5500)}  # rupiah per sejuta token masuk, keluar
-D = AKAR / "docs/riset/uji-model"
+D = AKAR / "docs/research/model-trials"
 IDE = """Satpam takut pada kucing yang ternyata pemilik gedung|Nenek lebih jago main gim daripada cucunya|Manajer rapat daring lupa mematikan mikrofon|Anak SD bertanya sampai kapten kapal menyerah|Pembeli menawar jeruk sampai penjual bingung sendiri|Siswi membuktikan jam dinding sekolah bohong|Utang kopi dibayar dengan janji ketiga puluh|Satpam menangkap pencuri yang ternyata bosnya|Kapten kapal tersesat karena peta terbalik|Dua tetangga rebutan kursi taman
 Anak magang salah kirim pesan ke bos|Nenek menitip pesan lewat cucu dan pesannya berubah|Ujian tanpa soal, hanya ada kertas kosong|Kopi pahit yang ternyata bukan kopi|Lampu kapal mati tepat saat kapten pidato|Penjaga warung punya kembaran|Kunci motor hilang padahal dipegang|Manajer belajar antre|Anak menjual pertanyaan seharga seribu|Hantu kantor yang ternyata petugas kebersihan
 Bu Sari cuti dan warung dijaga Raka|Nina menolak contekan dengan cara licik|Surat cinta salah alamat|Bola masuk ke rumah yang penghuninya pemarah|Satpam berlatih wawancara untuk jadi artis|Kapten mewawancarai awak yang takut ruang angkasa|Hadiah ulang tahun yang sudah dibuka|Tamu yang tidak mau pulang|Telepon penting saat tawar-menawar|Dua orang pura-pura saling kenal""".replace("\n", "|").split("|")
@@ -41,7 +41,7 @@ def tanya(model: str, pesan: list, batas: float, maks: int = 12000, usaha: str =
 
 def panggil(model: str, pesan: list, batas: float, maks: int = 12000, alat: list | None = None, usaha: str = "") -> tuple[dict, dict]:
     nama, masuk, keluar = MODEL[model]
-    f = D / "biaya.json"
+    f = D / "cost.json"
     with kunci_biaya:
         b = json.loads(f.read_text()) if f.is_file() else {"rupiah": 0.0, "panggilan": 0}
         if b["rupiah"] > batas - 60:
@@ -80,21 +80,21 @@ def ambil_json(s: str):
 
 
 def bahan(*jenis) -> str:
-    return "\n\n".join(f"## cari({j})\n{json.dumps(alat.cari(j)[j], ensure_ascii=False)}" for j in jenis)
+    return "\n\n".join(f"## cari({j})\n{json.dumps(tools.cari(j)[j], ensure_ascii=False)}" for j in jenis)
 
 
 def periksa_arahan(s):
     a = ambil_json(s)
-    g = arahan.periksa({"id": "uji", **a})
+    g = direction.periksa({"id": "uji", **a})
     if g:
-        raise arahan.GalatArahan(g)
-    from panggung.cerita import catatan
+        raise direction.GalatArahan(g)
+    from stage.story import catatan
     B = [b for q in a["adegan"] for b in q["baris"]]
     return {"hasil": a, "kata": sum(len(b.get("teks", "").split()) for b in B), "baris": len(B), "catatan": catatan(a)}
 
 
 def periksa_set(s):
-    from panggung.pabrik.set import rakit
+    from stage.factory.set import rakit
     a = ambil_json(s)
     b = rakit(a)
     return {"hasil": a, "benda": len(a["benda"]), "titik": len(b[2])}
@@ -102,7 +102,7 @@ def periksa_set(s):
 
 def periksa_gerak(s):
     a = ambil_json(s)
-    g = arahan._periksa_rangkaian("gerak", a)
+    g = direction._periksa_rangkaian("gerak", a)
     if g:
         raise ValueError("\n".join(g[:10]))
     return {"hasil": a}
@@ -112,15 +112,15 @@ def periksa_modul(s):
     m = re.findall(r"```(?:js|javascript)\s*\n(.*?)```", s, re.S)
     if not m:
         raise ValueError("tulis kode di dalam blok ```js")
-    g = modul.periksa_kode(m[-1])
+    g = modules.periksa_kode(m[-1])
     if g:
         raise ValueError("\n".join(g))
-    f = AKAR / "modul" / f"_coba_uji{threading.get_ident()}.js"
+    f = AKAR / "modules" / f"_coba_uji{threading.get_ident()}.js"
     f.parent.mkdir(exist_ok=True)
     f.write_text(m[-1], "utf8")
     try:
         with kunci_uji:
-            h = modul.uji(f, {}, "uji@1")
+            h = modules.uji(f, {}, "uji@1")
     finally:
         f.unlink()
     if not h["lolos"]:
@@ -129,14 +129,14 @@ def periksa_modul(s):
 
 
 def soal(peran):
-    if peran == "arahan":
-        pandu = "\n\n".join(alat.panduan(t) for t in ("arahan", "cerita", "kamera")) + "\n\n" + bahan("tokoh", "set", "aksi", "emosi", "benda", "bunyi", "kamera", "musik")
+    if peran == "direction":
+        pandu = "\n\n".join(tools.panduan(t) for t in ("direction", "story", "camera")) + "\n\n" + bahan("tokoh", "set", "aksi", "emosi", "benda", "bunyi", "kamera", "musik")
         return IDE, periksa_arahan, pandu, "Tulis arahan video sekitar 30 detik untuk ide: {}. Jawab hanya satu blok JSON."
     if peran == "set":
-        return RUANG, periksa_set, alat.panduan("buat").split("## Set")[1].split("## Tokoh")[0] + "\n\n" + bahan("benda_set") + "\n\nContoh lengkap:\n" + (AKAR / "pustaka/denah/warkop.json").read_text("utf8"), "Rancang set: {}. Isi 10 sampai 20 benda supaya terasa dihuni, minimal 3 titik berdiri, 1 duduk bila masuk akal, 2 taruh. Jawab hanya satu blok JSON."
-    if peran == "gerak":
-        return GERAK, periksa_gerak, alat.panduan("buat").split("## Modul")[0], "Rangkai gerak: {}. Jawab hanya satu blok JSON."
-    return MODUL, periksa_modul, alat.panduan("buat").split("## Modul")[1].split("## Set")[0], "Tulis modul: {}. Jawab hanya satu blok ```js."
+        return RUANG, periksa_set, tools.panduan("create").split("## Set")[1].split("## Tokoh")[0] + "\n\n" + bahan("benda_set") + "\n\nContoh lengkap:\n" + (AKAR / "library/layouts/warkop.json").read_text("utf8"), "Rancang set: {}. Isi 10 sampai 20 benda supaya terasa dihuni, minimal 3 titik berdiri, 1 duduk bila masuk akal, 2 taruh. Jawab hanya satu blok JSON."
+    if peran == "gesture":
+        return GERAK, periksa_gerak, tools.panduan("create").split("## Modul")[0], "Rangkai gerak: {}. Jawab hanya satu blok JSON."
+    return MODUL, periksa_modul, tools.panduan("create").split("## Modul")[1].split("## Set")[0], "Tulis modul: {}. Jawab hanya satu blok ```js."
 
 
 def satu(peran, model, i, ulang, batas, putaran):
@@ -153,7 +153,7 @@ def satu(peran, model, i, ulang, batas, putaran):
         catat["pakai"].append(u)
         try:
             catat.update(periksa(s), sah=True)
-            if peran == "arahan" and catat["catatan"]:  # satu putaran revisi memakai catatan cerita, seperti yang dilihat agen
+            if peran == "direction" and catat["catatan"]:  # satu putaran revisi memakai catatan cerita, seperti yang dilihat agen
                 pesan += [{"role": "assistant", "content": s}, {"role": "user", "content": "Arahan sah. Catatan cerita:\n- " + "\n- ".join(catat["catatan"]) + "\n\nRevisi seperlunya tanpa merusak ceritanya, lalu kirim ulang seluruhnya."}]
                 try:
                     s, u = tanya(model, pesan, batas)
@@ -171,7 +171,7 @@ def satu(peran, model, i, ulang, batas, putaran):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("peran", choices=["arahan", "set", "gerak", "modul"])
+    a.add_argument("peran", choices=["direction", "set", "gesture", "module"])
     a.add_argument("--model", default="ember", choices=MODEL)
     a.add_argument("--ulang", type=int, default=1)
     a.add_argument("--batas", type=float, default=10000)
@@ -186,15 +186,15 @@ def main():
             g = h.pop("gambar", None)
             if g:
                 import base64
-                (AKAR / "out/uji-model").mkdir(parents=True, exist_ok=True)
-                (AKAR / "out/uji-model" / f"{a.model}-{h['tugas'][:30].replace(' ', '_')}-{h['ulang']}.png").write_bytes(base64.b64decode(g))
+                (AKAR / "out/model-trials").mkdir(parents=True, exist_ok=True)
+                (AKAR / "out/model-trials" / f"{a.model}-{h['tugas'][:30].replace(' ', '_')}-{h['ulang']}.png").write_bytes(base64.b64decode(g))
             f.write(json.dumps(h, ensure_ascii=False) + "\n")
             f.flush()
             n += 1
             sah.append(h["putaran"] if h["sah"] else 0)
             if not h["sah"]:
                 print("GAGAL", h["tugas"], (h["galat"] or [h.get("henti")])[-1][:300].replace("\n", " | "))
-    print(json.dumps({"peran": a.peran, "model": a.model, "tugas": n, "sah": sum(x > 0 for x in sah), "putaran_1": sah.count(1), "putaran_2": sah.count(2), "putaran_3": sah.count(3), **json.loads((D / "biaya.json").read_text())}))
+    print(json.dumps({"peran": a.peran, "model": a.model, "tugas": n, "sah": sum(x > 0 for x in sah), "putaran_1": sah.count(1), "putaran_2": sah.count(2), "putaran_3": sah.count(3), **json.loads((D / "cost.json").read_text())}))
 
 
 if __name__ == "__main__":

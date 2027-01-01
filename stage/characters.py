@@ -3,8 +3,8 @@ import json
 import re
 import subprocess
 
-from .lingkungan import AKAR, butuh
-from .saran import pilihan
+from .environment import AKAR, butuh
+from .suggest import pilihan
 
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
 # bagian -> (wajib, {isi: (min, max) | daftar | "warna" | "teks"})
@@ -88,7 +88,7 @@ def periksa(k: dict) -> list[str]:
 
 def simpan(k: dict) -> dict:
     g = periksa(k)
-    f = AKAR / "tokoh" / f"{k.get('id')}.json"
+    f = AKAR / "characters" / f"{k.get('id')}.json"
     if not g and f.is_file() and (json.loads(f.read_text("utf8")).get("disetujui") or json.loads(f.read_text("utf8")).get("bawaan")):
         n, v = k["id"].split("@")
         g.append(f"{k['id']} adalah tokoh bersama dan dipakai video lain. Simpan perubahan sebagai {n}@{int(v) + 1}")
@@ -100,7 +100,7 @@ def simpan(k: dict) -> dict:
 
 
 def setujui(id_: str) -> dict:
-    f = AKAR / "tokoh" / f"{id_}.json"
+    f = AKAR / "characters" / f"{id_}.json"
     k = json.loads(f.read_text("utf8"))
     k["disetujui"] = True
     f.write_text(json.dumps(k, ensure_ascii=False, indent=1), "utf8")
@@ -109,10 +109,10 @@ def setujui(id_: str) -> dict:
 
 def lembar(*ids: str) -> str:
     """Satu gambar: delapan sudut dan semua ekspresi. Beberapa id = barisan perbandingan siluet."""
-    keluar = AKAR / "out/tokoh" / f"{'_'.join(ids)[:80]}.png"
+    keluar = AKAR / "out/characters" / f"{'_'.join(ids)[:80]}.png"
     keluar.parent.mkdir(parents=True, exist_ok=True)
     h = 1220 if len(ids) == 1 else 850
-    p = subprocess.run([butuh("node"), str(AKAR / "alat/intip.mjs"), f"mesin/lembar.html?id={','.join(ids)}", str(keluar), "1600", str(h)], capture_output=True, text=True, cwd=AKAR, timeout=90)
+    p = subprocess.run([butuh("node"), str(AKAR / "tools/snapshot.mjs"), f"engine/sheet.html?id={','.join(ids)}", str(keluar), "1600", str(h)], capture_output=True, text=True, cwd=AKAR, timeout=90)
     if "GALAT" in p.stdout or p.returncode:
         raise GalatTokoh((p.stdout or p.stderr).strip().splitlines()[0])
     return str(keluar)

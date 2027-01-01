@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-022: Kontrak penyedia dan dalang
 
-Spec: [SPEC-007 Suara dan waktu](../../specs/M4-suara/SPEC-007-suara-dan-waktu.md)
+Spec: [SPEC-007 Suara dan waktu](../../specs/M4-voice/SPEC-007-voice-and-timing.md)
 
 ## Kriteria selesai
 - [x] dalang mengembalikan waktu kata memakai kata naskah asli
@@ -16,5 +16,5 @@ Spec: [SPEC-007 Suara dan waktu](../../specs/M4-suara/SPEC-007-suara-dan-waktu.m
 - [x] Cache mencegah pembuatan ulang untuk baris yang sama
 
 ## Bukti
-- Kata naskah asli dipertahankan, termasuk angka dan singkatan. Cache diuji di `tes/py/test_suara.py`.
+- Kata naskah asli dipertahankan, termasuk angka dan singkatan. Cache diuji di `tests/py/test_voice.py`.
 - Pada 152 kata sintetis: awal kata median 5 ms, p90 168 ms. Penandaan manual oleh manusia belum ada.

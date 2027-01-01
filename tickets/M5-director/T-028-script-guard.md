@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-028: Penjaga naskah pemilik
 
-Spec: [SPEC-008 Bahasa arahan](../../specs/M5-sutradara/SPEC-008-arahan.md)
+Spec: [SPEC-008 Bahasa arahan](../../specs/M5-director/SPEC-008-direction.md)
 
 ## Kriteria selesai
 - [x] Perubahan satu kata pun terdeteksi, tetapi perbedaan tanda baca yang sah tidak
@@ -16,4 +16,4 @@ Spec: [SPEC-008 Bahasa arahan](../../specs/M5-sutradara/SPEC-008-arahan.md)
 
 ## Bukti
 - `test_naskah_pemilik` dan `test_naskah_pemilik_terkunci`.
-- Tugas wifi kantin diulang penuh oleh DeepSeek (`docs/riset/uji-model/agen-wifi-kantin.jsonl`): kedelapan baris naskah utuh sampai MP4.
+- Tugas wifi kantin diulang penuh oleh DeepSeek (`docs/research/model-trials/agent-wifi-kantin.jsonl`): kedelapan baris naskah utuh sampai MP4.

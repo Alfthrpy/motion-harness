@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-015: Jalan, duduk, dan memegang benda
 
-Spec: [SPEC-005 Mesin gerak](../../specs/M2-tokoh/SPEC-005-mesin-gerak.md)
+Spec: [SPEC-005 Mesin gerak](../../specs/M2-characters/SPEC-005-motion-engine.md)
 
 ## Kriteria selesai
 - [x] Kaki tidak meluncur melebihi ambang yang ditetapkan

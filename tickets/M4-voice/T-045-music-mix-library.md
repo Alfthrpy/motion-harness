@@ -8,7 +8,7 @@ status: blocked
 ---
 # T-045: Pustaka musik dan campuran baru
 
-Spec: [SPEC-015 Musik latar](../../specs/M4-suara/SPEC-015-musik.md)
+Spec: [SPEC-015 Musik latar](../../specs/M4-voice/SPEC-015-music.md)
 
 ## Kriteria selesai
 - [x] Minimal dua pilihan untuk tiap suasana, semuanya berlisensi jelas

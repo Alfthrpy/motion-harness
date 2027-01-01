@@ -565,42 +565,6 @@ wheels = [
 ]
 
 [[package]]
-name = "panggung"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "dalang" },
-    { name = "mcp" },
-    { name = "numpy" },
-    { name = "pillow" },
-    { name = "soundfile" },
-]
-
-[package.optional-dependencies]
-blender = [
-    { name = "bpy" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "bpy", marker = "extra == 'blender'", specifier = "==5.3.1" },
-    { name = "dalang", git = "https://github.com/Alfthrpy/dalang?rev=6a1fd74" },
-    { name = "mcp", specifier = ">=2,<3" },
-    { name = "numpy" },
-    { name = "pillow" },
-    { name = "soundfile" },
-]
-provides-extras = ["blender"]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest" }]
-
-[[package]]
 name = "pillow"
 version = "13.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -880,6 +844,42 @@ sdist = { url = "https://files.pythonhosted.org/packages/36/52/46ebdd901cbd91ff0
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a4/e8/b412574d156627f6f5af0a42a2c4018a0559b6986f80157c6cca1e0299e7/sse_starlette-5.0.1-py3-none-any.whl", hash = "sha256:1304e33a72c74c4f226f8dd14a4954906689d0e634c56d9a047f53b0096e3dd3", size = 26890, upload-time = "2026-12-30T10:39:11.682Z" },
 ]
+
+[[package]]
+name = "stage"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "dalang" },
+    { name = "mcp" },
+    { name = "numpy" },
+    { name = "pillow" },
+    { name = "soundfile" },
+]
+
+[package.optional-dependencies]
+blender = [
+    { name = "bpy" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "bpy", marker = "extra == 'blender'", specifier = "==5.3.1" },
+    { name = "dalang", git = "https://github.com/Alfthrpy/dalang?rev=6a1fd74" },
+    { name = "mcp", specifier = ">=2,<3" },
+    { name = "numpy" },
+    { name = "pillow" },
+    { name = "soundfile" },
+]
+provides-extras = ["blender"]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest" }]
 
 [[package]]
 name = "starlette"

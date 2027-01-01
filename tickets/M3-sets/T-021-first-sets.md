@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-021: Lima set awal, termasuk non-ruangan
 
-Spec: [SPEC-006 Pabrik set](../../specs/M3-set/SPEC-006-pabrik-set.md)
+Spec: [SPEC-006 Pabrik set](../../specs/M3-sets/SPEC-006-set-factory.md)
 
 ## Kriteria selesai
 - [x] Minimal satu set terbuka dan satu set tidak lazim

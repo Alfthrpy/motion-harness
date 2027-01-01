@@ -14,7 +14,7 @@ Lima set disetujui, termasuk set terbuka dan set tidak lazim.
 Model murah gagal menyusun denah yang masuk akal: penyusunan memakai model kuat karena hanya dilakukan sekali per set.
 
 ## Spec
-- [SPEC-006 Pabrik set](../specs/M3-set/SPEC-006-pabrik-set.md)
+- [SPEC-006 Pabrik set](../specs/M3-sets/SPEC-006-set-factory.md)
 
 ## Tiket
 Lihat [papan tiket](../tickets/README.md).

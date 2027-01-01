@@ -10,9 +10,9 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from ..lingkungan import AKAR
-from ..saran import pilihan
-from .waktu import pecah
+from ..environment import AKAR
+from ..suggest import pilihan
+from .timing import pecah
 
 CACHE = AKAR / "out/cache-suara"
 SR = 44100

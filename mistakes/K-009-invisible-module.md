@@ -9,4 +9,4 @@ Sembilan dari sembilan modul buatan model murah lolos, tetapi hanya empat yang t
 Uji hanya memastikan ada piksel yang berubah. Modul di bawah lantai, terlalu kecil, atau terlalu samar tetap lolos.
 
 ## Pencegahan
-`alat/uji_modul.mjs` mengukur luas layar yang berubah dan titik terendah. Ada tes untuk keduanya. Angka lolos selalu disertai melihat gambarnya.
+`tools/module_trial.mjs` mengukur luas layar yang berubah dan titik terendah. Ada tes untuk keduanya. Angka lolos selalu disertai melihat gambarnya.

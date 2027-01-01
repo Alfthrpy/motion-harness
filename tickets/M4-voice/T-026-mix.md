@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-026: Efek suara, ruangan, musik, dan campuran
 
-Spec: [SPEC-007 Suara dan waktu](../../specs/M4-suara/SPEC-007-suara-dan-waktu.md)
+Spec: [SPEC-007 Suara dan waktu](../../specs/M4-voice/SPEC-007-voice-and-timing.md)
 
 ## Kriteria selesai
 - [x] Langkah dan benda berbunyi tepat pada kontaknya
@@ -16,4 +16,4 @@ Spec: [SPEC-007 Suara dan waktu](../../specs/M4-suara/SPEC-007-suara-dan-waktu.m
 - [x] Setiap suara punya catatan lisensi
 
 ## Bukti
-- Bunyi gerak lahir dari data telapak dan benda yang sama dengan gambar. `test_campuran_akhir`: kenyaringan -14 LUFS dengan selisih paling besar 0,5. Semua bunyi dibuat kode (`docs/lisensi.md`).
+- Bunyi gerak lahir dari data telapak dan benda yang sama dengan gambar. `test_campuran_akhir`: kenyaringan -14 LUFS dengan selisih paling besar 0,5. Semua bunyi dibuat kode (`docs/licenses.md`).

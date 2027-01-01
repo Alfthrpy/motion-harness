@@ -6,7 +6,7 @@ status: draf
 ---
 # SPEC-016: Aplikasi lokal
 
-Permintaan pemilik (2027-01-01): ada antarmuka, cukup web di localhost dulu. Dibuka dengan `panggung app`.
+Permintaan pemilik (2027-01-01): ada antarmuka, cukup web di localhost dulu. Dibuka dengan `stage app`.
 
 ## Layar
 | Layar | Guna |

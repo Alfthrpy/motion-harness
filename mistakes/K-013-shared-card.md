@@ -9,4 +9,4 @@ DeepSeek mengganti suara Dimas di kartu bersama saat mengerjakan satu video. Sem
 Kartu baru terkunci setelah disetujui pemilik, dan alat `suara pilih` tidak memeriksa kunci sama sekali.
 
 ## Pencegahan
-Kartu bawaan terkunci. Suara yang sudah ada tidak bisa diganti; agen diarahkan menulis suara khusus di arahan videonya. Tes: `tes/py/test_tokoh_bersama.py`.
+Kartu bawaan terkunci. Suara yang sudah ada tidak bisa diganti; agen diarahkan menulis suara khusus di arahan videonya. Tes: `tests/py/test_shared_character.py`.

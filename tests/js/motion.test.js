@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { daftarAksi, Pelaku } from '../../mesin/gerak.js';
-import { rangka } from '../../mesin/badan.js';
-import { garisRambut, proyeksi } from '../../mesin/kepala.js';
-import { lipat, pegas, saluran } from '../../mesin/waktu.js';
-import { aksi, contoh, dunia, emosi, KAM, kartu, pelaku } from './bantu.js';
+import { daftarAksi, Pelaku } from '../../engine/motion.js';
+import { rangka } from '../../engine/body.js';
+import { garisRambut, proyeksi } from '../../engine/head.js';
+import { lipat, pegas, saluran } from '../../engine/time.js';
+import { aksi, contoh, dunia, emosi, KAM, kartu, pelaku } from './helpers.js';
 
 const DT = 1 / 60;
 const angka = (p) => Object.entries(p).filter(([, v]) => typeof v === 'number');
@@ -82,7 +82,7 @@ test('jalan memutar yang dipotong aksi lain tidak pernah menghasilkan NaN', () =
 });
 
 test('jalan ke meja berhenti di tempat yang menjangkaunya, di luar perabot dan orang', async () => {
-  const { buatPijakan } = await import('../../mesin/rute.js'), { readFileSync } = await import('node:fs');
+  const { buatPijakan } = await import('../../engine/route.js'), { readFileSync } = await import('node:fs');
   const S = JSON.parse(readFileSync(new URL('../../set/warkop@1/set.json', import.meta.url))), cari = buatPijakan(S.halang, S.batas);
   const kasir = S.titik.kasir.pos, meja = S.titik.atas_meja.pos, p = cari([kasir[0], kasir[2]], [meja[0], meja[2]], 0.95);
   assert.ok(p && Math.hypot(p[0] - meja[0], p[1] - meja[2]) <= 0.96);

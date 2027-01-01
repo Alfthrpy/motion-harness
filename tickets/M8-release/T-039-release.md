@@ -8,7 +8,7 @@ status: todo
 ---
 # T-039: Siap dipasang orang lain
 
-Spec: [SPEC-013 Uji matang](../../specs/M8-matang/SPEC-013-uji-matang.md)
+Spec: [SPEC-013 Uji matang](../../specs/M8-release/SPEC-013-release-test.md)
 
 ## Kriteria selesai
 - [ ] **[lokal]** Pemasangan berhasil di PC bersih hanya dengan mengikuti panduan
@@ -16,4 +16,4 @@ Spec: [SPEC-013 Uji matang](../../specs/M8-matang/SPEC-013-uji-matang.md)
 - [ ] **[pemilik]** Menyetujui rilis
 
 ## Bukti
-- `docs/lisensi.md` lengkap. Repo belum punya berkas LICENSE; pemilik yang memilih.
+- `docs/licenses.md` lengkap. Repo belum punya berkas LICENSE; pemilik yang memilih.

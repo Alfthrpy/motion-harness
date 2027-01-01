@@ -13,14 +13,14 @@ cd motion-harness
 uv sync
 npm install
 npx playwright install chromium
-uv run panggung lengkap
-uv run panggung unduh-model
+uv run stage lengkap
+uv run stage unduh-model
 ```
 `lengkap` menyebut apa yang kurang dan cara memasangnya. `unduh-model` mengambil model suara gratis, sekitar 0,9 GB.
 
 ## Aplikasi
 ```bash
-uv run panggung app
+uv run stage app
 ```
 Terbuka di `http://localhost:4173`. Isi kunci LLM di Pengaturan, tulis idenya di halaman depan, lalu agen bekerja dan berhenti dua kali: saat cerita jadi dan saat draf jadi. Catatan ditempel ke baris atau detiknya. Setelah draf disetujui, MP4 final dibuat otomatis.
 
@@ -30,18 +30,18 @@ Tanpa kunci LLM, aplikasinya tetap bisa dipakai untuk meninjau pekerjaan agen ya
 
 ## Coba lewat terminal
 ```bash
-uv run panggung mulai coba
-uv run panggung arahan coba contoh/kopi-utang.json
-uv run panggung suara buat coba
-uv run panggung render coba
-uv run panggung periksa coba
+uv run stage mulai coba
+uv run stage arahan coba examples/kopi-utang.json
+uv run stage suara buat coba
+uv run stage render coba
+uv run stage periksa coba
 ```
-Hasilnya di `video/coba/draf.mp4`. Untuk 1080 x 1920 dengan blur gerak: `uv run panggung render coba --mode final`.
+Hasilnya di `video/coba/draf.mp4`. Untuk 1080 x 1920 dengan blur gerak: `uv run stage render coba --mode final`.
 
 ## Dipakai agen
 Server MCP lewat stdio, dijalankan dari folder ini:
 ```json
-{"mcpServers": {"panggung": {"command": "uv", "args": ["run", "--directory", "/jalur/motion-harness", "panggung", "mcp"]}}}
+{"mcpServers": {"stage": {"command": "uv", "args": ["run", "--directory", "/jalur/motion-harness", "stage", "mcp"]}}}
 ```
 Agen memulai dengan `mulai(id)`. Bila ingatannya hilang, ia memanggil `mulai` dengan id yang sama dan melanjutkan dari file.
 
@@ -51,7 +51,7 @@ Agen berhenti di titik tinjauan dan menunggu persetujuanmu di aplikasi. Ia tidak
 Nyalakan Mode lengkap, isi kuncinya di Pengaturan atau di `.env`, lalu pilih ElevenLabs saat membuat video. Bawaannya tetap dalang yang gratis. Jumlah karakter ditampilkan sebelum dikirim.
 
 ## Musik
-Ada 14 lagu bawaan. Ganti lewat tombol **Ganti musik** saat meninjau. Musikmu sendiri (MP3, WAV, OGG, FLAC, M4A) ditaruh di folder `musik/`; pastikan kamu boleh memakainya.
+Ada 14 lagu bawaan. Ganti lewat tombol **Ganti musik** saat meninjau. Musikmu sendiri (MP3, WAV, OGG, FLAC, M4A) ditaruh di folder `music/`; pastikan kamu boleh memakainya.
 
 ## Peta
-Aturan kerja ada di [AGENTS.md](AGENTS.md), peta proyek di [INDEX.md](INDEX.md), langkah uji di PC di [docs/uji/lokal.md](docs/uji/lokal.md), lisensi di [docs/lisensi.md](docs/lisensi.md).
+Aturan kerja ada di [AGENTS.md](AGENTS.md), peta proyek di [INDEX.md](INDEX.md), langkah uji di PC di [docs/testing/local.md](docs/testing/local.md), lisensi di [docs/licenses.md](docs/licenses.md).

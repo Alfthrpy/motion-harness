@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-035: Pemeriksaan teknis dan frame acuan
 
-Spec: [SPEC-012 Pemeriksaan mutu](../../specs/M7-mutu/SPEC-012-pemeriksaan-mutu.md)
+Spec: [SPEC-012 Pemeriksaan mutu](../../specs/M7-quality/SPEC-012-quality-checks.md)
 
 ## Kriteria selesai
 - [x] Setiap cacat di SPEC-012 lapis 1 punya contoh sengaja rusak yang tertangkap
@@ -16,5 +16,5 @@ Spec: [SPEC-012 Pemeriksaan mutu](../../specs/M7-mutu/SPEC-012-pemeriksaan-mutu.
 - [x] Perubahan fondasi menampilkan perbedaan berdampingan
 
 ## Bukti
-- `tes/py/test_mutu.py`: setiap cacat punya contoh rusak yang tertangkap. `alat/acuan.py` membuat perbandingan berdampingan.
+- `tests/py/test_quality.py`: setiap cacat punya contoh rusak yang tertangkap. `tools/reference.py` membuat perbandingan berdampingan.
 - Pada 10 cerita uji yang belum diperbaiki agen ada 2 temuan. Salah tuduh baru bisa dihitung setelah ada video yang disetujui.

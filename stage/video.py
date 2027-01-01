@@ -7,8 +7,8 @@ import sys
 import threading
 from pathlib import Path
 
-from .arahan import GalatArahan, isi_naskah, nama_tokoh, periksa, ringkas, susun
-from .lingkungan import AKAR, butuh
+from .direction import GalatArahan, isi_naskah, nama_tokoh, periksa, ringkas, susun
+from .environment import AKAR, butuh
 
 VIDEO = AKAR / "video"
 
@@ -22,7 +22,7 @@ def folder(id_: str) -> Path:
 def muat(id_: str, nama: str = "arahan.json") -> dict:
     f = folder(id_) / nama
     if not f.is_file():
-        raise ValueError(f"{f.relative_to(AKAR)} belum ada. " + ("Tulis arahannya dulu" if nama == "arahan.json" else f"Jalankan dulu: panggung siapkan {id_}"))
+        raise ValueError(f"{f.relative_to(AKAR)} belum ada. " + ("Tulis arahannya dulu" if nama == "arahan.json" else f"Jalankan dulu: stage siapkan {id_}"))
     return json.loads(f.read_text("utf8"))
 
 
@@ -57,10 +57,10 @@ def suara_tokoh(A: dict) -> tuple[str, int, dict[str, dict]]:
     hasil, galat = {}, []
     for t in A["tokoh"]:
         n, k = nama_tokoh(t)
-        kartu = json.loads((AKAR / "tokoh" / f"{k}.json").read_text("utf8"))
+        kartu = json.loads((AKAR / "characters" / f"{k}.json").read_text("utf8"))
         v = (s.get("tokoh") or {}).get(n) or (kartu.get("suara") or {}).get(nama)
         if not v:
-            galat.append(f'{n}: belum punya suara {nama}. Pilih dengan: panggung suara pilih {k} {nama} <suara>')
+            galat.append(f'{n}: belum punya suara {nama}. Pilih dengan: stage suara pilih {k} {nama} <suara>')
         hasil[n] = {"suara": v, "tempo": (kartu.get("suara") or {}).get("tempo", "normal"), "ejaan": A.get("ejaan") or {}}
     if galat:
         raise ValueError("\n".join(galat))
@@ -83,7 +83,7 @@ def baris_suara(A: dict) -> tuple[str, int, list]:
 
 def node(*arg, lapor=None) -> dict:
     galat = []
-    with subprocess.Popen([butuh("node"), str(AKAR / "alat/render.mjs"), *map(str, arg)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf8", cwd=AKAR) as p:
+    with subprocess.Popen([butuh("node"), str(AKAR / "tools/render.mjs"), *map(str, arg)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf8", cwd=AKAR) as p:
         baca = threading.Thread(target=lambda: [(galat.append(x.rstrip()), lapor and lapor(x.rstrip())) for x in p.stderr])
         baca.start()
         keluar = p.stdout.read()
@@ -95,8 +95,8 @@ def node(*arg, lapor=None) -> dict:
 
 def siapkan(id_: str) -> dict:
     """Suara, rencana, bunyi dari gerak, dan campuran. Aman diulang; yang tidak berubah diambil dari simpanan."""
-    from .bunyi import campur
-    from .suara import buat
+    from .sound import campur
+    from .voice import buat
     A = muat(id_)
     g = periksa(A)
     if g:
@@ -140,7 +140,7 @@ def lihat(id_: str, waktu: list[float] | None = None, baris: str | None = None, 
     """Render beberapa frame dan gabungkan menjadi satu lembar kecil berlabel waktu."""
     from PIL import Image, ImageDraw
 
-    from .pabrik.tekstur import huruf
+    from .factory.textures import huruf
     R = _rencana(id_)
     if baris:
         b = next((x for x in R["baris"] if x["di"] == baris or x["di"].replace("adegan[", "").replace("].baris[", ".").rstrip("]") == baris), None)

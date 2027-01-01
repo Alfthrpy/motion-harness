@@ -8,8 +8,8 @@ import urllib.request
 
 import numpy as np
 
-from ..lingkungan import kunci
-from .waktu import dari_karakter
+from ..environment import kunci
+from .timing import dari_karakter
 
 ALAMAT = "https://api.elevenlabs.io"
 SR = 24000
@@ -49,7 +49,7 @@ class ElevenLabs:
                     time.sleep(self.jeda_ulang[ke])
                     continue
                 pesan = {"quota_exceeded": "kuota habis. Tambah kuota di akun ElevenLabs atau pakai penyedia dalang", "missing_permissions": "kunci tidak punya izin text_to_speech atau voices_read. Buat kunci baru dengan izin itu",
-                         "voice_not_found": "suara tidak ditemukan. Ambil daftar dengan: panggung suara daftar elevenlabs"}.get(status) or {401: "kunci salah atau sudah dicabut. Periksa ELEVENLABS_API_KEY di .env", 402: "paket akun tidak mencakup permintaan ini", 404: "suara tidak ditemukan. Ambil daftar dengan: panggung suara daftar elevenlabs", 422: "permintaan ditolak; periksa id suara dan model", 429: "terlalu banyak permintaan; coba lagi sebentar"}.get(e.code, f"galat {e.code}")
+                         "voice_not_found": "suara tidak ditemukan. Ambil daftar dengan: stage suara daftar elevenlabs"}.get(status) or {401: "kunci salah atau sudah dicabut. Periksa ELEVENLABS_API_KEY di .env", 402: "paket akun tidak mencakup permintaan ini", 404: "suara tidak ditemukan. Ambil daftar dengan: stage suara daftar elevenlabs", 422: "permintaan ditolak; periksa id suara dan model", 429: "terlalu banyak permintaan; coba lagi sebentar"}.get(e.code, f"galat {e.code}")
                 raise GalatSuara(f"elevenlabs: {pesan}") from None
             except (urllib.error.URLError, TimeoutError, ConnectionError):
                 if ke < len(self.jeda_ulang):
@@ -91,7 +91,7 @@ class ElevenLabs:
 
 def _pakai_ejaan(teks: str, ejaan: dict) -> tuple[str, list[tuple[str, int]]]:
     """Ganti ejaan per kata dan ingat berapa kata pengganti yang mewakili tiap kata naskah."""
-    from .waktu import pecah, polos
+    from .timing import pecah, polos
     kecil = {polos(k): v for k, v in ejaan.items()}
     keluar, peta = [], []
     for k in pecah(teks)["tampil"]:

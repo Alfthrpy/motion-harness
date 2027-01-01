@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-007: Inti render per frame
 
-Spec: [SPEC-002 Kontrak render](../../specs/M1-gaya-render/SPEC-002-kontrak-render.md)
+Spec: [SPEC-002 Kontrak render](../../specs/M1-style-render/SPEC-002-render-contract.md)
 
 ## Kriteria selesai
 - [x] Mode `lihat`, `draf`, dan `final` berjalan
@@ -16,5 +16,5 @@ Spec: [SPEC-002 Kontrak render](../../specs/M1-gaya-render/SPEC-002-kontrak-rend
 - [x] Aset yang hilang menghasilkan galat yang menyebut nama filenya
 
 ## Bukti
-- `tes/py/test_render.py` dan `tes/js/render.test.js`: frame acak identik; berkas hilang disebut namanya.
-- Mode `lihat`, `draf`, dan `final` dipakai oleh `panggung lihat` dan `panggung render`.
+- `tests/py/test_render.py` dan `tests/js/render.test.js`: frame acak identik; berkas hilang disebut namanya.
+- Mode `lihat`, `draf`, dan `final` dipakai oleh `stage lihat` dan `stage render`.

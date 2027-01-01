@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 N = 512
-HURUF = Path(__file__).resolve().parents[2] / "aset/huruf"
+HURUF = Path(__file__).resolve().parents[2] / "assets/fonts"
 # meter yang dicakup satu ubin tekstur
 SKALA = {"kayu": 0.9, "cat": 1.6, "plester": 2.2, "kain": 0.5, "kotak": 0.42, "ubin": 1.2, "papan": 1.6, "rumput": 2.4, "aspal": 2.6, "semen": 2.2, "jalan_batu": 1.6, "genteng": 1.0, "semak": 0.7,
          "bunga": 0.34, "kardus": 0.6, "kulit": 0.6, "batu": 0.9, "tanah": 1.0, "makanan": 0.14, "panel": 0.9, "bata": 1.0, "logam": 0.8, "pasir": 2.4, "wallpaper": 0.8, "pelat": 1.4}
@@ -18,7 +18,7 @@ BAHAN = re.compile(r"^([a-z_]+):(#[0-9a-fA-F]{6})$")
 def urai(bahan: str) -> tuple[str, str]:
     m = BAHAN.match(bahan or "")
     if not m or m[1] not in JENIS:
-        from ..saran import pilihan
+        from ..suggest import pilihan
         j = (bahan or "").split(":")[0]
         raise ValueError(f'bahan "{bahan}" tidak dikenal. Tulis jenis:#rrggbb. {pilihan(j, JENIS, batas=30)}')
     return m[1], m[2].lower()

@@ -5,7 +5,7 @@ Kerjakan semua yang bisa dikerjakan di cloud sampai habis. Setelah itu pemilik m
 
 ## Posisi sekarang
 - Semua tiket yang bisa dibuktikan di cloud berstatus `done` atau `tinjau`. Sisanya menunggu pemilik atau PC ber-GPU.
-- **Langkah berikutnya:** ikuti [docs/uji/lokal.md](../docs/uji/lokal.md) di PC pemilik, lalu isi Bukti T-001, T-003, T-008, dan T-020.
+- **Langkah berikutnya:** ikuti [docs/testing/local.md](../docs/testing/local.md) di PC pemilik, lalu isi Bukti T-001, T-003, T-008, dan T-020.
 - Setelah itu pemilik memilih gaya (T-005), menyetujui tokoh (T-017), dan menilai video (T-002, T-032). Jawaban itu menutup gerbang M0 (T-006).
 
 - Tanggapan pemilik setelah menonton: videonya bagus, tetapi masih perlu diperbaiki agen kuat, jadi perlu titik tinjauan manusia; musik latarnya jelek. Rencananya SPEC-014 (T-040 sampai T-042) dan SPEC-015 (T-043 sampai T-045). Belum ada kodenya.
@@ -16,7 +16,7 @@ Kerjakan semua yang bisa dikerjakan di cloud sampai habis. Setelah itu pemilik m
 - Dua video dibuat model murah tanpa bantuan: `wifi-kantin` (DeepSeek, naskah pemilik) dan `janji-tetangga` (Ember, 60 detik dari satu kalimat ide).
 
 ## Keputusan
-- Ember menjadi agen utama; DeepSeek untuk gerak, modul, dan denah ([ADR-004](../docs/adr/004-model-per-peran.md)).
+- Ember menjadi agen utama; DeepSeek untuk gerak, modul, dan denah ([ADR-004](../docs/adr/004-model-per-role.md)).
 - Batas biaya uji Rp10.000 dipasang agen dan ditegakkan kode; terpakai Rp9.321.
 - `tinjau`: pekerjaan agen terbukti, tinggal penilaian pemilik atau uji lokal.
 - Blender hanya memanggang cahaya. Geometri dibuat kode sendiri.

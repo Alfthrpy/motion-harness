@@ -14,7 +14,7 @@ Cacat teknis tertangkap otomatis, dan tingkat setuju model dengan pemilik diketa
 Model memuji hasil generik. Pendapatnya tidak boleh menjadi penentu sebelum dikalibrasi.
 
 ## Spec
-- [SPEC-012 Pemeriksaan mutu](../specs/M7-mutu/SPEC-012-pemeriksaan-mutu.md)
+- [SPEC-012 Pemeriksaan mutu](../specs/M7-quality/SPEC-012-quality-checks.md)
 
 ## Tiket
 Lihat [papan tiket](../tickets/README.md).

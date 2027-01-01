@@ -1,7 +1,7 @@
 // Badan 2D yang dihitung dari sudut. Satuan meter, titik (0, 0) di lantai di antara kaki, y ke atas.
 // Arah pada tubuh: samping (menjauhi badan), atas, depan. Semuanya diproyeksikan dari arah hadap.
-import { campur, jepit, lipat } from './waktu.js';
-import { gambarKepala, kurva } from './kepala.js';
+import { campur, jepit, lipat } from './time.js';
+import { gambarKepala, kurva } from './head.js';
 
 const TURUN = 0.22; // benda yang maju ke arah kamera tampak sedikit lebih rendah
 

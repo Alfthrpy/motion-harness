@@ -3,11 +3,11 @@ import json
 
 import numpy as np
 import pytest
-from panggung.arahan import periksa, susun
-from panggung.bunyi import _campur_musik
-from panggung.lagu import LAGU, SUASANA
-from panggung.lingkungan import AKAR
-from panggung.musik import SR, _indeks, akor, mainkan, melodi, musik, potongan
+from stage.direction import periksa, susun
+from stage.sound import _campur_musik
+from stage.songs import LAGU, SUASANA
+from stage.environment import AKAR
+from stage.music import SR, _indeks, akor, mainkan, melodi, musik, potongan
 
 
 @pytest.mark.parametrize("nama", LAGU)
@@ -59,7 +59,7 @@ def test_perintah_di_kata():
 
 
 def _cerita():
-    A = json.loads((AKAR / "contoh/kopi-utang.json").read_text("utf8"))
+    A = json.loads((AKAR / "examples/kopi-utang.json").read_text("utf8"))
     return {**A, "id": "uji-musik"}
 
 
@@ -113,7 +113,7 @@ def test_musik_turun_halus_saat_bicara():
 
 def test_musik_pemilik(tmp_path, monkeypatch):
     import soundfile as sf
-    from panggung import musik as M
+    from stage import music as M
     monkeypatch.setattr(M, "SENDIRI", tmp_path)
     sf.write(tmp_path / "laguku.wav", np.sin(np.arange(SR * 5) / 20) * 0.3, SR)
     assert "sendiri/laguku" in M.nama_musik()

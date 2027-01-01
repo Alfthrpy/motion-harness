@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-014: Mesin gerak dasar
 
-Spec: [SPEC-005 Mesin gerak](../../specs/M2-tokoh/SPEC-005-mesin-gerak.md)
+Spec: [SPEC-005 Mesin gerak](../../specs/M2-characters/SPEC-005-motion-engine.md)
 
 ## Kriteria selesai
 - [x] Urutan mata, kepala, badan, dan susulan berjalan otomatis
@@ -16,4 +16,4 @@ Spec: [SPEC-005 Mesin gerak](../../specs/M2-tokoh/SPEC-005-mesin-gerak.md)
 - [x] Tes menangkap loncatan dan sendi di luar batas
 
 ## Bukti
-- `tes/js/gerak.test.js`: urutan mata, kepala, badan; sifat tokoh; loncatan, NaN, dan batas sendi untuk semua aksi, termasuk jalan yang dipotong aksi lain (K-012).
+- `tests/js/motion.test.js`: urutan mata, kepala, badan; sifat tokoh; loncatan, NaN, dan batas sendi untuk semua aksi, termasuk jalan yang dipotong aksi lain (K-012).

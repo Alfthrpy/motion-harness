@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-002: Uji nengok satu tokoh di set 3D
 
-Spec: [SPEC-001 Uji gerbang](../../specs/M0-gerbang/SPEC-001-uji-gerbang.md)
+Spec: [SPEC-001 Uji gerbang](../../specs/M0-gate/SPEC-001-gate-tests.md)
 
 ## Kriteria selesai
 - [x] Klip minimal 5 detik berisi semua arah, sudut ekstrem, kedip, dan gerak susulan
@@ -18,5 +18,5 @@ Spec: [SPEC-001 Uji gerbang](../../specs/M0-gerbang/SPEC-001-uji-gerbang.md)
 
 ## Bukti
 - `video/uji-nengok/draf.mp4`, 9,5 detik: semua arah, sudut 95 derajat ke dua sisi.
-- `tes/py/test_render.py::test_dua_puluh_frame_sendirian_identik` lolos.
+- `tests/py/test_render.py::test_dua_puluh_frame_sendirian_identik` lolos.
 - Gerak "kepleset" dibuat DeepSeek lewat rangkaian, tanpa mengubah mesin.

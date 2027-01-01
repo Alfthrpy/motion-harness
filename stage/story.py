@@ -2,8 +2,8 @@
 import json
 from collections import Counter
 
-from .lingkungan import AKAR
-from .suara.waktu import polos
+from .environment import AKAR
+from .voice.timing import polos
 
 
 def _ciri(A: dict) -> dict:

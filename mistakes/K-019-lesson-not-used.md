@@ -12,7 +12,7 @@ Pemilik: naskah tidak bisa dimengerti, intonasi dan potongan kata tidak cocok, s
 4. Pembaca uji di ruang penulis menilai lubang logika, tidak pernah ditanya apakah ceritanya tertangkap.
 
 ## Pencegahan
-Dalang selalu dikirim polos. `lisan()` di `alat/naskah.py` mengukur kalimat telegram, pembaca menceritakan ulang dan dibandingkan dengan rencana, dan `potong_subtitle` memotong per frasa. Dijaga tes di `test_suara.py`, `test_arahan.py`, dan `test_naskah.py`. Sebelum menulis penghubung, cari kata kuncinya di `mistakes/`.
+Dalang selalu dikirim polos. `lisan()` di `tools/script.py` mengukur kalimat telegram, pembaca menceritakan ulang dan dibandingkan dengan rencana, dan `potong_subtitle` memotong per frasa. Dijaga tes di `test_voice.py`, `test_direction.py`, dan `test_script.py`. Sebelum menulis penghubung, cari kata kuncinya di `mistakes/`.
 
 ## Asal
-Log `2027-01-01-07-suara-dan-naskah`.
+Log `2027-01-01-07-voice-and-script`.

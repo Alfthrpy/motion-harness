@@ -1,6 +1,6 @@
 """Model sebagai penonton (SPEC-012 lapis 2): menjawab hal yang bisa diperiksa, lalu dicocokkan dengan arahan.
 
-  python alat/penonton.py <id> [--model ember]
+  python tools/viewer.py <id> [--model ember]
 Model hanya melihat frame, tanpa dialog dan tanpa arahan. Jawabannya catatan, bukan keputusan, sampai tingkat setujunya dengan pemilik diukur.
 """
 import base64
@@ -12,8 +12,8 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from alat.uji_model import D, ambil_json, tanya  # noqa: E402
-from panggung import video  # noqa: E402
+from tools.model_trial import D, ambil_json, tanya  # noqa: E402
+from stage import video  # noqa: E402
 
 TANYA = """Ini {n} frame berurutan dari satu video kartun, bernomor 1 sampai {n}. Jawab hanya JSON:
 {{"frame": [{{"no": 1, "orang_terlihat": 2, "siapa_bicara_atau_bereaksi": "ciri singkat", "emosi": "satu dari: {emosi}", "aneh": "" }}], "tempat": "...", "cerita": "satu kalimat", "membingungkan": ["..."]}}
@@ -21,7 +21,7 @@ Isi "aneh" hanya bila ada yang jelas rusak: wajah terpotong atau tertutup, anggo
 
 
 def tonton(id_, model="ember", batas=10000):
-    R, E = video.muat(id_, "rencana.json"), json.loads((Path(__file__).resolve().parents[1] / "pustaka/emosi.json").read_text("utf8"))
+    R, E = video.muat(id_, "rencana.json"), json.loads((Path(__file__).resolve().parents[1] / "library/emotions.json").read_text("utf8"))
     B = [b for b in R["baris"] if b.get("teks")]
     B = B[:: max(1, -(-len(B) // 10))]
     h = video.node(video.folder(id_), "--lihat", ",".join(f"{b['mulai'] * 0.35 + b['selesai'] * 0.65:.2f}" for b in B))
@@ -46,7 +46,7 @@ def tonton(id_, model="ember", batas=10000):
         if 0 <= i < len(B):
             T.append({"di": B[i]["di"], "t": round(B[i]["mulai"], 2), "niat": niat[B[i]["di"]], "terlihat": f.get("emosi"), "aneh": f.get("aneh") or ""})
     H = {"id": id_, "model": model, "emosi_cocok": f"{sum(x['niat'] == x['terlihat'] for x in T)}/{len(T)}", "aneh": [x for x in T if x["aneh"]], "cerita": J.get("cerita"), "tempat": J.get("tempat"), "membingungkan": J.get("membingungkan"), "rinci": T, "rupiah": u["rupiah"]}
-    with (D / "penonton.jsonl").open("a", encoding="utf8") as c:
+    with (D / "viewer.jsonl").open("a", encoding="utf8") as c:
         c.write(json.dumps(H, ensure_ascii=False) + "\n")
     return H
 

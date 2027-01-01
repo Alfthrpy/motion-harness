@@ -8,7 +8,7 @@ status: todo
 ---
 # T-038: Jalankan 30 cerita uji
 
-Spec: [SPEC-013 Uji matang](../../specs/M8-matang/SPEC-013-uji-matang.md)
+Spec: [SPEC-013 Uji matang](../../specs/M8-release/SPEC-013-release-test.md)
 
 ## Kriteria selesai
 - [x] Daftar cerita dan aturan menang dikunci lebih dulu
@@ -16,4 +16,4 @@ Spec: [SPEC-013 Uji matang](../../specs/M8-matang/SPEC-013-uji-matang.md)
 - [ ] **[pemilik]** Menilai semua video
 
 ## Bukti
-- Daftar cerita dan aturan menang terkunci di `docs/uji/30-cerita.md`. Render 30 video dijalankan di PC ber-GPU setelah gaya dipilih.
+- Daftar cerita dan aturan menang terkunci di `docs/testing/30-stories.md`. Render 30 video dijalankan di PC ber-GPU setelah gaya dipilih.

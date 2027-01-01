@@ -7,11 +7,11 @@ import threading
 import time
 
 import pytest
-from panggung import alat, aplikasi, lingkungan, llm, server, tinjauan, video
-from panggung.lingkungan import AKAR
+from stage import tools, app, environment, llm, server, review, video
+from stage.environment import AKAR
 
 ID = "pos"
-A = json.loads((AKAR / "contoh/kopi-utang.json").read_text("utf8"))
+A = json.loads((AKAR / "examples/kopi-utang.json").read_text("utf8"))
 
 
 @pytest.fixture(autouse=True)
@@ -32,10 +32,10 @@ def _hasil():
 
 
 def _sampai_draf():
-    tinjauan.serahkan(ID, "cerita")
-    tinjauan.putuskan(ID, True)
+    review.serahkan(ID, "cerita")
+    review.putuskan(ID, True)
     _hasil()
-    tinjauan.serahkan(ID, "draf")
+    review.serahkan(ID, "draf")
 
 
 def _ganti(k, **u):
@@ -50,8 +50,8 @@ def test_agen_tidak_bisa_melangkahi_pemilik():
     with pytest.raises(ValueError, match="draf belum disetujui"):
         server.render(ID, "final")
     assert "serahkan(tahap='cerita')" in server.mulai(ID)["langkah_berikutnya"]
-    tinjauan.serahkan(ID, "cerita")
-    for f in (lambda: server.tulis_arahan(ID, A), lambda: server.suara("buat", ID), lambda: tinjauan.serahkan(ID, "cerita")):
+    review.serahkan(ID, "cerita")
+    for f in (lambda: server.tulis_arahan(ID, A), lambda: server.suara("buat", ID), lambda: review.serahkan(ID, "cerita")):
         with pytest.raises(ValueError, match="sedang ditinjau"):
             f()
     assert "BERHENTI" in server.mulai(ID)["langkah_berikutnya"]
@@ -60,27 +60,27 @@ def test_agen_tidak_bisa_melangkahi_pemilik():
 
 def test_persetujuan_gugur_bila_isinya_berubah():
     _sampai_draf()
-    tinjauan.putuskan(ID, True)
-    tinjauan.jaga(ID, "final")
+    review.putuskan(ID, True)
+    review.jaga(ID, "final")
     _ganti("0.2", emosi="marah")
     with pytest.raises(ValueError, match="sudah berubah sejak disetujui"):
-        tinjauan.jaga(ID, "final")
-    assert tinjauan.pernah(tinjauan.baca(ID), "cerita"), "cerita cukup disetujui sekali"
+        review.jaga(ID, "final")
+    assert review.pernah(review.baca(ID), "cerita"), "cerita cukup disetujui sekali"
 
 
 def test_tidak_bisa_menyetujui_isi_yang_bukan_ditonton():
     _sampai_draf()
-    alat.tulis_arahan(ID, {**A["adegan"][0]["baris"][2], "emosi": "marah"}, "0.2")
+    tools.tulis_arahan(ID, {**A["adegan"][0]["baris"][2], "emosi": "marah"}, "0.2")
     with pytest.raises(ValueError, match="berubah setelah diserahkan"):
-        tinjauan.putuskan(ID, True)
+        review.putuskan(ID, True)
 
 
 def test_putaran_catatan():
     _sampai_draf()
     with pytest.raises(ValueError, match="minimal satu catatan"):
-        tinjauan.putuskan(ID, False)
-    c = tinjauan.catat(ID, "kurang marah", "0.2", 3.1)
-    tinjauan.putuskan(ID, False)
+        review.putuskan(ID, False)
+    c = review.catat(ID, "kurang marah", "0.2", 3.1)
+    review.putuskan(ID, False)
     N = server.mulai(ID)["tinjauan"]["catatan_pemilik"]
     assert N[0]["catatan"] == "kurang marah" and N[0]["isi_baris_sekarang"]["teks"] == A["adegan"][0]["baris"][2]["teks"]
     for ke in range(1, 4):
@@ -89,40 +89,40 @@ def test_putaran_catatan():
             _ganti("0.4", emosi="senang")
         _hasil()
         with pytest.raises(ValueError, match="belum dijawab"):
-            tinjauan.serahkan(ID, "draf")
-        tinjauan.jawab_catatan(ID, c["no"], "emosinya diganti")
-        u = {x["baris"]: x["diminta"] for x in tinjauan.serahkan(ID, "draf")["baris_berubah"]}
+            review.serahkan(ID, "draf")
+        review.jawab_catatan(ID, c["no"], "emosinya diganti")
+        u = {x["baris"]: x["diminta"] for x in review.serahkan(ID, "draf")["baris_berubah"]}
         assert u == ({"0.2": True, "0.4": False} if ke == 1 else {"0.2": True}), "perubahan di luar catatan harus ketahuan"
-        c = tinjauan.ulangi(ID, c["no"])
+        c = review.ulangi(ID, c["no"])
         if ke < 3:
-            tinjauan.putuskan(ID, False)
+            review.putuskan(ID, False)
     assert c["status"] == "mentok", "putaran keempat tidak ada"
-    tinjauan.putuskan(ID, True)
-    assert {x["status"] for x in tinjauan.baca(ID)["catatan"]} == {"selesai"}
+    review.putuskan(ID, True)
+    assert {x["status"] for x in review.baca(ID)["catatan"]} == {"selesai"}
 
 
 def test_sisipan_tidak_membuat_semua_baris_berubah():
     B = json.loads(json.dumps(A))
     B["adegan"][0]["baris"].insert(3, {"tokoh": "raka", "teks": "Eh."})
-    assert tinjauan.beda(A, B) == [{"jenis": "ditambah", "baris": "0.3", "dulu": ""}]
+    assert review.beda(A, B) == [{"jenis": "ditambah", "baris": "0.3", "dulu": ""}]
 
 
 def test_mode_bebas_dan_video_lama():
-    tinjauan.ganti_mode(ID, "bebas")
-    tinjauan.jaga(ID, "final")
-    tinjauan.ganti_mode(ID, "penuh")
-    tinjauan.serahkan(ID, "cerita")
-    tinjauan.putuskan(ID, True)
+    review.ganti_mode(ID, "bebas")
+    review.jaga(ID, "final")
+    review.ganti_mode(ID, "penuh")
+    review.serahkan(ID, "cerita")
+    review.putuskan(ID, True)
     with pytest.raises(ValueError, match="papan cerita belum disetujui"):
-        tinjauan.jaga(ID, "draf")
+        review.jaga(ID, "draf")
     (video.folder(ID) / "tinjauan.json").unlink()
-    tinjauan.jaga(ID, "final")  # video yang dibuat lewat terminal tetap seperti dulu
+    review.jaga(ID, "final")  # video yang dibuat lewat terminal tetap seperti dulu
 
 
 # ------------------------------------------------------------- aplikasi
 @pytest.fixture
 def web():
-    s = aplikasi.buat_server(0)
+    s = app.buat_server(0)
     threading.Thread(target=s.serve_forever, daemon=True).start()
     p = s.server_address[1]
 
@@ -164,10 +164,10 @@ def test_hanya_berkas_hasil(web):
 
 
 def test_kunci_tidak_pernah_keluar(web, tmp_path, monkeypatch):
-    monkeypatch.setattr(aplikasi, "AKAR", tmp_path)
-    monkeypatch.setattr(lingkungan, "AKAR", tmp_path)
-    monkeypatch.setattr(aplikasi, "_kelengkapan", [{"nama": "x", "wajib": True, "ada": True, "info": "", "cara": ""}])
-    for n in aplikasi.KUNCI:
+    monkeypatch.setattr(app, "AKAR", tmp_path)
+    monkeypatch.setattr(environment, "AKAR", tmp_path)
+    monkeypatch.setattr(app, "_kelengkapan", [{"nama": "x", "wajib": True, "ada": True, "info": "", "cara": ""}])
+    for n in app.KUNCI:
         monkeypatch.delenv(n, raising=False)
     (tmp_path / ".env").write_text("LAIN=tetap\n")
     R = "rahasia-uji-987"
@@ -187,41 +187,41 @@ def test_kunci_tidak_pernah_keluar(web, tmp_path, monkeypatch):
 
 def test_dari_ide_sampai_final(web, monkeypatch):
     K = []
-    monkeypatch.setattr(aplikasi, "_jalankan", lambda id_, apa, *p: K.append((id_, apa, p)))
+    monkeypatch.setattr(app, "_jalankan", lambda id_, apa, *p: K.append((id_, apa, p)))
     k, b, _ = web("POST", "/api/video", {"isi": "Satpam takut kucing <b>", "durasi": "20", "gaya": "kertas@1"})
     i = json.loads(b)["id"]
     assert k == 200 and i == "satpam-takut-kucing-b" and K == [(i, "agen", ("kerjakan", i))]
     assert web("POST", "/api/video", {"isi": "  "})[0] == 400
     K.clear()
-    tinjauan.serahkan(ID, "cerita")
+    review.serahkan(ID, "cerita")
     assert json.loads(web("GET", "/api/video")[1])["video"][0]["id"] == ID, "yang menunggu pemilik paling atas"
     assert web("POST", f"/api/video/{ID}/putuskan", {"setuju": True})[0] == 200 and K[-1][1] == "agen"
     _hasil()
-    tinjauan.serahkan(ID, "draf")
+    review.serahkan(ID, "draf")
     assert web("POST", f"/api/video/{ID}/catatan", {"isi": "kurang marah", "baris": "0.2"})[0] == 200
     assert web("POST", f"/api/video/{ID}/putuskan", {"setuju": False})[0] == 200 and K[-1][1] == "agen"
-    tinjauan.jawab_catatan(ID, 1, "sudah")
-    tinjauan.serahkan(ID, "draf")
+    review.jawab_catatan(ID, 1, "sudah")
+    review.serahkan(ID, "draf")
     assert web("POST", f"/api/video/{ID}/putuskan", {"setuju": True})[0] == 200
     assert K[-1] == (ID, "final", ("render", ID, "--mode", "final"))
     assert web("GET", "/api/video/tidak-ada")[0] == 404
 
 
 def test_agen_bawaan_berhenti_di_titik_tinjau(monkeypatch):
-    from panggung import agen
+    from stage import agent
     shutil.rmtree(video.folder(ID))
     server.mulai(ID, "lucu")
     f = lambda n, **a: {"content": "", "tool_calls": [{"id": n, "type": "function", "function": {"name": n, "arguments": json.dumps(a)}}]}
     G = iter([f("mulai", id=ID), f("render", id=ID), f("mulai", id="video-lain"), f("tulis_arahan", id=ID, arahan=A), {"content": "sudah"}, f("serahkan", id=ID, tahap="cerita"), {"content": "Silakan dibaca."}])
     P = []
     monkeypatch.setattr(llm, "panggil", lambda p, d: (P.append(list(p)), (next(G), {"masuk": 1, "keluar": 1, "rupiah": 10.0, "henti": "stop"}))[1])
-    h = agen.kerjakan(ID)
-    assert h["hasil"] == "diserahkan" and h["rupiah"] == 70 == agen.pengeluaran(ID)
+    h = agent.kerjakan(ID)
+    assert h["hasil"] == "diserahkan" and h["rupiah"] == 70 == agent.pengeluaran(ID)
     jawab = [m["content"] for m in P[-1] if m["role"] == "tool"]
     assert "cerita belum disetujui" in jawab[1] and "hanya boleh mengerjakan" in jawab[2]
     d = video.folder(ID)
     video.tulis(d / "catatan.json", {**json.loads((d / "catatan.json").read_text("utf8")), "batas_rupiah": 60})
-    assert "batas biaya" in agen.kerjakan(ID)["hasil"]
+    assert "batas biaya" in agent.kerjakan(ID)["hasil"]
 
 
 @pytest.mark.skipif(os.name == "nt", reason="memakai grup proses POSIX")
@@ -229,15 +229,15 @@ def test_henti_ikut_mematikan_render(tmp_path, monkeypatch):
     """Render agen hidup di grup proses sendiri; menghentikan agen tidak boleh meninggalkannya."""
     import subprocess
     import sys
-    monkeypatch.setattr(alat, "AKAR", tmp_path)
-    (tmp_path / "out/kerja").mkdir(parents=True)
+    monkeypatch.setattr(tools, "AKAR", tmp_path)
+    (tmp_path / "out/jobs").mkdir(parents=True)
     P = [subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", ID], start_new_session=True) for _ in range(3)]
     for p in P:
-        alat._ANAK[p.pid] = p
+        tools._ANAK[p.pid] = p
     video.tulis(video.folder(ID) / "kerja.json", {"pid": P[0].pid, "apa": "agen", "mulai": 0})
-    video.tulis(tmp_path / f"out/kerja/render-{ID}-draf.json", {"pid": P[1].pid})
+    video.tulis(tmp_path / f"out/jobs/render-{ID}-draf.json", {"pid": P[1].pid})
     try:
-        aplikasi._hentikan(ID)
+        app._hentikan(ID)
         assert P[0].wait(5) and P[1].wait(5)
         assert P[2].poll() is None, "proses lain tidak boleh ikut mati"
     finally:
@@ -257,8 +257,8 @@ def test_rencana_basi_ditolak():
 def test_pemilik_mengganti_musik(web, monkeypatch):
     """Persetujuan ikut musik pilihan pemilik sendiri; agen tetap tidak bisa menyelipkan perubahan."""
     ditempel = []
-    monkeypatch.setattr(tinjauan, "siapkan", lambda i: [os.utime(video.folder(i) / n) for n in ("rencana.json", "audio.wav")])
-    monkeypatch.setattr(tinjauan, "tempel_suara", lambda i, n: (ditempel.append(n), (video.folder(i) / n).write_bytes(b"suara baru")))
+    monkeypatch.setattr(review, "siapkan", lambda i: [os.utime(video.folder(i) / n) for n in ("rencana.json", "audio.wav")])
+    monkeypatch.setattr(review, "tempel_suara", lambda i, n: (ditempel.append(n), (video.folder(i) / n).write_bytes(b"suara baru")))
     _sampai_draf()
     k, b, _ = web("POST", f"/api/video/{ID}/musik", {"lagu": "jazz"})
     assert k == 400 and b"jazz" in b
@@ -266,7 +266,7 @@ def test_pemilik_mengganti_musik(web, monkeypatch):
     A2 = video.muat(ID)
     assert A2["musik"] == "pulang" and ditempel == ["draf.mp4"] and [m["lakukan"] for b in A2["adegan"][-1]["baris"] for m in b.get("musik", [])] == ["henti", "masuk"]
     assert (video.folder(ID) / "versi/2.mp4").read_bytes() == b"suara baru"
-    tinjauan.putuskan(ID, True)
+    review.putuskan(ID, True)
     assert json.loads(web("GET", f"/api/video/{ID}")[1])["musik"] == "pulang"
     assert len(json.loads(web("GET", "/api/musik")[1])["suasana"]) == 7
     assert web("GET", "/cuplikan/..%2f..%2f.env")[0] == 404 and web("GET", "/cuplikan/tanpa")[0] == 404
@@ -274,7 +274,7 @@ def test_pemilik_mengganti_musik(web, monkeypatch):
 
 def test_naskah_baru_membawa_pilihan_musik(monkeypatch):
     monkeypatch.setattr(llm, "siap", lambda: False)
-    i = aplikasi.baru({"isi": "Kucing jadi satpam", "musik": "misteri"})["id"]
+    i = app.baru({"isi": "Kucing jadi satpam", "musik": "misteri"})["id"]
     assert '"musik": "misteri"' in json.loads((video.folder(i) / "catatan.json").read_text("utf8"))["kebutuhan"]
     with pytest.raises(ValueError, match="tidak ada"):
-        aplikasi.baru({"isi": "x", "musik": "jazz"})
+        app.baru({"isi": "x", "musik": "jazz"})

@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-025: Mulut dan subtitle
 
-Spec: [SPEC-007 Suara dan waktu](../../specs/M4-suara/SPEC-007-suara-dan-waktu.md)
+Spec: [SPEC-007 Suara dan waktu](../../specs/M4-voice/SPEC-007-voice-and-timing.md)
 
 ## Kriteria selesai
 - [x] Mulut tertutup pada m, b, p, dan diam saat hening

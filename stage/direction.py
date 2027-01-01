@@ -5,10 +5,10 @@ from pathlib import Path
 
 import numpy as np
 
-from .lingkungan import AKAR
-from .musik import PERINTAH, nama_musik
-from .saran import pilihan
-from .suara.waktu import pecah, polos
+from .environment import AKAR
+from .music import PERINTAH, nama_musik
+from .suggest import pilihan
+from .voice.timing import pecah, polos
 
 TEMPO = ("lambat", "normal", "cepat")
 BIDIK1 = ("sangat_dekat", "dekat", "sedang", "penuh")
@@ -28,13 +28,13 @@ def _muat(jalur: Path):
 
 def pustaka() -> dict:
     """Semua nama yang boleh dipakai saat ini."""
-    benda = re.findall(r"^  ([a-z_]+): \[", (AKAR / "mesin/benda.js").read_text("utf8"), re.M)
-    from .bunyi import BUNYI
+    benda = re.findall(r"^  ([a-z_]+): \[", (AKAR / "engine/props.js").read_text("utf8"), re.M)
+    from .sound import BUNYI
     return {
-        "tokoh": sorted(f.stem for f in (AKAR / "tokoh").glob("*@*.json")), "set": sorted(f.parent.name for f in (AKAR / "set").glob("*@*/set.json")),
-        "gaya": sorted(f.stem for f in (AKAR / "gaya").glob("*@*.json")), "modul": sorted(f.stem for f in (AKAR / "modul").glob("*.js")),
-        "aksi": _muat(AKAR / "pustaka/aksi.json"), "emosi": _muat(AKAR / "pustaka/emosi.json"), "benda": benda, "bunyi": list(BUNYI),
-        "gerak": {f.stem: _muat(f) for f in (AKAR / "pustaka/gerak").glob("*.json")}}
+        "tokoh": sorted(f.stem for f in (AKAR / "characters").glob("*@*.json")), "set": sorted(f.parent.name for f in (AKAR / "set").glob("*@*/set.json")),
+        "gaya": sorted(f.stem for f in (AKAR / "styles").glob("*@*.json")), "modul": sorted(f.stem for f in (AKAR / "modules").glob("*.js")),
+        "aksi": _muat(AKAR / "library/actions.json"), "emosi": _muat(AKAR / "library/emotions.json"), "benda": benda, "bunyi": list(BUNYI),
+        "gerak": {f.stem: _muat(f) for f in (AKAR / "library/gestures").glob("*.json")}}
 
 
 class GalatArahan(ValueError):
@@ -125,7 +125,7 @@ def periksa(A: dict, P: dict | None = None) -> list[str]:
     if not A.get("adegan"):
         g.append("adegan: isi minimal satu adegan berisi baris")
         return g
-    gaya = _muat(AKAR / "gaya" / f"{A.get('gaya', 'utama@1')}.json") if A.get("gaya", "utama@1") in P["gaya"] else {"suasana": {}}
+    gaya = _muat(AKAR / "styles" / f"{A.get('gaya', 'utama@1')}.json") if A.get("gaya", "utama@1") in P["gaya"] else {"suasana": {}}
     lalu_set, lalu_benda, lalu_posisi = A.get("set"), {}, {}
     for i, s in enumerate(A["adegan"]):
         di = f"adegan[{i}]"
@@ -341,7 +341,7 @@ KUALITAS = ("biasa", "lembut", "berat", "ragu", "tersentak", "pegas")
 
 
 def _periksa_musik(di: str, m) -> list[str]:
-    from .lagu import SUASANA
+    from .songs import SUASANA
     N = nama_musik()
     return [] if m in N else [f'{di}: "{m}" tidak ada. {pilihan(m, ["tanpa", *SUASANA])}. Lagu tertentu: cari musik']
 
@@ -358,8 +358,8 @@ def _periksa_kartu(di: str, k: dict) -> list[str]:
         j = k.get(n)
         if j is not None:
             f = (AKAR / str(j)).resolve()
-            if not f.is_relative_to(AKAR / "aset") or not f.is_file() or f.suffix not in (".svg", ".png", ".jpg", ".webp"):
-                g.append(f'{di}.{n}: "{j}" tidak ada. Simpan gambar svg, png, jpg, atau webp di folder aset/merek/')
+            if not f.is_relative_to(AKAR / "assets") or not f.is_file() or f.suffix not in (".svg", ".png", ".jpg", ".webp"):
+                g.append(f'{di}.{n}: "{j}" tidak ada. Simpan gambar svg, png, jpg, atau webp di folder assets/brands/')
     for n in ("warna", "sorot"):
         if n in k and not re.fullmatch(r"#[0-9a-fA-F]{6}", str(k[n])):
             g.append(f'{di}.{n}: tulis seperti "#2c3a9e"')

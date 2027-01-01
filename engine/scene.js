@@ -1,15 +1,15 @@
 // Merakit satu video dari rencana.json lalu menggambar waktu mana pun: gambar(t) tidak bergantung pada frame sebelumnya.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { acak, campur, derajat, jepit } from './waktu.js';
-import { gambarTokoh, rangka } from './badan.js';
-import { Pelaku } from './gerak.js';
-import { Kamera, kenaKotak } from './kamera.js';
-import { BENDA, GIGIT, PIPIH, RiwayatBenda, tetapkanTangan } from './benda.js';
-import { Akhir } from './akhir.js';
-import { buatPijakan, buatRute } from './rute.js';
-import { gambarKartu, muatKartu } from './kartu.js';
-import * as alatGambar from './waktu.js';
+import { acak, campur, derajat, jepit } from './time.js';
+import { gambarTokoh, rangka } from './body.js';
+import { Pelaku } from './motion.js';
+import { Kamera, kenaKotak } from './camera.js';
+import { BENDA, GIGIT, PIPIH, RiwayatBenda, tetapkanTangan } from './props.js';
+import { Akhir } from './post.js';
+import { buatPijakan, buatRute } from './route.js';
+import { gambarKartu, muatKartu } from './cards.js';
+import * as alatGambar from './time.js';
 
 const ambil = async (jalur) => { const r = await fetch(jalur); if (!r.ok) throw new Error(`Aset tidak ditemukan: ${jalur}`); return r.json(); };
 const LEBAR = 2.7, TINGGI = 2.85, BAWAH = 0.16; // ukuran lembar tokoh dalam meter
@@ -19,10 +19,10 @@ export class Adegan {
 
   async siapkan(R, { lebar, tinggi, sampel = 1, mati = [], kanvas, rapat }) {
     this.R = R; this.w = lebar ?? R.ukuran[0]; this.h = tinggi ?? R.ukuran[1]; this.sampel = sampel; this.galat = [];
-    const [gaya, emosi] = await Promise.all([ambil(`/gaya/${R.gaya}.json`), ambil('/pustaka/emosi.json')]);
+    const [gaya, emosi] = await Promise.all([ambil(`/styles/${R.gaya}.json`), ambil('/library/emotions.json')]);
     this.gaya = gaya; this.suasana = gaya.suasana[R.suasana]; if (!this.suasana) throw new Error(`Suasana "${R.suasana}" tidak ada di ${R.gaya}. Pilih: ${Object.keys(gaya.suasana).join(', ')}`);
     this.g = { tebal: gaya.garis.tebal, tipis: gaya.garis.tipis, garis: gaya.garis.warna, fitur: gaya.garis.fitur ?? gaya.garis.warna, ...gaya.tokoh };
-    const [b, s] = [800, 600].map((n) => new FontFace('Baloo 2', `url(/aset/huruf/baloo-2-latin-${n}-normal.woff2)`, { weight: String(n) })); document.fonts.add(await b.load()); document.fonts.add(await s.load());
+    const [b, s] = [800, 600].map((n) => new FontFace('Baloo 2', `url(/assets/fonts/baloo-2-latin-${n}-normal.woff2)`, { weight: String(n) })); document.fonts.add(await b.load()); document.fonts.add(await s.load());
 
     this.kanvas = kanvas ?? document.createElement('canvas'); this.kanvas.width = this.w; this.kanvas.height = this.h; this.c = this.kanvas.getContext('2d', { willReadFrequently: true });
     const r = (this.r = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }));
@@ -35,7 +35,7 @@ export class Adegan {
       bendaRebah: (t) => [...this.benda.values()].flatMap((b) => { const h = b.tahap.filter((x) => x.t <= t).at(-1) ?? b.tahap[0]; if (h.pegang || h.habis || PIPIH.has(b.data.jenis)) return []; const q = this.letak(h.titik, t), [w, l] = BENDA[b.data.jenis], s = b.data.besar ?? 1; return q ? [{ x: q.x, y: q.y + (l * s) / 2, z: q.z, r: (Math.max(w, l) * s) / 2 }] : []; }) });
     this.pelaku = new Map(); this.benda = new Map(); this.potretKam = { x: 0, z: 5 };
     for (const d of R.benda ?? []) { if (!BENDA[d.jenis] && !d.modul) throw new Error(`Benda "${d.jenis}" tidak ada. Pilih: ${Object.keys(BENDA).join(', ')}`); this.benda.set(d.nama, new RiwayatBenda(d, dunia)); }
-    const kartu = Object.fromEntries(await Promise.all([...new Set(R.tokoh.map((t) => t.kartu))].map(async (k) => [k, await ambil(`/tokoh/${k}.json`)])));
+    const kartu = Object.fromEntries(await Promise.all([...new Set(R.tokoh.map((t) => t.kartu))].map(async (k) => [k, await ambil(`/characters/${k}.json`)])));
     // dua tahap: letak awal dulu, supaya tokoh bisa saling menatap sejak kejadian pertama
     for (const d of R.tokoh) for (const e of d.kejadian ?? []) if (e.lakukan === 'beri') { const x = R.tokoh.find((o) => o.nama === e.ke); if (x && !(x.kejadian ?? []).some((o) => o.lakukan === '_terima' && o.t === e.t + 0.15)) (x.kejadian ??= []).push({ t: e.t + 0.15, lakukan: '_terima', dari: d.nama }); }
     this.galat.push(...tetapkanTangan(R));
@@ -57,7 +57,7 @@ export class Adegan {
     this.adegan.add(matahari, matahari.target);
     if (set.glb) {
       const glb = await new GLTFLoader().loadAsync(`${akar}/${set.glb}`);
-      const peta = await new THREE.TextureLoader().loadAsync(`${akar}/cahaya-${R.suasana}.webp`).catch(() => { throw new Error(`Aset tidak ditemukan: ${akar}/cahaya-${R.suasana}.webp. Panggang suasana "${R.suasana}" untuk set ini`); });
+      const peta = await new THREE.TextureLoader().loadAsync(`${akar}/light-${R.suasana}.webp`).catch(() => { throw new Error(`Aset tidak ditemukan: ${akar}/light-${R.suasana}.webp. Panggang suasana "${R.suasana}" untuk set ini`); });
       peta.flipY = false; peta.channel = 1; peta.colorSpace = THREE.SRGBColorSpace; this.kisi = set.kisi?.[R.suasana];
       glb.scene.traverse((o) => { if (!o.isMesh) return; const m = o.material; if (m.map) { m.map.anisotropy = 8; m.map.colorSpace = THREE.SRGBColorSpace; }
         const nama = m.name, kaca = nama === 'kaca', pancar = /^!?pancar:/.test(nama) || (nama.startsWith('pancar_malam') && R.suasana === 'malam');
@@ -97,7 +97,7 @@ export class Adegan {
   /** Modul buatan agen: {bangun(alat, isi) -> {gambar(t)}}; lihat SPEC-011. */
   async muatModul(daftar) {
     this.modul = [];
-    for (const m of daftar) { const kode = await import(m.jalur ?? `/modul/${m.nama}.js`);
+    for (const m of daftar) { const kode = await import(m.jalur ?? `/modules/${m.nama}.js`);
       const grup = new THREE.Group(); grup.name = `modul:${m.nama}`; const q = m.di ? this.tempat(m.di) : null; if (q) { grup.position.set(q.x, q.y, q.z); if (q.hadap) grup.rotation.y = derajat(q.hadap); } this.adegan.add(grup);
       const hidup = await kode.bangun({ THREE, grup, adegan: grup, gaya: this.gaya, suasana: this.suasana, set: this.set, seed: this.dunia.seed, letak: (n, t) => this.letak(n, t), kanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), ...alatGambar }, m.isi ?? {});
       if (typeof hidup?.gambar !== 'function') throw new Error(`Modul "${m.nama}": bangun() harus mengembalikan {gambar(t)}`); this.modul.push({ ...m, grup, hidup }); }

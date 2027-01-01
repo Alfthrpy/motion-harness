@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from .tekstur import SKALA, nama_papan, urai
+from .textures import SKALA, nama_papan, urai
 
 
 def putaran(rx=0.0, ry=0.0, rz=0.0):

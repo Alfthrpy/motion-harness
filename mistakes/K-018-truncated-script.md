@@ -9,7 +9,7 @@ Ember mengulang arahan berkali-kali dan selalu salah di adegan 4. Akhir ceritany
 `mulai(id)` hanya menampilkan 2.500 huruf pertama naskah tanpa memberi tahu. Pemeriksa juga hanya menyebut satu kata yang salah tiap kali.
 
 ## Pencegahan
-Naskah ditampilkan utuh dan bernomor. Agen menulis `{"naskah": 12}` dan kode mengisi kalimatnya; nomor yang hilang, berulang, atau tertukar disebut sekaligus. Dijaga dua tes di `test_arahan.py`. Sebelum menyalahkan model, periksa apa yang benar-benar ia terima.
+Naskah ditampilkan utuh dan bernomor. Agen menulis `{"naskah": 12}` dan kode mengisi kalimatnya; nomor yang hilang, berulang, atau tertukar disebut sekaligus. Dijaga dua tes di `test_direction.py`. Sebelum menyalahkan model, periksa apa yang benar-benar ia terima.
 
 ## Asal
-Log `2027-01-01-06-episode-ember`.
+Log `2027-01-01-06-ember-episode`.

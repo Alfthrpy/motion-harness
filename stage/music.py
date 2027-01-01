@@ -1,4 +1,4 @@
-"""Memainkan lagu.py dengan sampel alat asli, dan menempatkannya di cerita: mulai di ketukan pertama, berhenti di kata, ditutup dengan akor penutup."""
+"""Memainkan songs.py dengan sampel alat asli, dan menempatkannya di cerita: mulai di ketukan pertama, berhenti di kata, ditutup dengan akor penutup."""
 import functools
 import json
 import subprocess
@@ -8,12 +8,12 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from .lagu import LAGU, SUASANA
-from .lingkungan import AKAR
-from .suara import SR
+from .songs import LAGU, SUASANA
+from .environment import AKAR
+from .voice import SR
 
-SAMPEL = AKAR / "aset/musik"
-SENDIRI = AKAR / "musik"
+SAMPEL = AKAR / "assets/music"
+SENDIRI = AKAR / "music"
 PERINTAH = ("masuk", "henti", "naik", "turun")
 NADA = {n: i for i, n in enumerate("C C# D D# E F F# G G# A A# B".split())}
 AKOR = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10), "m7": (0, 3, 7, 10), "maj7": (0, 4, 7, 11), "dim": (0, 3, 6)}
@@ -26,7 +26,7 @@ ALAT = {"petik": (1, -0.35, 0.5, 67), "petik_selo": (1, 0.3, 0.6, 50), "bas": (1
 
 @functools.cache
 def _indeks() -> dict:
-    return json.loads((SAMPEL / "indeks.json").read_text("utf8"))
+    return json.loads((SAMPEL / "index.json").read_text("utf8"))
 
 
 @functools.cache
@@ -219,7 +219,7 @@ def milik() -> list[str]:
 def _putar_milik(nama: str, lama: float, penutup: bool) -> tuple[np.ndarray, dict]:
     f = next((f for f in SENDIRI.glob("*") if f.stem == nama.split("/", 1)[1]), None)
     if not f:
-        raise ValueError(f'musik "{nama}" tidak ada lagi di folder musik/')
+        raise ValueError(f'musik "{nama}" tidak ada lagi di folder music/')
     p = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True)
     x = np.frombuffer(p.stdout, np.float32).reshape(-1, 2).astype(np.float64)
     if len(x) < SR:

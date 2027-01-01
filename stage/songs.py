@@ -1,4 +1,4 @@
-"""Lagu latar, ditulis tangan sebagai data. Yang memainkannya musik.py.
+"""Lagu latar, ditulis tangan sebagai data. Yang memainkannya music.py.
 
 Melodi: "nada:ketukan", r berarti diam. Akor: satu per birama. Pola iringan: satu huruf per setengah ketukan;
 angka = nada ke-n dari akor, x = seluruh akor, - = ditahan, . = diam. Pola bas: 1 dasar, 3 terts, 5 kuin, 8 oktaf. Pola pukul: x keras, o pelan.

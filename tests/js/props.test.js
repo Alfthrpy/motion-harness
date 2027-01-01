@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { pindahTangan, tetapkanTangan } from '../../mesin/benda.js';
-import { pelaku, KAM } from './bantu.js';
+import { pindahTangan, tetapkanTangan } from '../../engine/props.js';
+import { pelaku, KAM } from './helpers.js';
 const orang = (o) => Object.entries(o).map(([nama, kejadian]) => ({ nama, kejadian }));
 
 test('gerak satu tangan memakai tangan yang kosong', () => {
@@ -17,7 +17,7 @@ test('badan tokoh duduk tidak berputar menembus sandaran', () => {
   assert.ok(Math.abs(p.nilai('hadap', 4) - Math.PI / 2) < 0.55); p.pose(4, KAM);
 });
 test('makan: benda ada di tangan, mengecil, lalu habis dan tangannya bebas', async () => {
-  const { RiwayatBenda, GIGIT } = await import('../../mesin/benda.js');
+  const { RiwayatBenda, GIGIT } = await import('../../engine/props.js');
   const R = { benda: [{ nama: 'g', jenis: 'gorengan', di: 'meja' }], tokoh: orang({ raka: [{ t: 1, lakukan: 'ambil', benda: 'g' }, { t: 2, lakukan: 'makan', benda: 'g' }, { t: 6, lakukan: 'pikir' }] }) };
   assert.deepEqual(tetapkanTangan(R), []); assert.equal(R.tokoh[0].kejadian[2].tangan, 'kanan');
   const b = new RiwayatBenda(R.benda[0], { tangan: () => ({ x: 0, y: 1, z: 0, pegang: true }), letak: () => ({ x: 1, y: 1, z: 1 }) });

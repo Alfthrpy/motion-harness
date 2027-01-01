@@ -1,8 +1,8 @@
-// Menguji satu modul agen di peramban terputus: node alat/uji_modul.mjs <jalur modul relatif> <isi json> <set>
+// Menguji satu modul agen di peramban terputus: node tools/module_trial.mjs <jalur modul relatif> <isi json> <set>
 // Lolos bila: memuat tanpa galat, terlihat, bergerak tanpa bergantung urutan, dan cukup cepat.
 import { chromium } from 'playwright';
 import { createHash } from 'node:crypto';
-import { layani, TERPUTUS } from './layani.mjs';
+import { layani, TERPUTUS } from './serve.mjs';
 const [jalur, isi = '{}', set = 'uji@1', di = ''] = process.argv.slice(2), BATAS = 20000;
 const s = await layani(), b = await chromium.launch({ args: TERPUTUS }), galat = [];
 const R = (modul) => ({ id: 'uji', seed: 'uji', gaya: 'utama@1', set, suasana: 'sore', fps: 30, durasi: 6, ukuran: [360, 640], tokoh: [], benda: [], kamera: [{ t: 0, bidik: 'lebar' }], subtitle: [], modul });
@@ -10,7 +10,7 @@ const keluar = (h) => process.stdout.write(JSON.stringify(h) + '\n', () => proce
 const jam = setTimeout(() => keluar({ lolos: false, galat: [`lebih dari ${BATAS / 1000} detik; kemungkinan perulangan tanpa akhir`] }), BATAS);
 async function foto(modul, waktu) {
   const p = await b.newPage(); let e = ''; p.on('pageerror', (x) => { e ||= x.message; });
-  await p.goto(`${s.alamat}/mesin/panggung.html`); await p.waitForFunction(() => document.title === 'ok');
+  await p.goto(`${s.alamat}/engine/stage.html`); await p.waitForFunction(() => document.title === 'ok');
   await p.evaluate(([r, o]) => window.siapkan(r, o), [R(modul), { lebar: 360, tinggi: 640 }]);
   const H = {}; for (const t of waktu) { const a = performance.now(), g = await p.evaluate((x) => window.ambilGambar(x), t); H[t] = { s: createHash('md5').update(g).digest('hex'), ms: performance.now() - a, g }; }
   if (modul.length) H.dasar = await p.evaluate(async () => { const { Box3 } = await import('three'), k = new Box3(); for (const m of window.A.modul) { m.grup.updateMatrixWorld(true); k.expandByObject(m.grup); } return k.isEmpty() ? null : [k.min.y, k.max.y]; });

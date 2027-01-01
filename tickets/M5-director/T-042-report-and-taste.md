@@ -8,7 +8,7 @@ status: todo
 ---
 # T-042: Antrean cacat mesin dan ingatan selera
 
-Spec: [SPEC-014 Tinjauan pemilik di tengah pengerjaan](../../specs/M5-sutradara/SPEC-014-tinjauan-pemilik.md)
+Spec: [SPEC-014 Tinjauan pemilik di tengah pengerjaan](../../specs/M5-director/SPEC-014-owner-review.md)
 
 ## Kriteria selesai
 - [ ] `lapor` menyimpan arahan, detik, dan frame yang cukup untuk mengulang cacatnya

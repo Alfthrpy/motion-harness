@@ -2,9 +2,9 @@
 <canvas id="k"></canvas>
 <script type="module">
 // Lembar tokoh. Satu id: 8 sudut badan, semua ekspresi, dan kepala besar. Beberapa id: berdampingan, dengan siluetnya.
-import { Pelaku } from '/mesin/gerak.js'; import { gambarTokoh } from '/mesin/badan.js'; import { derajat } from '/mesin/waktu.js';
+import { Pelaku } from '/engine/motion.js'; import { gambarTokoh } from '/engine/body.js'; import { derajat } from '/engine/time.js';
 const json = async (j) => { const r = await fetch(j); if (!r.ok) throw new Error(`Aset tidak ditemukan: ${j}`); return r.json(); };
-const q = new URLSearchParams(location.search), ids = q.get('id').split(','), E = await json('/pustaka/emosi.json'), G = await json(`/gaya/${q.get('gaya') ?? 'utama@1'}.json`), K = await Promise.all(ids.map((i) => json(`/tokoh/${i}.json`)));
+const q = new URLSearchParams(location.search), ids = q.get('id').split(','), E = await json('/library/emotions.json'), G = await json(`/styles/${q.get('gaya') ?? 'utama@1'}.json`), K = await Promise.all(ids.map((i) => json(`/characters/${i}.json`)));
 const g = { tebal: G.garis.tebal, tipis: G.garis.tipis, garis: G.garis.warna, fitur: G.garis.fitur ?? G.garis.warna, ...G.tokoh };
 const k = document.getElementById('k'); k.width = innerWidth; k.height = innerHeight; const c = k.getContext('2d'); c.font = '600 17px system-ui'; c.textAlign = 'center';
 const dunia = { seed: 'lembar', emosi: E, titik: {}, letak: (n) => (n === 'kamera' ? { x: 0, y: 1.5, z: 6 } : null) };

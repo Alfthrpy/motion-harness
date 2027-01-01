@@ -7,8 +7,8 @@ import math
 import random
 from dataclasses import dataclass, field
 
-from ..saran import pilihan
-from .katalog import KATALOG
+from ..suggest import pilihan
+from .catalog import KATALOG
 
 HUBUNGAN = {
     "menempel": "menempel pada dinding_belakang, dinding_kiri, dinding_kanan, atau dinding_depan (sisi kamera, hanya terlihat dari dalam); geser -1 sampai 1",

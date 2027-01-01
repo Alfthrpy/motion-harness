@@ -1,6 +1,6 @@
-"""Ambil sebagian kecil sampel CC0 (VSCO 2 CE dan VCSL), rapikan, lalu simpan di aset/musik. Dijalankan sekali; hasilnya ikut di repo.
+"""Ambil sebagian kecil sampel CC0 (VSCO 2 CE dan VCSL), rapikan, lalu simpan di assets/music. Dijalankan sekali; hasilnya ikut di repo.
 
-Pakai: uv run python alat/sampel_musik.py <folder unduhan sementara>
+Pakai: uv run python tools/music_samples.py <folder unduhan sementara>
 """
 import json
 import re
@@ -15,7 +15,7 @@ import numpy as np
 import soundfile as sf
 
 AKAR = Path(__file__).resolve().parents[1]
-KELUAR = AKAR / "aset/musik"
+KELUAR = AKAR / "assets/music"
 SR = 44100
 SUMBER = {"vsco": ("https://github.com/sgossner/VSCO-2-CE.git", "52ceb8232052f43e60090dbdccc6eff7d0252ac2"), "vcsl": ("https://github.com/sgossner/VCSL.git", "7f9e4b50cf48d03092cbcb8091c77bc67cd81409")}
 # nama: (sumber, pola jalur dengan nada, lama maksimal)
@@ -134,7 +134,7 @@ def main(kerja: Path) -> None:
             for i in range(0, len(x), SR):
                 h.write(x[i:i + SR])
         indeks[n] = awal
-    (KELUAR / "indeks.json").write_text(json.dumps(indeks, separators=(",", ":")), "utf8")
+    (KELUAR / "index.json").write_text(json.dumps(indeks, separators=(",", ":")), "utf8")
     print("total MB", round(sum(f.stat().st_size for f in KELUAR.iterdir()) / 1e6, 1))
 
 

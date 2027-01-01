@@ -4,7 +4,7 @@ import subprocess
 
 import numpy as np
 import pytest
-from panggung import bunyi, mutu
+from stage import sound, quality
 
 ORANG = {"kepala": [0.5, 0.35], "jari": 0.18, "jarak": 3.0, "putar": 0.2, "tangan": [[0.3, 0.8], [0.7, 0.8]], "tapak": [{"x": 0.0, "menapak": True}, {"x": 0.2, "menapak": True}], "letak": [0, 0, 0]}
 R = {"ukuran": [1080, 1920], "durasi": 6.0, "baris": [{"di": "adegan[0].baris[0]", "mulai": 0, "selesai": 5, "tokoh": "a", "teks": "Halo."}],
@@ -13,7 +13,7 @@ L = {"layar": [{"ruang": 0, "t": i * 0.05, "kamera": [0, 1, 3], "tokoh": {"a": c
 
 
 def jenis(r, l):
-    return {x["jenis"] for x in mutu.tata_letak(r, l) + mutu.irama(r)}
+    return {x["jenis"] for x in quality.tata_letak(r, l) + quality.irama(r)}
 
 
 def test_bersih():
@@ -37,7 +37,7 @@ def test_cacat_tertangkap(cacat, ubah):
 
 def _mp4(f, gambar, suara):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", gambar, *(["-f", "lavfi", "-i", suara] if suara else []), "-t", "4", "-pix_fmt", "yuv420p", *(["-shortest"] if suara else []), str(f)], check=True)
-    return {x["jenis"] for x in mutu.video({**R, "durasi": 4}, f)}
+    return {x["jenis"] for x in quality.video({**R, "durasi": 4}, f)}
 
 
 def test_cacat_video(tmp_path):
@@ -48,7 +48,7 @@ def test_cacat_video(tmp_path):
 
 
 def test_semua_bunyi_sehat():
-    for n, (f, _) in bunyi.BUNYI.items():
+    for n, (f, _) in sound.BUNYI.items():
         x = f(np.random.default_rng(1))
         assert np.isfinite(x).all() and 0.05 < np.abs(x).max() < 8, n
         assert np.array_equal(x, f(np.random.default_rng(1))), n
@@ -60,13 +60,13 @@ def test_campuran_akhir(m, tmp_path):
     t = np.arange(sr * 2) / sr
     bicara = (np.sin(2 * np.pi * 180 * t) * (np.sin(2 * np.pi * 4 * t) > 0) * 0.2).astype(np.float32)
     r = {"id": "x", "durasi": 8.0, "musik": m, "klip": [{"t": 3, "kunci": [0, 0]}], "bunyi": [], "ruang": [{"set": "warkop@1", "suasana": "malam", "mulai": 0, "sampai": 8.0}]}
-    h = bunyi.campur(r, {(0, 0): (bicara, sr, [], [])}, [{"t": 1, "nama": "langkah"}], tmp_path / "a.wav")
+    h = sound.campur(r, {(0, 0): (bicara, sr, [], [])}, [{"t": 1, "nama": "langkah"}], tmp_path / "a.wav")
     assert (h["musik_saat_dialog_db"] or -19) <= -15 and bool(h["musik"]) == (m != "tanpa")
     assert abs(h["lufs"] + 14) <= 0.5 and h["puncak_db"] <= -0.9
 
 
 def test_benda_dan_serah_terima_dari_jauh():
-    from panggung.mutu import jangkauan
+    from stage.quality import jangkauan
     def R(ke):
         return {"baris": [{"di": "adegan[0].baris[0]", "mulai": 0, "selesai": 3, "tokoh": "raka", "teks": "x"}], "ruang": [{"mulai": 0, "sampai": 5, "tokoh": [{"nama": "raka", "kejadian": [{"lakukan": "beri", "benda": "gelas", "ke": "ayu", "t": 1}]}, {"nama": "ayu", "kejadian": []}]}]}, {"galat": ["raka: gelas terlalu jauh (2.1 m) untuk diraih pada detik 2.0; tambahkan jalan lebih dulu"], "layar": [{"t": 1, "tokoh": {"raka": {"letak": [0, 0, 0], "tangan": [[0.5, 0.6]]}, "ayu": {"letak": [ke, 0, 0]}}}]}
     h = jangkauan(*R(3.0))
@@ -76,20 +76,20 @@ def test_benda_dan_serah_terima_dari_jauh():
 
 def test_temuan_menunjuk_baris_yang_sedang_berlangsung():
     R = {"baris": [{"di": "a", "mulai": 0, "selesai": 1}, {"di": "b", "mulai": 1.0, "selesai": 3}]}
-    assert [mutu._baris(R, t) for t in (0.5, 1.2, 3.2, 9)] == ["a", "b", "b", None]
+    assert [quality._baris(R, t) for t in (0.5, 1.2, 3.2, 9)] == ["a", "b", "b", None]
 
 
 def test_rencana_lama_tidak_diperiksa():
     import os
     import shutil
-    from panggung import alat, video
+    from stage import tools, video
     d = video.folder("tes-rencana-lama")
     try:
         d.mkdir(parents=True, exist_ok=True)
         for n, t in (("rencana.json", 1000), ("arahan.json", 2000)):
             (d / n).write_text("{}")
             os.utime(d / n, (t, t))
-        for f in (alat.periksa, alat.render):
+        for f in (tools.periksa, tools.render):
             with pytest.raises(ValueError, match="arahan berubah"):
                 f("tes-rencana-lama")
     finally:
@@ -104,7 +104,7 @@ def test_wajah_kecil_punggung_dan_bidikan_berulang():
         f["tokoh"]["a"].update(jari=0.06, putar=2.8)
     assert {"wajah_kecil", "pembicara_membelakangi"} <= jenis(r, l)
     r["ruang"][0]["kamera"] = [{"t": i, "bidik": "sedang", "siapa": "a"} for i in range(5)]
-    assert "bidikan_berulang" in {x["jenis"] for x in mutu.irama(r)}
+    assert "bidikan_berulang" in {x["jenis"] for x in quality.irama(r)}
 
 
 def test_terlalu_rapat():

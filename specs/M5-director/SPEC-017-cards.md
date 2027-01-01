@@ -14,7 +14,7 @@ Permintaan pemilik (2027-01-01): video cerita yang sekaligus mempromosikan produ
 - Ditulis di baris, menempel ke kata seperti aksi dan musik. Kartu sejenis yang bersambung menjadi satu.
 
 ## Aturan
-- Gambar hanya dari `aset/`, dengan catatan asal di `aset/SUMBER.md`.
+- Gambar hanya dari `assets/`, dengan catatan asal di `assets/SOURCES.md`.
 - Subtitle tidak digambar saat kartu penutup tampil, supaya kalimat yang sama tidak muncul dua kali.
 - Klaim harus ada di situs atau dokumen produknya.
 - Digambar dari `t` saja, dan ikut sidik frame.

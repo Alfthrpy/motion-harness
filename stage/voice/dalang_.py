@@ -1,8 +1,8 @@
 """Penyedia bawaan: dalang, lokal dan gratis."""
 import os
 
-from ..lingkungan import MODEL
-from .waktu import selaraskan
+from ..environment import MODEL
+from .timing import selaraskan
 
 # dalang membaca letak model saat diimpor, jadi ini harus lebih dulu
 os.environ.setdefault("DALANG_MODEL_DIR", str(MODEL / "supertonic-3"))
@@ -26,7 +26,7 @@ class Dalang:
 
     def periksa(self) -> dict:
         ada = (MODEL / "supertonic-3").is_dir() and (MODEL / "whisper-base/model.bin").is_file()
-        return {"siap": ada, "pesan": "siap, gratis, berjalan di komputer ini" if ada else "model belum diunduh. Jalankan: uv run panggung unduh-model"}
+        return {"siap": ada, "pesan": "siap, gratis, berjalan di komputer ini" if ada else "model belum diunduh. Jalankan: uv run stage unduh-model"}
 
     def buat(self, baris: list[dict]):
         if not baris:

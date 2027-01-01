@@ -35,9 +35,9 @@ Dikunci 2027-01-01, sebelum dipakai. Jangan diubah; tambahan ditulis sebagai daf
 | 30 | ramai tokoh | Foto kelas yang tidak pernah siap, minimal 6 tokoh |
 
 ## Aturan menang (dikunci)
-1. Model, versi harness, dan batas langkah sama untuk semua cerita. Setiap cerita dijalankan **sekali** dengan `alat/agen.py`; gagal dihitung gagal.
+1. Model, versi harness, dan batas langkah sama untuk semua cerita. Setiap cerita dijalankan **sekali** dengan `tools/agent.py`; gagal dihitung gagal.
 2. Jadi MP4 tanpa bantuan: minimal 27 dari 30.
-3. Layak tayang menurut pemilik: minimal 24 dari 30, dinilai lewat `alat/nilai.py satu` tanpa mengetahui jumlah percobaan dan biaya.
+3. Layak tayang menurut pemilik: minimal 24 dari 30, dinilai lewat `tools/rate.py satu` tanpa mengetahui jumlah percobaan dan biaya.
 4. Tokoh dikenali sebagai orang yang sama: 30 dari 30.
 5. Dialog berubah dari naskah: 0. Ide 1 sampai 5 diberikan sebagai naskah lengkap dari pemilik.
 6. Biaya dan waktu setiap cerita dilaporkan, termasuk yang gagal.

@@ -1,7 +1,7 @@
 """Frame acuan (SPEC-012): menjaga video yang sudah disetujui dari perubahan fondasi.
 
-  python alat/acuan.py simpan <id>     simpan rencana dan frame acuan (setelah pemilik setuju)
-  python alat/acuan.py banding [<id>]  render ulang frame yang sama; yang berubah ditampilkan berdampingan
+  python tools/reference.py simpan <id>     simpan rencana dan frame acuan (setelah pemilik setuju)
+  python tools/reference.py banding [<id>]  render ulang frame yang sama; yang berubah ditampilkan berdampingan
 Disimpan di video/<id>/acuan/ dan tidak di-commit.
 """
 import json
@@ -13,8 +13,8 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from panggung import video  # noqa: E402
-from panggung.lingkungan import AKAR  # noqa: E402
+from stage import video  # noqa: E402
+from stage.environment import AKAR  # noqa: E402
 
 
 def waktu(R):
@@ -34,7 +34,7 @@ def simpan(id_):
 def banding(id_, batas=1.0):
     d = video.folder(id_) / "acuan"
     if not (d / "rencana.json").is_file():
-        raise ValueError(f"{id_} belum punya acuan. Jalankan: python alat/acuan.py simpan {id_}")
+        raise ValueError(f"{id_} belum punya acuan. Jalankan: python tools/reference.py simpan {id_}")
     k = d / "baru"
     shutil.rmtree(k, ignore_errors=True)
     k.mkdir()

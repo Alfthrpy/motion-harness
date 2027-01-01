@@ -6,13 +6,13 @@ import sys
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
-from panggung.lingkungan import AKAR
+from stage.environment import AKAR
 
 ID = "tes-mcp"
 
 
 async def _sesi(f):
-    async with stdio_client(StdioServerParameters(command=sys.executable, args=["-m", "panggung", "mcp"], cwd=str(AKAR))) as (r, w), ClientSession(r, w) as s:
+    async with stdio_client(StdioServerParameters(command=sys.executable, args=["-m", "stage", "mcp"], cwd=str(AKAR))) as (r, w), ClientSession(r, w) as s:
         await s.initialize()
         return await f(s)
 
@@ -23,7 +23,7 @@ def _isi(h):
 
 def test_alur_dan_ingatan():
     shutil.rmtree(AKAR / "video" / ID, ignore_errors=True)
-    A = json.loads((AKAR / "contoh/kopi-utang.json").read_text("utf8"))
+    A = json.loads((AKAR / "examples/kopi-utang.json").read_text("utf8"))
 
     async def awal(s):
         nama = {t.name for t in (await s.list_tools()).tools}
@@ -54,12 +54,12 @@ def test_alur_dan_ingatan():
 
 def test_naskah_pemilik_terkunci():
     import pytest
-    from panggung import alat
+    from stage import tools
     try:
-        alat.mulai("tes-naskah", naskah="RAKA: Halo.")
+        tools.mulai("tes-naskah", naskah="RAKA: Halo.")
         with pytest.raises(ValueError, match="tidak boleh diubah"):
-            alat.mulai("tes-naskah", naskah="RAKA: Hai.")
+            tools.mulai("tes-naskah", naskah="RAKA: Hai.")
         with pytest.raises(ValueError, match="Halo"):
-            alat.tulis_arahan("tes-naskah", {"tokoh": ["raka@1"], "set": "warkop@1", "adegan": [{"niat": "x", "posisi": {"raka": "kasir"}, "baris": [{"tokoh": "raka", "teks": "Hai."}]}]})
+            tools.tulis_arahan("tes-naskah", {"tokoh": ["raka@1"], "set": "warkop@1", "adegan": [{"niat": "x", "posisi": {"raka": "kasir"}, "baris": [{"tokoh": "raka", "teks": "Hai."}]}]})
     finally:
         shutil.rmtree(AKAR / "video/tes-naskah", ignore_errors=True)

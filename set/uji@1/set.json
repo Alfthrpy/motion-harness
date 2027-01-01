@@ -1,5 +1,5 @@
 {
-  "id": "uji@1", "nama": "Ruang uji", "kode": "bangun.js", "batas": [-3.2, 3.2, -1.5, 5.5, 3],
+  "id": "uji@1", "nama": "Ruang uji", "kode": "build.js", "batas": [-3.2, 3.2, -1.5, 5.5, 3],
   "matahari": [-3, 5, 2.5], "kamera": { "arah": 0, "lebar": { "dari": [0, 1.7, 5.3], "ke": [0, 1.15, 0], "fov": 46 } },
   "titik": {
     "tengah": { "pos": [0, 0, 0], "jenis": "berdiri", "hadap": 0 }, "kiri_depan": { "pos": [-0.75, 0, 0.2], "jenis": "berdiri", "hadap": 40 }, "kanan_depan": { "pos": [0.75, 0, 0.2], "jenis": "berdiri", "hadap": -40 },

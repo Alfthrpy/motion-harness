@@ -14,7 +14,7 @@ Kebutuhan yang belum pernah ada bisa dibuat, diuji, dan dipakai ulang tanpa meng
 Pustaka penuh modul kembar atau rapuh. Karena itu ada karantina.
 
 ## Spec
-- [SPEC-011 Kebebasan dan pustaka](../specs/M6-kebebasan/SPEC-011-kebebasan-dan-pustaka.md)
+- [SPEC-011 Kebebasan dan pustaka](../specs/M6-freedom/SPEC-011-freedom-and-library.md)
 
 ## Tiket
 Lihat [papan tiket](../tickets/README.md).

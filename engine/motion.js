@@ -1,7 +1,7 @@
 // Mesin gerak: kejadian bermakna ("nengok ke Sari") menjadi pose pada waktu t. Semua berupa fungsi waktu.
-import { GIGIT } from './benda.js';
-import { acak, derau, derajat, gunduk, halus, jepit, lipat, pegas, saluran } from './waktu.js';
-import { keLayar } from './badan.js';
+import { GIGIT } from './props.js';
+import { acak, derau, derajat, gunduk, halus, jepit, lipat, pegas, saluran } from './time.js';
+import { keLayar } from './body.js';
 
 const MUTU = { biasa: [1, null], lembut: [1.35, 0.08], berat: [1.6, 0.05], ragu: [1.9, 0], tersentak: [0.45, 0.75], pegas: [1, 0.9] };
 const WAJAH = { kelopak: 1, senyum: 0, alis: 0, alis_miring: 0, alis_beda: 0, belalak: 0, sipit: 0, pipi: 0, keringat: 0, gelombang: 0, mulut_miring: 0, lebar: 1, buka: 0, bulat: 0, tatap_y: 0 };
@@ -286,7 +286,7 @@ const AKSI = {
   emosi(e, t) { this.emosi(e.jadi, t); },
 };
 
-/** Tangan meraih titik dunia, lalu kembali. Benda berpindah tepat saat tangan sampai (lihat benda.js). */
+/** Tangan meraih titik dunia, lalu kembali. Benda berpindah tepat saat tangan sampai (lihat props.js). */
 Pelaku.prototype.raih = function raih(e, t, ambil) {
   const s = e.tangan ?? 'kanan', q = this.dunia.letak(ambil ? e.benda : (e.di ?? `asal:${e.benda}`), t, this.nama), p = this.letak(t);
   if (!q) return this.peringatan.push(`${this.nama}: tidak menemukan ${ambil ? e.benda : e.di ?? e.benda}`);

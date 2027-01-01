@@ -54,10 +54,10 @@ def periksa() -> list[dict]:
           "Windows: winget install ffmpeg. Linux: apt install ffmpeg. macOS: brew install ffmpeg")
     for nama in MODEL_SUARA:
         catat(f"Model {nama}", "ada" if any((MODEL / nama).glob("*")) else "", nama != "whisper-small",
-              "uv run panggung unduh-model")
+              "uv run stage unduh-model")
     catat("dalang", "terpasang" if importlib.util.find_spec("dalang") else "", True, "uv sync")
     try:
-        from .pabrik.set import perintah_blender
+        from .factory.set import perintah_blender
         blender = perintah_blender()
         info = "paket bpy" if blender[-1] != "-P" else blender[0]
     except ValueError:
@@ -85,5 +85,5 @@ def unduh_model() -> None:
 def butuh(program: str) -> str:
     ketemu = shutil.which(program)
     if not ketemu:
-        raise RuntimeError(f"{program} tidak ditemukan. Jalankan `uv run panggung periksa` untuk cara memasangnya")
+        raise RuntimeError(f"{program} tidak ditemukan. Jalankan `uv run stage periksa` untuk cara memasangnya")
     return ketemu

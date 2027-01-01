@@ -46,7 +46,7 @@ export function bangun(alat, isi) {
   {"nama": "duduk", "jenis": "duduk", "pada": "kursi1"},
   {"nama": "atas_meja", "jenis": "taruh", "pada": "meja"}]}
 ```
-Nama benda: `cari("benda_set")`. `area`: x dan z dari -1 sampai 1. Contoh lengkap ada di `pustaka/denah/`. Pemeriksa menyebut hubungan dan letak yang benar bila salah. Membuat set butuh Blender dan beberapa menit.
+Nama benda: `cari("benda_set")`. `area`: x dan z dari -1 sampai 1. Contoh lengkap ada di `library/layouts/`. Pemeriksa menyebut hubungan dan letak yang benar bila salah. Membuat set butuh Blender dan beberapa menit.
 
 ## Tokoh
-Salin kartu di `tokoh/` yang paling mirip, ganti `id`, lalu ubah siluet dulu (tinggi kaki, lebar badan, bentuk rambut), baru warna. Supaya terbaca perempuan, jangan hanya memanjangkan rambut: pakai juga `wajah.mata.bulu` (0.4 sampai 1.6), `wajah.mulut.warna`, `wajah.rona`, atau `kepala.anting` (`{"jenis": "butir", "warna": "#f3d9a0", "ukuran": 0.055}`); pakai tipis-tipis supaya tidak menor, contoh di `tokoh/ayu@3`. Jangan meniru tokoh yang sudah terkenal. Figuran: `buat("figuran", {"nomor": 7})`.
+Salin kartu di `characters/` yang paling mirip, ganti `id`, lalu ubah siluet dulu (tinggi kaki, lebar badan, bentuk rambut), baru warna. Supaya terbaca perempuan, jangan hanya memanjangkan rambut: pakai juga `wajah.mata.bulu` (0.4 sampai 1.6), `wajah.mulut.warna`, `wajah.rona`, atau `kepala.anting` (`{"jenis": "butir", "warna": "#f3d9a0", "ukuran": 0.055}`); pakai tipis-tipis supaya tidak menor, contoh di `characters/ayu@3`. Jangan meniru tokoh yang sudah terkenal. Figuran: `buat("figuran", {"nomor": 7})`.

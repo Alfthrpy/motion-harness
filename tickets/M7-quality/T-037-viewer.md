@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-037: Model sebagai penonton
 
-Spec: [SPEC-012 Pemeriksaan mutu](../../specs/M7-mutu/SPEC-012-pemeriksaan-mutu.md)
+Spec: [SPEC-012 Pemeriksaan mutu](../../specs/M7-quality/SPEC-012-quality-checks.md)
 
 ## Kriteria selesai
 - [x] Temuan menunjuk waktu dan baris
@@ -16,5 +16,5 @@ Spec: [SPEC-012 Pemeriksaan mutu](../../specs/M7-mutu/SPEC-012-pemeriksaan-mutu.
 - [ ] **[pemilik]** Peran model ditentukan dari angka itu
 
 ## Bukti
-- `alat/penonton.py` menunjuk waktu dan baris. Tingkat setuju dengan pemilik baru bisa diukur setelah T-036.
+- `tools/viewer.py` menunjuk waktu dan baris. Tingkat setuju dengan pemilik baru bisa diukur setelah T-036.
 - Sementara itu perannya hanya pemberi petunjuk (ADR-004).

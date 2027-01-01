@@ -12,4 +12,4 @@ Dugaan: versi PyAV yang terpasang tidak cocok dengan faster-whisper. Terjadi di 
 Ubah dulu dengan ffmpeg ke WAV mono 16 kHz, baca sebagai array numpy, lalu kirim array-nya. Cara ini terbukti jalan. Pakai lingkungan yang versinya dikunci.
 
 ## Asal
-Saat membedah video referensi, logs/2027-01-01-01-perencanaan.md
+Saat membedah video referensi, logs/2027-01-01-01-planning.md

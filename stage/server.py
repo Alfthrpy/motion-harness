@@ -5,41 +5,41 @@ from contextlib import redirect_stdout
 
 from mcp.server.mcpserver import Image, MCPServer
 
-from . import alat, tinjauan
+from . import tools, review
 
-server = MCPServer("panggung", instructions="Membuat video motion dengan tokoh 2D di ruang 3D. Mulai dengan mulai(id), lalu panduan('arahan'). Arahan menempel ke kata, bukan detik. Jangan mengubah naskah pemilik. Setelah serahkan(), berhenti dan tunggu pemilik. Jangan menyatakan hasil bagus.")
+server = MCPServer("stage", instructions="Membuat video motion dengan tokoh 2D di ruang 3D. Mulai dengan mulai(id), lalu panduan('direction'). Arahan menempel ke kata, bukan detik. Jangan mengubah naskah pemilik. Setelah serahkan(), berhenti dan tunggu pemilik. Jangan menyatakan hasil bagus.")
 
 
 def mulai(id: str, kebutuhan: str = "", naskah: str = "") -> dict:
-    h = alat.mulai(id, kebutuhan, naskah)
-    return {**alat.mulai(id), "baru": h["baru"]} if tinjauan.pastikan(id) else h
+    h = tools.mulai(id, kebutuhan, naskah)
+    return {**tools.mulai(id), "baru": h["baru"]} if review.pastikan(id) else h
 
 
 def tulis_arahan(id: str, arahan: dict | str, baris: str = "") -> dict:
-    tinjauan.jaga(id, "arahan")
-    h = alat.tulis_arahan(id, arahan, baris)
-    return {**h, "langkah_berikutnya": tinjauan.untuk_agen(id)[1] or h["langkah_berikutnya"]}
+    review.jaga(id, "arahan")
+    h = tools.tulis_arahan(id, arahan, baris)
+    return {**h, "langkah_berikutnya": review.untuk_agen(id)[1] or h["langkah_berikutnya"]}
 
 
 def suara(aksi: str, id: str = "", penyedia: str = "", tokoh_: str = "", pilih: str = "") -> dict:
     if aksi == "buat":
-        tinjauan.jaga(id, "suara")
-    return alat.suara(aksi, id, penyedia, tokoh_, pilih)
+        review.jaga(id, "suara")
+    return tools.suara(aksi, id, penyedia, tokoh_, pilih)
 
 
 def render(id: str, mode: str = "draf", tunggu: int = 50) -> dict:
-    tinjauan.jaga(id, "final" if mode == "final" else "draf")
-    return alat.render(id, mode, tunggu)
+    review.jaga(id, "final" if mode == "final" else "draf")
+    return tools.render(id, mode, tunggu)
 
 
 def periksa(id: str) -> dict:
-    h = alat.periksa(id)
-    return h if h["jumlah"] else {**h, "langkah_berikutnya": tinjauan.untuk_agen(id)[1] or h["langkah_berikutnya"]}
+    h = tools.periksa(id)
+    return h if h["jumlah"] else {**h, "langkah_berikutnya": review.untuk_agen(id)[1] or h["langkah_berikutnya"]}
 
 
 for f in (mulai, tulis_arahan, suara, render, periksa):  # versi agen dari alat yang sama, dengan titik tinjau pemilik
-    f.__doc__ = getattr(alat, f.__name__).__doc__
-ALAT = {f.__name__: f for f in (mulai, alat.panduan, alat.cari, tulis_arahan, suara, alat.buat, periksa, render, tinjauan.serahkan, tinjauan.jawab_catatan)}
+    f.__doc__ = getattr(tools, f.__name__).__doc__
+ALAT = {f.__name__: f for f in (mulai, tools.panduan, tools.cari, tulis_arahan, suara, tools.buat, periksa, render, review.serahkan, review.jawab_catatan)}
 
 
 def _alat(f):
@@ -62,7 +62,7 @@ def lihat(id: str, waktu: list[float] | None = None, baris: str = "") -> list:
     """Lembar frame sebagai gambar. baris="0.2" menampilkan enam frame dari adegan 0 baris 2."""
     try:
         with redirect_stdout(io.StringIO()):
-            h = alat.lihat(id, waktu, baris)
+            h = tools.lihat(id, waktu, baris)
         return [str(h), Image(path=h["lembar"])]
     except (ValueError, RuntimeError) as e:
         return [f"GALAT: {str(e)[:2000]}"]

@@ -1,6 +1,6 @@
 // Kepala 2D yang dihitung dari sudut: semua fitur menempel pada bola semu, jadi bisa diputar 360 derajat tanpa ganti gambar.
 // Satuan: jari-jari kepala = 1, pusat kepala (0, 0), y ke atas. Sudut pada bola: bujur (+ = kanan layar) dan lintang (+ = atas), derajat.
-import { campur, derajat, jepit, lipat } from './waktu.js';
+import { campur, derajat, jepit, lipat } from './time.js';
 
 export function proyeksi(bujur, lintang, { putar, angguk }, r = 1) {
   const o = derajat(bujur) + putar, a = derajat(lintang);

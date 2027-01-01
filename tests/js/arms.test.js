@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sikuUji as siku } from '../../mesin/badan.js';
+import { sikuUji as siku } from '../../engine/body.js';
 const L = 0.27, a = { x: 0.17, y: 0 };
 test('lengan menggantung tampak lurus', () => { const h = { x: 0.18, y: -0.93 * 2 * L }, e = siku(a, h, L, 0, 1); assert.ok(Math.abs(e.x - (a.x + h.x) / 2) < 0.012, `siku melenceng ${e.x}`); });
 test('berkacak pinggang: siku ke luar pada kedua sisi', () => { for (const s of [-1, 1]) { const b = { x: 0.17 * s, y: 0 }, e = siku(b, { x: 0.18 * s, y: -0.68 * 2 * L }, L, 0, s); assert.ok(e.x * s > 0.24, `sisi ${s}: ${e.x}`); } });

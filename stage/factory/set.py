@@ -13,11 +13,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from ..lingkungan import AKAR, kunci
-from . import tekstur
-from .bentuk import Perakit
-from .denah import susun
-from .katalog import KATALOG, acak_untuk
+from ..environment import AKAR, kunci
+from . import textures
+from .shapes import Perakit
+from .layout import susun
+from .catalog import KATALOG, acak_untuk
 
 LAMPU = {"pagi": 0.12, "sore": 0.3, "tegang": 0.3, "malam": 3.2}  # seberapa kuat lampu menyala per suasana
 TERANG = {"pagi": 0.8, "sore": 0.72, "tegang": 0.56, "malam": 0.46}  # terang rata-rata yang dituju
@@ -49,7 +49,7 @@ def rakit(denah: dict):
     letak, titik, galat = susun(denah)
     for di, v in (("lantai", denah.get("lantai", "ubin:#d9b48a")), *((f"dinding.{k}", v) for k, v in (denah.get("dinding") or {}).items() if k not in ("tinggi_bawah", "lis"))):
         try:
-            tekstur.urai(v)
+            textures.urai(v)
         except ValueError as e:
             galat.append(f"{di}: {e}")
     if galat:
@@ -170,12 +170,12 @@ def panggang(J, warna, lampu, matahari, isi, sampel, kerja: Path) -> dict:
     np.savez(kerja / "jala.npz", P=J["P"], N=J["N"], uc=J["uc"], F=J["F"][J["kena"]], B=J["B"][J["kena"]], depan=J["depan"][J["kena"]], warna=warna, tembus=np.array([n.startswith("pancar") for n in J["bahan"]]), lampu=np.array(lampu, float).reshape(-1, 4), matahari=np.array(matahari, float), isi=np.array(isi, float))
     cmd = perintah_blender()
     gpu = os.environ.get("PANGGUNG_GPU", "1")
-    p = subprocess.run([*cmd, str(Path(__file__).with_name("panggang.py")), *(["--"] if len(cmd) > 1 else []), str(kerja / "jala.npz"), str(kerja), str(J["atlas"]), str(sampel), gpu], capture_output=True, text=True)
+    p = subprocess.run([*cmd, str(Path(__file__).with_name("bake.py")), *(["--"] if len(cmd) > 1 else []), str(kerja / "jala.npz"), str(kerja), str(J["atlas"]), str(sampel), gpu], capture_output=True, text=True)
     baris = [q for q in p.stdout.splitlines() if q.startswith("HASIL ")]
     if p.returncode or not baris:
         raise GalatSet(["Blender gagal memanggang: " + (p.stderr or p.stdout)[-800:]])
     hasil = json.loads(baris[-1][6:])
-    q = subprocess.run([*cmd, str(Path(__file__).with_name("panggang.py")), *(["--"] if len(cmd) > 1 else []), "redam", str(kerja), ",".join(hasil["waktu"]), str(J["atlas"])], capture_output=True, text=True)
+    q = subprocess.run([*cmd, str(Path(__file__).with_name("bake.py")), *(["--"] if len(cmd) > 1 else []), "redam", str(kerja), ",".join(hasil["waktu"]), str(J["atlas"])], capture_output=True, text=True)
     hasil["redam"] = "OIDN" if "HASIL" in q.stdout and q.returncode == 0 else "cadangan: " + " ".join((q.stderr or q.stdout).split())[-200:]
     return hasil
 
@@ -243,7 +243,7 @@ def _glb(J, folder_tekstur: Path) -> bytes:
         if nama == "!kaca":
             material.append({"name": "kaca", "alphaMode": "BLEND", "doubleSided": True, "pbrMetallicRoughness": {"baseColorFactor": [0.85, 0.95, 0.95, 0.14]}})
             continue
-        f = folder_tekstur / (nama.split(":")[-1].lstrip("!") if nama[0] == "!" else tekstur.nama_file(nama))
+        f = folder_tekstur / (nama.split(":")[-1].lstrip("!") if nama[0] == "!" else textures.nama_file(nama))
         k = io.BytesIO()
         Image.open(f).convert("RGB").save(k, "JPEG", quality=90)
         gambar.append({"bufferView": simpan(k.getvalue()), "mimeType": "image/jpeg"})
@@ -284,7 +284,7 @@ def bangun(denah: dict, gaya: str = "utama@1", sampel: int = 96, atlas: int = 20
     """Bangun satu set ke set/<id>/. Set lama dengan id sama ditimpa."""
     b, letak, titik, lampu, lubang = rakit(denah)
     J = b.jala(atlas)
-    G = json.loads((AKAR / "gaya" / f"{gaya}.json").read_text("utf8"))
+    G = json.loads((AKAR / "styles" / f"{gaya}.json").read_text("utf8"))
     W, D, H = map(float, denah["ukuran"])
     luar = denah.get("jenis") == "luar"
     matahari = _arah_matahari(denah, lubang)
@@ -300,11 +300,11 @@ def bangun(denah: dict, gaya: str = "utama@1", sampel: int = 96, atlas: int = 20
                 continue
             if n[0] == "!":
                 nama = n.split(":")[-1].lstrip("!")
-                im = tekstur.papan(b.papan_[nama])
+                im = textures.papan(b.papan_[nama])
                 im.save(kerja / nama)
             else:
-                im = tekstur.buat(n)
-                im.save(kerja / tekstur.nama_file(n))
+                im = textures.buat(n)
+                im.save(kerja / textures.nama_file(n))
             warna.append(_ke_linear(np.asarray(im.convert("RGB").resize((8, 8))) / 255).mean((0, 1)).clip(0.02, 0.85))
         hasil = panggang(J, np.array(warna), lampu, matahari, [] if luar else [W * 0.12, H * 0.8, D / 2 + 2.2, 2.6], sampel, kerja)
         peta = {n: np.maximum(np.load(kerja / f"{n}.npy"), 0) if hasil["redam"] == "OIDN" else _haluskan(np.load(kerja / f"{n}.npy"), J) for n in ("langit", "matahari", "isi", "lampu") if (kerja / f"{n}.npy").exists()}
@@ -314,7 +314,7 @@ def bangun(denah: dict, gaya: str = "utama@1", sampel: int = 96, atlas: int = 20
         for n, S in G["suasana"].items():
             a, skala[n] = campur(peta, n, S, pakai)
             kisi[n] = _kisi(a, skala[n], J)
-            Image.fromarray((_ke_srgb(a) * 255 + 0.5).astype(np.uint8)).save(tujuan / f"cahaya-{n}.webp", quality=88, method=4)
+            Image.fromarray((_ke_srgb(a) * 255 + 0.5).astype(np.uint8)).save(tujuan / f"light-{n}.webp", quality=88, method=4)
         (tujuan / "set.glb").write_bytes(_glb(J, kerja))
     jarak = 5.0 if not luar else 6.5
     batas = [-W / 2 + 0.15, W / 2 - 0.15, -D / 2 + 0.2, D / 2 + 3.2, H - 0.1] if not luar else [-W / 2 - 3, W / 2 + 3, -D / 2, D / 2 + 5, 9]
@@ -325,5 +325,5 @@ def bangun(denah: dict, gaya: str = "utama@1", sampel: int = 96, atlas: int = 20
             "titik": {**titik, **{f"layar:{q['nama']}": {"pos": q["pos"], "jenis": "pandang", "ukuran": q["ukuran"]} for q in b.layar_}},
             "skala_cahaya": {k: round(v, 4) for k, v in skala.items()}, "kisi": kisi}
     (tujuan / "set.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), "utf8")
-    (tujuan / "denah.json").write_text(json.dumps(denah, ensure_ascii=False, indent=2), "utf8")
+    (tujuan / "layout.json").write_text(json.dumps(denah, ensure_ascii=False, indent=2), "utf8")
     return {"id": denah["id"], "segitiga": int(len(J["F"])), "bahan": len(J["bahan"]), "rapat_piksel_per_meter": round(J["rapat"]), "ukuran_mb": round(sum(f.stat().st_size for f in tujuan.iterdir()) / 1e6, 2), "titik": list(titik), **hasil}

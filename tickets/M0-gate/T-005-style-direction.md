@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-005: Tiga arah gaya visual
 
-Spec: [SPEC-001 Uji gerbang](../../specs/M0-gerbang/SPEC-001-uji-gerbang.md)
+Spec: [SPEC-001 Uji gerbang](../../specs/M0-gate/SPEC-001-gate-tests.md)
 
 ## Kriteria selesai
 - [x] Satu adegan asli yang sama digambar dalam tiga gaya yang benar-benar berbeda
@@ -16,4 +16,4 @@ Spec: [SPEC-001 Uji gerbang](../../specs/M0-gerbang/SPEC-001-uji-gerbang.md)
 - [ ] **[pemilik]** Memilih satu arah atau gabungan, beserta alasannya
 
 ## Bukti
-- `gaya/utama@1.json`, `gaya/kertas@1.json`, `gaya/cetak@1.json`; alasan, yang ditolak, dan risikonya di `docs/riset/003-gaya.md`.
+- `styles/utama@1.json`, `styles/kertas@1.json`, `styles/cetak@1.json`; alasan, yang ditolak, dan risikonya di `docs/research/003-styles.md`.

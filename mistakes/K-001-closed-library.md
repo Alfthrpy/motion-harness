@@ -12,4 +12,4 @@ Mengejar keandalan model murah dengan membatasi, bukan dengan memberi fondasi da
 Aturan wajib 3 di AGENTS.md dan tiga tingkat kebebasan di SPEC-011. Setiap skema baru harus menjawab: apa yang terjadi bila yang diminta tidak ada di daftar?
 
 ## Asal
-Sesi perencanaan, logs/2027-01-01-01-perencanaan.md
+Sesi perencanaan, logs/2027-01-01-01-planning.md

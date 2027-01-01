@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-030: Cerita, reaksi, dan ingatan pola
 
-Spec: [SPEC-009 Cerita dan kamera](../../specs/M5-sutradara/SPEC-009-cerita-dan-kamera.md)
+Spec: [SPEC-009 Cerita dan kamera](../../specs/M5-director/SPEC-009-story-and-camera.md)
 
 ## Kriteria selesai
 - [x] Pengulangan pembuka, konflik, akhir, dan kamera terdeteksi
@@ -16,4 +16,4 @@ Spec: [SPEC-009 Cerita dan kamera](../../specs/M5-sutradara/SPEC-009-cerita-dan-
 - [ ] **[pemilik]** Memilih cerita hasil alur ini dibanding hasil sekali minta, dalam uji buta
 
 ## Bukti
-- `panggung/cerita.py` mengingatkan pengulangan, baris tanpa aksi, dan tidak adanya reaksi. Ini peringatan, bukan penilaian cerita.
+- `stage/story.py` mengingatkan pengulangan, baris tanpa aksi, dan tidak adanya reaksi. Ini peringatan, bukan penilaian cerita.

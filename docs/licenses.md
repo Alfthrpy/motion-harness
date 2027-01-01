@@ -11,12 +11,12 @@ Diperiksa 2027-01-01 dari metadata paket yang terpasang. Periksa ulang saat vers
 | Model suara Supertonic 3 | OpenRAIL-M | punya batasan pemakaian; baca sebelum rilis komersial |
 | Blender / bpy 5.3.1 | GPL-3.0 | dipakai sebagai alat terpisah untuk memanggang. Hasil panggangan bukan GPL. Tidak ikut dipasang secara bawaan |
 | ffmpeg | LGPL atau GPL, tergantung paketnya | dipanggil sebagai program terpisah |
-| Huruf Baloo 2, Atkinson Hyperlegible Next | SIL OFL 1.1 | lihat [aset/SUMBER.md](../aset/SUMBER.md) |
+| Huruf Baloo 2, Atkinson Hyperlegible Next | SIL OFL 1.1 | lihat [assets/SOURCES.md](../assets/SOURCES.md) |
 | Tokoh, set, tekstur, benda | buatan repo ini | dari kode |
-| Efek suara | buatan repo ini | disintesis `panggung/bunyi.py`, tanpa rekaman luar |
-| Lagu latar | buatan repo ini | ditulis di `panggung/lagu.py` |
-| Sampel alat musik | CC0 1.0 | VSCO 2 CE dan VCSL; lihat [aset/SUMBER.md](../aset/SUMBER.md) |
-| Musik di folder `musik/` | tanggung jawab pemilik | tidak ikut di-commit |
+| Efek suara | buatan repo ini | disintesis `stage/sound.py`, tanpa rekaman luar |
+| Lagu latar | buatan repo ini | ditulis di `stage/songs.py` |
+| Sampel alat musik | CC0 1.0 | VSCO 2 CE dan VCSL; lihat [assets/SOURCES.md](../assets/SOURCES.md) |
+| Musik di folder `music/` | tanggung jawab pemilik | tidak ikut di-commit |
 
 ## ElevenLabs
 Menurut [pusat bantuan ElevenLabs](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform) (dibaca 2027-01-01):

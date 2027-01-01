@@ -1,7 +1,7 @@
 """Adu premis: model murah membuat banyak ide dari pukulan akhirnya dulu, lalu penonton uji menebak akhirnya tanpa diberi tahu (SPEC-009).
 
-  python alat/premis.py <id> [--arah "..."] [--detik 60] [--model ember] [--batas 20000]
-Hasil terurut di docs/riset/uji-model/premis-<id>.json. Pilih satu, lalu kirim ke alat/naskah.py. Lucu atau tidak tetap dinilai manusia.
+  python tools/premise.py <id> [--arah "..."] [--detik 60] [--model ember] [--batas 20000]
+Hasil terurut di docs/research/model-trials/premise-<id>.json. Pilih satu, lalu kirim ke tools/script.py. Lucu atau tidak tetap dinilai manusia.
 """
 import argparse
 import json
@@ -10,8 +10,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from alat.uji_model import D, ambil_json, bahan, tanya  # noqa: E402
-from panggung import alat  # noqa: E402
+from tools.model_trial import D, ambil_json, bahan, tanya  # noqa: E402
+from stage import tools  # noqa: E402
 
 MESIN = {
     "salah paham": "dua orang membicarakan dua hal berbeda dan masing-masing yakin sedang membicarakan hal yang sama; penonton tahu lebih dulu dari satu pihak",
@@ -66,7 +66,7 @@ def main():
         raise RuntimeError(f"model tiga kali gagal: {galat}")
 
     def gagas(m):
-        return [{"mesin": m, **p} for p in minta(PENGGAGAS.format(detik=a.detik, mesin=f"{m}: {MESIN[m]}", benda=", ".join(alat.cari("benda")["benda"]), arah=f"- {a.arah}" if a.arah else "", bahan=bahan("tokoh", "set")), "Buat lima premis.")["premis"]]
+        return [{"mesin": m, **p} for p in minta(PENGGAGAS.format(detik=a.detik, mesin=f"{m}: {MESIN[m]}", benda=", ".join(tools.cari("benda")["benda"]), arah=f"- {a.arah}" if a.arah else "", bahan=bahan("tokoh", "set")), "Buat lima premis.")["premis"]]
 
     with ThreadPoolExecutor(4) as p:
         P = [x for d in p.map(gagas, MESIN) for x in d]
@@ -75,7 +75,7 @@ def main():
         if isinstance(t.get("no"), int) and 0 <= t["no"] < len(P):
             P[t["no"]]["tebakan"] = t.get("akhir")
     P = urutkan(P, minta(JURI, json.dumps([{"no": i, **x} for i, x in enumerate(P)], ensure_ascii=False))["nilai"])
-    f = D / f"premis-{a.id}.json"
+    f = D / f"premise-{a.id}.json"
     f.write_text(json.dumps(P, ensure_ascii=False, indent=1) + "\n", "utf8")
     for i, x in enumerate(P):
         print(f"\n[{i}] {x.get('skor')} {x['judul']} ({x['mesin']}, {x.get('set')}) {x.get('nilai')}\n  awal: {x.get('awal')}\n  tanjakan: {x.get('tanjakan')}\n  petunjuk: {x.get('petunjuk')}\n  akhir: {x.get('akhir')}\n  >> {x.get('kalimat_akhir')}\n  tebakan: {x.get('tebakan')}\n  cacat: {x.get('cacat')}")

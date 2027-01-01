@@ -2,7 +2,7 @@
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 <canvas id="layar"></canvas>
 <script type="module">
-import { Adegan } from '/mesin/adegan.js';
+import { Adegan } from '/engine/scene.js';
 const layar = document.getElementById('layar'), ruang = new Map(); let R, O;
 /** rencana boleh satu adegan (punya "tokoh") atau satu video dengan beberapa "ruang". */
 window.siapkan = async (rencana, opsi) => { R = rencana.ruang ? rencana : { ruang: [{ mulai: 0, sampai: rencana.durasi, ...rencana }] }; O = opsi; const A = await buka(opsi.mulai ?? 0); window.A = A; return { galat: A.galat }; };

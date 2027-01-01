@@ -1,5 +1,5 @@
 // Kartu 2D di atas gambar: layar ponsel yang menunjukkan produk, dan kartu penutup. Semua dihitung dari t.
-import { jepit } from './waktu.js';
+import { jepit } from './time.js';
 
 const INK = '#161a2c', ABU = '#d9dbe6';
 const masuk = (t, lama = 0.45) => { const x = jepit(t / lama); return 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2; }; // lewat sedikit lalu diam
@@ -10,7 +10,7 @@ export const SEPERDETIK = 17; // huruf per detik saat mengetik
 export async function muatKartu(daftar) {
   const gambar = new Map();
   if (!daftar.length) return gambar;
-  const f = new FontFace('Bricolage', 'url(/aset/huruf/bricolage-grotesque-latin-wght-normal.woff2)', { weight: '200 800' }); document.fonts.add(await f.load());
+  const f = new FontFace('Bricolage', 'url(/assets/fonts/bricolage-grotesque-latin-wght-normal.woff2)', { weight: '200 800' }); document.fonts.add(await f.load());
   for (const j of new Set(daftar.flatMap((k) => [k.logo, k.gambar]).filter(Boolean))) {
     const g = new Image(); g.src = `/${j}`; await g.decode().catch(() => { throw new Error(`Aset tidak ditemukan: ${j}`); }); gambar.set(j, g);
   }

@@ -7,8 +7,8 @@ import urllib.request
 
 import numpy as np
 
-from ..lingkungan import kunci
-from .waktu import selaraskan
+from ..environment import kunci
+from .timing import selaraskan
 
 HARGA = {"gemini": 450, "eleven-flash": 700, "eleven": 1400}  # rupiah per 1.000 huruf, daftar harga Kenari 2027-01-01
 GEMINI = {"Puck": "laki-laki, ceria", "Charon": "laki-laki, tenang", "Fenrir": "laki-laki, bersemangat", "Orus": "laki-laki, tegas", "Algenib": "laki-laki, serak", "Kore": "perempuan, tegas", "Leda": "perempuan, muda", "Aoede": "perempuan, santai", "Sulafat": "perempuan, hangat", "Gacrux": "perempuan, tua", "Zephyr": "perempuan, cerah"}

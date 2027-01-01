@@ -10,9 +10,9 @@ import shutil
 import time
 from contextlib import contextmanager
 
-from .lingkungan import AKAR
-from .saran import pilihan
-from .musik import nama_musik
+from .environment import AKAR
+from .suggest import pilihan
+from .music import nama_musik
 from .video import folder, lihat, muat, siapkan, tempel_suara, tulis
 
 TAHAP = {"cerita": "Cerita", "papan": "Papan cerita", "draf": "Draf"}
@@ -73,8 +73,8 @@ def sidik(id_: str, tahap: str) -> str:
         h.update(json.dumps([A.get("set"), A["tokoh"], [[s.get("set"), [[b.get("tokoh"), b.get("teks")] for b in s["baris"]]] for s in A["adegan"]]], ensure_ascii=False).encode())
         return h.hexdigest()[:20]
     d, nama = folder(id_), lambda t: t if isinstance(t, str) else (t.get("kartu") or t.get("id") or "")
-    berkas = [d / "arahan.json", d / "rencana.json", *(AKAR / "tokoh" / f"{nama(t)}.json" for t in A["tokoh"]), *(AKAR / "set" / s / "set.json" for s in sorted({A.get("set") or "", *(x.get("set") or "" for x in A["adegan"])} - {""})),
-              AKAR / "gaya" / f"{A.get('gaya', 'utama@1')}.json", AKAR / "pustaka/emosi.json", AKAR / "panggung/bunyi.py", AKAR / "panggung/musik.py", AKAR / "panggung/lagu.py", AKAR / "aset/musik/indeks.json", *sorted((AKAR / "musik").glob("*.*")), *sorted((AKAR / "mesin").glob("*.js"))]
+    berkas = [d / "arahan.json", d / "rencana.json", *(AKAR / "characters" / f"{nama(t)}.json" for t in A["tokoh"]), *(AKAR / "set" / s / "set.json" for s in sorted({A.get("set") or "", *(x.get("set") or "" for x in A["adegan"])} - {""})),
+              AKAR / "styles" / f"{A.get('gaya', 'utama@1')}.json", AKAR / "library/emotions.json", AKAR / "stage/sound.py", AKAR / "stage/music.py", AKAR / "stage/songs.py", AKAR / "assets/music/index.json", *sorted((AKAR / "music").glob("*.*")), *sorted((AKAR / "engine").glob("*.js"))]
     for f in berkas:
         h.update(f.name.encode() + (f.read_bytes() if f.is_file() else b"-"))
     return h.hexdigest()[:20]

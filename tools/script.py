@@ -1,7 +1,7 @@
 """Ruang penulis: model murah menulis dialog, pembaca yang tidak tahu rencananya mencari lubang, lalu penulis merevisi (SPEC-009).
 
-  python alat/naskah.py <id> "<kebutuhan>" [--model ember] [--versi 3] [--putaran 3] [--batas 20000]
-Hasil: video/<id>/naskah.txt, dipakai kata demi kata oleh alat/agen.py --naskah. Jejaknya di docs/riset/uji-model/naskah-<id>.jsonl.
+  python tools/script.py <id> "<kebutuhan>" [--model ember] [--versi 3] [--putaran 3] [--batas 20000]
+Hasil: video/<id>/naskah.txt, dipakai kata demi kata oleh tools/agent.py --naskah. Jejaknya di docs/research/model-trials/script-<id>.jsonl.
 Pembaca hanya menemukan hal yang bisa ditunjuk (bertentangan, membingungkan). Lucu atau tidak tetap dinilai pemilik.
 """
 import argparse
@@ -12,10 +12,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from alat.uji_model import D, ambil_json, bahan, tanya  # noqa: E402
-from panggung import alat  # noqa: E402
-from panggung.arahan import _dialog  # noqa: E402
-from panggung.video import folder  # noqa: E402
+from tools.model_trial import D, ambil_json, bahan, tanya  # noqa: E402
+from stage import tools  # noqa: E402
+from stage.direction import _dialog  # noqa: E402
+from stage.video import folder  # noqa: E402
 
 PENULIS = """Kamu penulis sitkom Indonesia. Tulis naskah untuk video kartun 3D pendek. Tokoh dan tempat hanya dari daftar. Bahasa lisan sehari-hari; tiap tokoh punya cara bicara sendiri, tetapi kata khasnya paling banyak muncul dua kali.
 
@@ -76,21 +76,21 @@ def nilai(K: dict) -> float:
 
 def panduan_penulis(detik: int) -> str:
     """Cerita pendek tidak diberi aturan bentuk cerita panjang (banyak adegan dan tempat), hanya bagian kalimat lisannya."""
-    panjang = alat.panduan("cerita_panjang")
+    panjang = tools.panduan("long_story")
     if detik >= 90:
-        return alat.panduan("cerita") + "\n\n" + panjang
+        return tools.panduan("story") + "\n\n" + panjang
     B = re.split(r"(?m)^(?=## )", panjang)
     ambil = [b for b in B if b.startswith(("## Rencanakan", "## Kalimat", "## Contoh"))]
-    return alat.panduan("cerita") + f"\n\n# Batas video ini\nSatu adegan, satu tempat, sekitar {detik} detik: {round(detik * 1.9)} sampai {round(detik * 2.4)} kata dialog ditambah 4 sampai 6 (diam).\n\n" + "".join(ambil)
+    return tools.panduan("story") + f"\n\n# Batas video ini\nSatu adegan, satu tempat, sekitar {detik} detik: {round(detik * 1.9)} sampai {round(detik * 2.4)} kata dialog ditambah 4 sampai 6 (diam).\n\n" + "".join(ambil)
 
 
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("id"), a.add_argument("kebutuhan"), a.add_argument("--model", default="ember"), a.add_argument("--versi", type=int, default=3), a.add_argument("--putaran", type=int, default=3), a.add_argument("--batas", type=float, default=20000), a.add_argument("--detik", type=int, default=110), a.add_argument("--tanpa-lucu", action="store_true"), a.add_argument("--lanjut", action="store_true", help="mulai dari naskah terbaik di jejak sebelumnya")
     a = a.parse_args()
-    awal = [{"role": "system", "content": PENULIS.format(panduan=panduan_penulis(a.detik), bahan=bahan("tokoh", "set"), benda=", ".join(alat.cari("benda")["benda"]))}, {"role": "user", "content": f"Kebutuhan: {a.kebutuhan}"}]
-    lama = [json.loads(x) for x in (D / f"naskah-{a.id}.jsonl").read_text("utf8").splitlines()] if a.lanjut else []
-    jejak = (D / f"naskah-{a.id}.jsonl").open("a" if a.lanjut else "w", encoding="utf8")
+    awal = [{"role": "system", "content": PENULIS.format(panduan=panduan_penulis(a.detik), bahan=bahan("tokoh", "set"), benda=", ".join(tools.cari("benda")["benda"]))}, {"role": "user", "content": f"Kebutuhan: {a.kebutuhan}"}]
+    lama = [json.loads(x) for x in (D / f"script-{a.id}.jsonl").read_text("utf8").splitlines()] if a.lanjut else []
+    jejak = (D / f"script-{a.id}.jsonl").open("a" if a.lanjut else "w", encoding="utf8")
 
     def coba(pesan, urai):
         for ke in range(3):

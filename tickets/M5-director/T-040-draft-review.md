@@ -8,7 +8,7 @@ status: tinjau
 ---
 # T-040: Halaman tinjauan dan catatan per baris
 
-Spec: [SPEC-014 Tinjauan pemilik di tengah pengerjaan](../../specs/M5-sutradara/SPEC-014-tinjauan-pemilik.md)
+Spec: [SPEC-014 Tinjauan pemilik di tengah pengerjaan](../../specs/M5-director/SPEC-014-owner-review.md)
 
 ## Kriteria selesai
 - [x] Halaman tinjau memutar draf dan menyimpan catatan pada detik yang tampil
@@ -17,5 +17,5 @@ Spec: [SPEC-014 Tinjauan pemilik di tengah pengerjaan](../../specs/M5-sutradara/
 
 ## Bukti
 - Di peramban: catatan pada detik 7,6 menempel ke baris 0.3, teks yang sedang diketik tidak hilang saat halaman menyegarkan diri.
-- `tes/py/test_tinjauan.py::test_putaran_catatan`: `mulai(id)` memuat nomor, isi, dan baris yang dicatat.
+- `tests/py/test_review.py::test_putaran_catatan`: `mulai(id)` memuat nomor, isi, dan baris yang dicatat.
 - Dipakai pada `tidur-di-warkop` lewat tombol halaman, dua putaran.
