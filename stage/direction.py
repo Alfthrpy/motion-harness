@@ -624,10 +624,10 @@ def compile_plan(A: dict, voices: dict, P: dict | None = None) -> dict:
         new_mood = s.get("suasana") or A.get("suasana", "sore")
         if new_set != set_ and i:
             positions, props = {}, {}
-        entering = _entering(s, names, positions)
-        continues = bool(rooms) and not entering and new_set == rooms[-1]["set"] and new_mood == rooms[-1]["suasana"] and not s.get("posisi") and not s.get("benda") and not s.get("modul") and not s.get("hadap") and not s.get("jam")
         set_, mood = new_set, new_mood
         positions = {**positions, **(s.get("posisi") or {})}
+        entering = _entering(s, names, positions)
+        continues = bool(rooms) and not entering and new_set == rooms[-1]["set"] and new_mood == rooms[-1]["suasana"] and not s.get("posisi") and not s.get("benda") and not s.get("modul") and not s.get("hadap") and not s.get("jam")
         emotion = {**emotion, **(s.get("emosi") or {})}
         props = {**{n: b for n, b in props.items() if n not in eaten}, **(s.get("benda") or {})}  # what was eaten does not reappear
         eaten = {x["benda"] for b in s["baris"] for x in b.get("aksi") or [] if x.get("lakukan") == "makan" and x.get("benda")}

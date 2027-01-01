@@ -70,8 +70,9 @@ def split_answer(s: str) -> tuple[str, str]:
 
 
 def score(K: dict) -> float:
+    """Lower is better. Short sentences are normal in comedy; only real telegram style (episode-dua: 3.5 words, 55% short) is penalised."""
     L = K.get("lisan", {})
-    return 4 * (10 - K.get("cocok", {}).get("skor", 10)) + 2 * len(K.get("tidak_jelas", [])) + 8 * max(0, 6.5 - L.get("rata_kata", 7)) + 60 * max(0, L.get("bagian_pendek", 0) - 0.25) + sum({3: 10, 2: 3, 1: 1}.get(x.get("berat"), 1) for x in K.get("lubang", [])) + 0.5 * len(K.get("datar", []))
+    return 4 * (10 - K.get("cocok", {}).get("skor", 10)) + 2 * len(K.get("tidak_jelas", [])) + 8 * max(0, 3.5 - L.get("rata_kata", 7)) + 60 * max(0, L.get("bagian_pendek", 0) - 0.55) + sum({3: 10, 2: 3, 1: 1}.get(x.get("berat"), 1) for x in K.get("lubang", [])) + 0.5 * len(K.get("datar", []))
 
 
 def writer_guide(seconds: int) -> str:

@@ -59,6 +59,8 @@ def check_layout(R: dict, L: dict) -> list[dict]:
                     if foot["menapak"] and p[2][i]["menapak"] and abs(foot["x"] - p[2][i]["x"]) > 0.03:
                         record("kaki_meluncur", t, f"telapak {n} bergeser {abs(foot['x'] - p[2][i]['x']) * 100:.0f} cm saat menapak", "laporkan; ini cacat mesin, bukan arahan")
             prev[n] = (f["ruang"], t, o["tapak"], f["kamera"])
+        if speaker and speaker not in f["tokoh"]:
+            record("pembicara_tidak_ada", t, f"{speaker} bicara tetapi tidak ada di panggung", "mulai dia di titik di dalam ruangan, atau suruh jalan masuk sebelum bicara")
         o = f["tokoh"].get(speaker)
         if o and o["jarak"] > 0 and o["jari"] < 0.085 and k["bidik"] in ("lebar", "dua"):
             record("wajah_kecil", t, f"wajah {speaker} terlalu kecil saat bicara", "pakai sedang atau dekat untuk pembicaranya; lebar cukup untuk membuka adegan")
