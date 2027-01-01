@@ -18,6 +18,7 @@ Video rapi tetapi membosankan. Ditangani SPEC-009 dan patokan selera di M7.
 - [SPEC-009 Cerita dan kamera](../specs/M5-sutradara/SPEC-009-cerita-dan-kamera.md)
 - [SPEC-010 Alat agen](../specs/M5-sutradara/SPEC-010-alat-agen.md)
 - [SPEC-014 Tinjauan pemilik di tengah pengerjaan](../specs/M5-sutradara/SPEC-014-tinjauan-pemilik.md)
+- [SPEC-016 Aplikasi lokal](../specs/M5-sutradara/SPEC-016-aplikasi-lokal.md)
 
 ## Tiket
 Lihat [papan tiket](../tickets/README.md).

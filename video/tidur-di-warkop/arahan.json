@@ -1,0 +1,139 @@
+{
+ "adegan": [
+  {
+   "baris": [
+    {
+     "aksi": [
+      {
+       "ke": "tengah",
+       "lakukan": "jalan",
+       "siapa": "bu_sari"
+      },
+      {
+       "lakukan": "emosi",
+       "siapa": "raka",
+       "jadi": "tidur"
+      }
+     ],
+     "diam": 2.0,
+     "kamera": "lebar"
+    },
+    {
+     "aksi": [
+      {
+       "ke": "raka",
+       "lakukan": "tunjuk",
+       "pada_kata": "Raka"
+      }
+     ],
+     "emosi": "kaget",
+     "kamera": "sedang_bu_sari",
+     "tekan": [
+      "kemarin"
+     ],
+     "teks": "Raka? Kamu tidur sejak kemarin?",
+     "tokoh": "bu_sari"
+    },
+    {
+     "aksi": [
+      {
+       "lakukan": "emosi",
+       "siapa": "raka",
+       "jadi": "tidur"
+      }
+     ],
+     "diam": 1.3,
+     "kamera": "dekat_raka"
+    },
+    {
+     "aksi": [
+      {
+       "ke": "kopi",
+       "lakukan": "tunjuk",
+       "pada_kata": "Kopi"
+      }
+     ],
+     "emosi": "marah",
+     "kamera": "sedang_bu_sari",
+     "teks": "Kopi belum dibayar, malah nginep di sini.",
+     "tokoh": "bu_sari"
+    },
+    {
+     "aksi": [
+      {
+       "ke": "bu_sari",
+       "lakukan": "nengok",
+       "pada_kata": "Bu"
+      }
+     ],
+     "emosi": "lelah",
+     "kamera": "dekat_raka",
+     "teks": "Bu, lima menit lagi ya.",
+     "tokoh": "raka"
+    },
+    {
+     "aksi": [
+      {
+       "jadi": "sinis",
+       "lakukan": "emosi",
+       "siapa": "bu_sari"
+      }
+     ],
+     "diam": 1.2,
+     "kamera": "dekat_bu_sari"
+    },
+    {
+     "emosi": "sinis",
+     "kamera": "sedang_bu_sari",
+     "tekan": [
+      "Kemarin"
+     ],
+     "teks": "Kemarin juga bilang gitu, nak.",
+     "tokoh": "bu_sari"
+    },
+    {
+     "aksi": [
+      {
+       "jadi": "kaget",
+       "lakukan": "emosi",
+       "siapa": "raka"
+      },
+      {
+       "ke": "bu_sari",
+       "lakukan": "nengok",
+       "siapa": "raka",
+       "tunda": 0.3
+      }
+     ],
+     "diam": 1.2,
+     "kamera": "dekat_raka"
+    }
+   ],
+   "benda": {
+    "kopi": {
+     "di": "atas_meja",
+     "jenis": "gelas"
+    }
+   },
+   "emosi": {
+    "bu_sari": "tenang",
+    "raka": "lelah"
+   },
+   "niat": "Bu Sari membuka warkop dan menemukan Raka masih tidur sejak kemarin, kopi kemarin belum dibayar",
+   "posisi": {
+    "bu_sari": "pintu_masuk",
+    "raka": "duduk_kiri"
+   }
+  }
+ ],
+ "gaya": "utama@1",
+ "judul": "Tidur di Warkop",
+ "musik": "lucu",
+ "set": "warkop@1",
+ "suasana": "pagi",
+ "tokoh": [
+  "bu_sari@1",
+  "raka@1"
+ ],
+ "id": "tidur-di-warkop"
+}

@@ -20,6 +20,10 @@ def utama(argumen=None) -> int:
     b("lengkap", "periksa kelengkapan PC dan cara memasang yang kurang")
     b("unduh-model", "unduh model suara (sekitar 0,9 GB)")
     b("mcp", "jalankan server MCP lewat stdio")
+    q = b("app", "buka aplikasi di peramban (localhost)")
+    q.add_argument("--port", type=int, default=4173), q.add_argument("--jangan-buka", action="store_true")
+    q = b("kerjakan", "jalankan agen bawaan untuk satu video; butuh kunci LLM")
+    q.add_argument("id"), q.add_argument("--langkah", type=int, default=40)
     q = b("mulai", "mulai atau lanjutkan video")
     q.add_argument("id"), q.add_argument("--kebutuhan", default=""), q.add_argument("--naskah", help="file naskah pemilik")
     q = b("panduan", "panduan per topik")
@@ -37,7 +41,7 @@ def utama(argumen=None) -> int:
     q = b("periksa", "pemeriksaan teknis video")
     q.add_argument("id")
     q = b("render", "buat MP4")
-    q.add_argument("id"), q.add_argument("--mode", default="draf", choices=["draf", "final"]), q.add_argument("--dari", type=float), q.add_argument("--sampai", type=float)
+    q.add_argument("--tanpa-tinjau", action="store_true", help="pemilik melewati persetujuan draf"), q.add_argument("id"), q.add_argument("--mode", default="draf", choices=["draf", "final"]), q.add_argument("--dari", type=float), q.add_argument("--sampai", type=float)
     q = b("set", "panggang set dari file denah")
     q.add_argument("denah"), q.add_argument("--sampel", type=int), q.add_argument("--atlas", type=int, default=2048)
     q = b("foto", "foto set dan denah atas")
@@ -63,6 +67,14 @@ def utama(argumen=None) -> int:
         from .server import server
         server.run()
         return 0
+    if c == "app":
+        from .aplikasi import jalan
+        jalan(a.port, not a.jangan_buka)
+        return 0
+    if c == "kerjakan":
+        from .agen import kerjakan
+        _cetak(kerjakan(a.id, a.langkah))
+        return 0
     from . import alat
     if c == "mulai":
         _cetak(alat.mulai(a.id, a.kebutuhan, Path(a.naskah).read_text("utf8") if a.naskah else ""))
@@ -84,7 +96,9 @@ def utama(argumen=None) -> int:
     elif c == "periksa":
         _cetak(alat.periksa(a.id))
     elif c == "render":
-        from . import video
+        from . import tinjauan, video
+        if a.mode == "final" and not a.tanpa_tinjau:
+            tinjauan.jaga(a.id, "final")
         _cetak(video.render(a.id, a.mode, a.dari, a.sampai))
     elif c == "set":
         from .pabrik.set import bangun

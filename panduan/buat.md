@@ -11,6 +11,8 @@ Cari dulu. Bila tidak ada, pilih yang paling sederhana.
 ```
 Bagian: `kepala` (putar, angkat, miring), `badan` (putar, miring, condong, naik, jongkok, geser, gepeng), `tangan_kiri` dan `tangan_kanan` (samping, atas, depan: -1 sampai 1), `wajah`. Sudut dalam derajat. Kualitas: biasa, lembut, berat, ragu, tersentak, pegas. Kirim dengan `buat("gerak", ...)`, atau tulis langsung di `lakukan`.
 
+Arti `wajah`: `kelopak` 1 terbuka dan **0 terpejam**; `belalak` 1 melotot; `sipit` 1 mata tersenyum; `senyum` -1 cemberut sampai 1; `alis` -1 turun sampai 1 naik; `alis_miring` 1 marah, -1 sedih; `alis_beda` satu alis naik; `buka` mulut terbuka; `bulat` mulut membentuk O; `mulut_miring` senyum sebelah; `lebar` 1 lebar mulut biasa; `gelombang` bibir gemetar; `tatap_y` -1 ke bawah sampai 1 ke atas; `pipi` merona; `keringat` tetes. Untuk ekspresi biasa pakai `emosi`, termasuk `tidur`.
+
 ## Modul: kode untuk hujan, kendaraan, grafik, efek
 ```js
 export function bangun(alat, isi) {

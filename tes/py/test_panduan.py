@@ -36,3 +36,10 @@ def test_jawaban_cari_dibatasi(j):
 def test_panduan_pendek():
     for f in (AKAR / "panduan").glob("*.md"):
         assert len(f.read_text("utf8")) < 6000, f.name
+
+
+def test_arti_wajah_dijelaskan():
+    """K-016: agen tidak bisa menebak bahwa kelopak 0 berarti terpejam."""
+    from panggung.arahan import BAGIAN
+    isi = (AKAR / "panduan/buat.md").read_text("utf8").split("Arti `wajah`")[1].split("\n\n")[0]
+    assert [k for k in BAGIAN["wajah"] if f"`{k}`" not in isi] == []

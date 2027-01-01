@@ -3,6 +3,8 @@ import json
 import os
 import re
 import subprocess
+import sys
+import threading
 from pathlib import Path
 
 from .arahan import GalatArahan, nama_tokoh, periksa, ringkas, susun
@@ -77,10 +79,15 @@ def baris_suara(A: dict) -> tuple[str, int, list]:
 
 
 def node(*arg, lapor=None) -> dict:
-    p = subprocess.run([butuh("node"), str(AKAR / "alat/render.mjs"), *map(str, arg)], capture_output=True, text=True, cwd=AKAR)
+    galat = []
+    with subprocess.Popen([butuh("node"), str(AKAR / "alat/render.mjs"), *map(str, arg)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf8", cwd=AKAR) as p:
+        baca = threading.Thread(target=lambda: [(galat.append(x.rstrip()), lapor and lapor(x.rstrip())) for x in p.stderr])
+        baca.start()
+        keluar = p.stdout.read()
+        baca.join()
     if p.returncode:
-        raise RuntimeError((p.stderr.strip().splitlines() or ["render gagal"])[-1].removeprefix("GALAT: "))
-    return json.loads(p.stdout.strip().splitlines()[-1])
+        raise RuntimeError(([x for x in galat if x] or ["render gagal"])[-1].removeprefix("GALAT: "))
+    return json.loads(keluar.strip().splitlines()[-1])
 
 
 def siapkan(id_: str) -> dict:
@@ -104,12 +111,21 @@ def siapkan(id_: str) -> dict:
     return {**ringkas(R), "peringatan": R["peringatan"][:8], "audio": audio, "penyedia": nama}
 
 
+def _rencana(id_: str) -> dict:
+    """Rencana yang masih cocok dengan arahannya; yang basi menampilkan gambar lama tanpa tanda apa pun."""
+    d = folder(id_)
+    R = muat(id_, "rencana.json")
+    if (d / "arahan.json").is_file() and (d / "arahan.json").stat().st_mtime > (d / "rencana.json").stat().st_mtime:
+        raise ValueError(f"arahan {id_} berubah setelah suara dibuat. Panggil suara('buat') dulu")
+    return R
+
+
 def lihat(id_: str, waktu: list[float] | None = None, baris: str | None = None, lembar: bool = True) -> dict:
     """Render beberapa frame dan gabungkan menjadi satu lembar kecil berlabel waktu."""
     from PIL import Image, ImageDraw
 
     from .pabrik.tekstur import huruf
-    R = muat(id_, "rencana.json")
+    R = _rencana(id_)
     if baris:
         b = next((x for x in R["baris"] if x["di"] == baris or x["di"].replace("adegan[", "").replace("].baris[", ".").rstrip("]") == baris), None)
         if not b:
@@ -141,9 +157,9 @@ def lihat(id_: str, waktu: list[float] | None = None, baris: str | None = None, 
 
 
 def render(id_: str, mode: str = "draf", dari: float | None = None, sampai: float | None = None) -> dict:
-    muat(id_, "rencana.json")
+    _rencana(id_)
     a = [folder(id_), "--mode", mode]
     for k, v in (("--dari", dari), ("--sampai", sampai)):
         if v is not None:
             a += [k, v]
-    return node(*a)
+    return node(*a, lapor=lambda x: print(x, file=sys.stderr, flush=True))  # kemajuan, dibaca dari log

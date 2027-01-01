@@ -66,9 +66,10 @@ Dibuat oleh `python3 alat/proyek.py papan`. Jangan disunting; ubah status di fil
 | [T-030](M5-sutradara/T-030-cerita.md) | Cerita, reaksi, dan ingatan pola | SPEC-009 | T-027 | tinjau |
 | [T-031](M5-sutradara/T-031-alat-agen.md) | Alat agen lewat MCP dan CLI | SPEC-010 | T-027, T-008 | tinjau |
 | [T-032](M5-sutradara/T-032-video-pertama.md) | Video utuh pertama | SPEC-010 | T-017, T-024, T-025, T-026, T-029, T-030, T-031 | tinjau |
-| [T-040](M5-sutradara/T-040-tinjauan-draf.md) | Halaman tinjauan dan catatan per baris | SPEC-014 | T-031 | todo |
-| [T-041](M5-sutradara/T-041-gerbang-setuju.md) | Titik berhenti dan kunci persetujuan | SPEC-014 | T-040 | todo |
+| [T-040](M5-sutradara/T-040-tinjauan-draf.md) | Halaman tinjauan dan catatan per baris | SPEC-014 | T-031 | tinjau |
+| [T-041](M5-sutradara/T-041-gerbang-setuju.md) | Titik berhenti dan kunci persetujuan | SPEC-014 | T-040 | tinjau |
 | [T-042](M5-sutradara/T-042-lapor-dan-selera.md) | Antrean cacat mesin dan ingatan selera | SPEC-014 | T-041 | todo |
+| [T-046](M5-sutradara/T-046-aplikasi-lokal.md) | Aplikasi web lokal | SPEC-016 | T-041 | tinjau |
 
 ## M6: Kebebasan dan pustaka
 

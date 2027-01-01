@@ -46,3 +46,9 @@ uv run panggung suara periksa --penyedia elevenlabs
 uv run python alat/nilai.py satu video/kopi-utang/draf.mp4
 ```
 Lembar tokoh: `uv run panggung lembar raka@1`. Bila setuju: `uv run panggung setujui raka@1`. Gaya: pilih satu dari tiga di [gaya.md](../riset/003-gaya.md).
+
+## 7. Aplikasi (T-046)
+```bash
+uv run panggung app
+```
+Isi kunci LLM di Kelengkapan, buat satu video dari ide, beri minimal satu catatan pada draf, lalu setujui sampai final. Yang dicatat: bagian yang membingungkan dan apakah videonya bisa digeser dengan lancar.

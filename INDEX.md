@@ -11,12 +11,12 @@ Harness pembuat video motion: tokoh 2D hidup di ruang 3D, dijalankan agen bermod
 | [M2](milestones/M2-tokoh.md) | Tokoh dan akting | [SPEC-004](specs/M2-tokoh/SPEC-004-kartu-tokoh.md), [SPEC-005](specs/M2-tokoh/SPEC-005-mesin-gerak.md) | 0/6 | 6 |
 | [M3](milestones/M3-set.md) | Pabrik set | [SPEC-006](specs/M3-set/SPEC-006-pabrik-set.md) | 0/4 | 4 |
 | [M4](milestones/M4-suara.md) | Suara dan waktu | [SPEC-007](specs/M4-suara/SPEC-007-suara-dan-waktu.md), [SPEC-015](specs/M4-suara/SPEC-015-musik.md) | 0/8 | 5 |
-| [M5](milestones/M5-sutradara.md) | Sutradara | [SPEC-008](specs/M5-sutradara/SPEC-008-arahan.md), [SPEC-009](specs/M5-sutradara/SPEC-009-cerita-dan-kamera.md), [SPEC-010](specs/M5-sutradara/SPEC-010-alat-agen.md), [SPEC-014](specs/M5-sutradara/SPEC-014-tinjauan-pemilik.md) | 0/9 | 6 |
+| [M5](milestones/M5-sutradara.md) | Sutradara | [SPEC-008](specs/M5-sutradara/SPEC-008-arahan.md), [SPEC-009](specs/M5-sutradara/SPEC-009-cerita-dan-kamera.md), [SPEC-010](specs/M5-sutradara/SPEC-010-alat-agen.md), [SPEC-014](specs/M5-sutradara/SPEC-014-tinjauan-pemilik.md), [SPEC-016](specs/M5-sutradara/SPEC-016-aplikasi-lokal.md) | 0/10 | 9 |
 | [M6](milestones/M6-kebebasan.md) | Kebebasan dan pustaka | [SPEC-011](specs/M6-kebebasan/SPEC-011-kebebasan-dan-pustaka.md) | 0/2 | 2 |
 | [M7](milestones/M7-mutu.md) | Juri dan mutu | [SPEC-012](specs/M7-mutu/SPEC-012-pemeriksaan-mutu.md) | 0/3 | 3 |
 | [M8](milestones/M8-matang.md) | Uji matang dan rilis | [SPEC-013](specs/M8-matang/SPEC-013-uji-matang.md) | 0/2 | 0 |
 
-Log terakhir: [2027-01-01-02-bangun-di-cloud](logs/2027-01-01-02-bangun-di-cloud.md)
+Log terakhir: [2027-01-01-03-aplikasi-lokal](logs/2027-01-01-03-aplikasi-lokal.md)
 <!-- otomatis: akhir -->
 
 ## Peta folder
@@ -30,7 +30,8 @@ Log terakhir: [2027-01-01-02-bangun-di-cloud](logs/2027-01-01-02-bangun-di-cloud
 | `docs/adr/` | Keputusan besar dan alasannya | Hendak mengubah arah |
 | `docs/riset/` | Temuan dan hasil ukur | Butuh fakta |
 | `alat/` | Pelacak proyek, render, uji model, uji buta, adu Blender | Menguji atau mengukur |
-| `panggung/` | Python: arahan, suara, bunyi, pemeriksa, pabrik set, CLI, MCP | Mengubah alur atau alat agen |
+| `panggung/` | Python: arahan, suara, bunyi, pemeriksa, pabrik set, CLI, MCP, tinjauan, agen bawaan, server aplikasi | Mengubah alur atau alat agen |
+| `aplikasi/` | Halaman web lokal (`panggung app`) | Mengubah antarmuka |
 | `mesin/` | JavaScript: tokoh, gerak, kamera, cahaya, warna akhir | Mengubah gambar |
 | `gaya/`, `tokoh/`, `set/`, `pustaka/` | Kitab gaya, pemeran, ruangan, aksi dan emosi | Menambah isi |
 | `panduan/` | Panduan pendek yang dibaca agen pembuat video | Mengubah cara agen bekerja |
@@ -41,6 +42,7 @@ Log terakhir: [2027-01-01-02-bangun-di-cloud](logs/2027-01-01-02-bangun-di-cloud
 ## Alur video
     ide atau naskah -> cerita -> arahan JSON -> suara dan waktu kata
       -> gerak, wajah, kamera -> render per frame -> campuran audio -> periksa -> MP4
+    pemilik berhenti di dua titik: sesudah cerita dan sesudah draf (SPEC-014)
 
     pabrik (sekali, disetujui pemilik): kitab gaya, kartu tokoh, set, properti, modul
 

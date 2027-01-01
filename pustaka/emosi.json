@@ -16,5 +16,6 @@
   "bingung":  { "guna": "tidak paham", "wajah": { "alis_beda": 1, "alis": 0.5, "senyum": -0.2, "mulut_miring": 0.7 }, "tubuh": { "miring_kepala": -0.16 } },
   "sinis":    { "guna": "menyindir", "wajah": { "kelopak": 0.55, "senyum": 0.5, "mulut_miring": 1, "alis_beda": -0.7 }, "tubuh": { "miring_kepala": 0.07 } },
   "lelah":    { "guna": "capek, mengantuk", "wajah": { "kelopak": 0.42, "senyum": -0.3, "alis": -0.2, "alis_miring": -0.4 }, "tubuh": { "angguk": -0.14, "condong": 0.1 } },
+  "tidur":    { "guna": "tertidur, mata terpejam", "wajah": { "kelopak": 0, "senyum": -0.08, "alis": 0.15, "alis_miring": -0.25, "lebar": 0.7 }, "tubuh": { "angguk": -0.3, "miring_kepala": 0.14, "condong": 0.12 } },
   "datar":    { "guna": "tidak terkesan, menatap kosong", "wajah": { "kelopak": 0.55, "senyum": 0, "lebar": 0.9 } }
 }

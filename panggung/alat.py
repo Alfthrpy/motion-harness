@@ -5,7 +5,7 @@ import subprocess
 import sys
 import time
 
-from . import modul, mutu, tokoh, video
+from . import modul, mutu, tinjauan, tokoh, video
 from .arahan import GERAK_KAM, MUSIK, pustaka
 from .lingkungan import AKAR
 from .saran import pilihan
@@ -48,7 +48,9 @@ def mulai(id: str, kebutuhan: str = "", naskah: str = "") -> dict:
         lanjut = "lihat(), perbaiki yang aneh, lalu render('draf')"
     else:
         lanjut = "periksa(), lalu render('final') bila bersih"
-    return _jawab({"id": id, "baru": baru, "kebutuhan": C["kebutuhan"], "sudah_ada": ada, **({"naskah_pemilik": (d / "naskah.txt").read_text("utf8")[:2500]} if (d / "naskah.txt").is_file() else {}), **({"arahan": json.loads((d / "arahan.json").read_text("utf8"))} if ada["arahan"] else {})}, lanjut, 24000)
+    info, dulu = tinjauan.untuk_agen(id)
+    lanjut = dulu or lanjut
+    return _jawab({"id": id, "baru": baru, **({"tinjauan": info} if info else {}), "kebutuhan": C["kebutuhan"], "sudah_ada": ada, **({"naskah_pemilik": (d / "naskah.txt").read_text("utf8")[:2500]} if (d / "naskah.txt").is_file() else {}), **({"arahan": json.loads((d / "arahan.json").read_text("utf8"))} if ada["arahan"] else {})}, lanjut, 24000)
 
 
 def panduan(topik: str = "") -> str:

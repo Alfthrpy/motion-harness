@@ -23,6 +23,7 @@ Arahan adalah satu JSON. Kamu menulis siapa, apa, dan pada kata apa. Detik dihit
 2. Tulis arahan, kirim dengan `tulis_arahan`. Perbaiki semua galat sekaligus.
 3. Memperbaiki satu baris: `tulis_arahan(id, {baris baru}, baris="0.2")`. Arahan yang tersimpan terlihat lewat `mulai(id)`.
 4. `suara("buat")`, lalu `lihat`, lalu `render("draf")`, lalu `periksa`.
+5. Pemilik meninjau di tengah jalan. Ikuti `langkah_berikutnya`: `serahkan(id, tahap)` lalu berhenti. Bila `mulai(id)` memuat `catatan_pemilik`, ubah hanya baris itu, lalu `jawab_catatan(id, no, jawaban)` untuk tiap nomor.
 
 ## Isi satu baris
 | Kunci | Isi |

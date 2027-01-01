@@ -22,3 +22,4 @@ Dibuat oleh `python3 alat/proyek.py papan`. Jangan disunting.
 | [K-013](K-013-kartu-bersama.md) | Agen mengubah tokoh bersama untuk satu video | DeepSeek, tokoh, suara, konsistensi | dicegah |
 | [K-014](K-014-batas-waktu-tunggu.md) | Batas tunggu lebih pendek dari waktu jawab model | llm, kenari, DeepSeek, timeout | dicegah |
 | [K-015](K-015-duduk-di-belakang-papan.md) | Tokoh duduk tampak di belakang papan bangku | duduk, kedalaman, kursi, billboard | dicegah |
+| [K-016](K-016-angka-tanpa-arti.md) | nama parameter tanpa arti membuat agen yakin pada hasil yang terbalik | gerak, wajah, kelopak, tidur, agen | dicegah |

@@ -66,7 +66,7 @@ try {
     const pekerja = Math.max(1, Math.min(+opsi('pekerja', Math.max(1, Math.min(6, cpus().length - 1))), total || 1));
     if (total) await Promise.all(Array.from({ length: pekerja }, async () => { const H = await halaman(peramban, server.alamat, antre[0]?.t ?? 0); peringatan = H.peringatan; let q = antre[0]?.q;
       for (let x; (x = antre.splice(Math.max(0, antre.findIndex((a) => a.q === q)), 1)[0]);) { q = x.q; // satu pekerja bertahan di satu ruang selama bisa
-        const b = Buffer.from(await H.p.evaluate(([t, m]) => window.ambilGambar(t, 'image/jpeg', m), [x.t, M.mutu]), 'base64'); await writeFile(x.f + '.tmp', b); await rename(x.f + '.tmp', x.f); if (++jadi % 60 === 0) console.error(`${jadi}/${total} frame`); } }));
+        const b = Buffer.from(await H.p.evaluate(([t, m]) => window.ambilGambar(t, 'image/jpeg', m), [x.t, M.mutu]), 'base64'); await writeFile(x.f + '.tmp', b); await rename(x.f + '.tmp', x.f); if (++jadi % 5 === 0) console.error(`${jadi}/${total} frame`); } }));
     const detik = Number(process.hrtime.bigint() - mulai) / 1e9, daftar = join(simpan, 'daftar.txt');
     await writeFile(daftar, semua.map((x) => `file '${x.f.replaceAll('\\', '/').replaceAll("'", "'\\''")}'\nduration ${(1 / fps).toFixed(6)}`).join('\n') + '\n');
     const audio = join(folder, 'audio.wav'), ada = existsSync(audio) && !arg.includes('--bisu'), keluar = join(folder, `${mode}.mp4`);

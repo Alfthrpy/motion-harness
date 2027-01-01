@@ -18,7 +18,15 @@ uv run panggung unduh-model
 ```
 `lengkap` menyebut apa yang kurang dan cara memasangnya. `unduh-model` mengambil model suara gratis, sekitar 0,9 GB.
 
-## Coba
+## Aplikasi
+```bash
+uv run panggung app
+```
+Terbuka di `http://localhost:4173`. Isi kunci LLM di halaman Kelengkapan, tulis ide di Video baru, lalu agen bekerja dan berhenti dua kali: saat cerita jadi dan saat draf jadi. Catatan ditempel ke baris atau detiknya. Setelah draf disetujui, MP4 final dibuat otomatis.
+
+Tanpa kunci LLM, aplikasinya tetap bisa dipakai untuk meninjau pekerjaan agen yang tersambung lewat MCP.
+
+## Coba lewat terminal
 ```bash
 uv run panggung mulai coba
 uv run panggung arahan coba contoh/kopi-utang.json
@@ -35,13 +43,10 @@ Server MCP lewat stdio, dijalankan dari folder ini:
 ```
 Agen memulai dengan `mulai(id)`. Bila ingatannya hilang, ia memanggil `mulai` dengan id yang sama dan melanjutkan dari file.
 
-Tanpa aplikasi agen, model dari penyedia yang cocok dengan format OpenAI bisa dijalankan langsung. Isi `LLM_BASE_URL` dan `LLM_API_KEY` di `.env`:
-```bash
-uv run python alat/agen.py video-saya "Dua tetangga rebutan kursi taman, lucu, 40 detik"
-```
+Agen berhenti di titik tinjauan dan menunggu persetujuanmu di aplikasi. Ia tidak bisa menyetujui pekerjaannya sendiri lewat MCP.
 
 ## Suara ElevenLabs
-Salin `.env.example` menjadi `.env`, isi `ELEVENLABS_API_KEY`, lalu minta agen memakai `"suara": {"penyedia": "elevenlabs"}`. Bawaannya tetap dalang yang gratis. Jumlah karakter ditampilkan sebelum dikirim.
+Isi kuncinya di halaman Kelengkapan atau di `.env`, lalu pilih ElevenLabs saat membuat video. Bawaannya tetap dalang yang gratis. Jumlah karakter ditampilkan sebelum dikirim.
 
 ## Peta
 Aturan kerja ada di [AGENTS.md](AGENTS.md), peta proyek di [INDEX.md](INDEX.md), langkah uji di PC di [docs/uji/lokal.md](docs/uji/lokal.md), lisensi di [docs/lisensi.md](docs/lisensi.md).

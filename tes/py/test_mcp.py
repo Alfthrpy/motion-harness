@@ -27,7 +27,7 @@ def test_alur_dan_ingatan():
 
     async def awal(s):
         nama = {t.name for t in (await s.list_tools()).tools}
-        assert {"mulai", "panduan", "cari", "tulis_arahan", "suara", "lihat", "buat", "periksa", "render"} == nama, "menyetujui pustaka tidak boleh ada di MCP"
+        assert {"mulai", "panduan", "cari", "tulis_arahan", "suara", "lihat", "buat", "periksa", "render", "serahkan", "jawab_catatan"} == nama, "persetujuan pemilik tidak boleh ada di MCP"
         assert _isi(await s.call_tool("mulai", {"id": ID, "kebutuhan": "lucu, 20 detik"}))["baru"]
         rusak = {**A, "set": "warkop"}
         h = _isi(await s.call_tool("tulis_arahan", {"id": ID, "arahan": rusak}))
@@ -44,7 +44,7 @@ def test_alur_dan_ingatan():
         assert "baris" in _isi(await s.call_tool("tulis_arahan", {"id": ID, "arahan": b, "baris": "0.2"}))
         assert _isi(await s.call_tool("mulai", {"id": ID}))["arahan"]["adegan"][0]["baris"][2]["emosi"] == "marah"
         assert "tidak ada" in _isi(await s.call_tool("tulis_arahan", {"id": ID, "arahan": b, "baris": "0.99"}))["galat"]
-        assert h["kebutuhan"] == "lucu, 20 detik" and h["sudah_ada"]["arahan"] and "suara" in h["langkah_berikutnya"]
+        assert h["kebutuhan"] == "lucu, 20 detik" and h["sudah_ada"]["arahan"] and "serahkan" in h["langkah_berikutnya"]
     try:
         asyncio.run(_sesi(awal))
         asyncio.run(_sesi(lupa))

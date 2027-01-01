@@ -27,14 +27,15 @@ Agen murah tidak boleh mengakali cacat mesin dengan mengubah cerita.
 Mode per video: `penuh` (tiga tahap), `ringkas` (cerita dan draf, bawaan), `bebas` (tanpa berhenti, hasilnya ditandai belum ditinjau).
 
 ## Cara kerja
-1. Agen memanggil `serahkan(id, tahap)`. Alat membuat halaman tinjauan, lalu agen berhenti.
-2. Pemilik membuka `panggung tinjau <id>`: memutar video, memberi catatan pada detik yang sedang tampil, lalu memilih **Setuju** atau **Perbaiki**. Detik diterjemahkan kode menjadi nomor baris.
+1. Agen memanggil `serahkan(id, tahap)`. Alat menyimpan versinya, lalu agen berhenti.
+2. Pemilik membuka aplikasi lokal (SPEC-016): memutar video, memberi catatan pada detik yang sedang tampil, lalu memilih **Setuju** atau **Perbaiki**. Detik diterjemahkan kode menjadi nomor baris.
 3. Agen memanggil `mulai(id)` dan menerima catatan yang masih terbuka. Tiap catatan dijawab dengan perubahan yang dibuat atau alasan tidak bisa.
-4. Halaman berikutnya menampilkan sebelum dan sesudah untuk baris yang berubah. Baris yang berubah tanpa diminta ditandai.
+4. Tinjauan berikutnya menandai baris yang berubah dan bisa memutar draf sebelumnya. Baris yang berubah tanpa diminta ditandai.
 
 ## Aturan
 - Persetujuan terikat pada sidik arahan, suara, tokoh, set, dan versi mesin. Bila salah satunya berubah, persetujuan gugur.
-- Kecuali pada mode `bebas`, `render(final)` ditolak tanpa persetujuan draf yang masih berlaku.
-- Menyetujui hanya lewat halaman atau CLI, tidak tersedia di MCP. Agen yang punya akses terminal tetap bisa memalsukannya; pencegahan ini hanya berlaku penuh untuk agen yang memakai MCP saja.
+- Kecuali pada mode `bebas`, `render(final)` ditolak tanpa persetujuan draf yang masih berlaku. Suara dan render draf ditolak bila cerita belum pernah disetujui.
+- Kunci ini berlaku untuk agen lewat MCP dan agen di dalam aplikasi. Terminal dianggap tangan pemilik, jadi agen yang punya akses terminal bisa melewatinya.
+- Menyetujui dan mengganti mode hanya bisa dari aplikasi, tidak tersedia di MCP.
 - Setelah tiga putaran pada catatan yang sama, agen berhenti dan melapor.
 - Catatan yang muncul di tiga video diusulkan menjadi aturan di `selera.md`. Pemilik yang mengesahkan.
