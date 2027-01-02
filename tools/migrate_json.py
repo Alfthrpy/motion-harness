@@ -131,7 +131,7 @@ def _shot(s: str) -> str:
 
 
 def _word(key: str, value: str, names: set) -> str:
-    if value in names:
+    if value in names and key != "jenis":
         return value
     if key == "kamera":
         return _shot(value)
@@ -159,6 +159,8 @@ def _convert(x, key: str, names: set, kind: str):
             n = PLURAL[k][isinstance(v, (list, dict))]
         elif k == "pada" and isinstance(v, (int, float)):
             n = "at"
+        elif key == "kamera" and k == "lebar":
+            n = "wide"
         else:
             n = KEYS.get(k, k)
         if n in result:

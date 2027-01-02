@@ -108,7 +108,7 @@ def guard(id_: str, steps: str) -> None:
     if m:
         raise ValueError(f"{STAGES[m]} sedang ditinjau pemilik. Berhenti di sini dan jangan mengubah apa pun sampai pemilik menjawab")
     if steps in ("voice", "draft") and "story" in needed and not was_approved(T, "story"):
-        raise ValueError(f"cerita belum disetujui pemilik. Panggil submit(id='{id_}', stage='cerita'), lalu berhenti")
+        raise ValueError(f"cerita belum disetujui pemilik. Panggil submit(id='{id_}', stage='story'), lalu berhenti")
     if steps == "draft" and "board" in needed and not was_approved(T, "board"):
         raise ValueError(f"papan cerita belum disetujui pemilik. Setelah voice('create'), panggil submit(id='{id_}', stage='board'), lalu berhenti")
     if steps == "final" and not is_valid(id_, T):
@@ -319,7 +319,7 @@ def for_agent(id_: str) -> tuple[dict, str]:
     if not found:
         return info, ""
     if not was_approved(T, "story"):
-        return info, "submit(stage='cerita'), lalu berhenti"
+        return info, "submit(stage='story'), lalu berhenti"
     if mtime("plan.json") < mtime("direction.json") or not mtime("audio.wav"):
         return info, "voice('create')"
     if "board" in MODE[T["mode"]] and not was_approved(T, "board"):

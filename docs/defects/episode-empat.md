@@ -23,8 +23,8 @@ Penilaian pemilik: "masih jelek, naskahnya gaje, positioning jelek, animasi juga
 | No | Sebab | Bukti |
 |---|---|---|
 | A1 | Mesin terlalu diam bila tidak disuruh. Tangan pembicara nyaris tidak bergerak 63 sampai 66% waktu di ketiga episode, termasuk yang dipoles | `laporan.json`, ambang 6% lebar layar per detik |
-| A2 | Ember tidak memberi reaksi pendengar sama sekali: 0 aksi saat orang lain bicara. `episode-dua`: 31 | `arahan.json` |
-| A3 | Aksinya itu-itu saja: 9 dari 33 hanya angguk atau geleng | `arahan.json` |
+| A2 | Ember tidak memberi reaksi pendengar sama sekali: 0 aksi saat orang lain bicara. `episode-dua`: 31 | `direction.json` |
+| A3 | Aksinya itu-itu saja: 9 dari 33 hanya angguk atau geleng | `direction.json` |
 | A4 | Pemeriksa tidak punya ukuran kurang gerak atau kurang reaksi, jadi video datar dinyatakan bersih | `stage/quality.py` |
 
 ## Urutan perbaikan yang diusulkan

@@ -17,7 +17,7 @@ Harness pembuat video motion: tokoh 2D hidup di ruang 3D, dijalankan agen bermod
 | [M8](milestones/M8-release.md) | Uji matang dan rilis | [SPEC-013](specs/M8-release/SPEC-013-release-test.md) | 0/2 | 0 |
 | [M9](milestones/M9-studio.md) | Studio aset dan studio seri | [SPEC-018](specs/M9-studio/SPEC-018-asset-studio.md), [SPEC-019](specs/M9-studio/SPEC-019-series-studio.md) | 0/2 | 0 |
 
-Log terakhir: [2027-01-01-10-crew](logs/2027-01-01-10-crew.md)
+Log terakhir: [2027-01-02-01-english-keys](logs/2027-01-02-01-english-keys.md)
 <!-- otomatis: akhir -->
 
 ## Peta folder

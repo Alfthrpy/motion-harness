@@ -16,7 +16,7 @@ npx playwright install chromium
 uv run stage doctor
 uv run stage download-models
 ```
-`lengkap` menyebut apa yang kurang dan cara memasangnya. `unduh-model` mengambil model suara gratis, sekitar 0,9 GB.
+`doctor` menyebut apa yang kurang dan cara memasangnya. `download-models` mengambil model suara gratis, sekitar 0,9 GB.
 
 ## Aplikasi
 ```bash
@@ -55,3 +55,9 @@ Ada 14 lagu bawaan. Ganti lewat tombol **Ganti musik** saat meninjau. Musikmu se
 
 ## Peta
 Aturan kerja ada di [AGENTS.md](AGENTS.md), peta proyek di [INDEX.md](INDEX.md), langkah uji di PC di [docs/testing/local.md](docs/testing/local.md), lisensi di [docs/licenses.md](docs/licenses.md).
+
+## Dari versi sebelum kunci bahasa Inggris
+Kalau di PC-mu masih ada video lama (`arahan.json`), jalankan sekali setelah menarik versi baru. Berkas aslinya disimpan sebagai `.old`.
+```bash
+uv run python tools/migrate_json.py
+```

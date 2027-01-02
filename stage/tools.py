@@ -213,11 +213,11 @@ def create(kind: str, content: dict | str) -> dict:
     if kind == "character":
         return _reply(characters.save(content), f"Lihat lembarnya, lalu voice('suggest', character='{content['id']}')")
     if kind == "extra":
-        return _reply(characters.save(characters.extra_character(int(content["number"]))), "Pakai id ini di arahan.tokoh")
+        return _reply(characters.save(characters.extra_character(int(content["number"]))), 'Pakai id ini di "characters"')
     if kind == "gesture":
         return _reply(modules.create_gesture(content.get("name", ""), content.get("steps") or [], content.get("purpose", "")), "Pakai sebagai aksi di arahan, lalu preview() barisnya")
     if kind == "module":
-        return _reply(modules.create_module(content.get("name", ""), content.get("code", ""), {k: v for k, v in content.items() if k in ("purpose", "content", "example", "author", "license")}, content.get("set", "uji@1"), content.get("replace_it", False)), "Lihat gambarnya, lalu pasang di adegan.modul")
+        return _reply(modules.create_module(content.get("name", ""), content.get("code", ""), {k: v for k, v in content.items() if k in ("purpose", "content", "example", "author", "license")}, content.get("set", "uji@1"), content.get("replace_it", False)), "Lihat gambarnya, lalu pasang di `modules` pada adegan")
     if kind == "set":
         from .factory.set import SetError, assemble
         if (ROOT / "set" / str(content.get("id")) / "set.json").is_file() and not content.pop("overwrite", False):
