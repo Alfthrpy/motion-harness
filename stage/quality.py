@@ -46,11 +46,11 @@ def check_layout(R: dict, L: dict) -> list[dict]:
             outside = max(-(x - jx), x + jx - 1) / (2 * jx)
             if n in (focus[1:2] if k["shot"] == "shoulder" else focus[:2]) and k["shot"] != "prop" and k.get("motion") != "pan":
                 if o["distance_apart"] < 0 or outside > 0.3 or y - jy * 0.9 < -0.02 or y + jy > 1:
-                    record("wajah_terpotong", t, f"wajah {n} keluar bingkai", "ganti ukuran bidikan, atau pakai bidikan dua/lebar bila tokoh berpindah")
+                    record("wajah_terpotong", t, f"wajah {n} keluar bingkai", "ganti ukuran bidikan, atau pakai two_<a>_<b> atau wide bila tokoh berpindah")
                 elif abs(o["turn"]) > 2.2 and n == speaker:
-                    record("wajah_membelakangi", t, f"{n} bicara sambil membelakangi kamera", "pakai bahu_<lawan>_<pembicara>, atau suruh nengok ke kamera")
+                    record("wajah_membelakangi", t, f"{n} bicara sambil membelakangi kamera", "pakai shoulder_<lawan>_<pembicara>, atau beri aksi look ke camera")
                 if sub and o["distance_apart"] > 0 and abs(x - 0.5) < jx + 0.25 and y + jy * 0.72 > 0.655 and y - jy * 0.6 < 0.735:
-                    record("subtitle_di_wajah", t, f"subtitle menutupi wajah {n}", "pakai bidikan lebih lebar")
+                    record("subtitle_di_wajah", t, f"subtitle menutupi wajah {n}", "pakai bidikan yang lebih luas, misalnya medium atau full")
                 if o.get("covered", {}).get("fraction", 0) >= 0.3 and o["covered"]["by"] != "tepi gambar":
                     record("wajah_tertutup", t, f"wajah {n} tertutup {o['covered']['by']}", "pindahkan posisi salah satu tokoh, pindahkan bendanya, atau ganti bidikan")
             p = prev.get(n)
@@ -63,9 +63,9 @@ def check_layout(R: dict, L: dict) -> list[dict]:
             record("pembicara_tidak_ada", t, f"{speaker} bicara tetapi tidak ada di panggung", "mulai dia di titik di dalam ruangan, atau suruh jalan masuk sebelum bicara")
         o = f["characters"].get(speaker)
         if o and o["distance_apart"] > 0 and o["radius"] < 0.085 and k["shot"] in ("wide", "two"):
-            record("wajah_kecil", t, f"wajah {speaker} terlalu kecil saat bicara", "pakai sedang atau dekat untuk pembicaranya; lebar cukup untuk membuka adegan")
+            record("wajah_kecil", t, f"wajah {speaker} terlalu kecil saat bicara", "pakai medium atau close untuk pembicaranya; wide cukup untuk membuka adegan")
         if o and k["shot"] in ("wide", "two") and abs(o["turn"]) > 2.0:
-            record("pembicara_membelakangi", t, f"{speaker} bicara tetapi yang terlihat punggungnya", "pakai sedang_<pembicara>, atau ubah posisi supaya ia tidak berdiri di antara kamera dan lawan bicaranya")
+            record("pembicara_membelakangi", t, f"{speaker} bicara tetapi yang terlihat punggungnya", "pakai medium_<pembicara>, atau ubah posisi supaya ia tidak berdiri di antara kamera dan lawan bicaranya")
         if f.get("front", 0) > 0.34 and k["shot"] not in ("wide", "prop"):
             record("depan_penuh", t, "perabot di dekat kamera memenuhi gambar", "ganti bidikan atau pindahkan tokohnya")
         found = [(n, o) for n, o in f["characters"].items() if o["distance_apart"] > 0 and -0.1 < o["head"][0] < 1.1]
@@ -169,7 +169,7 @@ def video(R: dict, f: Path) -> list[dict]:
             h.append({"kind": "panjang_beda", "t": 0, "content": f"gambar {durations['video']:.2f} detik, suara {durations['audio']:.2f} detik", "suggestion": "render ulang tanpa --from dan --to"})
         u = measure(f)
         if abs(u["lufs"] + 14) > 1.2 or u["peak_db"] > -0.3:
-            h.append({"kind": "kenyaringan", "t": 0, "content": f"{u['lufs']} LUFS, puncak {u['peak_db']} dB; target -14 dan di bawah -0,3", "suggestion": "jalankan suara ulang"})
+            h.append({"kind": "kenyaringan", "t": 0, "content": f"{u['lufs']} LUFS, puncak {u['peak_db']} dB; target -14 dan di bawah -0,3", "suggestion": "render ulang sekali; bila tetap ada, lanjutkan dan sebutkan ke pemilik"})
     return _merge([{"line": None, **x} for x in h])
 
 
@@ -192,7 +192,7 @@ def check_reach(R: dict, L: dict) -> list[dict]:
                     j = float(np.hypot(a[0] - b[0], a[2] - b[2]))
                     visible = min((q for q in L["screen"] if r["start"] <= q["t"] < r["until"]), key=lambda q: abs(q["t"] - e["t"] - 0.35))["characters"][x["name"]]["hand"]
                     if not any(0.02 < hx < 0.98 and hy < 0.9 for hx, hy in visible):
-                        h.append({"kind": "serah_tak_terlihat", "t": e["t"], "until": e["t"], "line": _line_at(R, e["t"]), "content": f"{x['name']} menyerahkan {e['prop']} di luar gambar", "suggestion": f"pakai dua_{x['name']}_{e['to']} atau sedang di baris ini"})
+                        h.append({"kind": "serah_tak_terlihat", "t": e["t"], "until": e["t"], "line": _line_at(R, e["t"]), "content": f"{x['name']} menyerahkan {e['prop']} di luar gambar", "suggestion": f"pakai two_{x['name']}_{e['to']} atau medium di baris ini"})
                     if j > 1.2:
                         h.append({"kind": "beri_terlalu_jauh", "t": e["t"], "until": e["t"], "line": _line_at(R, e["t"]), "content": f"{x['name']} menyerahkan {e['prop']} ke {e['to']} dari jarak {j:.1f} m", "suggestion": "suruh salah satu jalan ke yang lain di baris sebelumnya"})
     return h

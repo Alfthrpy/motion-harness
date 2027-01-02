@@ -18,10 +18,10 @@ def top_view(S: dict, width=900) -> Image.Image:
         a = math.radians(h)
         d.polygon([project(x + u * math.cos(a) + v * math.sin(a), z - u * math.sin(a) + v * math.cos(a)) for u, v in ((-w / 2, -t / 2), (w / 2, -t / 2), (w / 2, t / 2), (-w / 2, t / 2))], fill="#c9a97a" if y0 < 0.1 else "#e4cfa6", outline="#2b1f22")
     for n, v in S["points"].items():
-        if v["kind"] not in ("stand", "sit", "surface"):
+        if v["kind"] not in ("stand", "sit", "lie", "surface"):
             continue
         x, y = project(v["pos"][0], v["pos"][2])
-        d.ellipse([x - 7, y - 7, x + 7, y + 7], fill={"stand": "#1f7a6b", "sit": "#33658a", "surface": "#e4572e"}[v["kind"]])
+        d.ellipse([x - 7, y - 7, x + 7, y + 7], fill={"stand": "#1f7a6b", "sit": "#33658a", "lie": "#7a3b5e", "surface": "#e4572e"}[v["kind"]])
         if "facing" in v:
             a = math.radians(v["facing"])
             d.line([x, y, x + math.sin(a) * 24, y + math.cos(a) * 24], fill="#2b1f22", width=3)
@@ -32,7 +32,7 @@ def top_view(S: dict, width=900) -> Image.Image:
 def photo(id_: str, mood=("evening", "night")) -> dict:
     from ..video import node, write
     S = json.loads((ROOT / "set" / id_ / "set.json").read_text("utf8"))
-    T = [n for n, v in S["points"].items() if v["kind"] in ("stand", "sit")]
+    T = [n for n, v in S["points"].items() if v["kind"] in ("stand", "sit", "lie")]
     a, b = T[0], max(T, key=lambda n: math.dist(S["points"][T[0]]["pos"], S["points"][n]["pos"]))
     d, G = ROOT / "out/photos" / id_, []
     for su in mood:

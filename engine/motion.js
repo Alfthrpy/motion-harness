@@ -1,6 +1,6 @@
 // Motion engine: meaningful events ("nengok ke Sari") become a pose at time t. Everything is a function of time.
 import { BITES } from './props.js';
-import { random, noise, radians, bump, smooth, clamp, wrapAngle, spring, channel } from './time.js';
+import { mix, random, noise, radians, bump, smooth, clamp, wrapAngle, spring, channel } from './time.js';
 import { toScreen } from './body.js';
 
 const QUALITY = { plain: [1, null], soft: [1.35, 0.08], heavy: [1.6, 0.05], hesitant: [1.9, 0], jerky: [0.45, 0.75], springy: [1, 0.9] };
@@ -31,7 +31,7 @@ export class Actor {
     this.appearsAt = data.appears ?? -Infinity; this.leavesAt = Infinity; this.pulses = []; this.walks = []; this.blinks = []; this.warnings = [];
     const L = (this.L = card.body.arm * 2), rest = { side: 0.012 / L, top: -0.93, front: 0.1 };
     this.restHand = rest;
-    const initial = { facing: radians(data.facing ?? 0), head: 0, gaze: 0, nod: 0, head_tilt: 0, body_tilt: 0, lean: this.g.stoop, sit: data.sit ? 1 : 0,
+    const initial = { facing: radians(data.facing ?? 0), head: 0, gaze: 0, nod: 0, head_tilt: 0, body_tilt: 0, lean: this.g.stoop, sit: data.sit ? 1 : 0, lie: data.lie ? 1 : 0,
       seat_height: data.sit?.height ?? 0.46, squash: 0, rise: 0, crouch: 0, shift: 0, point_left: 0, point_right: 0 };
     for (const s of ['left', 'right']) for (const k of ['side', 'top', 'front']) initial[`hand_${s}_${k}`] = rest[k];
     for (const [k, v] of Object.entries(FACE)) initial[k] = v;
@@ -40,6 +40,7 @@ export class Actor {
     this.keys.head[0].v = (t) => this.valueAt('facing', t); // head and eyes hold world angles
     this.keys.gaze[0].v = (t) => this.valueAt('head', t);
     this.segments = [{ t: -99, duration: 0, from: data.position, to: data.position }];
+    this.beds = data.lie ? [{ t: -99, ...data.lie }] : [];
     this.seated = !!data.sit; this.chairHeading = radians(data.facing ?? 0);
     if (data.emotion) this.setEmotion(data.emotion, -5);
     for (const e of [...(data.events ?? [])].sort((a, b) => a.t - b.t)) this.apply(e);
@@ -115,6 +116,7 @@ export class Actor {
     this.addKey('head', t + 0.07, bounded, { duration: duration, ...options });
     this.addKey('nod', t + 0.07, a.nod, { duration: duration });
     if (diff > 0.35) this.blinks.push(t + 0.03);
+    if (this.valueAt('lie', t) > 0.5) return; // in bed only the head and the eyes turn
     const needed = wrapAngle(a.angled(t) - this.valueAt('facing', t));
     if (this.valueAt('sit', t) > 0.5) { const k = this.chairHeading ?? 0, target = k + clamp(wrapAngle(a.angled(t) - k) * 0.4, -0.5, 0.5); if (Math.abs(needed) > 0.95) this.addKey('facing', t + 0.16, target); return; } // the hip stays on the chair; only the shoulders follow a little
     if (Math.abs(needed) > 0.95) this.addKey('facing', t + 0.16, this.valueAt('facing', t) + needed - Math.sign(needed) * 0.5);
@@ -202,9 +204,31 @@ export class Actor {
     p.rise = Math.max(0, p.rise);
     for (const s of ['left', 'right']) p[`hand_${s}`] = { side: p[`hand_${s}_side`] * L, top: p[`hand_${s}_top`] * L, front: p[`hand_${s}_front`] * L };
     p.position = q; p.cameraHeading = cameraHeading;
+    if (p.lie > 0.001) layDown(p, this.beds.findLast((b) => b.t <= t) ?? this.beds[0], cam, this.card, toView);
     return p;
   }
 }
+
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const unit = (a) => { const j = Math.hypot(...a) || 1; return a.map((v) => v / j); };
+/** Where the head of somebody in this bed rests. */
+export const headOnPillow = (bed) => { const s = Math.max(0, (bed.length ?? 2) / 2 - 0.42); return [bed.x + Math.sin(bed.head) * s, (bed.height ?? 0.48) + 0.32, bed.z + Math.cos(bed.head) * s]; };
+/** Lay the drawing sheet along the bed. Seen from the side it lies nearly flat; seen from the foot end the upper body leans on the pillow, so the face stays readable. */
+function layDown(p, bed, cam, card, toView) {
+  const k = clamp(p.lie), q = p.position, H = headOnPillow(bed), along = [Math.sin(bed.head), 0, Math.cos(bed.head)];
+  const view = unit([cam.x - H[0], 0, cam.z - H[2]]), endOn = smooth(clamp((Math.abs(dot(along, view)) - 0.45) / 0.45)), rise = radians(mix(12, 58, endOn));
+  const flat = [along[0] * Math.cos(rise), Math.sin(rise), along[2] * Math.cos(rise)], Y = unit([mix(0, flat[0], k), mix(1, flat[1], k), mix(0, flat[2], k)]);
+  const neckToFeet = card.body.legs + card.body.height + card.head.radius * 0.9, lifted = H[1] + endOn * 0.22, O = [0, 1, 2].map((i) => mix([q.x, q.y, q.z][i], [H[0], lifted, H[2]][i] - flat[i] * neckToFeet, k));
+  const look = [cam.x - H[0], (cam.y ?? 1.6) - H[1], cam.z - H[2]], along2 = dot(look, Y), N = unit(look.map((v, i) => v - Y[i] * along2)), X = [Y[1] * N[2] - Y[2] * N[1], Y[2] * N[0] - Y[0] * N[2], Y[0] * N[1] - Y[1] * N[0]];
+  const d = unit([Math.sin(p.head), 0.4, Math.cos(p.head)]); // people at the bedside are higher than the pillow
+  p.head_turn = mix(p.head_turn, clamp(Math.atan2(dot(d, X), Math.max(0.2, dot(d, N))), -0.9, 0.9), k); p.body_turn = mix(p.body_turn, p.head_turn * 0.35, k);
+  p.nod = mix(p.nod, p.nod * 0.5 + clamp(dot(d, Y), -1, 1) * 0.25, k); p.sit *= 1 - k;
+  for (const c of ['lean', 'shift', 'body_tilt', 'crouch', 'rise']) p[c] *= 1 - k * 0.75;
+  p.sheet = { O, X, Y, N, push: mix(0.38, 0.1, endOn) * k }; p.cover = bed.cover ? { color: bed.cover, amount: clamp(k * 2 - 1) } : null;
+}
+/** A point on the drawing sheet (metres, feet at zero) in the world. */
+export const onSheet = (p, x, y) => { const s = p.sheet; if (s) return { x: s.O[0] + s.X[0] * x + s.Y[0] * y, y: s.O[1] + s.X[1] * x + s.Y[1] * y, z: s.O[2] + s.X[2] * x + s.Y[2] * y };
+  const q = p.position, a = p.cameraHeading; return { x: q.x + Math.cos(a) * x, y: q.y + y, z: q.z - Math.sin(a) * x }; };
 
 /** Point on a bending path at fraction u (0-1), with the heading smoothed at corners. */
 function pointOnPath(J, u) {
@@ -213,18 +237,20 @@ function pointOnPath(J, u) {
   const a = P(u - 0.04), b = P(u + 0.04); return { x: r[0], z: r[1], heading: Math.atan2(b[0] - a[0], b[1] - a[1]) };
 }
 
+export const bedAt = (q) => ({ x: q.x, z: q.z, height: q.height, length: q.length, head: radians(q.head ?? (q.facing ?? 0) + 180), cover: q.cover, beside: q.beside });
 const BOTH = ['left', 'right'];
 const ACTIONS = {
   /** Listener reaction; written by the engine, not by agents. */
   _listen(e, t) { const D = LISTENING[REACTIONS[e.feeling] ?? 'receive'], r = random(this.seed, 'simak', Math.round(t * 100)); for (const [k, m, duration, v] of D[Math.floor(r * D.length)]) this.pulses.push({ k, t: t + m, duration: duration, v }); },
   look(e, t) { this.lookToward(e.to, t); },
   glance(e, t) { const a = this.aim(e.to, t); this.addKey('gaze', t, a.angled); this.addKey('gaze_y', t, clamp(a.nod * 2, -1, 1)); this.addKey('gaze_y', t + 1.2, 0); },
-  face(e, t) { this.lookToward(e.to, t); if (this.valueAt('sit', t) > 0.5) return; const s = this.aim(e.to, t).angled(t); this.addKey('face', t + 0.14, s); },
+  face(e, t) { this.lookToward(e.to, t); if (this.valueAt('sit', t) > 0.5 || this.valueAt('lie', t) > 0.5) return; const s = this.aim(e.to, t).angled(t); this.addKey('face', t + 0.14, s); },
   walk(e, t) {
-    const p = this.locate(t), q = this.world.locate(e.to, t, this.name); if (!q) return this.warnings.push(`${this.name}: tujuan jalan "${e.to}" tidak ada`);
-    if (this.valueAt('sit', t) > 0.5) { ACTIONS.stand.call(this, e, t); t += 0.45; }
+    let p = this.locate(t); const q = this.world.locate(e.to, t, this.name); if (!q) return this.warnings.push(`${this.name}: tujuan jalan "${e.to}" tidak ada`);
+    if (this.valueAt('lie', t) > 0.5) { ACTIONS.stand.call(this, e, t); t += 0.75; p = this.locate(t); } else if (this.valueAt('sit', t) > 0.5) { ACTIONS.stand.call(this, e, t); t += 0.45; }
     let dx = q.x - p.x, dz = q.z - p.z, j = Math.hypot(dx, dz);
     if (q.character) { const rest = Math.max(0, j - 1); dx *= rest / (j || 1); dz *= rest / (j || 1); j = rest; } // stop in front of the person
+    if (q.character && this.world.inFurniture?.(p.x + dx, p.z + dz)) { const others = (this.world.peopleAt?.(this.name, t) ?? []).filter((o) => Math.hypot(o[0] - q.x, o[1] - q.z) > 0.3), s = this.world.foothold([p.x, p.z], [q.x, q.z], 1.1, [...others, [q.x, q.z]]); if (s) { dx = s[0] - p.x; dz = s[1] - p.z; j = Math.hypot(dx, dz); } } // a desk is in between: go around it
     const people = this.world.peopleAt?.(this.name, t) ?? [], crowded = !q.character && e.to !== 'outside' && people.some((o) => Math.hypot(o[0] - q.x, o[1] - q.z) < 0.85); // someone is already near the point: stand beside it
     if (crowded && !this.world.isTarget?.(e.to) && this.world.points?.[e.to]?.kind === 'stand') { const s = this.world.foothold([p.x, p.z], [q.x, q.z], 1.1, people); if (s) { dx = s[0] - p.x; dz = s[1] - p.z; j = Math.hypot(dx, dz); } }
     const reaching = !q.character && this.world.isTarget?.(e.to); // table or prop: stop at a place that can reach it
@@ -239,14 +265,24 @@ const ACTIONS = {
     if (end !== null) this.addKey('facing', t + duration * 0.86, end); if (e.to === 'outside') this.leavesAt = t + duration;
   },
   sit(e, t) {
-    const q = e.at ? this.world.locate(e.at, t, this.name) : null, p = this.locate(t);
+    const q = e.at ? this.world.locate(e.at, t, this.name) : null; let p = this.locate(t);
+    if (q && Math.hypot(q.x - p.x, q.z - p.z) > 1.1) { t = this.comeTo([q.x, q.z], t); p = this.locate(t); } // too far to drop into the seat
     if (q) { this.segments.push({ t, duration: 0.5, from: [p.x, p.y, p.z], to: [q.x, q.floor ?? 0, q.z] }); this.chairHeading = q.facing !== undefined ? radians(q.facing) : this.valueAt('facing', t); if (q.facing !== undefined) this.addKey('facing', t - 0.1, radians(q.facing)); this.addKey('seat_height', t - 0.5, q.height ?? 0.46, { duration: 0.1 }); }
     this.addKey('sit', t + 0.08, 1, { duration: 0.55, bounce: 0.15, windup: 0 }); this.pulses.push({ k: 'lean', t, duration: 0.7, v: 0.35 }, { k: 'squash', t: t + 0.42, duration: 0.35, v: 0.06 });
   },
-  stand(e, t) { this.pulses.push({ k: 'lean', t: t - 0.05, duration: 0.6, v: 0.4 }); this.addKey('sit', t + 0.14, 0, { duration: 0.5, windup: 0 }); },
+  lie(e, t) {
+    const q = e.at ? this.world.locate(e.at, t, this.name) : null; let p = this.locate(t); if (!q) return this.warnings.push(`${this.name}: tempat berbaring "${e.at}" tidak ada`);
+    const first = q.beside ?? [q.x, q.z]; if (Math.hypot(first[0] - p.x, first[1] - p.z) > 0.7) { t = this.comeTo(first, t); p = this.locate(t); }
+    this.beds.push({ t, ...bedAt(q) }); this.segments.push({ t, duration: 0.7, from: [p.x, p.y, p.z], to: [q.x, q.floor ?? 0, q.z] });
+    this.addKey('sit', t, 0, { duration: 0.3, windup: 0 }); this.addKey('lie', t + 0.05, 1, { duration: 0.8, bounce: 0, windup: 0 }); this.addKey('facing', t, radians(q.facing ?? 0)); this.pulses.push({ k: 'squash', t: t + 0.6, duration: 0.35, v: 0.05 });
+  },
+  stand(e, t) {
+    if (this.valueAt('lie', t) > 0.5) { const b = this.beds.findLast((x) => x.t <= t), p = this.locate(t), [x, z] = b.beside ?? [b.x, b.z]; this.segments.push({ t, duration: 0.7, from: [p.x, p.y, p.z], to: [x, 0, z] }); this.addKey('lie', t, 0, { duration: 0.7, bounce: 0, windup: 0 }); return; }
+    this.pulses.push({ k: 'lean', t: t - 0.05, duration: 0.6, v: 0.4 }); this.addKey('sit', t + 0.14, 0, { duration: 0.5, windup: 0 });
+  },
   take(e, t) { this.reach(e, t, true); },
   put(e, t) { this.reach(e, t, false); },
-  give(e, t) { const s = e.hand ?? 'right'; this.lookToward(e.to, t - 0.1); this.moveHand(s, t, { side: 0.05, top: -0.25, front: 0.95 }); this.moveHand(s, t + 0.75, this.restHand); },
+  give(e, t) { const s = e.hand ?? 'right'; this.approach(e.to, t, 1.15); this.lookToward(e.to, t - 0.1); this.moveHand(s, t, { side: 0.05, top: -0.25, front: 0.95 }); this.moveHand(s, t + 0.75, this.restHand); },
   _receive(e, t) { const s = e.hand ?? 'right'; this.lookToward(e.from, t - 0.2); this.moveHand(s, t, { side: 0.05, top: -0.25, front: 0.95 }); this.moveHand(s, t + 0.7, { side: -0.1, top: -0.5, front: 0.62 }); },
   point(e, t) {
     const a = this.aim(e.to, t), d = wrapAngle(a.angled(t) - this.valueAt('facing', t)), side = d < 0 ? 'left' : 'right', s = e.full?.length === 1 && e.full[0] === side ? (side === 'left' ? 'right' : 'left') : side, x = s === side ? Math.abs(Math.sin(d)) : -0.45 * Math.abs(Math.sin(d)); // the hand holding a prop is not used for pointing
@@ -272,6 +308,12 @@ const ACTIONS = {
     for (const x of BITES) { this.addKey('open', t + x - 0.2, 0.9); this.addKey('open', t + x, 0.05); this.pulses.push({ k: 'nod', t: t + x - 0.14, duration: 0.3, v: -0.14 }, { k: `hand_${s}_top`, t: t + x + 0.06, duration: 0.5, v: -0.16 }); for (let i = 0; i < 2; i++) this.pulses.push({ k: 'width', t: t + x + 0.1 + i * 0.22, duration: 0.22, v: -0.3 }, { k: 'cheeks', t: t + x + 0.1 + i * 0.22, duration: 0.24, v: 0.5 }); }
     this.addKey('smile', t + 0.5, 0.6); this.moveHand(s, t + BITES[2] + 0.25, this.restHand);
   },
+  hold(e, t) { // a hand on the sore place; both hands for the belly
+    const s = e.hand ?? 'right', where = { cheek: { side: 0.04, top: 0.42, front: 0.45 }, forehead: { side: -0.3, top: 0.86, front: 0.4 }, belly: { side: -0.42, top: -0.56, front: 0.06 }, chest: { side: -0.36, top: -0.2, front: 0.45 } }[e.part] ?? { side: 0.02, top: 0.42, front: 0.3 }, until = t + (e.duration ?? 2.2);
+    for (const x of e.part === 'belly' && !this.otherHandHolds(e) ? BOTH : [s]) { this.moveHand(x, t, where); this.moveHand(x, until, this.restHand); }
+    const tilt = e.part === 'cheek' ? (s === 'left' ? -0.16 : 0.16) : 0; if (tilt) { this.addKey('head_tilt', t + 0.05, tilt); this.addKey('head_tilt', until, 0); }
+    if (e.part === 'belly') { this.addKey('lean', t, 0.2); this.addKey('lean', until, this.g.stoop); }
+  },
   facepalm(e, t) { const s = e.hand ?? 'right'; this.moveHand(s, t, { side: -0.42, top: 0.78, front: 0.5 }, { duration: 0.3, bounce: 0.2 }); this.pulses.push({ k: 'nod', t: t + 0.16, duration: 0.5, v: -0.3 }); this.blinks.push(t + 0.16, t + 0.28, t + 0.4); this.moveHand(s, t + 1.1, this.restHand); },
   scratch_head(e, t) { const s = e.hand ?? 'right'; this.moveHand(s, t, { side: 0.15, top: 1.0, front: 0.05 }); for (let i = 0; i < 4; i++) this.pulses.push({ k: `hand_${s}_top`, t: t + 0.35 + i * 0.2, duration: 0.2, v: 0.1 }); this.addKey('head_tilt', t, -0.14); this.moveHand(s, t + 1.35, this.restHand); this.addKey('head_tilt', t + 1.35, 0); },
   raise_hands(e, t) { for (const s of BOTH) { this.moveHand(s, t, { side: 0.48, top: 0.8, front: 0.1 }); this.moveHand(s, t + (e.duration ?? 1.2), this.restHand); } },
@@ -289,8 +331,19 @@ const ACTIONS = {
   emotion(e, t) { this.setEmotion(e.become, t); },
 };
 
+/** Be within reach when the hand goes out: the writer says what is taken, the legs are the engine's business. Without enough time nothing happens and the checker reports it. */
+Actor.prototype.approach = function approach(to, t, reach) {
+  const q = this.world.locate(to, t, this.name), p = this.locate(t); if (!q || Math.hypot(q.x - p.x, q.z - p.z) <= reach) return;
+  const previous = this.segments.at(-1), earliest = Math.max(this.world.start ?? 0, previous.t + previous.duration), rising = this.valueAt('lie', earliest) > 0.5 ? 0.75 : this.valueAt('sit', earliest) > 0.5 ? 0.45 : 0;
+  const natural = (Math.hypot(q.x - p.x, q.z - p.z) * 1.35) / this.g.speed, arrive = t - 0.35, start = Math.max(earliest, arrive - natural - rising), duration = arrive - start - rising;
+  if (natural / Math.max(0.01, duration) > 2.2) return;
+  ACTIONS.walk.call(this, { to: typeof to === 'string' ? to.replace(/^asal:/, '') : to, speed: Math.max(1, natural / duration), duration }, start);
+};
+/** Walk to a place before sitting or lying there; returns the time of arrival. */
+Actor.prototype.comeTo = function comeTo(to, t) { const n = this.segments.length; ACTIONS.walk.call(this, { to }, t); const s = this.segments.at(-1); return this.segments.length > n ? s.t + s.duration : t; };
 /** The hand reaches a world point, then returns. The prop changes hands exactly when the hand arrives (see props.js). */
 Actor.prototype.reach = function reaching(e, t, taking) {
+  this.approach(taking ? e.prop : (e.at ?? `asal:${e.prop}`), t, this.L + 0.55);
   const s = e.hand ?? 'right', q = this.world.locate(taking ? e.prop : (e.at ?? `asal:${e.prop}`), t, this.name), p = this.locate(t);
   if (!q) return this.warnings.push(`${this.name}: tidak menemukan ${taking ? e.prop : e.at ?? e.prop}`);
   const h = this.valueAt('facing', t), d = wrapAngle(Math.atan2(q.x - p.x, q.z - p.z) - h), j = Math.hypot(q.x - p.x, q.z - p.z), b = this.card.body;

@@ -279,3 +279,37 @@ def test_listener_reactions_use_real_emotions():
     from stage.environment import ROOT
     table = re.search(r"const REACTIONS = \{(.*?)\};", (ROOT / "engine/motion.js").read_text("utf8"))[1]
     assert set(re.findall(r"(\w+):", table)) <= set(library()["emotion"])
+
+
+def test_story_notes_ask_for_deeds():
+    from stage.story import notes
+    line = lambda n, text, emotion="nervous", **k: {"character": n, "text": text, "emotion": emotion, "camera": "medium_" + n, **k}
+    talk = {"id": "uji-catatan", "characters": ["raka@1", "bu_sari@1"], "set": "warkop@1", "scenes": [{"lines": [line("raka", "Uangnya saya ambilkan sekarang, Bu."), *[line(n, f"Kalimat nomor {i} yang biasa saja.") for i, n in enumerate(["bu_sari", "raka"] * 4)]]}]}
+    told = " ".join(notes(talk))
+    assert "perbuatan untuk 9 kalimat" in told and "raka nervous di" in told and 'berkata "saya ambilkan"' in told
+    talk["scenes"][0]["lines"][0]["actions"] = [{"do": "take", "prop": "uang"}]
+    for b in talk["scenes"][0]["lines"][1:4]:
+        b["actions"] = [{"who": "raka", "do": "think"}]
+    assert "raka melakukan think 3 kali" in " ".join(notes(talk))
+    assert "saya ambilkan" not in " ".join(notes(talk))
+
+
+def test_a_bare_shot_size_means_the_speaker():
+    from stage.direction import parse_camera
+    assert parse_camera("medium", ["raka", "bu_sari"], [], "raka") == ({"shot": "medium", "who": "raka"}, None)
+    assert parse_camera("two", ["raka", "bu_sari"], [], "raka")[0]["who"] == ["raka", "bu_sari"]
+    assert parse_camera("medium", ["raka"], [], None)[1]  # nobody speaks: still unclear
+
+
+def test_deeds_on_one_line_follow_each_other():
+    from stage.direction import deed_offsets
+    take, give, nod, timed = {"do": "take", "prop": "x"}, {"do": "give", "prop": "x", "to": "b"}, {"do": "nod"}, {"do": "put", "prop": "x", "delay": 0.1}
+    o = deed_offsets([take, give, nod, timed, other := {"who": "b", "do": "walk", "to": "pintu"}], "a", 3.6)
+    assert 0.5 < o[id(take)] < 1 and o[id(give)] - o[id(take)] >= 0.95 and o[id(other)] == 0 and id(nod) not in o and id(timed) not in o
+
+
+def test_checker_advice_uses_names_that_exist():
+    import re
+    from stage.environment import ROOT
+    code = "".join((ROOT / "stage" / f).read_text("utf8") for f in ("quality.py", "story.py", "tools.py"))
+    assert not re.findall(r"\b(?:bahu|dua|dekat|sedang)_[<{]|sesudah_kata|sebelum_kata|pada_kata", code)

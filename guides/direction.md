@@ -62,7 +62,7 @@ Waktu aksi: `on_word`, `before_word`, `after_word`, atau `delay` (detik dari awa
 - Gerak satu tangan dan benda yang diterima otomatis memakai tangan yang kosong. Tokoh tidak bisa memegang tiga benda: `put` dulu.
 - Aksi `walk`, `take`, `put`, dan `give` tidak boleh hilang saat memperbaiki temuan. Perbaiki posisinya. Bila terpaksa dibuang, sertakan `"drop_actions": "alasan"`.
 - Makanan: taruh `{"kind": "gorengan"}` dan `{"kind": "piring_kosong"}` di titik yang sama, lalu `take` dan `eat` gorengannya dengan jeda sekitar 2,2 detik. Piringnya otomatis tinggal kosong.
-- `take` dulu baru `give` atau `put`. Tokoh hanya meraih benda dalam jarak sekitar 1 m; bila jauh, `{"do": "walk", "to": "gelas"}` atau `"to": "on_table"` di baris sebelumnya. Benda yang sudah dibawa sejak awal ditulis `"ponsel": {"kind": "ponsel", "held_by": "raka"}`.
+- `take` dulu baru `give` atau `put`. Tokoh berjalan sendiri ke benda atau penerimanya bila jauh; cukup beri waktu: jangan menaruhnya di detik pertama adegan atau tepat setelah aksi lain. Benda yang sudah dibawa sejak awal ditulis `"ponsel": {"kind": "ponsel", "held_by": "raka"}`.
 - Dua tokoh tidak boleh berdiri di titik yang sama, termasuk tujuan `walk`.
-- Tokoh harus punya `positions` sebelum bicara.
+- Tokoh harus punya `positions` sebelum bicara. Titik `sit` dan `lie` membuatnya mulai dalam keadaan duduk atau berbaring; `sit` dan `lie` juga aksi, `stand` untuk bangkit.
 - Naskah pemilik tidak boleh diubah satu kata pun. Jangan menyalinnya: tulis `{"script": 12, "emotion": "...", "camera": "..."}` dan kalimat nomor 12 diisi sendiri.

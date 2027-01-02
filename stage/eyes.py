@@ -19,7 +19,7 @@ Laporkan hanya yang benar-benar tampak. Cari masalah yang bisa diperbaiki:
 - bentuk yang salah atau tidak dikenali, bagian yang lepas atau melayang
 - gambar yang tidak cocok dengan kalimat atau maksud adegannya
 - warna yang membuat sesuatu tidak terbaca; bagian kosong berurutan yang lebih tinggi dari sepertiga panel (bingkai dan warna latar dihitung kosong); panel berurutan yang sama persis padahal seharusnya bergerak
-Bukan masalah: tulisan muncul kata demi kata mengikuti suara, jadi kalimat yang belum lengkap itu wajar selama kata yang sudah terucap tampak; latar, kerumunan, dan bidikan dekat boleh melewati tepi; tulisan boleh meringkas kalimatnya.
+Bukan masalah: tulisan muncul kata demi kata mengikuti suara, jadi kalimat yang belum lengkap itu wajar selama kata yang sudah terucap tampak; latar, kerumunan, dan bidikan dekat boleh melewati tepi; tangan yang sesaat melewati tepi saat bergerak itu wajar, kecuali sedang memegang atau menyerahkan benda; tulisan boleh meringkas kalimatnya.
 Jangan menilai bagus atau jelek, jangan mengusulkan cerita lain, dan jangan mengarang masalah. Bila panel tidak bermasalah, kosongkan "problem". Sebut letaknya (atas, kiri, tengah) dan perkiraan besarnya.
 Jawab JSON saja: {"answer": "jawaban atas pertanyaan, satu dua kalimat", "panels": [{"t": 1.2, "seen": "apa yang tampak, singkat", "problem": "masalah dan letaknya, atau kosong"}]}"""
 

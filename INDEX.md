@@ -8,7 +8,7 @@ Harness pembuat video motion: tokoh 2D hidup di ruang 3D, dijalankan agen bermod
 |---|---|---|---|---|
 | [M0](milestones/M0-gate.md) | Gerbang: jawab risiko terbesar | [SPEC-001](specs/M0-gate/SPEC-001-gate-tests.md) | 0/6 | 6 |
 | [M1](milestones/M1-style-render.md) | Kitab gaya dan render | [SPEC-002](specs/M1-style-render/SPEC-002-render-contract.md), [SPEC-003](specs/M1-style-render/SPEC-003-style-bible.md) | 0/5 | 5 |
-| [M10](milestones/M10-worlds.md) | Dunia milik sendiri | [SPEC-021](specs/M10-worlds/SPEC-021-character-shapes.md), [SPEC-022](specs/M10-worlds/SPEC-022-worlds.md), [SPEC-023](specs/M10-worlds/SPEC-023-open-forms.md), [SPEC-024](specs/M10-worlds/SPEC-024-eyes.md) | 0/4 | 4 |
+| [M10](milestones/M10-worlds.md) | Dunia milik sendiri | [SPEC-021](specs/M10-worlds/SPEC-021-character-shapes.md), [SPEC-022](specs/M10-worlds/SPEC-022-worlds.md), [SPEC-023](specs/M10-worlds/SPEC-023-open-forms.md), [SPEC-024](specs/M10-worlds/SPEC-024-eyes.md) | 0/5 | 5 |
 | [M2](milestones/M2-characters.md) | Tokoh dan akting | [SPEC-004](specs/M2-characters/SPEC-004-character-cards.md), [SPEC-005](specs/M2-characters/SPEC-005-motion-engine.md) | 0/6 | 6 |
 | [M3](milestones/M3-sets.md) | Pabrik set | [SPEC-006](specs/M3-sets/SPEC-006-set-factory.md) | 0/4 | 4 |
 | [M4](milestones/M4-voice.md) | Suara dan waktu | [SPEC-007](specs/M4-voice/SPEC-007-voice-and-timing.md), [SPEC-015](specs/M4-voice/SPEC-015-music.md) | 0/8 | 5 |
@@ -18,7 +18,7 @@ Harness pembuat video motion: tokoh 2D hidup di ruang 3D, dijalankan agen bermod
 | [M8](milestones/M8-release.md) | Uji matang dan rilis | [SPEC-013](specs/M8-release/SPEC-013-release-test.md) | 0/2 | 0 |
 | [M9](milestones/M9-studio.md) | Studio aset dan studio seri | [SPEC-018](specs/M9-studio/SPEC-018-asset-studio.md), [SPEC-019](specs/M9-studio/SPEC-019-series-studio.md), [SPEC-020](specs/M9-studio/SPEC-020-style-studio.md) | 0/3 | 3 |
 
-Log terakhir: [2027-01-02-05-eyes](logs/2027-01-02-05-eyes.md)
+Log terakhir: [2027-01-02-06-drama-first](logs/2027-01-02-06-drama-first.md)
 <!-- otomatis: akhir -->
 
 ## Peta folder

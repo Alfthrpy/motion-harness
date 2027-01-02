@@ -146,9 +146,9 @@ def sofa(b, w, h, d, o, r):
     b.box(0.36, 0.34, 0.12, -w / 2 + 0.42, 0.6, -0.1, "kain:" + _w(o, "#f2a541", "bantal"), 0.05, rotate=(0.25, 0.2, 0.1))
 
 
-@prop("kasur", [1.1, 0.95, 2.0], seat=0.48)
+@prop("kasur", [1.1, 0.95, 2.0], seat=0.48, lie="#7a3b5e")
 def mattress(b, w, h, d, o, r):
-    "tempat tidur tunggal"
+    "tempat tidur tunggal; tokoh berbaring di titik berjenis lie, duduk di tepinya dengan sit"
     b.box(w, 0.16, d, 0, 0.2, 0, "kayu:#8a5230", 0.014)
     b.box(w, h, 0.06, 0, h / 2, -d / 2 + 0.03, "kayu:#8a5230", 0.02)
     b.box(w - 0.05, 0.2, d - 0.1, 0, 0.37, 0.02, "kain:#f4ead6", 0.06)

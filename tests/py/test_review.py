@@ -279,3 +279,45 @@ def test_new_script_carries_music_choice(monkeypatch):
     assert '"music": "mystery"' in json.loads((video.folder(i) / "notes.json").read_text("utf8"))["request"]
     with pytest.raises(ValueError, match="tidak ada"):
         app.create_video({"content": "x", "music": "jazz"})
+
+
+def test_first_draft_gets_everything_at_once(monkeypatch):
+    """Guides and materials are given up front, and recording the voice already brings its check."""
+    from stage import agent, llm, server
+    sent, calls = [], iter([[("voice", {"action": "create"})], []])
+
+    def call(messages, tools_, **k):
+        sent.append(json.loads(json.dumps(messages)))
+        return {"content": "", "tool_calls": [{"id": "1", "function": {"name": n, "arguments": json.dumps(c)}} for n, c in next(calls)]}, {"rupiah": 1, "stop_reason": "stop"}
+    monkeypatch.setattr(llm, "call", call)
+    monkeypatch.setitem(server.TOOLS, "voice", lambda **k: {"duration": 9, "next_step": "check()"})
+    monkeypatch.setitem(server.TOOLS, "check", lambda id: {"count": 0, "findings": [], "next_step": "render('draft')"})
+    (video.folder(ID) / "direction.json").unlink()
+    agent.run_agent(ID, steps=2)
+    first, reply = sent[0][0]["content"], json.loads(sent[1][-1]["content"])
+    assert "# Menulis arahan" in first and "warkop@1" in first and "bu_sari@1" in first
+    assert sent[1][0]["content"] in first and len(sent[1][0]["content"]) < len(first) / 3  # not resent once the draft has a voice
+    assert reply["check"]["count"] == 0 and "render('draft')" in reply["next_step"]
+
+
+def test_dead_job_of_an_older_plan_is_not_reported(tmp_path, monkeypatch):
+    monkeypatch.setattr(tools, "ROOT", tmp_path)
+    jobs, started = tmp_path / "out/jobs", []
+    jobs.mkdir(parents=True)
+
+    class Done:
+        pid = 999999991
+
+        def __init__(self, *a, stdout, **k):
+            started.append(a)
+            stdout.write('{"video": "baru"}')
+            stdout.flush()
+
+        def poll(self):
+            return 0
+    monkeypatch.setattr(tools.subprocess, "Popen", Done)
+    for begun, runs in ((50, 1), (150, 0)):  # before and after the plan, which dates from 100
+        started.clear()
+        (jobs / "x.json").write_text(json.dumps({"pid": 999999992, "start": begun, "cached": False}), "utf8")
+        (jobs / "x.log").write_text("180/945 frame", "utf8")
+        assert tools._run_in_background("render", "x", ["render"], 1, 100)["status"] == ("selesai" if runs else "gagal") and len(started) == runs

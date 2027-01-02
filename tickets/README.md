@@ -31,6 +31,7 @@ Dibuat oleh `python3 tools/project.py board`. Jangan disunting; ubah status di f
 | [T-056](M10-worlds/T-056-worlds.md) | Dunia milik sendiri | SPEC-022 | T-055 | tinjau |
 | [T-057](M10-worlds/T-057-open-forms.md) | Bentuk bebas | SPEC-023 | T-056 | tinjau |
 | [T-058](M10-worlds/T-058-eyes.md) | Mata agen | SPEC-024 | T-057 | tinjau |
+| [T-059](M10-worlds/T-059-drama-first.md) | Drama sebagai bawaan | SPEC-023 | T-058 | tinjau |
 
 ## M2: Tokoh dan akting
 

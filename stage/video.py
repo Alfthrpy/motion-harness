@@ -14,6 +14,8 @@ from .suggest import choices
 VIDEO = ROOT / "video"
 
 
+AAC = ("-c:a", "aac", "-b:a", "256k", "-aac_tns", "0")  # with TNS the ffmpeg encoder now and then writes a loud click that is not in the source
+
 def folder(id_: str) -> Path:
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,60}", id_ or ""):
         raise ValueError(f'id "{id_}" tidak sah. Pakai huruf kecil, angka, - atau _')
@@ -134,7 +136,7 @@ def replace_audio(id_: str, file: str) -> None:
     """Replace the audio in the MP4 without redrawing."""
     d = folder(id_)
     t = d / f"{file}.new.mp4"
-    p = subprocess.run([require("ffmpeg"), "-v", "error", "-y", "-i", str(d / file), "-i", str(d / "audio.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(t)], capture_output=True, text=True)
+    p = subprocess.run([require("ffmpeg"), "-v", "error", "-y", "-i", str(d / file), "-i", str(d / "audio.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", *AAC, "-shortest", "-movflags", "+faststart", str(t)], capture_output=True, text=True)
     if p.returncode:
         t.unlink(missing_ok=True)
         raise RuntimeError(f"ffmpeg: {p.stderr[:300]}")

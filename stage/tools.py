@@ -44,7 +44,7 @@ def start(id: str, request: str = "", script: str = "") -> dict:
     video.write(c, C)
     existing = {n: (d / f).is_file() for n, f in (("direction", "direction.json"), ("voice", "audio.wav"), ("sheet", "sheet.jpg"), ("draft", "draft.mp4"), ("final", "final.mp4"))}
     if not existing["direction"]:
-        next_step = "Baca guide('direction'), pilih bahan dengan search(), lalu write_direction()" + (". Dialog ditulis sebagai nomornya: {\"naskah\": 1, \"emosi\": ..., \"kamera\": ..., \"aksi\": [...]}, tanpa tokoh dan teks; semua nomor dipakai sekali dan berurutan" if (d / "script.txt").is_file() else "")
+        next_step = "Baca guide('direction'), pilih bahan dengan search(), lalu write_direction()" + (". Dialog ditulis sebagai nomornya: {\"script\": 1, \"emotion\": ..., \"camera\": ..., \"actions\": [...]}, tanpa tokoh dan teks; semua nomor dipakai sekali dan berurutan" if (d / "script.txt").is_file() else "")
     elif not existing["voice"]:
         next_step = "voice('create')"
     elif not existing["draft"]:
@@ -65,6 +65,10 @@ def guide(topic: str = "") -> str:
     if topic not in existing:
         return f"Topik: {', '.join(existing)}" if not topic else f'topik "{topic}" tidak ada. {choices(topic, existing)}'
     return existing[topic].read_text("utf8")
+
+
+PROP_NOTES = {"kue": "kue ulang tahun utuh dengan lilin; kue yang sudah habis digambar sebagai piring_kosong", "piring": "piring berisi makanan", "piring_kosong": "piring tanpa isi: makanannya sudah habis",
+              "kotak": "kardus tertutup; bisa menyembunyikan benda", "kertas": "surat, tagihan, atau catatan bergaris; tulisannya tidak terbaca", "ponsel": "layarnya tidak terbaca; isi layar lewat card"}
 
 
 def search(kind: str, word: str = "") -> dict:
@@ -89,7 +93,7 @@ def search(kind: str, word: str = "") -> dict:
     elif kind in ("modules", "gestures"):
         D = {f.stem: {k: v for k, v in read(f).items() if k in ("purpose", "content", "example", "status")} for f in (ROOT / ("modules" if kind == "modules" else "library/gestures")).glob("*.json")}
     elif kind == "props":
-        D = dict.fromkeys(P["props"], "bisa dipegang")
+        D = {k: PROP_NOTES.get(k, "bisa dipegang") for k in P["props"]}
     elif kind == "furniture":
         from .factory.catalog import CATALOG
         D = {k: {"size": [v["w"], v["h"], v["d"]] if "w" in v else v.get("size"), "purpose": v.get("purpose", "")} for k, v in CATALOG.items()}
@@ -218,7 +222,7 @@ def preview(id: str, times: list[float] | None = None, line: str = "") -> dict:
     return _reply(video.preview(id, times, line or None), "Buka gambar lembar. Bila ada yang salah, ubah arahan; bila tidak, render('draft')")
 
 
-def create(kind: str, content: dict | str) -> dict:
+def create(kind: str, content: dict | str, wait: int = 50) -> dict:
     """Buat tokoh, set, gerak, atau modul. Hasil gerak dan modul masuk karantina sampai disetujui pemilik. kind="series" atau "episodes" mengusulkan isi seri; pemilik yang memilih."""
     content = json.loads(content) if isinstance(content, str) else content
     if kind == "character":
@@ -241,7 +245,7 @@ def create(kind: str, content: dict | str) -> dict:
         assemble(content)  # layout errors surface now, before the long job
         f = ROOT / "out/layouts" / f"{content['id']}.json"
         video.write(f, content)
-        return _run_in_background("set", f"set-{content['id']}", ["set", str(f)])
+        return _run_in_background("set", f"set-{content['id']}", ["set", str(f)], wait)
     if kind in ("series", "episodes"):
         from .series_work import from_agent
         return _reply(from_agent(kind, content), "BERHENTI. Usulannya menunggu dipilih pemilik di halaman Seri")
@@ -271,16 +275,16 @@ def render(id: str, mode: str = "draft", wait: int = 50) -> dict:
         raise ValueError(f'mode "{mode}" tidak ada. {choices(mode, ["draft", "final"])}')
     _ensure_fresh(id)
     video.load(id, "plan.json")
-    return _run_in_background("render", f"render-{id}-{mode}", ["render", id, "--mode", mode], wait)
+    return _run_in_background("render", f"render-{id}-{mode}", ["render", id, "--mode", mode], wait, (video.folder(id) / "plan.json").stat().st_mtime)
 
 
-def _run_in_background(tool: str, name: str, command: list[str], wait: int = 50) -> dict:
-    """Run a CLI command in the background; its state is in a file so another process can ask about it."""
+def _run_in_background(tool: str, name: str, command: list[str], wait: int = 50, since: float = 0) -> dict:
+    """Run a CLI command in the background; its state is in a file so another process can ask about it. A finished job that began before `since` says nothing about the current plan."""
     d = ROOT / "out/jobs"
     d.mkdir(parents=True, exist_ok=True)
     record, output = d / f"{name}.json", d / f"{name}.log"
     K = json.loads(record.read_text("utf8")) if record.is_file() else {}
-    if not (K and _alive(K["pid"])) and not (K and not K.get("cached")):
+    if not (K and _alive(K["pid"])) and (not K or K.get("cached") or K["start"] < since):
         with output.open("w") as f:
             p = subprocess.Popen([sys.executable, "-m", "stage", *command], stdout=f, stderr=subprocess.STDOUT, cwd=ROOT, start_new_session=os.name != "nt")
         K = {"pid": p.pid, "start": time.time(), "cached": False}

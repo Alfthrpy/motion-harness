@@ -165,7 +165,12 @@ function drawPattern(ctx, card, r, p, g, width) {
       ctx.fillStyle = h.color; ctx.fillRect(q.x - 0.036 * q.s, q.y + 0.012, 0.072 * q.s, 0.018); ctx.fillStyle = g.line; ctx.beginPath(); ctx.arc(q.x, q.y - 0.014, 0.016 * q.s, 0, 7); ctx.fill();
     } else if (h.kind === 'saku') { ctx.beginPath(); ctx.roundRect(q.x - 0.04 * q.s, q.y - 0.045, 0.08 * q.s, 0.085, 0.012); ctx.lineWidth = g.thickness_m * 0.55; ctx.strokeStyle = g.line; ctx.globalAlpha = 0.7; ctx.stroke(); ctx.globalAlpha = 1;
     } else if (h.kind === 'gambar') { ctx.beginPath(); for (let i = 0; i < 10; i++) { const A = (i / 10) * 2 * Math.PI + Math.PI / 2, R = (i % 2 ? 0.5 : 1) * (h.size ?? 0.07); ctx.lineTo(q.x + Math.cos(A) * R * q.s, q.y + Math.sin(A) * R); } ctx.closePath(); ctx.fillStyle = h.color; ctx.fill();
-    } else if (h.kind === 'celemek') { ctx.beginPath(); ctx.roundRect(q.x - width * 0.36 * q.s, -0.1, width * 0.72 * q.s, T * 0.78, 0.03); ctx.fillStyle = h.color; ctx.fill(); ctx.lineWidth = g.thickness_m * 0.7; ctx.strokeStyle = g.line; ctx.stroke(); }
+    } else if (h.kind === 'celemek') { // bib with straps over the shoulders, tied at the waist, and a pocket; a bare rectangle looks like a sheet of paper
+      const w = width * 0.46 * q.s, bib = w * 0.62, top = T * 0.74, waist = T * 0.34;
+      ctx.lineCap = 'round'; for (const [c, t] of [[g.line, 0.03 + g.thickness_m * 1.4], [h.color, 0.03]]) { ctx.lineWidth = t; ctx.strokeStyle = c; ctx.beginPath(); for (const k of [-1, 1]) { ctx.moveTo(q.x + k * bib * 0.86, top - 0.01); ctx.lineTo(q.x * 0.6 + k * width * 0.24, T * 1.02); ctx.moveTo(q.x + k * w * 0.9, waist - 0.01); ctx.lineTo(q.x + k * width * 0.7, waist + 0.012); } ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(q.x - bib, top); ctx.quadraticCurveTo(q.x, top - 0.015, q.x + bib, top); ctx.quadraticCurveTo(q.x + bib * 1.02, waist + 0.05, q.x + w, waist); ctx.lineTo(q.x + w * 1.08, -0.2); ctx.lineTo(q.x - w * 1.08, -0.2); ctx.lineTo(q.x - w, waist); ctx.quadraticCurveTo(q.x - bib * 1.02, waist + 0.05, q.x - bib, top); ctx.closePath();
+      ctx.fillStyle = h.color; ctx.fill(); ctx.lineWidth = g.thickness_m * 0.8; ctx.strokeStyle = g.line; ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(q.x - w * 0.42, T * 0.06, w * 0.84, T * 0.2, 0.012); ctx.lineWidth = g.thickness_m * 0.55; ctx.globalAlpha = 0.65; ctx.stroke(); ctx.globalAlpha = 1; }
   }
 }
 
@@ -213,6 +218,17 @@ function drawSkirt(ctx, card, r, p, g, d) {
   ctx.restore();
 }
 
+/** A blanket from the feet to the chest, for somebody in bed. Raised hands come out above it. */
+function drawBlanket(ctx, card, r, cover, g) {
+  const top = r.hip + r.T * 0.66, w = Math.max(0.33, card.body.width * 0.95), x = r.base.x;
+  ctx.save(); ctx.globalAlpha = cover.amount; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(x - w, top - 0.02); ctx.bezierCurveTo(x - w * 0.5, top + 0.05, x + w * 0.4, top - 0.03, x + w, top + 0.01); ctx.bezierCurveTo(x + w * 1.12, top * 0.6, x + w * 0.95, 0.2, x + w * 0.9, -0.08); ctx.lineTo(x - w * 0.9, -0.08); ctx.bezierCurveTo(x - w * 0.95, 0.2, x - w * 1.12, top * 0.6, x - w, top - 0.02); ctx.closePath();
+  ctx.lineWidth = g.thickness_m * 2; ctx.strokeStyle = g.line; ctx.stroke(); ctx.fillStyle = cover.color; ctx.fill(); ctx.clip();
+  ctx.fillStyle = 'rgba(255,255,255,.34)'; ctx.fillRect(x - w * 1.3, top - 0.13, w * 2.6, 0.3);
+  ctx.globalAlpha = cover.amount * 0.4; ctx.lineWidth = g.thickness_m * 0.8; ctx.beginPath(); ctx.moveTo(x - w, top - 0.14); ctx.quadraticCurveTo(x, top - 0.1, x + w, top - 0.13); for (const [a, b] of [[-0.45, 0.5], [0.2, 0.62], [0.55, 0.4]]) { ctx.moveTo(x + a * w, top * b + 0.1); ctx.quadraticCurveTo(x + (a + 0.12) * w, top * b * 0.7, x + (a - 0.05) * w, top * b * 0.45); } ctx.stroke();
+  ctx.restore();
+}
+
 /** "tanpa" means no clothes: an animal or a robot shows its own colour there. */
 const DRESSED = new WeakMap();
 function dressed(card) {
@@ -251,6 +267,7 @@ export function drawCharacter(ctx, original, p, style) {
   if (card.drawn) drawOwn(ctx, card, r, p, g, 'body', true);
   const near = [0, 1].filter((i) => !behind.includes(i)), aboveHead = near.filter((i) => r.hands[i].y > r.neck.y - 0.13);
   for (const i of near) if (!aboveHead.includes(i)) drawArm(ctx, card, r, i, p, g, 'front');
+  if (p.cover?.amount > 0) drawBlanket(ctx, card, r, p.cover, g);
   if (card.drawn) drawOwn(ctx, card, r, p, g, 'head', false);
   drawHeadPart();
   if (card.drawn) drawOwn(ctx, card, r, p, g, 'head', true);

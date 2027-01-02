@@ -1,6 +1,6 @@
 # Bentuk bebas
 
-Dialog di ruangan hanya satu bentuk. Panggung ini alat motion: pilih bentuk yang paling pas dengan permintaan, lalu pakai bagian yang perlu saja. Permintaan pemilik selalu menang atas contoh di semua panduan.
+Dipakai bila pemilik meminta bentuk selain drama. Pilih yang paling pas dengan permintaannya dan pakai bagian yang perlu saja; permintaan pemilik selalu menang atas contoh di semua panduan.
 
 | Bentuk | Bahannya |
 |---|---|

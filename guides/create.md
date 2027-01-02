@@ -46,6 +46,7 @@ export function build(api, data) {
   {"name": "seat", "kind": "sit", "of": "kursi1"},
   {"name": "on_table", "kind": "surface", "of": "meja"}]}
 ```
+Jenis titik: `stand` (bawaan), `sit`, `surface` (tempat menaruh benda), `look`, dan `lie` untuk berbaring di kasur: `{"name": "in_bed", "kind": "lie", "of": "kasur"}`. Tokoh yang `positions`-nya titik itu mulai adegan dalam keadaan berbaring.
 Nama benda: `search("furniture")`. `area`: x dan z dari -1 sampai 1. Contoh lengkap ada di `library/layouts/`. Pemeriksa menyebut hubungan dan letak yang benar bila salah. Membuat set butuh Blender dan beberapa menit.
 
 ## Tokoh

@@ -1,5 +1,6 @@
 """Story notes (SPEC-008): repeating patterns and important lines without a reaction. Notes only, never blocking."""
 import json
+import re
 from collections import Counter
 
 from .environment import ROOT
@@ -18,6 +19,31 @@ def _kind(k):
     return next((x for x in ("extreme_close", "close", "medium", "full", "two", "shoulder", "wide", "prop") if str(k or "").startswith(x)), "bawaan")
 
 
+DEEDS = {"walk", "take", "put", "give", "eat", "sit", "stand", "lie", "jump", "type", "raise_hands", "point", "facepalm", "startle", "tremble", "hold"}
+PROMISED = re.compile(r"\b(?:saya|aku|gue|gua|ibu|bapak|mbah)\s+(pegang|ambil\w*|taruh|duduk|pulang|pergi|buka|kasih|bawa\w*|bayar|makan)\b", re.I)
+
+
+def acting(A: dict, B: list) -> list[str]:
+    """People who only stand and talk, or who feel one thing from beginning to end."""
+    c, spoken = [], [(w, b) for w, b in B if b.get("text")]
+    deeds = sum(a.get("do") in DEEDS or isinstance(a.get("do"), dict) for _, b in B for a in b.get("actions") or [])
+    if len(spoken) >= 6 and deeds < len(spoken) / 3:
+        c.append(f"hanya {deeds} perbuatan untuk {len(spoken)} kalimat: tokohnya lebih banyak berdiri dan bicara. Ubah sebagian kalimat jadi perbuatan dengan benda atau tempat (mengambil, menyembunyikan, mendekat, berpaling, duduk)")
+    for name in dict.fromkeys(b.get("character") for _, b in spoken):
+        felt = [b["emotion"] for _, b in spoken if b.get("character") == name and b.get("emotion")]
+        if len(felt) >= 4 and (top := Counter(felt).most_common(1)[0])[1] / len(felt) > 0.6:
+            c.append(f"{name} {top[0]} di {top[1]} dari {len(felt)} kalimatnya. Emosinya harus berubah saat keadaannya berubah")
+    used = Counter((a.get("who", b.get("character")), a["do"]) for _, b in B for a in b.get("actions") or [] if isinstance(a.get("do"), str) and a["do"] not in ("walk", "take", "put", "give", "emotion", "look", "glance", "face"))
+    for (name, deed), n in used.most_common(1):
+        if n > 2:
+            c.append(f"{name} melakukan {deed} {n} kali. Ganti sebagian dengan gerak lain supaya tidak terasa diulang")
+    for i, (where, b) in enumerate(B):
+        m = PROMISED.search(b.get("text") or "")
+        if m and not any(a.get("who", x.get("character")) == b.get("character") and a.get("do") in DEEDS for _, x in B[i:i + 2] for a in x.get("actions") or []):
+            c.append(f'{where}: {b.get("character")} berkata "{m[0]}" tetapi tidak melakukannya. Beri aksinya di baris ini atau sesudahnya')
+    return c[:5]
+
+
 def notes(A: dict) -> list[str]:
     A = {**A, "characters": A.get("characters") or []}
     if not A["characters"]:
@@ -32,12 +58,13 @@ def notes(A: dict) -> list[str]:
         run_length = run_length + 1 if a.get("text") and b.get("text") and not b.get("actions") and not a.get("actions") else 1
         if run_length == 4:
             c.append(f"{where}: empat baris bicara berturut-turut tanpa aksi. Beri tokoh kesibukan atau reaksi")
+    c += acting(A, B)
     people = len(A["characters"])
     for i, (where, b) in enumerate(B):
         if b.get("stress") and people > 1:
             reacted = any(a.get("who", b.get("character")) != b.get("character") for a in b.get("actions") or []) or (i + 1 < len(B) and (B[i + 1][1].get("character") != b.get("character")))
             if not reacted:
-                c.append(f"{where}: baris penting tanpa reaksi lawan. Tambah aksi tokoh lain sesudah_kata, atau baris diam untuk reaksinya")
+                c.append(f"{where}: baris penting tanpa reaksi lawan. Tambah aksi tokoh lain dengan after_word, atau baris diam untuk reaksinya")
     if len(B) > 4 and not any("pause" in b for _, b in B):
         c.append("tidak ada jeda tanpa kata. Satu reaksi diam sebelum punchline biasanya membuatnya lebih terasa")
     text = [b["text"] for _, b in B if b.get("text")]
@@ -55,4 +82,4 @@ def notes(A: dict) -> list[str]:
         same = [k for k in ("opener", "finish") if mine[k] and mine[k] == theirs[k]] + (["urutan kamera"] if len(mine["camera"]) >= 5 and mine["camera"] == theirs["camera"] else []) + (["tokoh dan set"] if mine["characters"] == theirs["characters"] and mine["set"] == theirs["set"] else [])
         if same:
             c.append(f"sama dengan video {f.parent.name}: {', '.join(same)}")
-    return c[:8]
+    return c[:9]

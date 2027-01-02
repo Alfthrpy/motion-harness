@@ -16,6 +16,10 @@ export const PROPS = {
   kantong: [0.32, 0.36, (c, g, i) => { c.beginPath(); c.arc(0, 0.24, 0.055, 0, Math.PI); outline(c, g); c.beginPath(); c.moveTo(-0.11, 0.25); c.quadraticCurveTo(-0.15, 0.04, -0.09, 0.01); c.lineTo(0.09, 0.01); c.quadraticCurveTo(0.15, 0.04, 0.11, 0.25); c.closePath(); outline(c, g, i.color ?? '#e5533d'); }],
   piring: [0.34, 0.14, (c, g, i) => { c.beginPath(); c.ellipse(0, 0.03, 0.14, 0.024, 0, 0, 7); outline(c, g, '#fbf6ea'); c.beginPath(); c.ellipse(0, 0.055, 0.085, 0.04, 0, 0, 7); outline(c, g, i.color ?? '#e9b44c'); }],
   piring_kosong: [0.34, 0.1, (c, g) => { c.beginPath(); c.ellipse(0, 0.035, 0.14, 0.026, 0, 0, 7); outline(c, g, '#fbf6ea'); c.beginPath(); c.ellipse(0, 0.038, 0.085, 0.012, 0, 0, 7); c.lineWidth = 0.006; c.strokeStyle = '#cdbfa6'; c.stroke(); }],
+  kue: [0.36, 0.36, (c, g, i) => { const y = 0.05, h = 0.15; c.beginPath(); c.ellipse(0, 0.03, 0.165, 0.024, 0, 0, 7); outline(c, g, '#fbf6ea'); // birthday cake: layers, dripping icing, candles
+    c.beginPath(); c.roundRect(-0.13, y, 0.26, h, 0.02); outline(c, g, i.color ?? '#7a4a2e'); c.fillStyle = '#fbe8c8'; c.fillRect(-0.122, y + 0.055, 0.244, 0.024);
+    c.beginPath(); c.moveTo(-0.13, y + h - 0.02); for (let k = 0; k < 5; k++) { const x = -0.13 + k * 0.052; c.quadraticCurveTo(x + 0.006, y + h - (k % 2 ? 0.085 : 0.06), x + 0.026, y + h - (k % 2 ? 0.085 : 0.06)); c.quadraticCurveTo(x + 0.046, y + h - 0.055, x + 0.052, y + h - 0.035); } c.lineTo(0.13, y + h); c.quadraticCurveTo(0.13, y + h + 0.02, 0.1, y + h + 0.02); c.lineTo(-0.1, y + h + 0.02); c.quadraticCurveTo(-0.13, y + h + 0.02, -0.13, y + h); c.closePath(); outline(c, g, '#f7a8b8');
+    for (const [k, col] of [[-0.06, '#33658a'], [0, '#f2a541'], [0.06, '#1f7a6b']]) { c.beginPath(); c.roundRect(k - 0.008, y + h + 0.016, 0.016, 0.065, 0.004); outline(c, g, col); c.beginPath(); c.moveTo(k, y + h + 0.125); c.quadraticCurveTo(k + 0.018, y + h + 0.098, k, y + h + 0.086); c.quadraticCurveTo(k - 0.018, y + h + 0.098, k, y + h + 0.125); c.fillStyle = '#ffb627'; c.fill(); } }],
   gorengan: [0.22, 0.16, (c, g, i) => { c.beginPath(); c.moveTo(-0.075, 0.03); c.bezierCurveTo(-0.1, 0.1, -0.03, 0.135, 0.01, 0.115); c.bezierCurveTo(0.07, 0.14, 0.1, 0.07, 0.078, 0.032); c.bezierCurveTo(0.04, 0.005, -0.04, 0.005, -0.075, 0.03); c.closePath(); outline(c, g, i.color ?? '#e0983a'); c.fillStyle = '#b8691f'; for (const [x, y] of [[-0.035, 0.07], [0.02, 0.055], [0.045, 0.09], [-0.005, 0.095]]) { c.beginPath(); c.ellipse(x, y, 0.011, 0.007, 0.5, 0, 7); c.fill(); } }],
   uang: [0.26, 0.16, (c, g, i) => { c.save(); c.rotate(-0.08); box(c, -0.1, 0.015, 0.2, 0.1, 0.006); outline(c, g, i.color ?? '#e07a8b'); c.beginPath(); c.arc(0, 0.065, 0.026, 0, 7); c.fillStyle = '#fbe9dc'; c.fill(); c.restore(); }],
   bola: [0.3, 0.3, (c, g, i) => { c.beginPath(); c.arc(0, 0.12, 0.11, 0, 7); outline(c, g, i.color ?? '#f2a541'); c.beginPath(); c.arc(0.05, 0.12, 0.11, 2.2, 4.1); outline(c, g); }],
@@ -38,7 +42,7 @@ function drawShape(c, s, g) {
 }
 export const FLAT_PROPS = new Set(['kertas', 'amplop', 'uang', 'buku', 'ponsel', 'kunci', 'kabel']);
 
-const ONE_HANDED = new Set(['wave', 'think', 'facepalm', 'scratch_head']), otherHand = (s) => (s === 'left' ? 'right' : 'left');
+const ONE_HANDED = new Set(['wave', 'think', 'hold', 'facepalm', 'scratch_head']), otherHand = (s) => (s === 'left' ? 'right' : 'left');
 /** Free sequences also avoid the hand that holds a prop: one-handed motion is mirrored to the empty hand, two-handed motion only uses the empty ones. `tangan` in the action forces a side. */
 export function switchHand(r, H, forced) {
   const used = ['right', 'left'].filter((s) => r.steps?.some((l) => l[`hand_${s}`])), omit = (l, S) => Object.fromEntries(Object.entries(l).filter(([k]) => !S.includes(k)));
@@ -76,6 +80,20 @@ export function assignHands(R) {
 }
 
 /** Location history of a prop: it moves between set points and characters' hands. */
+/** Props that share one point on a table stand next to each other; an empty plate stays under its food. Returns nothing, each history gets its own shift per point. */
+export function spreadProps(histories, points, obstacles = []) {
+  for (const [name, q] of Object.entries(points ?? {})) {
+    if (q.kind !== 'surface') continue;
+    const here = [...histories].filter((b) => b.stages.some((h) => h.points === name)); if (here.length < 2) continue;
+    const slots = []; for (const b of here) { const plate = b.data.kind === 'piring_kosong', partner = slots.find((s) => s.length === 1 && (s[0].data.kind === 'piring_kosong') !== plate && propOf((plate ? s[0] : b).data)[0] <= 0.36 && !FLAT_PROPS.has((plate ? s[0] : b).data.kind) && FOOD.has((plate ? s[0] : b).data.kind)); if (partner) partner.push(b); else slots.push([b]); }
+    if (slots.length < 2) continue;
+    const box = obstacles.find(([x, z, h, w, d, y0 = 0]) => { const a = (h * Math.PI) / 180, dx = q.pos[0] - x, dz = q.pos[2] - z; return y0 < q.pos[1] && Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) <= w / 2 && Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) <= d / 2; });
+    const [cx, cz, h, w, d] = box ?? [q.pos[0], q.pos[2], 0, 0.9, 0.3], a = (h * Math.PI) / 180 + (w >= d ? 0 : Math.PI / 2), axis = [Math.cos(a), -Math.sin(a)], room = Math.max(w, d) / 2 - 0.16, at = (q.pos[0] - cx) * axis[0] + (q.pos[2] - cz) * axis[1];
+    const width = (s) => Math.max(...s.map((b) => propOf(b.data)[0] * (b.data.scale ?? 1))) + 0.05, total = slots.reduce((n, s) => n + width(s), 0), squeeze = Math.min(1, (2 * room + 0.2) / total);
+    let u = clamp(at - (total * squeeze) / 2, -room - 0.1, Math.max(-room - 0.1, room + 0.1 - total * squeeze)); for (const s of slots) { const k = width(s) * squeeze, shift = u + k / 2 - at; u += k; for (const b of s) (b.spread ??= {})[name] = [axis[0] * shift, axis[1] * shift]; }
+  }
+}
+const FOOD = new Set(['gorengan', 'kue', 'roti', 'nasi', 'mie', 'buah', 'donat', 'apel', 'pisang']);
 export class PropHistory {
   constructor(data, world) {
     this.data = data; this.world = world; this.origin = data.at; this.stages = [{ t: -99, points: data.at, hold: data.held_by, side_of: data.side_of }];
@@ -83,7 +101,9 @@ export class PropHistory {
   moveTo(t, destination) { this.stages.push({ t, ...destination }); this.stages.sort((a, b) => a.t - b.t); }
   /** Size of the remaining food: shrinks with each bite. */
   remaining(t) { return Math.max(0.3, 1 - 0.27 * (this.bites ?? []).filter((x) => x <= t).length); }
-  atStage(h, t) { return h.finished ? null : h.hold ? this.world.handAt(h.hold, h.side_of ?? 'right', t) : this.world.locate(h.points, t); }
+  atStage(h, t) { return h.finished ? null : h.hold ? this.world.handAt(h.hold, h.side_of ?? 'right', t) : this.resting(h.points, t); }
+  /** Where it stands on a point that it may share with other props. */
+  resting(points, t) { const q = this.world.locate(points, t), s = q && typeof points === 'string' ? this.spread?.[points] : null; return s ? { ...q, x: q.x + s[0], z: q.z + s[1] } : q; }
   locate(t) {
     let i = this.stages.length - 1; while (i > 0 && this.stages[i].t > t) i--;
     const b = this.atStage(this.stages[i], t); if (!i) return b;

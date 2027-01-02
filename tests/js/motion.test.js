@@ -100,3 +100,7 @@ test('hands join the speech, stay still while holding, and listeners react', () 
 test('a leaving character disappears on arrival, an entering one is absent before its time', () => {
   const P = actor([], { appears: 3 }); assert.ok(!P.isPresent(2.9) && P.isPresent(3.1));
 });
+test('hands on the belly rest on the body, seen from any side', () => {
+  const P = actor([{ t: 1, do: 'hold', part: 'belly', duration: 2 }]);
+  for (const s of ['left', 'right']) assert.ok(P.valueAt(`hand_${s}_front`, 2) < 0.12, `${s} hand floats in front of the belly`);
+});

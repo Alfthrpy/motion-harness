@@ -24,7 +24,7 @@ RELATIONS = {
 }
 WALLS = ("back_wall", "left_wall", "right_wall", "front_wall")
 HEADINGS = {"camera": 0, "front": 0, "right": 90, "back": 180, "left": -90}
-POINT_KINDS = ("stand", "sit", "surface", "look")
+POINT_KINDS = ("stand", "sit", "lie", "surface", "look")
 
 
 @dataclass
@@ -97,11 +97,13 @@ def check(layout: dict) -> list[str]:
             errors.append(f"{where}: nama kosong atau dipakai dua kali")
         if t.get("kind", "stand") not in POINT_KINDS:
             errors.append(f'{where}.kind: "{t["kind"]}" tidak ada. {choices(t["kind"], POINT_KINDS)}')
-        if t.get("kind") in ("sit", "surface", "look"):
+        if t.get("kind") in ("sit", "lie", "surface", "look"):
             if t.get("of") not in names:
                 errors.append(f'{where}.of: isi nama benda tempat titik ini berada. {choices(t.get("of"), names)}')
         else:
             errors += _check_placement(where, t.get("position"), names)
+            if (t.get("position") or {}).get("relation") == "on_top_of":
+                errors.append(f'{where}: tokoh tidak bisa berdiri di atas benda. Untuk berbaring atau duduk pakai {{"kind": "lie" atau "sit", "of": "{t["position"].get("to", "")}"}}; untuk tempat menaruh benda, "surface"')
     if not any(t.get("kind", "stand") == "stand" for t in layout["points"]):
         errors.append("titik: perlu minimal satu titik berjenis berdiri untuk tokoh")
     return errors
@@ -257,6 +259,18 @@ class Arranger:
             self.placed[b["name"]] = k
         return self.placed
 
+    def _bedside(self, q: Box) -> tuple[int, tuple[float, float] | None]:
+        """The long side of a bed with room to stand (1 or -1), and where the feet land when getting up."""
+        best = (math.inf, 1, None)
+        for side in (1, -1):
+            for front in (0.1, 0.45, -0.25):
+                x, z = q.along(side * (q.w / 2 + 0.32), front)
+                penalty, _ = self._score(Box("_bedside", x, 0, z, q.facing, 0.4, 1.7, 0.4, {"kind": "_orang", "position": {}}))
+                cost = penalty + math.hypot(x, z) * 0.5  # when both sides fit, the one facing the room
+                if cost < best[0] - 0.01:
+                    best = (cost, side, (x, z) if penalty < 4 else None)
+        return best[1], best[2]
+
     def points(self) -> dict[str, dict]:
         result = {}
         for t in self.layout["points"]:
@@ -281,10 +295,25 @@ class Arranger:
                 if "seat" not in K:
                     self.errors.append(f'titik "{name}": {q.content["kind"]} tidak bisa diduduki. {choices("", [k for k, v in CATALOG.items() if "seat" in v])}')
                     continue
+                if "lie" in K:  # the edge of a bed, on the side with room for the legs
+                    side, _ = self._bedside(q)
+                    x, z = q.along(side * (q.w / 2 - 0.22), _g(t.get("shift", 0)) * (q.d / 2 - 0.3) + 0.1)
+                    result[name] = {"pos": [round(x, 3), 0, round(z, 3)], "kind": "sit", "facing": round(q.facing + 90 * side, 1), "height": round(K["seat"] * scale, 3)}
+                    continue
                 g = _g(t.get("shift", 0))
                 min_offset = min(0.43, q.w / 2 - 0.2)  # two people on one bench: 0.65 m wide heads must not collide
                 x, z = q.along((1 if g > 0 else -1) * max(abs(g) * (q.w / 2 - 0.25), min_offset) if g and q.w > 0.7 else 0, 0.04)
                 result[name] = {"pos": [round(x, 3), 0, round(z, 3)], "kind": "sit", "facing": round(q.facing, 1), "height": round(K["seat"] * scale, 3)}
+            elif kind == "lie":
+                if "lie" not in K:
+                    self.errors.append(f'titik "{name}": {q.content["kind"]} tidak bisa ditiduri. {choices("", [k for k, v in CATALOG.items() if "lie" in v])}')
+                    continue
+                side, beside = self._bedside(q)
+                if beside is None:
+                    self.errors.append(f'titik "{name}": tidak ada tempat berdiri di samping {q.name}. Beri jarak sekitar 0.6 meter di salah satu sisinya')
+                    continue
+                result[name] = {"pos": [round(q.x, 3), 0, round(q.z, 3)], "kind": "lie", "facing": round(q.facing + 90 * side, 1), "height": round(K["seat"] * scale, 3),
+                                "head": round(q.facing + 180, 1), "length": round(q.d, 3), "cover": q.content.get("color", K["lie"]), "beside": [round(v, 3) for v in beside]}
             elif kind == "surface":
                 x, z = q.along(_g(t.get("shift", 0)) * max(0, q.w / 2 - 0.12), _g(t.get("shift", 0), 1, 0.4) * max(0, q.d / 2 - 0.1))
                 result[name] = {"pos": [round(x, 3), round(q.y + K.get("surface", q.h / scale) * scale, 3), round(z, 3)], "kind": "surface"}

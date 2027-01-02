@@ -39,3 +39,25 @@ def test_name_suggestion():
 
 def test_catalog_is_large_enough():
     assert len(CATALOG) >= 40
+
+
+def _bedroom(**change):
+    return {"id": "uji_kamar@1", "name": "Kamar", "size": [4.2, 3.4, 2.8], "floor": "semen:#b8a88f", "walls": {"top": "cat:#d9c8a9"},
+            "props": [{"name": "kasur", "kind": "kasur", "position": {"relation": "area", "x": -0.3, "z": -0.5}}],
+            "points": [{"name": "front", "position": {"relation": "area", "x": 0.5, "z": 0.7}}, {"name": "in_bed", "kind": "lie", "of": "kasur", **change}, {"name": "edge", "kind": "sit", "of": "kasur"}]}
+
+
+def test_bed_has_a_place_to_lie_and_an_edge_to_sit_on():
+    placement, points, errors = arrange(_bedroom())
+    assert errors == []
+    bed, lying, edge = placement["kasur"], points["in_bed"], points["edge"]
+    assert lying["kind"] == "lie" and abs(lying["beside"][0] - bed.x) > bed.w / 2 and lying["cover"].startswith("#")
+    assert abs(edge["facing"] - bed.facing) == 90 and abs(edge["pos"][0] - bed.x) < bed.w / 2
+    assert (edge["pos"][0] - bed.x) * (lying["beside"][0] - bed.x) > 0  # sits and gets up on the same side
+
+
+def test_nobody_stands_on_furniture():
+    d = _bedroom()
+    d["points"][1] = {"name": "in_bed", "position": {"relation": "on_top_of", "to": "kasur"}}
+    with pytest.raises(SetError, match='"kind": "lie"'):
+        assemble(d)

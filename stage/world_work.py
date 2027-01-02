@@ -187,7 +187,7 @@ def spice(seed: str) -> str:
     from .series_work import CONFLICTS
     r = Random(f"spice/{seed}")
     k = r.choice(list(CONFLICTS))
-    return f"Pancingan ide, abaikan bila permintaan pemilik sudah punya arahnya sendiri: {k} ({CONFLICTS[k]}); {r.choice(POINTS)}. Pikirkan dulu lima kemungkinan, termasuk bentuk yang bukan dialog, lalu pilih yang paling tidak terduga tetapi masuk akal, bukan yang pertama muncul."
+    return f"Pancingan ide, abaikan bila permintaan pemilik sudah punya arahnya sendiri: {k} ({CONFLICTS[k]}); {r.choice(POINTS)}. Pikirkan dulu lima kemungkinan, lalu pilih yang paling segar tetapi tetap mudah diikuti sekali dengar, bukan yang pertama muncul."
 
 
 # ------------------------------------------------------------- building

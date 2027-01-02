@@ -3,12 +3,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { random, mix, radians, clamp } from './time.js';
 import { drawCharacter, skeleton } from './body.js';
-import { Actor } from './motion.js';
+import { Actor, bedAt, headOnPillow, onSheet } from './motion.js';
 import { topOf } from './parts.js';
-import { Camera, hitsBox } from './camera.js';
-import { PROPS, propOf, BITES, FLAT_PROPS, PropHistory, assignHands } from './props.js';
+import { Camera, hitsBox, holds } from './camera.js';
+import { PROPS, spreadProps, propOf, BITES, FLAT_PROPS, PropHistory, assignHands } from './props.js';
 import { PostProcess, whiten } from './post.js';
-import { createFoothold, createRoute } from './route.js';
+import { createFoothold, createRoute, hitsFurniture } from './route.js';
 import { drawCards, loadCards } from './cards.js';
 import * as timeTools from './time.js';
 
@@ -32,8 +32,8 @@ export class Scene {
     this.cam = new THREE.PerspectiveCamera(32, this.w / this.h, 0.1, 60); this.post = new PostProcess(this.w, this.h, style, this.mood, disabled);
     await this.loadSet(R); this.post.restyle(style, this.mood, disabled, this.set.plain);
 
-    const world = (this.world = { seed: R.seed ?? R.id ?? 'panggung', points: this.set.points, emotions, route: createRoute(this.set.obstacles, this.set.bounds), foothold: createFoothold(this.set.obstacles, this.set.bounds), isTarget: (n) => this.set.points[n]?.kind === 'surface' || this.props.has(n), peopleAt: (n, t) => [...this.actors].filter(([m, P]) => m !== n && (P.isPresent ? P.isPresent(t) : P.appearsAt === undefined || t >= P.appearsAt)).map(([, P]) => { const q = P.locate ? P.locate(t) : P.initial; return [q.x, q.z]; }), locate: (n, t, from) => this.locate(n, t, from), headAt: (n, t) => this.headAt(n, t), presentBetween: (a = -1e9, b = 1e9) => [...this.actors].filter(([, P]) => b > P.appearsAt && a < P.leavesAt).map(([n]) => n), headHeading: (n, t) => this.actors.get(n)?.valueAt('head', t), handAt: (n, s, t) => this.handAt(n, s, t),
-      lyingProps: (t) => [...this.props.values()].flatMap((b) => { const h = b.stages.filter((x) => x.t <= t).at(-1) ?? b.stages[0]; if (h.hold || h.finished || FLAT_PROPS.has(b.data.kind)) return []; const q = this.locate(h.points, t), [w, l] = propOf(b.data), s = b.data.scale ?? 1; return q ? [{ x: q.x, y: q.y + (l * s) / 2, z: q.z, r: (Math.max(w, l) * s) / 2 }] : []; }) });
+    const world = (this.world = { start: R.start ?? 0, seed: R.seed ?? R.id ?? 'panggung', points: this.set.points, emotions, route: createRoute(this.set.obstacles, this.set.bounds), inFurniture: (x, z) => hitsFurniture(this.set.obstacles ?? [], x, z, 0.12), foothold: createFoothold(this.set.obstacles, this.set.bounds), isTarget: (n) => this.set.points[n]?.kind === 'surface' || this.props.has(n), peopleAt: (n, t) => [...this.actors].filter(([m, P]) => m !== n && (P.isPresent ? P.isPresent(t) : P.appearsAt === undefined || t >= P.appearsAt)).map(([, P]) => { const q = P.locate ? P.locate(t) : P.initial; return [q.x, q.z]; }), locate: (n, t, from) => this.locate(n, t, from), headAt: (n, t) => this.headAt(n, t), presentBetween: (a = -1e9, b = 1e9) => [...this.actors].filter(([, P]) => b > P.appearsAt && a < P.leavesAt).map(([n]) => n), headHeading: (n, t) => this.actors.get(n)?.valueAt('head', t), bedOf: (n, t) => { const P = this.actors.get(n); return P?.valueAt?.('lie', t) > 0.5 ? P.beds.findLast((b) => b.t <= t) : null; }, handAt: (n, s, t) => this.handAt(n, s, t),
+      lyingProps: (t) => [...this.props.values()].flatMap((b) => { const h = b.stages.filter((x) => x.t <= t).at(-1) ?? b.stages[0]; if (h.hold || h.finished || FLAT_PROPS.has(b.data.kind)) return []; const q = b.resting(h.points, t), [w, l] = propOf(b.data), s = b.data.scale ?? 1; return q ? [{ x: q.x, y: q.y + (l * s) / 2, z: q.z, r: (Math.max(w, l) * s) / 2 }] : []; }) });
     this.actors = new Map(); this.props = new Map(); this.previewCam = { x: 0, z: 5 };
     for (const d of R.props ?? []) { if (!PROPS[d.kind] && !d.modules && !d.shapes) throw new Error(`Benda "${d.kind}" tidak ada. Pilih: ${Object.keys(PROPS).join(', ')}`); this.props.set(d.name, new PropHistory(d, world)); }
     const cards = Object.fromEntries(await Promise.all([...new Set(R.characters.map((t) => t.card))].map(async (k) => [k, await fetchJson(`/characters/${k}.json`)])));
@@ -41,10 +41,12 @@ export class Scene {
     for (const d of R.characters) for (const e of d.events ?? []) if (e.do === 'give') { const x = R.characters.find((o) => o.name === e.to); if (x && !(x.events ?? []).some((o) => o.do === '_receive' && o.t === e.t + 0.15)) (x.events ??= []).push({ t: e.t + 0.15, do: '_receive', from: d.name }); }
     this.warnings.push(...assignHands(R));
     for (const d of R.props ?? []) this.props.get(d.name).stages[0].side_of = d.side_of;
+    for (const d of R.characters) for (const e of d.events ?? []) if (e.do === 'put' && e.at) this.props.get(e.prop)?.stages.push({ t: 1e9, points: e.at }); // for a moment, so the spread knows every point a prop visits
+    spreadProps(this.props.values(), this.set.points, this.set.obstacles); for (const b of this.props.values()) b.stages = b.stages.filter((h) => h.t < 1e9);
     for (const d of R.characters) { const q = this.placeOf(d.at); this.actors.set(d.name, { initial: q, card: cards[d.card], appearsAt: d.appears }); }
     for (const d of R.characters) { const q = this.actors.get(d.name).initial;
       const seat = d.sit ?? (q.kind === 'sit' ? { height: q.height } : null);
-      const P = new Actor(cards[d.card], { ...d, position: [q.x, q.floor ?? 0, q.z], facing: d.facing ?? q.facing ?? 0, sit: seat }, world); this.actors.set(d.name, P); this.recordProps(P, d); }
+      const P = new Actor(cards[d.card], { ...d, position: [q.x, q.floor ?? 0, q.z], facing: d.facing ?? q.facing ?? 0, sit: seat, lie: q.kind === 'lie' ? bedAt(q) : null }, world); this.actors.set(d.name, P); this.recordProps(P, d); }
     for (const P of this.actors.values()) this.warnings.push(...P.warnings);
     for (const P of this.actors.values()) this.createSheet(P, density ?? Math.round(this.h * 0.55));
     this.prepareProps(density ?? Math.round(this.h * 0.55));
@@ -143,16 +145,18 @@ export class Scene {
   placeOf(n) {
     if (Array.isArray(n)) return { x: n[0], y: n.length > 2 ? n[1] : 0, z: n.at(-1), floor: 0 };
     const q = this.set.points[n]; if (!q) throw new Error(`Titik "${n}" tidak ada di set ${this.R.set}. Pilih: ${Object.keys(this.set.points).join(', ')}`);
-    return { x: q.pos[0], y: q.pos[1], z: q.pos[2], floor: q.floor ?? (q.kind === 'surface' || q.kind === 'look' ? undefined : 0), facing: q.facing, kind: q.kind, height: q.height };
+    return { x: q.pos[0], y: q.pos[1], z: q.pos[2], floor: q.floor ?? (q.kind === 'surface' || q.kind === 'look' ? undefined : 0), facing: q.facing, kind: q.kind, height: q.height, ...(q.kind === 'lie' ? { head: q.head, length: q.length, cover: q.cover, beside: q.beside } : {}) };
   }
   locate(n, t) {
     if (n === 'camera') return { x: this.previewCam.x, y: 1.5, z: this.previewCam.z };
     if (n === 'outside') return { ...this.placeOf(this.R.door), facing: undefined };
     if (Array.isArray(n)) return this.placeOf(n);
-    if (typeof n === 'string' && n.startsWith('asal:')) return this.locate(this.props.get(n.slice(5))?.origin, t);
-    const P = this.actors?.get(n); if (P) { const q = P.locate ? P.locate(t) : P.initial, b = P.card.body, d = P.valueAt ? clamp(P.valueAt('sit', t)) : 0; return { x: q.x, y: (q.floor ?? q.y ?? 0) + mix(b.legs, 0.46, d) + b.height + P.card.head.radius, z: q.z, floor: q.y ?? 0, character: true }; }
+    if (typeof n === 'string' && n.startsWith('asal:')) { const b = this.props.get(n.slice(5)); return b?.resting(b.origin, t); }
+    const P = this.actors?.get(n); if (P) { const q = P.locate ? P.locate(t) : P.initial, b = P.card.body, d = P.valueAt ? clamp(P.valueAt('sit', t)) : 0, lie = P.valueAt ? clamp(P.valueAt('lie', t)) : 0;
+      if (lie > 0) { const H = headOnPillow(P.beds.findLast((o) => o.t <= t) ?? P.beds[0]), up = (q.y ?? 0) + b.legs + b.height + P.card.head.radius; return { x: mix(q.x, H[0], lie), y: mix(up, H[1], lie), z: mix(q.z, H[2], lie), floor: q.y ?? 0, character: true }; }
+      return { x: q.x, y: (q.floor ?? q.y ?? 0) + mix(b.legs, 0.46, d) + b.height + P.card.head.radius, z: q.z, floor: q.y ?? 0, character: true }; }
     const b = this.props?.get(n); // a held prop is represented by its holder's body; its exact place depends on the pose, which may be looking at this very prop
-    if (b) { const h = b.stages.filter((x) => x.t <= t).at(-1) ?? b.stages[0]; if (!h.hold) return this.locate(h.points, t); const q = this.locate(h.hold, t); return q && { x: q.x, y: q.floor + 1.0, z: q.z + 0.15 }; }
+    if (b) { const h = b.stages.filter((x) => x.t <= t).at(-1) ?? b.stages[0]; if (!h.hold) return b.resting(h.points, t); const q = this.locate(h.hold, t); return q && { x: q.x, y: q.floor + 1.0, z: q.z + 0.15 }; }
     return this.set.points[n] ? this.placeOf(n) : null;
   }
   quickPose(P, t) { const q = P.locate(t), k = this.camAt?.(t) ?? this.previewCam; return { p: P.pose(t, k, this.style.camera.cheat), q, k }; }
@@ -161,8 +165,8 @@ export class Scene {
   headAt(n, t) { const P = this.actors.get(n); if (!P?.locate) return null; const q = this.locate(n, t); return { x: q.x, y: q.y, z: q.z }; }
   /** Hand position in the world, on the character's drawing plane. */
   handAt(n, s, t) {
-    const P = this.actors.get(n); if (!P) return null; const k = this.currentCam ?? this.previewCam, p = P.pose(t, k, this.style.camera.cheat), r = skeleton(P.card, p).hands[s === 'left' ? 0 : 1], q = p.position, a = p.cameraHeading;
-    return { x: q.x + Math.cos(a) * r.x + Math.sin(a) * 0.04, y: q.y + r.y - 0.03, z: q.z - Math.sin(a) * r.x + Math.cos(a) * 0.04, hold: true };
+    const P = this.actors.get(n); if (!P) return null; const k = this.currentCam ?? this.previewCam, p = P.pose(t, k, this.style.camera.cheat), r = skeleton(P.card, p).hands[s === 'left' ? 0 : 1], a = p.cameraHeading, q = onSheet(p, r.x, r.y);
+    return { x: q.x + Math.sin(a) * 0.04, y: q.y - 0.03, z: q.z + Math.cos(a) * 0.04, hold: true };
   }
   recordProps(P, d) {
     for (const e of d.events ?? []) { const b = this.props.get(e.prop); if (!b) { if (['take', 'put', 'give', 'eat'].includes(e.do)) this.warnings.push(`${d.name}: benda "${e.prop}" tidak ada`); continue; }
@@ -191,9 +195,9 @@ export class Scene {
   /** Move only the depth forward by push.value metres; the place in the image does not change. */
   pushDepth(material, push) { material.onBeforeCompile = (s) => { s.uniforms.push = push; s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float push;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 q = projectionMatrix * (mvPosition + vec4(0.0, 0.0, push, 0.0)); gl_Position.z = q.z / q.w * gl_Position.w; }'); }; }
   headingAt(P, t) { return P.valueAt('facing', t); }
-  /** Distance from the sitting point to the front edge of the chair. */
-  seatDepth(q) {
-    let d = 0.22; for (const [x, z, h, w, l] of this.set.obstacles ?? []) { const a = radians(h), dx = q.x - x, dz = q.z - z, u = dx * Math.cos(a) - dz * Math.sin(a), v = dx * Math.sin(a) + dz * Math.cos(a); if (Math.abs(u) < w / 2 && Math.abs(v) < l / 2) d = Math.min(0.5, l / 2 - v + 0.03); }
+  /** Distance from the sitting point to the edge the legs hang over. */
+  seatDepth(q, heading) {
+    let d = 0.22; for (const [x, z, h, w, l] of this.set.obstacles ?? []) { const a = radians(h), dx = q.x - x, dz = q.z - z, u = dx * Math.cos(a) - dz * Math.sin(a), v = dx * Math.sin(a) + dz * Math.cos(a); if (Math.abs(u) < w / 2 && Math.abs(v) < l / 2) { const e = (heading ?? a) - a, sx = Math.sin(e), sz = Math.cos(e); d = Math.min(0.5, 0.03 + Math.min(Math.abs(sx) < 0.05 ? 9 : (w / 2 - u * Math.sign(sx)) / Math.abs(sx), Math.abs(sz) < 0.05 ? 9 : (l / 2 - v * Math.sign(sz)) / Math.abs(sz))); } }
     return d;
   }
   /** Colour of the room light around a character, from the baked grid. */
@@ -205,7 +209,7 @@ export class Scene {
 
   /** Set the whole world to time t. */
   setTime(t) {
-    const k = this.camera.at(t); this.currentCam = { x: k.px, z: k.pz }; this.previewCam = this.currentCam;
+    const k = this.camera.at(t); this.currentCam = { x: k.px, y: k.py, z: k.pz }; this.previewCam = this.currentCam;
     this.cam.position.set(k.px, k.py, k.pz); this.cam.fov = k.fov; this.cam.updateProjectionMatrix(); this.cam.up.set(Math.sin(k.roll), Math.cos(k.roll), 0); this.cam.lookAt(k.tx, k.ty, k.tz); this.focus = Math.hypot(k.px - k.tx, k.pz - k.tz, k.py - k.ty);
     if (this.frontWall) this.frontWall.visible = k.pz < this.set.front - 0.05; // the front wall only exists while the camera is inside the room
     this.state = {};
@@ -215,8 +219,9 @@ export class Scene {
       c.setTransform(P.density, 0, 0, -P.density, P.canvas.width / 2, P.canvas.height - BELOW * P.density);
       for (const b of this.props.values()) { const h = b.stages.filter((x) => x.t <= t).at(-1); if (h?.hold === P.name) p[`hold_${h.side_of ?? 'right'}`] = 1; }
       const r = drawCharacter(c, P.card, p, this.g); if (this.style.characters.after) this.addFinish(P); P.texture.needsUpdate = true;
-      P.mesh.position.set(p.position.x, p.position.y, p.position.z); P.mesh.rotation.y = p.cameraHeading; P.depthPush.value = p.sit > 0 ? clamp(p.sit) * clamp(0.5 + 2 * Math.cos(p.cameraHeading - this.headingAt(P, t))) * this.seatDepth(p.position) : 0; P.mesh.material.color.copy(this.colorAt(p.position.x, p.position.z));
-      const lift = p.rise; P.shadow.position.set(p.position.x + Math.cos(p.cameraHeading) * p.shift, p.position.y + 0.012, p.position.z); P.shadow.material.opacity = 0.62 / (1 + lift * 5); P.shadow.scale.setScalar(1 + lift); P.shadow.visible = !(p.sit > 0.5);
+      const s = p.sheet; if (s) { P.mesh.position.set(...s.O); P.mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(...[s.X, s.Y, s.N].map((v) => new THREE.Vector3(...v)))); } else { P.mesh.position.set(p.position.x, p.position.y, p.position.z); P.mesh.rotation.set(0, p.cameraHeading, 0); }
+      P.depthPush.value = s ? s.push : p.sit > 0 ? clamp(p.sit) * clamp(0.5 + 2 * Math.cos(p.cameraHeading - this.headingAt(P, t))) * this.seatDepth(p.position, P.chairHeading) : 0; P.mesh.material.color.copy(this.colorAt(p.position.x, p.position.z));
+      const lift = p.rise; P.shadow.position.set(p.position.x + Math.cos(p.cameraHeading) * p.shift, p.position.y + 0.012, p.position.z); P.shadow.material.opacity = 0.62 / (1 + lift * 5); P.shadow.scale.setScalar(1 + lift); P.shadow.visible = !(p.sit > 0.5 || p.lie > 0.3);
       this.state[P.name] = { p, r };
     }
     for (const b of this.props.values()) { const q = b.locate(t); b.mesh.visible = !!q; if (!q) continue; b.mesh.scale.setScalar(b.remaining(t)); b.depthPush.value = q.hold ? this.actors.get(b.stages.filter((x) => x.t <= t).at(-1)?.hold)?.depthPush.value ?? 0 : 0; const lying = !q.hold && FLAT_PROPS.has(b.data.kind); b.mesh.rotation.order = 'YXZ'; b.mesh.rotation.set(lying ? -Math.PI / 2 : 0, lying ? radians(b.data.turn ?? 12) : Math.atan2(k.px - q.x, k.pz - q.z), 0);
@@ -251,24 +256,24 @@ export class Scene {
     for (const P of this.actors.values()) {
       for (const r of P.segments) { if (!r.steps) continue; let previous = null;
         for (let t = r.t; t <= r.t + r.duration; t += 0.008) { const s = P.locate(t).u * r.distance_apart, c = 0.3 + s / (2 * r.steps), n = [Math.floor(c), Math.floor(c + 0.5)]; if (previous && (n[0] !== previous[0] || n[1] !== previous[1])) B.push({ t, name: 'langkah', who: P.name }); previous = n; } B.push({ t: r.t + r.duration * 0.97, name: 'langkah', who: P.name }); }
-      for (const e of this.R.characters.find((x) => x.name === P.name).events ?? []) if (['take', 'put', 'sit'].includes(e.do)) B.push({ t: e.t + (e.do === 'sit' ? 0.42 : 0), name: { take: 'ambil', put: 'taruh', sit: 'duduk' }[e.do], who: P.name });
+      for (const e of this.R.characters.find((x) => x.name === P.name).events ?? []) if (['take', 'put', 'sit', 'lie'].includes(e.do)) B.push({ t: e.t + (e.do === 'sit' ? 0.42 : e.do === 'lie' ? 0.6 : 0), name: { take: 'ambil', put: 'taruh', sit: 'duduk', lie: 'duduk' }[e.do], who: P.name });
     }
     return B.map((b) => ({ ...b, t: +b.t.toFixed(3) })).sort((a, b) => a.t - b.t);
   }
 
   /** Fraction of the face (eyes and mouth) that is covered, and by what. Computed from simple shapes, without drawing. */
   faceCover(P) {
-    const { p, r } = this.state[P.name], K = this.cam.position, a = p.cameraHeading, R = r.R, y = p.head_turn, world = (q, x, t) => ({ x: q.position.x + Math.cos(q.cameraHeading) * x, y: q.position.y + t, z: q.position.z - Math.sin(q.cameraHeading) * x });
+    const { p, r } = this.state[P.name], K = this.cam.position, R = r.R, y = p.head_turn, world = onSheet;
     if (Math.cos(y) < 0.05) return { fraction: 0 };
     const points = [[-0.38, 0.05], [0.38, 0.05], [-0.2, -0.45], [0, -0.45], [0.2, -0.45], [0, -0.1]].map(([x, t]) => world(p, r.head.x + Math.sin(y + x) * R * 0.9, r.head.y + t * R)), blockers = {}; let n = 0;
     for (const q of points) { let blocker = null; const v = new THREE.Vector3(q.x, q.y, q.z).project(this.cam);
       if (Math.abs(v.x) > 1 || Math.abs(v.y) > 1) blocker = 'tepi gambar';
-      for (const O of this.actors.values()) { if (blocker || O === P || !this.state[O.name]) continue; const o = this.state[O.name], L = o.p.position, nx = Math.sin(o.p.cameraHeading), nz = Math.cos(o.p.cameraHeading), b = (q.x - K.x) * nx + (q.z - K.z) * nz; if (Math.abs(b) < 1e-6) continue;
-        const u = ((L.x - K.x) * nx + (L.z - K.z) * nz) / b; if (u <= 0.02 || u >= 0.995) continue; const h = { x: K.x + (q.x - K.x) * u, y: K.y + (q.y - K.y) * u, z: K.z + (q.z - K.z) * u }, lx = (h.x - L.x) * Math.cos(o.p.cameraHeading) - (h.z - L.z) * Math.sin(o.p.cameraHeading), ly = h.y - L.y;
+      for (const O of this.actors.values()) { if (blocker || O === P || !this.state[O.name]) continue; const o = this.state[O.name], L = onSheet(o.p, 0, 0), X = o.p.sheet?.X ?? [Math.cos(o.p.cameraHeading), 0, -Math.sin(o.p.cameraHeading)], Y = o.p.sheet?.Y ?? [0, 1, 0], [nx, ny, nz] = o.p.sheet?.N ?? [Math.sin(o.p.cameraHeading), 0, Math.cos(o.p.cameraHeading)], b = (q.x - K.x) * nx + (q.y - K.y) * ny + (q.z - K.z) * nz; if (Math.abs(b) < 1e-6) continue;
+        const u = ((L.x - K.x) * nx + (L.y - K.y) * ny + (L.z - K.z) * nz) / b; if (u <= 0.02 || u >= 0.995) continue; const h = { x: K.x + (q.x - K.x) * u, y: K.y + (q.y - K.y) * u, z: K.z + (q.z - K.z) * u }, lx = (h.x - L.x) * X[0] + (h.y - L.y) * X[1] + (h.z - L.z) * X[2], ly = (h.x - L.x) * Y[0] + (h.y - L.y) * Y[1] + (h.z - L.z) * Y[2];
         if (Math.hypot((lx - o.r.head.x) / (o.r.R * 1.08), (ly - o.r.head.y) / o.r.R) < 1 || (Math.abs(lx - o.r.base.x) < O.card.body.width * 0.5 && ly > 0.3 && ly < o.r.neck.y)) blocker = O.name; }
       for (const b of this.props.values()) { if (blocker || !b.mesh.visible || b.mesh.rotation.x) continue; const m = b.mesh.position, [w, l] = propOf(b.data), s = b.data.scale ?? 1, c = { x: m.x, y: m.y + (l * s) / 2, z: m.z }, d = Math.hypot(q.x - K.x, q.z - K.z), e = Math.hypot(c.x - K.x, c.z - K.z); if (e > d + 0.02) continue;
         const u = e / d, dx = K.x + (q.x - K.x) * u - c.x, dy = K.y + (q.y - K.y) * u - c.y, dz = K.z + (q.z - K.z) * u - c.z; if (Math.abs(dy) < (l * s) * 0.45 && Math.hypot(dx, dz) < w * s * 0.4) blocker = b.data.name; }
-      if (!blocker && (this.set.obstacles ?? []).some((k) => hitsBox(K, q, k) < 0.93)) blocker = 'perabot';
+      if (!blocker && (this.set.obstacles ?? []).some((k) => !holds(k, q) && hitsBox(K, q, k) < 0.93)) blocker = 'perabot';
       if (blocker) { n += 1; blockers[blocker] = (blockers[blocker] ?? 0) + 1; } }
     return { fraction: +(n / points.length).toFixed(2), ...(n ? { by: Object.entries(blockers).sort((x, z) => z[1] - x[1])[0][0] } : {}) };
   }
@@ -288,7 +293,7 @@ export class Scene {
   /** Screen data for quality checks: head and subtitle positions as screen fractions 0-1. */
   report(t) {
     this.reporting = true; this.setTime(t); this.reporting = false; this.cam.updateMatrixWorld(); const result = {}, painted = this.reportLayers();
-    for (const P of this.actors.values()) { if (!this.state[P.name]) continue; const { p, r } = this.state[P.name], a = p.cameraHeading, toScreen = (x, y) => { const v = new THREE.Vector3(p.position.x + Math.cos(a) * x, p.position.y + y, p.position.z - Math.sin(a) * x); const j = v.clone().applyMatrix4(this.cam.matrixWorldInverse).z; v.project(this.cam); return [(v.x + 1) / 2, (1 - v.y) / 2, -j]; };
+    for (const P of this.actors.values()) { if (!this.state[P.name]) continue; const { p, r } = this.state[P.name], a = p.cameraHeading, toScreen = (x, y) => { const w = onSheet(p, x, y), v = new THREE.Vector3(w.x, w.y, w.z); const j = v.clone().applyMatrix4(this.cam.matrixWorldInverse).z; v.project(this.cam); return [(v.x + 1) / 2, (1 - v.y) / 2, -j]; };
       const c = toScreen(r.head.x, r.head.y), q = toScreen(r.head.x + r.R, r.head.y); result[P.name] = { head: [+c[0].toFixed(3), +c[1].toFixed(3)], radius: +Math.abs(q[0] - c[0]).toFixed(3), distance_apart: +c[2].toFixed(2), turn: +p.head_turn.toFixed(2), hand: r.hands.map((h) => toScreen(h.x, h.y).slice(0, 2).map((v) => +v.toFixed(3))), feet: [p.leg_left, p.leg_right].map((f) => ({ x: +(p.position.x + Math.cos(a) * f.x).toFixed(4), grounded: f.grounded ?? true })), position: [p.position.x, p.position.y, p.position.z], covered: this.faceCover(P) }; }
     const k = this.camera.at(t), c = { x: k.tx, y: k.ty, z: k.tz }, height = 2 * Math.hypot(k.px - k.tx, k.pz - k.tz) * Math.tan(radians(k.fov) / 2);
     return { t, camera: this.cam.position.toArray(), front: +this.camera.foreground({ x: k.px, y: k.py, z: k.pz }, c, height, t).toFixed(2), characters: result, ...(painted ? { painted } : {}) };

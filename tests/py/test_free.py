@@ -124,7 +124,7 @@ def test_own_props_explain_mistakes():
     assert check_shapes(ok, "p") == []
     for bad, what in (({}, "size"), ({**ok, "shapes": []}, "shapes"), ({**ok, "shapes": [{"color": "x", "points": [[0, 0], [9, 9]]}]}, "points"), ({**ok, "shapes": ["a"]}, "isi points")):
         assert what in " ".join(check_shapes(bad, "p"))
-    A = {**FREE, "scenes": [{**FREE["scenes"][0], "props": {"kue": {"kind": "kue", "at": "waist_center"}}}]}
+    A = {**FREE, "scenes": [{**FREE["scenes"][0], "props": {"balon": {"kind": "balon", "at": "waist_center"}}}]}
     assert "gambar" in " ".join(check(A))
 
 

@@ -1,6 +1,6 @@
 // Finds a way around furniture. Obstacles: [x, z, heading, width, depth] from set.json.
 const CLEARANCE = 0.24, CELL = 0.16;
-const hitsFurniture = (obstacles, x, z, j) => obstacles.some(([hx, hz, h, w, d, y0 = 0]) => { if (y0 > 0.5) return false; const a = (h * Math.PI) / 180, dx = x - hx, dz = z - hz, u = dx * Math.cos(a) - dz * Math.sin(a), v = dx * Math.sin(a) + dz * Math.cos(a); return Math.abs(u) < w / 2 + j && Math.abs(v) < d / 2 + j; });
+export const hitsFurniture = (obstacles, x, z, j) => obstacles.some(([hx, hz, h, w, d, y0 = 0]) => { if (y0 > 0.5) return false; const a = (h * Math.PI) / 180, dx = x - hx, dz = z - hz, u = dx * Math.cos(a) - dz * Math.sin(a), v = dx * Math.sin(a) + dz * Math.cos(a); return Math.abs(u) < w / 2 + j && Math.abs(v) < d / 2 + j; });
 /** A place to stand to reach the target: clear of furniture and people, as close as possible to where the character is now. */
 export function createFoothold(obstacles = [], bounds) {
   return (...a) => find(0.95, ...a) ?? find(0.78, ...a); // personal space first; crowd together only when the place really is narrow

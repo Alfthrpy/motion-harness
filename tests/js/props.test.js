@@ -34,3 +34,10 @@ test('a one-handed free sequence moves to the empty hand, mirrored', () => {
   const both = { steps: [{ hand_right: { top: 1 }, hand_left: { top: 1 } }] };
   assert.deepEqual(Object.keys(switchHand(both, { right: 'tas' }).steps[0]), ['hand_left']);
 });
+test('props that share a point stand side by side on the table, food stays on its plate', async () => {
+  const { PropHistory, spreadProps } = await import('../../engine/props.js');
+  const points = { on_table: { kind: 'surface', pos: [0.3, 0.74, 0] } }, w = { locate: () => ({ x: 0.3, y: 0.74, z: 0 }) }, P = ['kotak', 'piring_kosong', 'gorengan', 'ponsel'].map((kind) => new PropHistory({ name: kind, kind, at: 'on_table' }, w));
+  spreadProps(P, points, [[0, 0, 0, 1.6, 0.7, 0, 0.74]]); const x = P.map((b) => b.locate(1).x);
+  assert.equal(x[1], x[2]); for (const [a, b] of [[0, 1], [0, 3], [1, 3]]) assert.ok(Math.abs(x[a] - x[b]) > 0.2, x.join()); for (const v of x) assert.ok(Math.abs(v) < 0.8, x.join());
+  const alone = new PropHistory({ name: 'a', kind: 'kotak', at: 'on_table' }, w); spreadProps([alone], points); assert.equal(alone.locate(1).x, 0.3);
+});

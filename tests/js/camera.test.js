@@ -10,7 +10,7 @@ async function openPage(R) { const p = await b.newPage(); await p.goto(`${s.url}
 const basePlan = (set, x) => ({ id: 'k', seed: 'k', style: 'utama@1', set, mood: 'evening', fps: 30, size: [1080, 1920], subtitle: [], ...x });
 
 for (const set of sets) test(`camera in ${set}`, { concurrency: true, timeout: 100000 }, async () => {
-  const S = JSON.parse(await readFile(`${ROOT}/set/${set}/set.json`, 'utf8')), T = Object.entries(S.points).filter(([, v]) => ['stand', 'sit'].includes(v.kind)).map(([n]) => n), pairs = [];
+  const S = JSON.parse(await readFile(`${ROOT}/set/${set}/set.json`, 'utf8')), T = Object.entries(S.points).filter(([, v]) => ['stand', 'sit', 'lie'].includes(v.kind)).map(([n]) => n), pairs = [];
   for (const a of T) for (const c of T) if (a < c && Math.hypot(S.points[a].pos[0] - S.points[c].pos[0], S.points[a].pos[2] - S.points[c].pos[2]) > 0.55) pairs.push([a, c]);
   const shots = [['wide'], ['close', 'raka'], ['close', 'nina'], ['medium', 'raka'], ['medium', 'nina'], ['full', 'raka'], ['two', ['raka', 'nina']], ['shoulder', ['raka', 'nina']]], rooms = pairs.map(([a, c], i) => basePlan(set, { start: i * 8, until: i * 8 + 8, camera: shots.map(([x, p], j) => ({ t: i * 8 + j, shot: x, ...(p && { who: p }), })), characters: [{ name: 'raka', card: 'raka@1', at: a, events: [{ t: i * 8, do: 'look', to: 'nina' }] }, { name: 'nina', card: 'nina@1', at: c, events: [{ t: i * 8, do: 'look', to: 'raka' }] }] }));
   const p = await openPage({ id: 'k', fps: 30, total_duration: rooms.length * 8, size: [1080, 1920], rooms: rooms }), L = await p.evaluate((w) => window.report(w), rooms.flatMap((r) => shots.map((_, j) => r.start + j + 0.9))); await p.close(); const bad = [], detached = [], outside = [];

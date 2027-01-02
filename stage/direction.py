@@ -52,7 +52,7 @@ def character_name(t) -> tuple[str, str]:
     return str(t).split("@")[0], str(t)
 
 
-def parse_camera(k, character: list[str], props: list[str]):
+def parse_camera(k, character: list[str], props: list[str], speaker: str | None = None):
     """"close_raka" -> {shot, who}. Returns (camera, error)."""
     if isinstance(k, dict):
         b = k.get("shot")
@@ -65,6 +65,10 @@ def parse_camera(k, character: list[str], props: list[str]):
     k = str(k)
     if k == "wide":
         return {"shot": "wide"}, None
+    if k in SINGLE_SHOTS and speaker in character:  # the size alone means whoever is speaking
+        return {"shot": k, "who": speaker}, None
+    if k in ("two", "two_a_b") and len(character) == 2:
+        return {"shot": "two", "who": list(character)}, None
     for b in SINGLE_SHOTS:
         if k.startswith(b + "_"):
             s = k[len(b) + 1:]
@@ -179,13 +183,13 @@ def check(A: dict, P: dict | None = None) -> list[str]:
         for n, q in (s.get("positions") or {}).items():
             if n not in names:
                 g.append(f'{where}.positions: "{n}" bukan tokoh video ini. {choices(n, names)}')
-            elif q != "outside" and points and (q not in points or kinds[q] not in ("stand", "sit")):
-                g.append(f'{where}.positions.{n}: "{q}" tidak bisa ditempati di {st}. {choices(q, [k for k, v in kinds.items() if v in ("stand", "sit")])}')
+            elif q != "outside" and points and (q not in points or kinds[q] not in PLACES):
+                g.append(f'{where}.positions.{n}: "{q}" tidak bisa ditempati di {st}. {choices(q, [k for k, v in kinds.items() if v in PLACES])}')
         if points:
             entering = _entering(s, names, pos)
             present = [n for n in names if pos.get(n, "outside") != "outside" or n in entering]
             if not present and names and not (st == BLANK or s.get("modules") or any(isinstance(b, dict) and b.get("character") == NARRATOR for b in s.get("lines") or [])):
-                g.append(f"{where}.positions: tentukan tempat tokoh, misalnya {{\"{names[0] if names else 'raka'}\": \"{next((k for k, v in kinds.items() if v == 'stand'), '')}\"}}. {choices('', [k for k, v in kinds.items() if v in ('stand', 'sit')])}")
+                g.append(f"{where}.positions: tentukan tempat tokoh, misalnya {{\"{names[0] if names else 'raka'}\": \"{next((k for k, v in kinds.items() if v == 'stand'), '')}\"}}. {choices('', [k for k, v in kinds.items() if v in PLACES])}")
             used = [q for q in pos.values() if q != "outside"]
             for q in {q for q in used if used.count(q) > 1}:
                 g.append(f'{where}.positions: titik "{q}" dipakai lebih dari satu tokoh')
@@ -278,7 +282,7 @@ def _check_line(where, b, P, names, present, points, kinds, props, unknown, st):
         if find_word(text, k) is None:
             g.append(f'{where}.stress: "{k}" tidak ada di teks. {choices(plain(k), [plain(x) for x in text.split()])}')
     if "camera" in b:
-        _, e = parse_camera(b["camera"], present, list(props))
+        _, e = parse_camera(b["camera"], present, list(props), b.get("character"))
         if e:
             g.append(f"{where}.camera: {e}")
     if b.get("camera_move") and b["camera_move"] not in CAMERA_MOVES:
@@ -343,6 +347,10 @@ def _check_line(where, b, P, names, present, points, kinds, props, unknown, st):
                 g.append(f'{da}.to: "{ke}" tidak ada{" di " + st if st else ""}. {choices(ke, allowed, limit=20)}')
         if k == "sit" and a.get("at") and kinds.get(a["at"]) != "sit":
             g.append(f'{da}.at: "{a["at"]}" bukan tempat duduk. {choices(a["at"], [t for t, v in kinds.items() if v == "sit"])}')
+        if k == "lie" and a.get("at") and kinds.get(a["at"]) != "lie":
+            g.append(f'{da}.at: "{a["at"]}" bukan tempat berbaring. {choices(a["at"], [t for t, v in kinds.items() if v == "lie"])}')
+        if k == "hold" and a.get("part") not in ("cheek", "forehead", "belly", "chest"):
+            g.append(f'{da}.part: "{a.get("part")}" tidak ada. {choices(a.get("part"), ["cheek", "forehead", "belly", "chest"])}')
         if k == "put" and a.get("at") and kinds.get(a["at"]) != "surface":
             g.append(f'{da}.at: "{a["at"]}" bukan tempat menaruh. {choices(a["at"], [t for t, v in kinds.items() if v == "surface"])}')
         if a.get("prop") is not None and a["prop"] not in props:
@@ -352,6 +360,25 @@ def _check_line(where, b, P, names, present, points, kinds, props, unknown, st):
     return g
 
 
+REACHING = ("take", "put", "give", "eat")
+MOVING = (*REACHING, "walk", "sit", "stand", "lie")
+
+
+def deed_offsets(actions: list, speaker, duration: float) -> dict[int, float]:
+    """When on the line each deed without its own time happens: one person's deeds follow each other, and a hand goes out a moment into the sentence so the legs can get there."""
+    by_person = {}
+    for a in actions:
+        if isinstance(a.get("do"), str) and a["do"] in MOVING and not any(k in a for k in (*TIMING_KEYS, "delay")):
+            by_person.setdefault(a.get("who", speaker), []).append(a)
+    result = {}
+    for L in by_person.values():
+        first = min(0.8, duration * 0.35) if L[0]["do"] in REACHING else 0.0
+        step = max(0.95, (duration - first) / len(L))
+        result |= {id(a): round(first + n * step, 3) for n, a in enumerate(L)}
+    return result
+
+
+PLACES = ("stand", "sit", "lie")  # kinds of set points a character can occupy
 BODY_PARTS = {"head": {"turn": 100, "lift": 43, "tilt": 34}, "body": {"turn": 360, "tilt": 86, "lean": 51, "rise": 2, "crouch": 1, "shift": 2, "squash": 0.35},
           "hand_left": {"side": 1, "top": 1, "front": 1}, "hand_right": {"side": 1, "top": 1, "front": 1},
           "face": {k: 1.5 for k in ("eyelids", "smile", "brows", "brow_tilt", "brow_split", "wide_eyes", "squint", "cheeks", "sweat", "waver", "mouth_tilt", "width", "open", "round", "gaze_y")}}
@@ -696,8 +723,10 @@ def compile_plan(A: dict, voices: dict, P: dict | None = None) -> dict:
                 duration = float(b["pause"])
             line_map.append({"at": f"scenes[{i}].lines[{j}]", "start": round(start, 3), "end": round(start + duration, 3), "character": who, "text": text, "words": [{**k, "start": round(k["start"] + start, 3), "end": round(k["end"] + start, 3)} for k in words]})
 
+            offsets = deed_offsets(b.get("actions") or [], who, duration)
+
             def time_of(a):
-                d = float(a.get("delay", 0))
+                d = float(a.get("delay", offsets.get(id(a), 0)))
                 for w in TIMING_KEYS:
                     if w in a and words:
                         k = words[find_word(text, str(a[w]))]
@@ -718,8 +747,8 @@ def compile_plan(A: dict, voices: dict, P: dict | None = None) -> dict:
                 if e["do"] == "walk":  # without words, the line does not end before the character is halfway there
                     if T[n].get("appears") == 1e9:
                         T[n]["appears"] = round(e["t"] - 0.02, 3)
-                    positions[n] = "outside" if e["to"] == "outside" else e["to"] if (_set_points(set_).get(e["to"]) or {}).get("kind") in ("stand", "sit") else positions[n]
-                if e["do"] == "sit" and e.get("at"):
+                    positions[n] = "outside" if e["to"] == "outside" else e["to"] if (_set_points(set_).get(e["to"]) or {}).get("kind") in PLACES else positions[n]
+                if e["do"] in ("sit", "lie") and e.get("at"):
                     positions[n] = e["at"]
             for a in b.get("music") or []:
                 music.append({"t": round(max(0.0, time_of(a)), 3), "do": a["do"], **({"song": a["song"]} if "song" in a else {})})
@@ -743,7 +772,7 @@ def compile_plan(A: dict, voices: dict, P: dict | None = None) -> dict:
                                 T[n]["events"].append({"t": round(start + duration * u + 0.25 * _random(vid, i, j, n, ke_), 3), "do": "_listen", "feeling": emotion.get(n, "neutral")})
             # camera
             if "camera" in b:
-                k, _ = parse_camera(b["camera"], list(T), list(props))
+                k, _ = parse_camera(b["camera"], list(T), list(props), who)
                 k["motion"] = b.get("camera_move", k.get("motion", "cut"))
             else:
                 k = _default_camera(R, T, who if who in T else None, j, speaker, last_shot, b)
@@ -754,7 +783,7 @@ def compile_plan(A: dict, voices: dict, P: dict | None = None) -> dict:
                 R["camera"].append({"t": round(max(R["start"], tk), 3), **k})
                 last_shot = k
                 # the wide shot is long enough to introduce the place; the rest of the sentence moves to the speaker so the face is readable
-                moving = any(e.get("do") in ("walk", "jump", "sit", "stand") for e in b.get("actions") or [])
+                moving = any(e.get("do") in ("walk", "jump", "sit", "lie", "stand") for e in b.get("actions") or [])
                 if k["shot"] == "wide" and words and len(T) > 1 and who in T and not moving and not k.get("fixed"):
                     switch_at = next((q["start"] for q in words[1:] if q["start"] >= 1.0), None)
                     if switch_at and duration - switch_at >= 0.9:

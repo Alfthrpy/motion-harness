@@ -12,6 +12,8 @@ function hitsBox(P, q, [x, z, h, w, d, y0 = 0, y1 = 9]) {
   return m;
 }
 function hitsBall(P, q, b) { const dx = q.x - P.x, dy = q.y - P.y, dz = q.z - P.z, l = dx * dx + dy * dy + dz * dz, u = ((b.x - P.x) * dx + (b.y - P.y) * dy + (b.z - P.z) * dz) / l; return u > 0 && u < 1 && Math.hypot(P.x + dx * u - b.x, P.y + dy * u - b.y, P.z + dz * u - b.z) < b.r ? u : Infinity; }
+/** The point is inside this box: somebody in a bed is not hidden by that bed. */
+export const holds = ([x, z, h, w, d, y0 = 0, y1 = 9], q) => { const a = radians(h), dx = q.x - x, dz = q.z - z; return q.y > y0 && q.y < y1 && Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < w / 2 && Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) < d / 2; };
 export { hitsBox };
 
 export const SHOTS = ['extreme_close', 'close', 'medium', 'full', 'two', 'shoulder', 'wide', 'prop', 'free'];
@@ -36,15 +38,15 @@ export class Camera {
     if (k.shot === 'wide' || (!heads.length && k.shot !== 'prop')) return this.buildShot(k, until, this.wideShot(k, until, main));
     if (k.shot === 'prop') {
       const f = (t) => world.locate(k.prop ?? who[0], t) ?? { x: 0, y: 1, z: 0 };
-      center = (t) => { const q = f(t); return { x: q.x, y: q.y, z: q.z }; }; height = k.frame_style ?? 0.8; lift += 0.3;
+      center = (t) => { const q = f(t); return { x: q.x, y: q.y, z: q.z }; }; height = k.frame_style ?? 0.8; lift += 0.3; if (k.side_of === undefined) angle = this.clearAngle(center, height, main, t0, until, lift);
     } else if (k.shot === 'two' && heads.length > 1) {
       center = (t) => { const p = heads[0](t), q = heads[1](t); return { x: (p.x + q.x) / 2, y: Math.max(p.y, q.y) - 0.34, z: (p.z + q.z) / 2 }; };
-      const measure = (h) => { const a = heads[0](t0), b = heads[1](t0); return Math.max(1.9, (Math.hypot(a.x - b.x, a.z - b.z) * Math.abs(Math.sin(Math.atan2(b.x - a.x, b.z - a.z) - h)) + 1.15) / this.ratio); };
+      const measure = (h) => { const a = heads[0](t0), b = heads[1](t0); return Math.max(1.9, (Math.hypot(a.x - b.x, a.z - b.z) * Math.abs(Math.sin(Math.atan2(b.x - a.x, b.z - a.z) - h)) + 0.84) / this.ratio); };
       angle = k.side_of !== undefined ? main : this.findAngle(who, center, measure, main, t0, until, 9); height = measure(angle);
       const tooClose = [t0 + 0.05, (t0 + until) / 2, until - 0.05].map((t) => { const P = this.placeInside(center(t), angle, height / 2 / Math.tan(radians(this.style.camera.fov) / 2), 1.5); return this.isInside(P) || heads.some((f) => Math.hypot(f(t).x - P.x, f(t).z - P.z) < 1) || this.fit({ x: P.x, z: P.z }, heads.map((f) => f(t)), 0.45, 1).needed > 80; });
       if (k.side_of === undefined && tooClose.some(Boolean)) return this.buildShot(k, until, this.wideShot(k, until, main, who)); // too narrow for two people: back off
       const distance = height / 2 / Math.tan(radians(k.fov ?? this.style.camera.fov) / 2);
-      return this.buildShot(k, until, (t) => { const c = center(t), P = this.placeInside(c, angle, distance, c.y + 0.06 + lift), m = this.fit(P, heads.map((f) => f(t)), 0.45, Math.max(1, Math.hypot(c.x - P.x, c.z - P.z))); return { px: P.x, py: P.y, pz: P.z, tx: m.tx, ty: c.y, tz: m.tz, fov: clamp(Math.max(this.fovFor(height, P.j), m.needed), 12, 88) }; });
+      return this.buildShot(k, until, (t) => { const c = center(t), P = this.placeInside(c, angle, distance, c.y + 0.06 + lift), m = this.fit(P, heads.map((f) => f(t)), 0.38, Math.max(1, Math.hypot(c.x - P.x, c.z - P.z))); return { px: P.x, py: P.y, pz: P.z, tx: m.tx, ty: c.y, tz: m.tz, fov: clamp(Math.max(this.fovFor(height, P.j), m.needed), 12, 88) }; });
     } else if (k.shot === 'shoulder' && heads.length > 1) { // from behind the first person's shoulder, facing the second person
       const a = heads[1], b = heads[0], p = a(t0), q = b(t0), s = Math.atan2(q.x - p.x, q.z - p.z);
       const side = Math.sign(Math.sin(main - s)) || 1, up = world.topOf?.(who[1]) ?? 0;
@@ -56,7 +58,8 @@ export class Camera {
     } else {
       height = FRAME_HEIGHT[k.shot] ?? FRAME_HEIGHT.medium;
       const up = world.topOf?.(who[0]) ?? 0; if (up) { const lack = Math.max(0, up + 0.5 - height * 0.34); height += lack * 1.5; }
-      const H = height; center = (t) => { const c = heads[0](t); return { x: c.x, y: c.y - H * 0.16, z: c.z }; };
+      const H = height, bed = world.bedOf?.(who[0], t0); if (bed) lift += 0.55; // look down a little on somebody in bed
+      center = (t) => { const c = heads[0](t); return { x: c.x, y: c.y - H * (bed ? 0.04 : 0.16), z: c.z }; };
       if (k.side_of === undefined) angle = this.findAngle(who.slice(0, 1), center, () => k.frame_style ?? H, main, t0, until, 0);
       offset = k.rooms ?? 0;
     }
@@ -84,6 +87,17 @@ export class Camera {
       q.view = aim(q); let c = Math.abs(d) * 0.012 + Math.max(0, q.view.needed - 70) * 0.08; for (const t of T) for (const o of n) { const e = this.world.headAt(o, t); if (!e) continue; const important = speakers.includes(o); c += this.blocked({ x: q.px, y: 1.62, z: q.pz }, e, o, n, t, 1) * (important ? 2.6 : 1.5); if (important) { const y = Math.abs(wrapAngle((this.world.headHeading?.(o, t) ?? main) - Math.atan2(q.px - e.x, q.pz - e.z))); c += Math.max(0, y - 1.15) * 1.3; } } if (c < lowest - 1e-6) { lowest = c; chosen = q; } }
     return () => ({ px: chosen.px, py: 1.62, pz: chosen.pz, ...chosen.view });
   }
+  /** Heading nearest the front from which a prop can be seen: nobody in between, and not from inside a body. */
+  clearAngle(center, height, main, t0, until, lift) {
+    const D = this.world, T = [0.1, 0.5, 0.9].map((u) => t0 + (until - t0) * u), everyone = D.presentBetween?.(t0, until) ?? [], distance = height / 2 / Math.tan(radians(this.style.camera.fov) / 2); let chosen = main, lowest = Infinity;
+    for (let d = 0; d <= 165; d += 15) for (const side of d ? [1, -1] : [1]) {
+      const h = main + radians(d * side); let n = d * 0.012;
+      for (const t of T) { const c = center(t), P = this.placeInside(c, h, distance, c.y + 0.06 + lift); if (this.isInside(P)) n += 6; n += this.behindSomebody(P, c, null, everyone, t, 0.4) * 4; if ((this.set.obstacles ?? []).some((b) => hitsBox(P, { ...c, y: c.y + 0.12 }, b) < 0.9)) n += 3;
+        for (const o of everyone) { const q = D.headAt(o, t); if (q && Math.hypot(q.x - P.x, q.z - P.z) < 0.55) n += 5; } }
+      if (n < lowest - 1e-6) { lowest = n; chosen = h; }
+    }
+    return chosen;
+  }
   /** Find the camera heading (radians) where the face is visible, unblocked, and on the same side as the other shots. */
   findAngle(who, center, measure, main, t0, until, hold) {
     const D = this.world, end = Math.min(until, t0 + 6), T = [0.12, 0.5, 0.9].map((u) => t0 + (end - t0) * u), everyone = D.presentBetween?.(t0, until) ?? who, fov = this.style.camera.fov, axis = everyone.length > 1 ? this.axisLine(everyone, who, t0) : null; let chosen = main, lowest = Infinity;
@@ -93,6 +107,7 @@ export class Camera {
         const c = center(t), P = this.placeInside(c, h, wanted, c.y + 0.06);
         if (P.j < wanted * 0.8) n += (0.8 - P.j / wanted) * 5; if (P.j < 1.0) n += 2; if (this.isInside(P)) n += 6;
         if (who.length > 1) { const K = who.map((s) => D.headAt(s, t)); n += Math.max(0, this.fit({ x: P.x, z: P.z }, K, 0.45, 1).needed - 58) * 0.1 + K.filter((q) => Math.hypot(q.x - P.x, q.z - P.z) < 1.3).length * 2; }
+        for (const s of who) { const bed = D.bedOf?.(s, t); if (bed) n += Math.max(0, Math.abs(Math.cos(h - bed.head)) - 0.4) * 2.5; } // the side of a bed shows more than its foot end
         for (const s of who) { const q = D.headAt(s, t), y = Math.abs(wrapAngle((D.headHeading?.(s, t) ?? main) - Math.atan2(P.x - q.x, P.z - q.z))); n += y < 0.2 ? 0.12 : y < 0.95 ? 0 : y < 1.4 ? (y - 0.95) * 2.2 : 1 + (y - 1.4) * 4;
           n += this.blocked(P, q, s, everyone, t, 1.0) * 3.2 + this.blocked(P, { ...q, y: q.y - 0.5 }, s, everyone, t, 0.3) * 0.8 + this.blocked(P, { ...q, y: q.y - Math.min(0.85, height * 0.62) }, s, everyone, t, 0.3) * 0.5;
           const l = Math.hypot(q.x - P.x, q.z - P.z) || 1, sx = ((q.z - P.z) / l) * 0.27, sz = (-(q.x - P.x) / l) * 0.27; for (const k of [1, -1]) n += this.blocked(P, { x: q.x + sx * k, y: q.y - 0.05, z: q.z + sz * k }, s, everyone, t, 0.3) * 1.4; } // both sides of the head must be clear too
@@ -122,9 +137,13 @@ export class Camera {
     }
     return D > 0 ? n / weight : 0;
   }
-  blocked(P, q, who, everyone, t, strict) {
+  behindSomebody(P, q, who, everyone, t, strict) {
     for (const n of everyone) { if (n === who) continue; const o = this.world.headAt(n, t); if (!o) continue; const dx = q.x - P.x, dz = q.z - P.z, l = Math.hypot(dx, dz), u = ((o.x - P.x) * dx + (o.z - P.z) * dz) / (l * l); if (u > -0.05 && u < 0.97 && Math.abs((o.x - P.x) * dz - (o.z - P.z) * dx) / l < 0.3 + 0.16 * strict) return 1; }
-    for (const [hx, hz, h, w, d, y0 = 0, y1 = 9] of this.set.obstacles ?? []) { const a = radians(h), C = Math.cos(a), S = Math.sin(a);
+    return 0;
+  }
+  blocked(P, q, who, everyone, t, strict) {
+    if (this.behindSomebody(P, q, who, everyone, t, strict)) return 1;
+    for (const box of this.set.obstacles ?? []) { if (holds(box, q)) continue; const [hx, hz, h, w, d, y0 = 0, y1 = 9] = box, a = radians(h), C = Math.cos(a), S = Math.sin(a);
       for (let i = 1; i < 24; i++) { const u = i / 24, y = P.y + (q.y - P.y) * u; if (y < y0 || y > y1 + 0.16 * strict) continue; const dx = P.x + (q.x - P.x) * u - hx, dz = P.z + (q.z - P.z) * u - hz; if (Math.abs(dx * C - dz * S) < w / 2 + 0.05 && Math.abs(dx * S + dz * C) < d / 2 + 0.05) return 1; } }
     for (const b of this.propsAt(t)) if (hitsBall(P, q, b) < 0.97) return 1;
     return 0;
