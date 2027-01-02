@@ -10,7 +10,7 @@ Diperiksa 2027-01-01 dari metadata paket yang terpasang. Periksa ulang saat vers
 | dalang `6a1fd74` | MIT | kode saja |
 | Model suara Supertonic 3 | OpenRAIL-M | punya batasan pemakaian; baca sebelum rilis komersial |
 | Blender / bpy 5.3.1 | GPL-3.0 | dipakai sebagai alat terpisah untuk memanggang. Hasil panggangan bukan GPL. Tidak ikut dipasang secara bawaan |
-| ffmpeg | LGPL atau GPL, tergantung paketnya | dipanggil sebagai program terpisah |
+| ffmpeg | LGPL atau GPL, tergantung paketnya | dipanggil sebagai program terpisah. Pemasang Windows membawa ffmpeg 8.0 (GPL-3.0) beserta lisensi dan alamat sumbernya |
 | Huruf Baloo 2, Atkinson Hyperlegible Next | SIL OFL 1.1 | lihat [assets/SOURCES.md](../assets/SOURCES.md) |
 | Tokoh, set, tekstur, benda | buatan repo ini | dari kode |
 | Efek suara | buatan repo ini | disintesis `stage/sound.py`, tanpa rekaman luar |

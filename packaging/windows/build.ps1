@@ -4,10 +4,10 @@ $ErrorActionPreference = "Stop"; $ProgressPreference = "SilentlyContinue"; $PSNa
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path; Set-Location $repo
 $dist = "$repo\dist\Panggung"; $run = "$dist\runtime"
 if (Test-Path "$repo\dist") { Remove-Item -Recurse -Force "$repo\dist" }
-New-Item -ItemType Directory -Force "$run\bin", "$run\licenses", "$dist\video" | Out-Null
+New-Item -ItemType Directory -Force "$run\bin", "$run\licenses", "$dist\video", "$dist\modules" | Out-Null
 
 Write-Host "== kode dan aset"
-git archive --format=zip -o "$repo\dist\src.zip" HEAD app assets characters engine examples guides library modules set stage styles tools package.json package-lock.json pyproject.toml README.md .env.example docs/licenses.md
+git archive --format=zip -o "$repo\dist\src.zip" HEAD app assets characters engine examples guides library set stage styles tools package.json package-lock.json pyproject.toml README.md .env.example docs/licenses.md
 Expand-Archive "$repo\dist\src.zip" $dist -Force; Remove-Item "$repo\dist\src.zip"
 Remove-Item -Recurse -Force "$dist\assets\brands\malas"  # the owner's own brand, not part of a public release
 

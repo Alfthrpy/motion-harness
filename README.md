@@ -4,7 +4,10 @@ Harness agar agen AI, termasuk yang bermodel murah, bisa membuat video motion da
 
 Agen menulis **siapa, apa, dan pada kata apa**. Detik, gerak mata dan kepala, mulut, langkah, kamera yang tidak terhalang, dan campuran suara dihitung kode.
 
-## Pasang
+## Pasang di Windows
+Unduh `Panggung-Setup-….exe` dari [halaman rilis](https://github.com/Alfthrpy/motion-harness/releases), jalankan, lalu isi kunci LLM di Pengaturan. Python, Node, dan ffmpeg sudah di dalamnya; model suara (sekitar 540 MB) diunduh saat pertama dibuka. Berkasnya belum ditandatangani, jadi Windows mungkin memperingatkan: pilih **More info**, lalu **Run anyway**.
+
+## Pasang dari kode
 Butuh [uv](https://docs.astral.sh/uv/), Node 22, dan ffmpeg. Blender hanya untuk membuat set baru.
 
 ```bash

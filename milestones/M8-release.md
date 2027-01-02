@@ -15,6 +15,7 @@ Bila gagal, kelompokkan penyebabnya dan kembali ke milestone terkait; jangan men
 
 ## Spec
 - [SPEC-013 Uji matang](../specs/M8-release/SPEC-013-release-test.md)
+- [SPEC-026 Pemasang Windows](../specs/M8-release/SPEC-026-windows-installer.md)
 
 ## Tiket
 Lihat [papan tiket](../tickets/README.md).
