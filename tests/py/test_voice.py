@@ -144,3 +144,22 @@ def test_kenari_out_of_balance_and_key_not_leaked(monkeypatch):
     with pytest.raises(S.VoiceError, match="saldo habis") as e:
         kenari.Kenari()._request("halo", "Puck")
     assert KEYS not in str(e.value) + str(kenari.Kenari().check())
+
+
+def test_acting_directions_are_sent_but_never_become_words(fake, monkeypatch):
+    monkeypatch.setenv("ELEVENLABS_MODEL", "eleven_v3")
+    line = {"text": "Aduh, Bu.", "voice": "v1", "emotion": "nervous"}
+    (_, _, words, _), = ElevenLabs().create([line])
+    assert Fake.calls == ["[nervous] Aduh, Bu."] and [w["text"] for w in words] == ["Aduh,", "Bu."]
+    monkeypatch.setenv("ELEVENLABS_MODEL", "eleven_multilingual_v2")
+    list(ElevenLabs().create([line]))
+    assert Fake.calls[-1] == "Aduh, Bu."
+
+
+def test_key_that_may_only_speak_is_still_ready(monkeypatch):
+    p = ElevenLabs()
+
+    def refused(path, content=None):
+        raise S.VoiceError("elevenlabs: kunci tidak punya izin text_to_speech atau voices_read. Buat kunci baru dengan izin itu")
+    monkeypatch.setattr(p, "_request", refused)
+    assert p.check()["ready"] and p.check()["characters_left"] is None

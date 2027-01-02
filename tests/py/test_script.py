@@ -30,3 +30,16 @@ def test_premise_with_one_broken_leg_drops():
     P = [{"title": "timpang"}, {"title": "align"}, {"title": "tanpa nilai"}]
     N = [{"no": 0, "surprise": 10, "logical": 1, "clear": 9, "punch": 8}, {"no": 1, "surprise": 6, "logical": 6, "clear": 6, "punch": 6}, {"no": 9}]
     assert [p["title"] for p in rank(P, N)] == ["align", "timpang", "tanpa nilai"]
+
+
+def test_writing_guide_replaces_the_old_plan_and_can_be_left_out():
+    from tools.script import writer_guide
+    assert "tidak terasa buatan mesin" in writer_guide(60) and "## Rencanakan dulu" not in writer_guide(60)
+    assert "tidak terasa buatan mesin" not in writer_guide(60, False) and "## Rencanakan dulu" in writer_guide(60, False)
+
+
+def test_reader_must_quote_the_script():
+    from tools.writing_trial import tally
+    script = "RAKA: Yang penting kita jujur, Bu."
+    real, made_up = ({"script": script, "tag": {"lesson": {"quote": q}, "ending": {"kind": "event"}, "right": "one", "clear": 8}} for q in ("yang penting kita jujur", "kejujuran itu mahal"))
+    assert tally([real])["lesson_spoken"] == 1 and tally([made_up])["lesson_spoken"] == 0

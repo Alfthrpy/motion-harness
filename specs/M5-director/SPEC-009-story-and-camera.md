@@ -13,6 +13,7 @@ Mencegah video yang rapi tetapi kosong.
 - Detik-detik awal berisi kejadian atau pertanyaan, bukan perkenalan.
 - Tiap tokoh bisa dikenali dari dialognya walau namanya ditutup.
 - Agen membuat beberapa versi, mengkritik dengan daftar pertanyaan tetap, lalu menawarkan yang terpilih kepada pemilik.
+- **Rencana sebelum kalimat:** penulis mengikuti `guides/writing.md`. Masalah selesai karena kejadian, tidak ada yang mengucapkan pelajarannya, dan jelas selalu menang atas cerdik. Alasannya di `docs/research/005-ai-fiction-habits.md`.
 - Naskah dari pemilik dipakai apa adanya. Saran diberikan terpisah.
 - **Ingatan pola:** pembuka, konflik, akhir, set, dan kamera tiap video dicatat. Agen diperingatkan bila mengulang.
 

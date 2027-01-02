@@ -30,7 +30,7 @@ Batas panggung:
 
 Jawab dengan dua bagian:
 RENCANA
-(jawaban enam butir rencana dari panduan, satu kalimat per butir, dan untuk tiap tokoh: apa yang ia tahu di awal)
+(jawaban tiap butir rencana dari panduan, satu kalimat per butir, dan untuk tiap tokoh: apa yang ia tahu di awal)
 NASKAH
 ADEGAN 1 - <id set>, <morning|evening|night|tense> - <satu kalimat kejadian>
 NAMA: kalimat
@@ -75,14 +75,14 @@ def score(K: dict) -> float:
     return 4 * (10 - K.get("match", {}).get("score", 10)) + 2 * len(K.get("unclear", [])) + 8 * max(0, 3.5 - L.get("mean_words", 7)) + 60 * max(0, L.get("short_share", 0) - 0.55) + sum({3: 10, 2: 3, 1: 1}.get(x.get("weight"), 1) for x in K.get("holes", [])) + 0.5 * len(K.get("flat", []))
 
 
-def writer_guide(seconds: int) -> str:
-    """Short stories are not given the long-story rules (many scenes and places), only the part about spoken sentences."""
-    length = tools.guide("long_story")
+def writer_guide(seconds: int, skill: bool = True) -> str:
+    """Short stories are not given the long-story rules (many scenes and places), only the part about spoken sentences. skill=False leaves out the writing guide, for comparison."""
+    length, writing = tools.guide("long_story"), tools.guide("writing") + "\n\n" if skill else ""
     if seconds >= 90:
-        return tools.guide("story") + "\n\n" + length
+        return writing + tools.guide("story") + "\n\n" + length
     B = re.split(r"(?m)^(?=## )", length)
-    sections = [b for b in B if b.startswith(("## Rencanakan", "## Kalimat", "## Contoh"))]
-    return tools.guide("story") + f"\n\n# Batas video ini\nSatu adegan, satu tempat, sekitar {seconds} detik: {round(seconds * 1.9)} sampai {round(seconds * 2.4)} kata dialog ditambah 4 sampai 6 (diam).\n\n" + "".join(sections)
+    sections = [b for b in B if b.startswith(("## Kalimat", "## Contoh") if skill else ("## Rencanakan", "## Kalimat", "## Contoh"))]  # the writing guide has its own plan
+    return writing + tools.guide("story") + f"\n\n# Batas video ini\nSatu adegan, satu tempat, sekitar {seconds} detik: {round(seconds * 1.9)} sampai {round(seconds * 2.4)} kata dialog ditambah 4 sampai 6 (diam).\n\n" + "".join(sections)
 
 
 def main():

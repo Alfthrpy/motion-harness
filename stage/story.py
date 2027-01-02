@@ -22,6 +22,8 @@ def _kind(k):
 DEEDS = {"walk", "take", "put", "give", "eat", "sit", "stand", "lie", "jump", "type", "raise_hands", "point", "facepalm", "startle", "tremble", "hold"}
 PROMISED = re.compile(r"\b(?:saya|aku|gue|gua|ibu|bapak|mbah)\s+(pegang|ambil\w*|taruh|duduk|pulang|pergi|buka|kasih|bawa\w*|bayar|makan)\b", re.I)
 
+LESSON = re.compile(r"\byang penting (?:kita|itu|jujur|ikhlas|rukun)|\bsama-sama salah\b|\bkita (?:berdua|semua) (?:yang )?salah\b|\bpelajaran(?:nya)? (?:buat|untuk|hari)|\b(?:jadi|akhirnya) (?:aku|saya|kita) (?:sadar|mengerti|paham)\b|\bkejujuran (?:itu|lebih)|\bhadapi (?:\w+ )?bersama\b", re.I)
+
 
 def acting(A: dict, B: list) -> list[str]:
     """People who only stand and talk, or who feel one thing from beginning to end."""
@@ -59,6 +61,9 @@ def notes(A: dict) -> list[str]:
         if run_length == 4:
             c.append(f"{where}: empat baris bicara berturut-turut tanpa aksi. Beri tokoh kesibukan atau reaksi")
     c += acting(A, B)
+    for where, b in B[-5:]:
+        if m := LESSON.search(b.get("text") or ""):
+            c.append(f'{where}: "{m[0]}" mengucapkan pelajaran ceritanya. Ganti dengan kejadian atau buang; penonton sudah melihatnya')
     people = len(A["characters"])
     for i, (where, b) in enumerate(B):
         if b.get("stress") and people > 1:

@@ -7,7 +7,7 @@ from mcp.server.mcpserver import Image, MCPServer
 
 from . import eyes, tools, review
 
-server = MCPServer("stage", instructions="Membuat drama pendek: tokoh 2D yang bermain di ruang 3D. Mulai dengan start(id), lalu guide('direction') dan guide('story'). Bentuk lain (narasi, grafik, teks bergerak) ada di guide('free'), dipakai bila pemilik memintanya. Arahan menempel ke kata, bukan detik. Jangan mengubah naskah pemilik. Setelah submit(), berhenti dan tunggu pemilik. Jangan menyatakan hasil bagus.")
+server = MCPServer("stage", instructions="Membuat drama pendek: tokoh 2D yang bermain di ruang 3D. Mulai dengan start(id), lalu guide('writing') dan guide('story') untuk ceritanya dan guide('direction') untuk bentuknya. Bentuk lain (narasi, grafik, teks bergerak) ada di guide('free'), dipakai bila pemilik memintanya. Arahan menempel ke kata, bukan detik. Jangan mengubah naskah pemilik. Setelah submit(), berhenti dan tunggu pemilik. Jangan menyatakan hasil bagus.")
 
 
 def start(id: str, request: str = "", script: str = "") -> dict:

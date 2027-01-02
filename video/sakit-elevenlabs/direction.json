@@ -1,0 +1,302 @@
+{
+ "characters": [
+  "raka@1",
+  "bu_sari@1"
+ ],
+ "mood": "morning",
+ "music": "funny",
+ "scenes": [
+  {
+   "emotion": {
+    "bu_sari": "flat",
+    "raka": "happy"
+   },
+   "intent": "Raka pura-pura sakit gigi agar sewa tanggal satu ditunda, Bu Sari menguji bohongnya sampai materai membuat Raka kelepasan bicara jelas",
+   "lines": [
+    {
+     "actions": [
+      {
+       "do": "walk",
+       "to": "gorengan",
+       "who": "raka"
+      },
+      {
+       "delay": 1.0,
+       "do": "take",
+       "prop": "gorengan",
+       "who": "raka"
+      }
+     ],
+     "camera": "wide",
+     "pause": 1.5
+    },
+    {
+     "actions": [
+      {
+       "do": "walk",
+       "to": "beside_table",
+       "who": "bu_sari"
+      },
+      {
+       "after_word": "satu",
+       "do": "put",
+       "prop": "gorengan",
+       "who": "raka"
+      }
+     ],
+     "camera": "medium_bu_sari",
+     "character": "bu_sari",
+     "emotion": "flat",
+     "stress": [
+      "satu"
+     ],
+     "text": "Raka, tanggal satu. Sewa kosnya mana, Nak?"
+    },
+    {
+     "actions": [
+      {
+       "do": "think",
+       "on_word": "gigi"
+      },
+      {
+       "after_word": "sakit",
+       "become": "nervous",
+       "do": "emotion",
+       "who": "raka"
+      }
+     ],
+     "camera": "medium_raka",
+     "character": "raka",
+     "emotion": "embarrassed",
+     "text": "Aduh, Bu... gigi saya sakit, ngomong saja susah."
+    },
+    {
+     "actions": [
+      {
+       "do": "fold_arms",
+       "on_word": "gorengan"
+      }
+     ],
+     "camera": "medium_bu_sari",
+     "character": "bu_sari",
+     "emotion": "suspicious",
+     "text": "Baru saja kamu pegang gorengan, Nak."
+    },
+    {
+     "actions": [
+      {
+       "do": "think",
+       "on_word": "rahang"
+      }
+     ],
+     "camera": "medium_raka",
+     "character": "raka",
+     "emotion": "nervous",
+     "text": "Itu obatnya, Bu. Gorengan hangat buat rahang saya."
+    },
+    {
+     "camera": "close_bu_sari",
+     "character": "bu_sari",
+     "emotion": "sarcastic",
+     "stress": [
+      "sewa"
+     ],
+     "text": "Oh gitu. Jadi sewa juga ikut sakit giginya?"
+    },
+    {
+     "actions": [
+      {
+       "do": "think",
+       "on_word": "pusing"
+      }
+     ],
+     "camera": "medium_raka",
+     "character": "raka",
+     "emotion": "embarrassed",
+     "text": "Iya, Bu. Kepala saya ikut pusing kalau ingat tagihan."
+    },
+    {
+     "actions": [
+      {
+       "do": "point",
+       "on_word": "cabut",
+       "to": "raka"
+      }
+     ],
+     "camera": "medium_bu_sari",
+     "character": "bu_sari",
+     "emotion": "calm",
+     "text": "Kalau sakit, ibu antar cabut gigi sekarang. Gratis."
+    },
+    {
+     "actions": [
+      {
+       "do": "shake_head",
+       "on_word": "Jangan"
+      }
+     ],
+     "camera": "medium_raka",
+     "character": "raka",
+     "emotion": "panicked",
+     "text": "Jangan cabut dulu, Bu. Gigi saya selamat kalau banyak istirahat."
+    },
+    {
+     "actions": [
+      {
+       "do": "take",
+       "prop": "kertas",
+       "who": "bu_sari"
+      }
+     ],
+     "camera": "wide",
+     "pause": 1.0
+    },
+    {
+     "actions": [
+      {
+       "do": "give",
+       "on_word": "sakit",
+       "prop": "kertas",
+       "to": "raka"
+      }
+     ],
+     "camera": "two_raka_bu_sari",
+     "character": "bu_sari",
+     "emotion": "flat",
+     "text": "Baik. Ibu tunda sewanya, tapi tanda tangan surat sakit ini."
+    },
+    {
+     "actions": [
+      {
+       "do": "stand",
+       "on_word": "materai"
+      }
+     ],
+     "camera": "close_raka",
+     "character": "raka",
+     "emotion": "surprised",
+     "music": [
+      {
+       "before_word": "materai",
+       "do": "stop"
+      }
+     ],
+     "text": "Jangan pakai materai segala, Bu!"
+    },
+    {
+     "camera": "close_bu_sari",
+     "pause": 1.0
+    },
+    {
+     "camera": "two_raka_bu_sari",
+     "character": "bu_sari",
+     "emotion": "sarcastic",
+     "music": [
+      {
+       "after_word": "materai",
+       "do": "in",
+       "song": "funny"
+      }
+     ],
+     "stress": [
+      "materai"
+     ],
+     "text": "Nah, giginya sembuh kalau ada materai."
+    },
+    {
+     "actions": [
+      {
+       "do": "take",
+       "on_word": "Maaf",
+       "prop": "gorengan"
+      }
+     ],
+     "camera": "medium_raka",
+     "character": "raka",
+     "emotion": "embarrassed",
+     "text": "Ketahuan ya, Bu? Maaf, saya belum gajian."
+    },
+    {
+     "camera": "close_bu_sari",
+     "character": "bu_sari",
+     "emotion": "calm",
+     "text": "Ibu dulu juga begitu tiap tanggal satu ditagih."
+    },
+    {
+     "camera": "medium_bu_sari",
+     "character": "bu_sari",
+     "emotion": "happy",
+     "stress": [
+      "lima"
+     ],
+     "text": "Sewa ibu tunda sampai tanggal lima. Jangan sakit lagi ya."
+    },
+    {
+     "actions": [
+      {
+       "do": "give",
+       "on_word": "Gorengannya",
+       "prop": "gorengan",
+       "to": "bu_sari"
+      }
+     ],
+     "camera": "two_raka_bu_sari",
+     "character": "raka",
+     "emotion": "happy",
+     "text": "Baik, Bu. Gorengannya buat Ibu, saya bayar tanggal lima."
+    },
+    {
+     "actions": [
+      {
+       "after_word": "lagi",
+       "do": "shake_head",
+       "who": "raka"
+      },
+      {
+       "do": "point",
+       "on_word": "bawa",
+       "to": "raka"
+      }
+     ],
+     "camera": "close_bu_sari",
+     "character": "bu_sari",
+     "emotion": "sarcastic",
+     "stress": [
+      "beneran"
+     ],
+     "text": "Tanggal lima kalau sakit lagi, ibu bawa dokter gigi beneran."
+    }
+   ],
+   "positions": {
+    "bu_sari": "entrance",
+    "raka": "sofa_left"
+   },
+   "props": {
+    "gorengan": {
+     "at": "on_table",
+     "kind": "gorengan"
+    },
+    "kertas": {
+     "at": "on_table",
+     "kind": "kertas"
+    },
+    "piring_kosong": {
+     "at": "on_table",
+     "kind": "piring_kosong"
+    }
+   }
+  }
+ ],
+ "set": "ruang_tamu@1",
+ "style": "jernih@1",
+ "title": "Sakit Tanggal Satu",
+ "id": "sakit-elevenlabs",
+ "voice": {
+  "provider": "elevenlabs",
+  "character_limit": 1200,
+  "character": {
+   "raka": "TX3LPaxmHKxFdv7VOQHJ",
+   "bu_sari": "XrExE9yKIg1WjnnlVkGX"
+  }
+ }
+}

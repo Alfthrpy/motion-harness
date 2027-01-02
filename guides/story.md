@@ -1,6 +1,6 @@
 # Cerita pendek 30 sampai 60 detik
 
-Untuk cerita bertokoh dengan dialog, terutama komedi. Ini kebiasaan yang biasanya berhasil, bukan aturan: langgar bila idenya lebih kuat tanpanya. Bentuk lain ada di `guide("free")`.
+Untuk cerita bertokoh dengan dialog, terutama komedi. Ini kebiasaan yang biasanya berhasil, bukan aturan: langgar bila idenya lebih kuat tanpanya. Pilihan ceritanya dibahas di `guide("writing")`. Bentuk lain ada di `guide("free")`.
 
 1. **Satu keinginan, satu halangan.** Tulis di `intent`: siapa ingin apa, dan siapa menghalangi.
 2. **Detik 0 sampai 3:** ada kejadian atau pertanyaan, bukan perkenalan.
@@ -16,7 +16,7 @@ Untuk cerita bertokoh dengan dialog, terutama komedi. Ini kebiasaan yang biasany
 Panjang: sekitar 14 kata per 5 detik. 60 detik = 110 sampai 140 kata ditambah 4 sampai 6 jeda.
 
 ## Hindari
-- Pembuka "Pada suatu hari", sapaan panjang, dan penjelasan perasaan ("aku sedih karena...").
+- Pembuka "Pada suatu hari", sapaan panjang, dan penjelasan perasaan yang panjang ("aku sedih karena...").
 - Nasihat di akhir.
 - Semua tokoh bicara dengan gaya yang sama.
 - Semua baris marah atau semua baris datar.

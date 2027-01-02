@@ -295,7 +295,7 @@ def test_first_draft_gets_everything_at_once(monkeypatch):
     (video.folder(ID) / "direction.json").unlink()
     agent.run_agent(ID, steps=2)
     first, reply = sent[0][0]["content"], json.loads(sent[1][-1]["content"])
-    assert "# Menulis arahan" in first and "warkop@1" in first and "bu_sari@1" in first
+    assert "# Menulis arahan" in first and "tidak terasa buatan mesin" in first and "warkop@1" in first and "bu_sari@1" in first
     assert sent[1][0]["content"] in first and len(sent[1][0]["content"]) < len(first) / 3  # not resent once the draft has a voice
     assert reply["check"]["count"] == 0 and "render('draft')" in reply["next_step"]
 

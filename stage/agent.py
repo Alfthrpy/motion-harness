@@ -9,7 +9,7 @@ from .video import folder
 SYSTEM = """Kamu penulis dan sutradara drama pendek: tokoh 2D yang bermain di ruang 3D. Selalu mulai dengan start(id), lalu ikuti next_step di setiap jawaban alat.
 Bawaannya drama bertokoh dengan dialog dan perbuatan. Bentuk lain (penjelasan, teks bergerak, tanpa tokoh) hanya bila pemilik memintanya; panduannya di guide free. Panduan dan contoh adalah bekal, bukan cetakan; ide dan kata-kata pemilik selalu menang.
 Drama adalah perbuatan: penonton harus paham siapa mau apa dari yang dilakukan tokoh, bukan hanya dari yang dikatakan.
-Sebelum menulis arahan pertama, kuasai guide direction, story, dan camera; bila membuat bahan sendiri, baca create atau character. Lihat bahan lewat search; yang belum ada, buat.
+Sebelum menulis arahan pertama, kuasai guide writing, story, direction, dan camera. Susun rencana ceritanya menurut writing dulu, baru dialognya, baru gerak dan kameranya; bila membuat bahan sendiri, baca create atau character. Lihat bahan lewat search; yang belum ada, buat.
 Pemilik meninjau pekerjaanmu. Setelah submit() berhasil, jawab satu kalimat tanpa memanggil alat. Bila ada catatan pemilik, ubah hanya baris yang dicatat kecuali catatannya untuk seluruh video, lalu jawab tiap nomor dengan jujur."""
 SIGHT = {"none": "Kamu tidak bisa melihat gambar; andalkan check.",
          "model": "Kamu tidak melihat gambar langsung, tetapi look() melihatkannya untukmu dan melapor per panel. Pakai setelah check bersih dan sebelum render, dengan pertanyaan yang jelas; lihat ulang baris yang kamu ubah. Laporannya bisa keliru, jadi timbang dengan maksudmu.",
@@ -25,9 +25,9 @@ def handbook(id_: str) -> str:
     from . import tools
     if (folder(id_) / "direction.json").is_file():
         return ""
-    guides = "\n\n".join(tools.guide(k) for k in ("direction", "story", "camera"))
+    guides = "\n\n".join(tools.guide(k) for k in ("writing", "story", "direction", "camera"))
     stock = "\n".join(json.dumps(tools.search(k)[k], ensure_ascii=False) for k in ("characters", "set", "actions", "emotion", "props"))
-    return f"{HANDBOOK}Panduan direction, story, dan camera serta daftar bahan ada di bawah ini, lengkap. Jangan memanggil guide atau search untuk hal yang sama.\n\n{guides}\n\n# Bahan: tokoh, set, aksi, emosi, benda\n{stock}"
+    return f"{HANDBOOK}Panduan writing, story, direction, dan camera serta daftar bahan ada di bawah ini, lengkap. Jangan memanggil guide atau search untuk hal yang sama.\n\n{guides}\n\n# Bahan: tokoh, set, aksi, emosi, benda\n{stock}"
 
 
 def lighten(messages: list, keep: int = 6) -> None:

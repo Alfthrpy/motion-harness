@@ -313,3 +313,11 @@ def test_checker_advice_uses_names_that_exist():
     from stage.environment import ROOT
     code = "".join((ROOT / "stage" / f).read_text("utf8") for f in ("quality.py", "story.py", "tools.py"))
     assert not re.findall(r"\b(?:bahu|dua|dekat|sedang)_[<{]|sesudah_kata|sebelum_kata|pada_kata", code)
+
+
+def test_spoken_lesson_at_the_end_is_noted():
+    from stage.story import notes
+    lines = [{"character": "raka", "text": t} for t in ("Kuenya habis, Pak.", "Siapa yang makan?", "Saya baru masuk.", "Berarti kita berdua yang salah. Kita hadapi bos bersama.")]
+    direction_ = lambda L: {"id": "uji-pelajaran", "characters": ["raka@1", "dimas@1"], "set": "kantor@1", "scenes": [{"lines": L}]}
+    assert any("mengucapkan pelajaran" in c for c in notes(direction_(lines)))
+    assert not any("mengucapkan pelajaran" in c for c in notes(direction_(lines[:3] + [{"character": "raka", "text": "Kue penggantinya saya yang bayar, tapi potong dari gaji Bapak."}])))
