@@ -63,7 +63,7 @@ def create(name: str, lines: list[dict], char_limit: int = 2000, report=print) -
     if p.paid:
         report(f"{p.name}: {cost['new_characters']} karakter baru akan dikirim (batas {char_limit})")
         if cost["new_characters"] > char_limit:
-            raise VoiceError(f"{cost['new_characters']} karakter melebihi batas {char_limit} per video. Minta izin pemilik, lalu naikkan suara.batas_karakter di arahan")
+            raise VoiceError(f"{cost['new_characters']} karakter melebihi batas {char_limit} per video. Minta izin pemilik, lalu naikkan voice.character_limit di arahan")
     CACHE.mkdir(parents=True, exist_ok=True)
     missing, seen = [], set()
     for b in lines:

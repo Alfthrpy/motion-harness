@@ -102,5 +102,5 @@ Dibuat oleh `python3 tools/project.py board`. Jangan disunting; ubah status di f
 
 | Tiket | Judul | Spec | Butuh | Status |
 |---|---|---|---|---|
-| [T-051](M9-studio/T-051-asset-studio.md) | Studio aset | SPEC-018 | T-046 | todo |
+| [T-051](M9-studio/T-051-asset-studio.md) | Studio aset | SPEC-018 | T-046 | tinjau |
 | [T-052](M9-studio/T-052-series-studio.md) | Studio seri | SPEC-019 | T-046 | todo |

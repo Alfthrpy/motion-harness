@@ -5,7 +5,7 @@ import subprocess
 import sys
 import time
 
-from . import assets, modules, quality, review, characters, video
+from . import assets, modules, quality, review, characters, series, video
 from .direction import CAMERA_MOVES, number_script, library
 from .environment import ROOT
 from .music import owned
@@ -51,7 +51,11 @@ def start(id: str, request: str = "", script: str = "") -> dict:
         next_step = "check(), lalu render('final') bila bersih"
     info, first_step = review.for_agent(id)
     next_step = first_step or next_step
-    return _reply({"id": id, "new": new, **({"review": info} if info else {}), "request": C["request"], "existing": existing, **({"owner_script": number_script((d / "script.txt").read_text("utf8"))[:12000]} if (d / "script.txt").is_file() else {}), **({"direction": json.loads((d / "direction.json").read_text("utf8"))} if existing["direction"] else {})}, next_step, 24000)
+    content = {"id": id, "new": new, **({"review": info} if info else {}), "request": C["request"], "existing": existing, **({"owner_script": number_script((d / "script.txt").read_text("utf8"))[:12000]} if (d / "script.txt").is_file() else {}), **({"direction": json.loads((d / "direction.json").read_text("utf8"))} if existing["direction"] else {})}
+    room = 24000 - len(json.dumps(content, ensure_ascii=False)) - len(next_step) - 200  # the series may never push the direction out of the reply
+    if room > 300 and (world := series.context(id, min(room, 3000 if existing["direction"] else 4500))):
+        content["series"] = world
+    return _reply(content, next_step, 24000)
 
 
 def guide(topic: str = "") -> str:
@@ -62,7 +66,7 @@ def guide(topic: str = "") -> str:
 
 
 def search(kind: str, word: str = "") -> dict:
-    """Jenis: tokoh, set, aksi, emosi, benda, bunyi, modul, gerak, kamera, musik, benda_set."""
+    """kind: characters, set, actions, emotion, props, sounds, modules, gestures, camera, music, furniture, series (word=id seri untuk isi lengkapnya)."""
     P = library()
     read = lambda f: json.loads(f.read_text("utf8"))
     if kind == "characters":
@@ -93,11 +97,15 @@ def search(kind: str, word: str = "") -> dict:
         from .songs import SONGS, MOODS
         D = {"mood": {k: {"purpose": v, "songs": {n: L["feeling"] for n, L in SONGS.items() if L["mood"] == k}} for k, v in MOODS.items()}, "none": "hening; kuat untuk bagian yang serius", "line_commands": {"stop": "musik putus di kata itu", "in": "musik mulai lagi; boleh ganti lagu", "up": "lebih keras", "down": "lebih pelan"}}
         D |= {n: "musik milik pemilik" for n in owned()}
+    elif kind == "series":
+        D = series.for_search(word)
     else:
-        raise ValueError(f'jenis "{kind}" tidak ada. {choices(kind, ["characters", "set", "actions", "emotion", "props", "sounds", "modules", "gestures", "camera", "music", "furniture"])}')
+        raise ValueError(f'jenis "{kind}" tidak ada. {choices(kind, ["characters", "set", "actions", "emotion", "props", "sounds", "modules", "gestures", "camera", "music", "furniture", "series"])}')
     D = assets.offered(kind, D)  # the owner can hide assets; videos that use them stay valid
     if word:
         D = {k: v for k, v in D.items() if all(w in (k + json.dumps(v, ensure_ascii=False)).lower() for w in word.lower().split())}
+    if kind == "series":
+        return _reply({kind: D}, "Usulkan episode dengan create('episodes', {...}); bentuknya di guide('series')" if D else "Belum ada seri yang cocok. Bentuknya di guide('series')")
     return _reply({kind: D}, "Nama di atas dipakai persis di arahan" if D else "Tidak ada yang cocok. Buat sendiri lewat create(); baca guide('create')")
 
 
@@ -209,16 +217,16 @@ def preview(id: str, times: list[float] | None = None, line: str = "") -> dict:
 
 
 def create(kind: str, content: dict | str) -> dict:
-    """Buat tokoh, set, gerak, atau modul. Hasil gerak dan modul masuk karantina sampai disetujui pemilik."""
+    """Buat tokoh, set, gerak, atau modul. Hasil gerak dan modul masuk karantina sampai disetujui pemilik. kind="series" atau "episodes" mengusulkan isi seri; pemilik yang memilih."""
     content = json.loads(content) if isinstance(content, str) else content
     if kind == "character":
         return _reply(characters.save(content), f"Lihat lembarnya, lalu voice('suggest', character='{content['id']}')")
     if kind == "extra":
-        return _reply(characters.save(characters.extra_character(int(content["number"]))), "Pakai id ini di arahan.tokoh")
+        return _reply(characters.save(characters.extra_character(int(content["number"]))), 'Pakai id ini di "characters"')
     if kind == "gesture":
         return _reply(modules.create_gesture(content.get("name", ""), content.get("steps") or [], content.get("purpose", "")), "Pakai sebagai aksi di arahan, lalu preview() barisnya")
     if kind == "module":
-        return _reply(modules.create_module(content.get("name", ""), content.get("code", ""), {k: v for k, v in content.items() if k in ("purpose", "content", "example", "author", "license")}, content.get("set", "uji@1"), content.get("replace_it", False)), "Lihat gambarnya, lalu pasang di adegan.modul")
+        return _reply(modules.create_module(content.get("name", ""), content.get("code", ""), {k: v for k, v in content.items() if k in ("purpose", "content", "example", "author", "license")}, content.get("set", "uji@1"), content.get("replace_it", False)), "Lihat gambarnya, lalu pasang di `modules` pada adegan")
     if kind == "set":
         from .factory.set import SetError, assemble
         if (ROOT / "set" / str(content.get("id")) / "set.json").is_file() and not content.pop("overwrite", False):
@@ -228,7 +236,10 @@ def create(kind: str, content: dict | str) -> dict:
         f = ROOT / "out/layouts" / f"{content['id']}.json"
         video.write(f, content)
         return _run_in_background("set", f"set-{content['id']}", ["set", str(f)])
-    raise ValueError(f'jenis "{kind}" tidak ada. {choices(kind, ["character", "extra", "gesture", "module", "set"])}')
+    if kind in ("series", "episodes"):
+        from .series_work import from_agent
+        return _reply(from_agent(kind, content), "BERHENTI. Usulannya menunggu dipilih pemilik di halaman Seri")
+    raise ValueError(f'jenis "{kind}" tidak ada. {choices(kind, ["character", "extra", "gesture", "module", "set", "series", "episodes"])}')
 
 
 def _ensure_fresh(id_: str) -> None:

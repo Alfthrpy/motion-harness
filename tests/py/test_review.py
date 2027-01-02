@@ -49,7 +49,7 @@ def test_agent_cannot_bypass_owner():
             f()
     with pytest.raises(ValueError, match="draf belum disetujui"):
         server.render(ID, "final")
-    assert "submit(stage='cerita')" in server.start(ID)["next_step"]
+    assert "submit(stage='story')" in server.start(ID)["next_step"]
     review.submit(ID, "story")
     for f in (lambda: server.write_direction(ID, A), lambda: server.voice("create", ID), lambda: review.submit(ID, "story")):
         with pytest.raises(ValueError, match="sedang ditinjau"):

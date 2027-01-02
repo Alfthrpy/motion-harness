@@ -18,7 +18,7 @@ Spec: [SPEC-009 Cerita dan kamera](../../specs/M5-director/SPEC-009-story-and-ca
 - [ ] **[pemilik]** Ceritanya bisa diikuti dan lucu
 
 ## Bukti
-- `video/episode-ember/naskah.txt` dan `arahan.json`; jejak di `docs/research/model-trials/`.
+- `video/episode-ember/script.txt` dan `direction.json`; jejak di `docs/research/model-trials/`.
 - Tes: `test_script_by_number`, `test_long_script_reaches_agent_whole`.
 - Tes: `test_premise_with_one_broken_leg_drops`, `test_short_story_does_not_get_long_story_shape`.
 - Cacat yang masih ada: [docs/defects/episode-ember.md](../../docs/defects/episode-ember.md).

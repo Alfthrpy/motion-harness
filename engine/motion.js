@@ -3,7 +3,7 @@ import { BITES } from './props.js';
 import { random, noise, radians, bump, smooth, clamp, wrapAngle, spring, channel } from './time.js';
 import { toScreen } from './body.js';
 
-const QUALITY = { plain: [1, null], soft: [1.35, 0.08], weight: [1.6, 0.05], hesitant: [1.9, 0], jerky: [0.45, 0.75], springy: [1, 0.9] };
+const QUALITY = { plain: [1, null], soft: [1.35, 0.08], heavy: [1.6, 0.05], hesitant: [1.9, 0], jerky: [0.45, 0.75], springy: [1, 0.9] };
 const FACE = { eyelids: 1, smile: 0, brows: 0, brow_tilt: 0, brow_split: 0, wide_eyes: 0, squint: 0, cheeks: 0, sweat: 0, waver: 0, mouth_tilt: 0, width: 1, open: 0, round: 0, gaze_y: 0 };
 /** Hand motion while speaking: added to the hanging hand, in arm lengths. */
 const SPEECH_GESTURES = [
@@ -17,10 +17,10 @@ const SPEECH_GESTURES = [
 const LISTENING = {
   receive: [[['nod', 0, 0.36, -0.17], ['nod', 0.34, 0.34, -0.1]], [['nod', 0, 0.45, -0.15], ['brows', 0, 0.8, 0.3]], [['head_tilt', 0, 1.1, 0.11], ['brows', 0.05, 0.9, 0.35]]],
   hesitant: [[['head_tilt', 0, 1.3, 0.17], ['brow_split', 0, 1.3, 0.6]], [['lean', 0, 1.2, 0.13], ['squint', 0.05, 1.1, 0.3]], [['head_tilt', 0, 1.2, -0.15], ['brows', 0, 1.0, -0.3]]],
-  tolak: [[['head', 0, 0.32, 0.16], ['head', 0.26, 0.34, -0.15], ['brows', 0, 1.0, -0.35]], [['lean', 0, 1.1, -0.12], ['brows', 0, 1.1, -0.4]], [['head_tilt', 0, 1.2, 0.13], ['squint', 0, 1.1, 0.35]]],
-  cemas: [[['lean', 0, 1.0, -0.13], ['wide_eyes', 0, 0.9, 0.4]], [['nod', 0, 0.3, -0.12], ['nod', 0.24, 0.3, -0.12], ['nod', 0.48, 0.3, -0.09]], [['squash', 0, 0.8, 0.05], ['brows', 0, 1.0, 0.5]]],
+  refuse: [[['head', 0, 0.32, 0.16], ['head', 0.26, 0.34, -0.15], ['brows', 0, 1.0, -0.35]], [['lean', 0, 1.1, -0.12], ['brows', 0, 1.1, -0.4]], [['head_tilt', 0, 1.2, 0.13], ['squint', 0, 1.1, 0.35]]],
+  worry: [[['lean', 0, 1.0, -0.13], ['wide_eyes', 0, 0.9, 0.4]], [['nod', 0, 0.3, -0.12], ['nod', 0.24, 0.3, -0.12], ['nod', 0.48, 0.3, -0.09]], [['squash', 0, 0.8, 0.05], ['brows', 0, 1.0, 0.5]]],
 };
-const REACTIONS = { confused: 'hesitant', suspicious: 'hesitant', sarcastic: 'hesitant', flat: 'hesitant', angry: 'tolak', annoyed: 'tolak', startle: 'cemas', scared: 'cemas', panicked: 'cemas', nervous: 'cemas', embarrassed: 'cemas' };
+const REACTIONS = { confused: 'hesitant', suspicious: 'hesitant', sarcastic: 'hesitant', flat: 'hesitant', angry: 'refuse', annoyed: 'refuse', surprised: 'worry', scared: 'worry', panicked: 'worry', nervous: 'worry', embarrassed: 'worry' };
 const LIMITS = { nod: 0.75, head_tilt: 0.6, body_tilt: 1.5, lean: 0.9, crouch: 1, squash: 0.35 };
 
 export class Actor {

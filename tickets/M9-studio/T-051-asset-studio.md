@@ -4,7 +4,7 @@ judul: Studio aset
 milestone: M9
 spec: SPEC-018
 butuh: T-046
-status: todo
+status: tinjau
 ---
 # T-051: Studio aset
 

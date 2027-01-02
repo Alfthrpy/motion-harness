@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlsplit
 
-from . import agent, tools, environment, llm, music, review, series, studio, video
+from . import agent, tools, environment, llm, music, review, series, series_work, studio, video
 from .labels import show
 from .songs import SONGS, MOODS
 from .environment import ROOT
@@ -183,11 +183,11 @@ def details(id_: str) -> dict:
     m = review.waiting_stage(T)
     return {**summary(id_), "request": C.get("request", ""), "owns_script": (d / "script.txt").is_file(), "stage": m, "order": [{"id": n, "name": review.STAGES[n], "status": T["stages"].get(n, {}).get("status", "")} for n in review.MODE.get(T["mode"], [])],
             "notes": T["notes"], "versions": T["versions"], "script": _script(id_), "music": _music(id_), "has": {n: int((d / n).stat().st_mtime) if (d / n).is_file() else 0 for n in ("draft.mp4", "final.mp4", "audio.wav")},
-            "working": K.get("what", ""), "progress": progress, "remaining": remaining, "error": error, "steps": [{k: x.get(k) for k in ("at", "kind", "activity", "content", "result")} for x in L[latest_run:] if x["kind"] in ("start", "tool", "error", "end")][-40:], "activity": next((x["activity"] for x in reversed(L) if x.get("activity")), ""), "cost": round(agent.spending(id_)), "limit": C.get("rupiah_limit", 3000), "llm": llm.is_ready()}
+            "working": K.get("what", ""), "progress": progress, "remaining": remaining, "error": error, "steps": [{k: x.get(k) for k in ("at", "kind", "activity", "content", "result")} for x in L[latest_run:] if x["kind"] in ("start", "tool", "error", "end")][-40:], "activity": next((x["activity"] for x in reversed(L) if x.get("activity")), ""), "cost": round(agent.spending(id_)), "limit": C.get("rupiah_limit", 3000), "llm": llm.is_ready(), "series": series.of_video(id_)}
 
 
 # ------------------------------------------------------------- owner commands
-def create_video(j: dict) -> dict:
+def create_video(j: dict, limit: int = 3000, on_created=None) -> dict:
     title, content = str(j.get("title") or "").strip(), str(j.get("content") or "").strip()
     if not content:
         raise ValueError("isi idenya dulu, satu kalimat cukup" if j.get("kind") != "script" else "tempel naskahnya dulu")
@@ -216,8 +216,10 @@ def create_video(j: dict) -> dict:
     request_text = (f"Pakai naskah pemilik kata demi kata." if script else content) + f'{length_hint} Judul: "{title}". Di arahan isi "style": "{style}"' + (f' dan "voice": "{voice}"' if voice != "dalang" else "") + (f' dan "music": "{song}"' if song else "") + "."
     tools.start(id_, request_text, content if script else "")
     f = video.folder(id_) / "notes.json"
-    video.write(f, {**json.loads(f.read_text("utf8")), "title": title, "rupiah_limit": 3000})
+    video.write(f, {**json.loads(f.read_text("utf8")), "title": title, "rupiah_limit": limit})
     review.ensure(id_, mode)
+    if on_created:
+        on_created(id_)
     if llm.is_ready():
         _launch(id_, "agent", "agent", id_)
     return {"id": id_, "agent": llm.is_ready()}
@@ -479,6 +481,7 @@ def serve(port: int = 4173, open_: bool = True) -> None:
         raise RuntimeError(f"port {port} sampai {port + 19} sedang dipakai. Coba --port lain")
     address = f"http://localhost:{s.server_address[1]}"
     print(f"Aplikasi: {address}\nTekan Ctrl+C untuk menutup", flush=True)
+    series_work.ensure_runner()
     if open_:
         threading.Timer(0.4, webbrowser.open, [address]).start()
     try:

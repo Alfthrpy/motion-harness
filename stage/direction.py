@@ -240,7 +240,7 @@ def _check_line(where, b, P, names, present, points, kinds, props, unknown, st):
     unknown(where, b, LINE_KEYS)
     text = b.get("text", "")
     if not text and "pause" not in b:
-        g.append(f'{where}: isi "teks", atau "diam" dalam detik untuk baris tanpa kata')
+        g.append(f'{where}: isi "text", atau "pause" dalam detik untuk baris tanpa kata')
     if "pause" in b and not (isinstance(b["pause"], (int, float)) and 0.1 <= b["pause"] <= 8):
         g.append(f"{where}.pause: isi detik antara 0.1 dan 8")
     if text and len(text) > 300:

@@ -261,3 +261,21 @@ def test_guest_in_second_scene_opens_a_new_room():
     assert direction.check(a) == []
     r = direction.compile_plan(a, {})["rooms"]
     assert len(r) == 2 and [x["name"] for x in r[1]["characters"]] == ["raka", "bu_sari", "pak_darmo"]
+
+
+def test_engine_knows_every_motion_quality():
+    import re
+
+    from stage.direction import QUALITIES
+    from stage.environment import ROOT
+    line = re.search(r"const QUALITY = \{(.*?)\};", (ROOT / "engine/motion.js").read_text("utf8"))[1]
+    assert set(re.findall(r"(\w+): \[", line)) == set(QUALITIES)
+
+
+def test_listener_reactions_use_real_emotions():
+    import re
+
+    from stage.direction import library
+    from stage.environment import ROOT
+    table = re.search(r"const REACTIONS = \{(.*?)\};", (ROOT / "engine/motion.js").read_text("utf8"))[1]
+    assert set(re.findall(r"(\w+):", table)) <= set(library()["emotion"])

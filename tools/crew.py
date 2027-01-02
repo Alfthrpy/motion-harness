@@ -455,7 +455,7 @@ class Crew:
         def parse(s):
             p = extract_json(s)
             if not isinstance(p.get("lines"), dict):
-                raise ValueError('"baris" harus objek dengan kunci nomor baris, misalnya {"0": {...}}')
+                raise ValueError('"lines" harus objek dengan kunci nomor baris, misalnya {"0": {...}}')
             if unknown := [k for k in p["lines"] if not k.isdigit() or int(k) >= len(rows)]:
                 raise ValueError(f"nomor baris tidak ada: {unknown}")
             bad = check_acting(rows, p) if name == "acting" else check_camera(rows, p) if name == "camera" else []
