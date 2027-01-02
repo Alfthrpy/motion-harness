@@ -61,3 +61,7 @@ Kalau di PC-mu masih ada video lama (`arahan.json`), jalankan sekali setelah men
 ```bash
 uv run python tools/migrate_json.py
 ```
+
+## Studio aset dan studio seri
+- **Aset**: buat tokoh, tempat 3D, gerak, atau efek dari satu kalimat, lalu setujui sebelum dipakai agen. Aset bisa diberi kategori, difavoritkan, disembunyikan, atau dijadikan awal variasi baru.
+- **Seri**: satu dunia cerita dengan tokoh tetap, tempat, aturan, dan daftar episode. Antrean membuat episode satu per satu dan berhenti di titik persetujuanmu atau di batas biaya.

@@ -64,7 +64,7 @@ input[type=checkbox]:not([role]){accent-color:var(--merah);width:22px;height:22p
 .babak{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:26px 0 2px;color:var(--kuning)}.babak h3{font-size:24px}
 .episode>.kertas{grid-column:1/-1;margin:0}
 .ubah-episode fieldset{border:0;border-top:1.5px solid var(--garis);padding:14px 0 0;margin:0;display:grid;gap:10px}.ubah-episode legend{float:left;font:600 20px/1.1 Baloo,sans-serif;padding:0}
-.kosong{margin:18px 0 4px;font-size:19px}
+.seri-kosong{margin:18px 0 4px;font-size:19px}
 .tambah{border-top:2px solid #3b7f6a;padding-top:20px;margin-top:10px;display:grid;gap:10px;max-width:720px}.tambah textarea{color:var(--tinta)}.tambah .tombol{color:var(--tinta)}
 .kertas+.tambah{border:0;margin-top:14px}.rak .salin{margin-top:28px;max-width:720px}.rak .salin code{border:2px solid #3b7f6a}
 .dunia{display:grid;gap:40px}.dunia h2{margin-bottom:14px}.dua{display:grid;grid-template-columns:1fr 1fr;gap:32px 48px}

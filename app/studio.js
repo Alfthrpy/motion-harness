@@ -7,7 +7,6 @@ const assetFilter = { kind: '', view: 'all', word: '' }; // remembered while mov
 const assetLink = (kind, id) => `#/aset/${kind}/${encodeURIComponent(id)}`;
 const assetAddress = (what, kind, id, more = '') => `/api/assets/${what}/${kind}/${encodeURIComponent(id)}${more}`;
 const assetPicture = (kind, id, view, version) => assetAddress('picture', kind, id, `/${view}?${version}`);
-const rupiah = (n) => `Rp${Math.round(n).toLocaleString('id-ID')}`;
 const duration = (s) => (s < 60 ? `${Math.max(1, Math.round(s))} detik` : `${Math.round(s / 60)} menit`);
 const versionWord = (x) => (x.version ? `versi ${x.version}` : '');
 

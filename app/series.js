@@ -1,6 +1,6 @@
 'use strict';
 // Series studio (SPEC-019): the list, one series with its episodes, and the form that fills its bible.
-const SERI = '/api/series', rupiah = (n) => `Rp${Math.round(n).toLocaleString('id-ID')}`, seriesDrafts = new Map(); // bible edits that are not saved yet, kept while moving between pages
+const SERI = '/api/series', seriesDrafts = new Map(); // bible edits that are not saved yet, kept while moving between pages
 const SERIES_EXAMPLES = ['Warkop kecil yang pelanggannya selalu punya alasan untuk tidak bayar', 'Satpam senior yang takut pada semua hal yang ia jaga', 'Kantor yang rapatnya selalu lebih lama dari pekerjaannya'];
 const MODES = [['brief', 'Cerita dan draf'], ['full', 'Cerita, papan, dan draf'], ['free', 'Tidak usah, langsung jadi']];
 const VOICES = [['dalang', 'dalang, gratis'], ['kenari', 'Kenari (Gemini/ElevenLabs), berbayar'], ['elevenlabs', 'ElevenLabs langsung, berbayar']];
@@ -159,7 +159,7 @@ async function showSeries(id) {
     if (isEmpty() && !L.length && !D.theme) return null;
     const rows = [...L.filter((e) => !known.has(e.arc)), ...D.arcs.flatMap((a) => [a, ...L.filter((e) => e.arc === a.id)])].map((x) => ('status' in x ? row(x, x.no - 1) : arcRow(x)));
     return [h('div', { class: 'lebar' }, h('div', { class: 'judul-baris' }, h('h2', {}, 'Episode'), h('div', { class: 'baris-form' }, D.llm && planned().length > 1 && !active && h('button', { class: 'tombol', 'data-f': 'antre', onclick: askQueue }, 'Buat beberapa sekaligus'), D.llm && !j && h('button', { class: 'tombol', 'data-f': 'ide', onclick: askIdeas }, 'Minta ide episode'), L.length > 1 && h('button', { class: 'tautan', 'data-f': 'atur', 'aria-pressed': String(arranging), onclick: () => { arranging = !arranging; draw(); } }, arranging ? 'Selesai mengatur' : 'Atur urutan'))),
-      D.queue && queueBox(D.queue), j && ideaBox(j), L.length ? h('ol', { class: 'daftar-episode' }, rows) : !j && h('p', { class: 'kosong' }, D.llm ? 'Belum ada episode. Tulis idemu sendiri, atau minta dicarikan.' : 'Belum ada episode. Tulis ide pertamamu di bawah.'), addForm,
+      D.queue && queueBox(D.queue), j && ideaBox(j), L.length ? h('ol', { class: 'daftar-episode' }, rows) : !j && h('p', { class: 'seri-kosong' }, D.llm ? 'Belum ada episode. Tulis idemu sendiri, atau minta dicarikan.' : 'Belum ada episode. Tulis ide pertamamu di bawah.'), addForm,
       !D.llm && !isEmpty() && copyBox('Kunci LLM belum diisi. Agenmu sendiri bisa mengusulkan episode lewat MCP dengan pesan ini:', `Usulkan 5 episode untuk seri ${id} dengan alat panggung. Baca guide("series") dan search("series", "${id}"), lalu kirim dengan create("episodes", {...}).`))];
   }
 
