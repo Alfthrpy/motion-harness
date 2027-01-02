@@ -62,7 +62,10 @@ def test_killed_then_resumed(full, tmp_path):
     f = tmp_path / "frame-draft"
     while p.poll() is None and not (f.is_dir() and len(list(f.glob("*.jpg"))) > 12):
         time.sleep(0.05)
-    os.killpg(p.pid, signal.SIGKILL)
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+    else:
+        os.killpg(p.pid, signal.SIGKILL)
     p.wait()
     h = walk(tmp_path, "--mute")
     assert 0 < h["rendered"] < 60 and content(tmp_path) == content(full)

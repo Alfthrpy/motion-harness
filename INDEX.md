@@ -15,10 +15,10 @@ Harness pembuat video motion: tokoh 2D hidup di ruang 3D, dijalankan agen bermod
 | [M5](milestones/M5-director.md) | Sutradara | [SPEC-008](specs/M5-director/SPEC-008-direction.md), [SPEC-009](specs/M5-director/SPEC-009-story-and-camera.md), [SPEC-010](specs/M5-director/SPEC-010-agent-tools.md), [SPEC-014](specs/M5-director/SPEC-014-owner-review.md), [SPEC-016](specs/M5-director/SPEC-016-local-app.md), [SPEC-017](specs/M5-director/SPEC-017-cards.md), [SPEC-025](specs/M5-director/SPEC-025-director.md) | 0/17 | 16 |
 | [M6](milestones/M6-freedom.md) | Kebebasan dan pustaka | [SPEC-011](specs/M6-freedom/SPEC-011-freedom-and-library.md) | 0/2 | 2 |
 | [M7](milestones/M7-quality.md) | Juri dan mutu | [SPEC-012](specs/M7-quality/SPEC-012-quality-checks.md) | 0/4 | 3 |
-| [M8](milestones/M8-release.md) | Uji matang dan rilis | [SPEC-013](specs/M8-release/SPEC-013-release-test.md) | 0/2 | 0 |
+| [M8](milestones/M8-release.md) | Uji matang dan rilis | [SPEC-013](specs/M8-release/SPEC-013-release-test.md), [SPEC-026](specs/M8-release/SPEC-026-windows-installer.md) | 0/3 | 0 |
 | [M9](milestones/M9-studio.md) | Studio aset dan studio seri | [SPEC-018](specs/M9-studio/SPEC-018-asset-studio.md), [SPEC-019](specs/M9-studio/SPEC-019-series-studio.md), [SPEC-020](specs/M9-studio/SPEC-020-style-studio.md) | 0/3 | 3 |
 
-Log terakhir: [2027-01-02-09-staged-director](logs/2027-01-02-09-staged-director.md)
+Log terakhir: [2027-01-02-13-windows-installer](logs/2027-01-02-13-windows-installer.md)
 <!-- otomatis: akhir -->
 
 ## Peta folder

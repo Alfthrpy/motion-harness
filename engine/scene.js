@@ -189,6 +189,8 @@ export class Scene {
     P.depthPush = { value: 0 }; this.pushDepth(m.material, P.depthPush);
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: this.shadowBlob(), transparent: true, depthWrite: false, color: this.style.color.shadow })); shadow.renderOrder = 1; this.scene.add(shadow);
     Object.assign(P, { canvas: k, c: k.getContext('2d'), texture: x, mesh: m, shadow, density });
+    // Direct3D makes the smaller copies of a texture's first image in another way than those of later images. Two blank uploads get that over with, so a frame looks the same wherever a render starts (K-026).
+    for (let i = 0; i < 2; i++) { x.needsUpdate = true; this.r.initTexture(x); }
   }
   shadowBlob() { if (this._shadowBlob) return this._shadowBlob; const k = document.createElement('canvas'); k.width = k.height = 128; const c = k.getContext('2d'), q = c.createRadialGradient(64, 64, 4, 64, 64, 62); q.addColorStop(0, 'rgba(255,255,255,.75)'); q.addColorStop(0.45, 'rgba(255,255,255,.36)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, 128, 128); return (this._shadowBlob = new THREE.CanvasTexture(k)); }
   prepareProps(density) {

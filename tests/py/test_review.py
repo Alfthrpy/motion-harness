@@ -316,6 +316,7 @@ def test_dead_job_of_an_older_plan_is_not_reported(tmp_path, monkeypatch):
         def poll(self):
             return 0
     monkeypatch.setattr(tools.subprocess, "Popen", Done)
+    monkeypatch.setattr(tools, "_alive", lambda pid: False)
     for begun, runs in ((50, 1), (150, 0)):  # before and after the plan, which dates from 100
         started.clear()
         (jobs / "x.json").write_text(json.dumps({"pid": 999999992, "start": begun, "cached": False}), "utf8")

@@ -4,6 +4,7 @@ import os
 import platform
 import shutil
 import subprocess
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,12 +75,35 @@ def machine() -> str:
     return f"{platform.system()} {platform.machine()}, {os.cpu_count()} inti, Python {platform.python_version()}"
 
 
-def download_models() -> None:
+NEEDED = {"supertonic-3": 396, "whisper-base": 142}  # MB, for the progress the installed app shows
+
+
+def download_models(needed: bool = False) -> None:
+    """Fetch the voice models; an interrupted download goes on where it stopped. needed: only what the voice cannot do without, with progress lines "persen N"."""
     from huggingface_hub import snapshot_download
 
-    for name, (repo, revision) in VOICE_MODELS.items():
-        print(f"{name} dari {repo}")
-        snapshot_download(repo, revision=revision, local_dir=MODEL / name)
+    stop = threading.Event()
+
+    def progress():
+        while not stop.wait(0.5):
+            size = 0
+            for f in MODEL.rglob("*"):
+                try:
+                    size += f.stat().st_size if f.is_file() else 0
+                except OSError:
+                    pass  # a partial file was just renamed
+            print(f"persen {min(99, round(size / 1e4 / sum(NEEDED.values())))}", flush=True)
+    if needed:
+        threading.Thread(target=progress, daemon=True).start()
+    try:
+        for name, (repo, revision) in VOICE_MODELS.items():
+            if needed and name not in NEEDED:
+                continue
+            print(f"{name} dari {repo}", flush=True)
+            snapshot_download(repo, revision=revision, local_dir=MODEL / name)
+            (MODEL / name / ".lengkap").touch()
+    finally:
+        stop.set()
 
 
 def require(program: str) -> str:
