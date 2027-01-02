@@ -2,6 +2,7 @@
 // Directions on the body: side (away from the body), up, forward. All are projected from the facing direction.
 import { mix, clamp, wrapAngle } from './time.js';
 import { drawHead, curve } from './head.js';
+import { drawTail } from './parts.js';
 
 const DROP = 0.22; // things moving toward the camera look slightly lower
 
@@ -62,6 +63,10 @@ function drawPalm(ctx, h, heading, t, g, color, s, open, pointing) {
   const fingers = [0, 1, 2, 3].map((n) => { const v = (1.5 - n) / 1.5, a = side * v * mix(0.1, 0.5, open) * (1 - pointing), p = mix(mix(0.5, 0.98, open) * (n === 0 || n === 3 ? 0.84 : 1), n === 0 ? 1.45 : 0.12, pointing), q = { x: t * 0.72, y: side * v * t * 0.42 }; return { a: q, b: { x: q.x + Math.cos(a) * t * p, y: q.y + Math.sin(a) * t * p } }; });
   const thumb = { a: { x: t * 0.35, y: thumbSide * t * 0.3 }, b: { x: t * mix(0.98, 0.82, open), y: thumbSide * t * mix(0.66, 1.18, open) } };
   ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(heading);
+  if (g.hand === 'mitten' || g.hand === 'claw') { // paw or glove without fingers; or a two-pronged gripper
+    const two = g.hand === 'claw', T = two ? t * 0.42 : t * 0.5, trace = (k) => { ctx.beginPath(); if (two) for (const q of [-1, 1]) { ctx.moveTo(t * 0.1, 0); ctx.lineTo(t * 0.55, q * t * mix(0.4, 0.75, open) * (1 - pointing * 0.7)); ctx.lineTo(t * 1.15, q * t * mix(0.16, 0.62, open) * (1 - pointing)); } else { ctx.ellipse(t * 0.55, 0, t * 0.78, t * 0.68, 0, 0, 7); ctx.moveTo(t * 0.4, side * t * 0.3); ctx.lineTo(t * 0.85, side * t * mix(0.75, 1.1, open)); if (pointing > 0.3) { ctx.moveTo(t * 0.8, 0); ctx.lineTo(t * 1.9 * pointing, 0); } } };
+    trace(); roundStroke(ctx, g.line, T * (two ? 1 : 0.9) + outline); trace(); roundStroke(ctx, color, T * (two ? 1 : 0.9)); if (!two) { ctx.fillStyle = color; ctx.fill(); } ctx.restore(); return;
+  }
   const segment = (r) => { ctx.beginPath(); ctx.moveTo(r.a.x, r.a.y); ctx.lineTo(r.b.x, r.b.y); }, drawFoot = () => { ctx.beginPath(); ctx.ellipse(t * 0.5, 0, t * 0.62, t * 0.6, 0, 0, 7); };
   const wj = t * 0.35, wi = t * 0.4;
   segment(thumb); roundStroke(ctx, g.line, wi + outline); for (const r of fingers) { segment(r); roundStroke(ctx, g.line, wj + outline); } drawFoot(); ctx.lineWidth = outline; ctx.strokeStyle = g.line; ctx.stroke();
@@ -109,8 +114,10 @@ function drawLeg(ctx, card, r, i, p, g, d) {
   const heading = Math.sin(p.body_turn), sx = 0.072 + Math.abs(heading) * 0.03;
   trace(); roundStroke(ctx, g.line, thickness + g.thickness_m * 2);
   trace(); roundStroke(ctx, trousers.kind === 'celana' ? trousers.color : (trousers.legs ?? g.skin), thickness);
-  ctx.beginPath(); ctx.ellipse(k.foot.x + heading * 0.05, k.foot.y + 0.03, sx, 0.038, 0, 0, 7);
-  ctx.lineWidth = g.thickness_m * 1.6; ctx.strokeStyle = g.line; ctx.stroke(); ctx.fillStyle = card.clothes.shoes; ctx.fill();
+  if (trousers.kind === 'celana_pendek') { const q = d > 0.4 ? knee : between(k.hip, k.foot, 0.48), half = () => { ctx.beginPath(); ctx.moveTo(k.hip.x, k.hip.y); d > 0.4 ? ctx.lineTo(q.x, q.y) : ctx.quadraticCurveTo(mix(k.hip.x, knee.x, 0.5), mix(k.hip.y, knee.y, 0.5), q.x, q.y); ctx.lineCap = 'butt'; }; half(); ctx.lineWidth = thickness * 1.3 + g.thickness_m * 2; ctx.strokeStyle = g.line; ctx.stroke(); half(); ctx.lineWidth = thickness * 1.3; ctx.strokeStyle = trousers.color; ctx.stroke(); ctx.beginPath(); const a = Math.atan2(q.y - k.hip.y, q.x - k.hip.x) + Math.PI / 2, w = thickness * 0.65; ctx.moveTo(q.x - Math.cos(a) * w, q.y - Math.sin(a) * w); ctx.lineTo(q.x + Math.cos(a) * w, q.y + Math.sin(a) * w); roundStroke(ctx, g.line, g.thickness_m); }
+  if (card.clothes.feet === 'boot') { const q = between(k.foot, d > 0.4 ? knee : k.hip, 0.3), shaft = () => { ctx.beginPath(); ctx.moveTo(k.foot.x, k.foot.y + 0.04); ctx.lineTo(q.x, q.y); ctx.lineCap = 'butt'; }; shaft(); ctx.lineWidth = thickness * 1.25 + g.thickness_m * 2; ctx.strokeStyle = g.line; ctx.stroke(); shaft(); ctx.lineWidth = thickness * 1.25; ctx.strokeStyle = card.clothes.shoes; ctx.stroke(); }
+  ctx.beginPath(); ctx.ellipse(k.foot.x + heading * 0.05, k.foot.y + 0.03, sx * (b.foot ?? 1), 0.038 * (0.6 + 0.4 * (b.foot ?? 1)), 0, 0, 7);
+  ctx.lineWidth = g.thickness_m * 1.6; ctx.strokeStyle = g.line; ctx.stroke(); ctx.fillStyle = card.clothes.feet === 'bare' ? (card.color.feet ?? g.skin) : card.clothes.shoes; ctx.fill();
 }
 
 const R0 = (card) => card.head.radius;
@@ -128,7 +135,15 @@ function drawPattern(ctx, card, r, p, g, width) {
   }
   if (a.pattern === 'kotak') { for (let i = 0; i < 16; i++) { const q = place((i / 16) * 2 * Math.PI, 0); if (q.z < 0.05) continue; ctx.fillStyle = a.color2; ctx.globalAlpha = 0.55; ctx.fillRect(q.x - 0.012 * q.s, 0, 0.024 * q.s, T); }
     for (let y = 0.08; y < 1; y += 0.17) ctx.fillRect(-width, y * T, width * 2, 0.022); ctx.globalAlpha = 1; }
+  if (a.pattern === 'polkadot') for (let i = 0; i < 12; i++) for (let j = 0; j < 6; j++) { const q = place((i / 12) * 2 * Math.PI + (j % 2) * 0.26, 0.1 + j * 0.17); if (q.z < 0.08) continue; ctx.beginPath(); ctx.ellipse(q.x, q.y, 0.02 * q.s, 0.02, 0, 0, 7); ctx.fillStyle = a.color2; ctx.fill(); }
+  if (a.pattern === 'zigzag') for (let y = 0.14; y < 1; y += 0.24) { ctx.beginPath(); for (let i = 0; i <= 16; i++) ctx.lineTo(-width + (i / 16) * width * 2, y * T + (i % 2 ? 0.022 : -0.022)); ctx.lineWidth = 0.02; ctx.strokeStyle = a.color2; ctx.stroke(); }
   const middle = place(0, 0);
+  if (card.body.patch && a.kind === 'tanpa' && middle.z > -0.2) { ctx.beginPath(); ctx.ellipse(middle.x, T * 0.42, width * 0.33 * Math.max(0.25, middle.s), T * 0.42, 0, 0, 7); ctx.fillStyle = card.body.patch; ctx.fill(); }
+  if (middle.z > -0.05) { const x = middle.x, m = middle.s, line = (w = 0.6) => { ctx.lineWidth = g.thickness_m * w; ctx.strokeStyle = g.line; ctx.stroke(); };
+    if (a.kind === 'hoodie') { ctx.beginPath(); ctx.moveTo(x - width * 0.3 * m, T * 0.1); ctx.lineTo(x - width * 0.2 * m, T * 0.34); ctx.lineTo(x + width * 0.2 * m, T * 0.34); ctx.lineTo(x + width * 0.3 * m, T * 0.1); ctx.closePath(); line(0.8); for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + s * 0.03 * m, T * 0.92); ctx.lineTo(x + s * 0.035 * m, T * 0.66); ctx.lineWidth = 0.012; ctx.strokeStyle = a.inner ?? '#f4efe4'; ctx.stroke(); } }
+    if (a.kind === 'rompi') { ctx.beginPath(); ctx.moveTo(x - width * 0.16 * m, T * 1.05); ctx.lineTo(x - width * 0.1 * m, -0.1); ctx.lineTo(x + width * 0.1 * m, -0.1); ctx.lineTo(x + width * 0.16 * m, T * 1.05); ctx.closePath(); ctx.fillStyle = a.inner ?? '#f4efe4'; ctx.fill(); line(0.8); if (a.color2) for (const y of [0.3, 0.55]) { ctx.fillStyle = a.color2; ctx.fillRect(-width, y * T, width + x - width * 0.14 * m, T * 0.08); ctx.fillRect(x + width * 0.14 * m, y * T, width * 2, T * 0.08); } }
+    if (a.kind === 'singlet') { ctx.beginPath(); ctx.ellipse(x, T * 1.02, width * 0.24 * Math.max(0.4, m), T * 0.24, 0, 0, 7); ctx.fillStyle = g.skin; ctx.fill(); line(); }
+    if (a.kind === 'overall') { const c = a.color2 ?? card.clothes.bottom.color; ctx.beginPath(); ctx.roundRect(x - width * 0.27 * m, -0.12, width * 0.54 * m, T * 0.72 + 0.12, 0.02); ctx.fillStyle = c; ctx.fill(); line(0.8); ctx.lineWidth = 0.035; ctx.strokeStyle = c; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + s * width * 0.22 * m, T * 0.58); ctx.lineTo(place(s * 0.75, 1).x, T * 1.02); ctx.stroke(); ctx.beginPath(); ctx.arc(x + s * width * 0.2 * m, T * 0.53, 0.013, 0, 7); ctx.fillStyle = '#f2c94c'; ctx.fill(); } ctx.beginPath(); ctx.roundRect(x - width * 0.12 * m, T * 0.24, width * 0.24 * m, T * 0.2, 0.01); line(0.6); } }
   if (middle.z > -0.05 && ['kemeja', 'jas', 'jaket', 'batik'].includes(a.kind)) {
     const x = middle.x;
     if (a.kind === 'jas' || a.kind === 'jaket') { // V-shaped undershirt
@@ -159,9 +174,13 @@ function drawTorso(ctx, card, r, p, g) {
   const leanX = r.neck.x - r.base.x - T * Math.sin(r.tilt);
   ctx.save(); ctx.translate(r.base.x, r.base.y); ctx.rotate(-r.tilt); ctx.transform(1, 0, leanX / T, 1, 0, 0);
   const isSkirt = ['rok', 'sarung', 'gamis'].includes(card.clothes.bottom.kind), a = b.shoulder ?? 0.84, hipWidth = b.hips ?? 1;
+  const belly = 1 + (b.belly ?? 0), box = b.box ?? 0;
   const outline = () => { ctx.beginPath(); ctx.moveTo(-width * 0.5 * hipWidth, 0.04);
-    ctx.bezierCurveTo(-width * 0.56 * hipWidth, T * 0.5, -width * 0.52 * a, T * 0.98, -width * 0.16, T * 1.0);
-    ctx.lineTo(width * 0.16, T * 1.0); ctx.bezierCurveTo(width * 0.52 * a, T * 0.98, width * 0.56 * hipWidth, T * 0.5, width * 0.5 * hipWidth, 0.04);
+    if (box || belly !== 1) { // square shoulders for robots and lockers; a belly for eggs and uncles
+      const h = width * 0.5 * hipWidth, s = width * mix(0.44, 0.52, box) * a, n = mix(width * 0.16, s * 0.9, box), m = h * belly * 1.06;
+      ctx.bezierCurveTo(-m, T * 0.12, mix(-m, -s, box), T * mix(0.62, 0.9, box), -s * mix(0.92, 1, box), T * mix(0.84, 0.94, box)); ctx.quadraticCurveTo(-s * mix(0.7, 1, box), T, -n, T); ctx.lineTo(n, T); ctx.quadraticCurveTo(s * mix(0.7, 1, box), T, s * mix(0.92, 1, box), T * mix(0.84, 0.94, box)); ctx.bezierCurveTo(mix(m, s, box), T * mix(0.62, 0.9, box), m, T * 0.12, h, 0.04);
+    } else {    ctx.bezierCurveTo(-width * 0.56 * hipWidth, T * 0.5, -width * 0.52 * a, T * 0.98, -width * 0.16, T * 1.0);
+    ctx.lineTo(width * 0.16, T * 1.0); ctx.bezierCurveTo(width * 0.52 * a, T * 0.98, width * 0.56 * hipWidth, T * 0.5, width * 0.5 * hipWidth, 0.04); }
     if (isSkirt) return; // skirts and robes continue from the waist, without a belly line
     ctx.quadraticCurveTo(width * 0.48 * hipWidth, -0.07, 0, -0.08); ctx.quadraticCurveTo(-width * 0.48 * hipWidth, -0.07, -width * 0.5 * hipWidth, 0.04); ctx.closePath(); };
   outline(); ctx.lineWidth = g.thickness_m * 2; ctx.strokeStyle = g.line; ctx.lineJoin = 'round'; ctx.stroke();
@@ -193,10 +212,18 @@ function drawSkirt(ctx, card, r, p, g, d) {
   ctx.restore();
 }
 
+/** "tanpa" means no clothes: an animal or a robot shows its own colour there. */
+const DRESSED = new WeakMap();
+function dressed(card) {
+  const { top, bottom } = card.clothes; if (top.kind !== 'tanpa' && bottom.kind !== 'tanpa') return card; if (DRESSED.has(card)) return DRESSED.get(card); const skin = card.color.skin;
+  const d = { ...card, clothes: { ...card.clothes, top: top.kind === 'tanpa' ? { ...top, color: skin } : top, bottom: bottom.kind === 'tanpa' ? { ...bottom, color: skin, waist: false } : bottom } }; DRESSED.set(card, d); return d;
+}
+
 /** Draw one complete character. Returns the skeleton for contacts and the camera. */
-export function drawCharacter(ctx, card, p, style) {
+export function drawCharacter(ctx, original, p, style) {
+  const card = dressed(original);
   const r = skeleton(card, p), R = r.R, d = clamp(p.sit ?? 0);
-  const g = { ...style, thickness_m: style.thickness * R * 0.5, skin: card.color.skin, skin_line: card.color.skin_line, hair: card.color.hair, feature: style.feature ?? style.line };
+  const g = { ...style, thickness_m: style.thickness * R * 0.5, skin: card.color.skin, skin_line: card.color.skin_line, hair: card.color.hair, feature: style.feature ?? style.line, hand: card.body.hand };
   const front = Math.cos(wrapAngle(p.body_turn)) >= 0;
   const order = [0, 1].sort((a, b) => (b ? -1 : 1) * Math.sin(p.body_turn) - (a ? -1 : 1) * Math.sin(p.body_turn));
   const behind = [0, 1].filter((i) => { const s = i ? 1 : -1; return -s * Math.sin(p.body_turn) * 0.5 + r.hands[i].z < -0.1 && !((i ? p.hold_right : p.hold_left) > 0.5); }); // props are always in front of the body, so the hand holding one is too
@@ -211,12 +238,13 @@ export function drawCharacter(ctx, card, p, style) {
     ctx.lineWidth = g.thickness * R; ctx.strokeStyle = g.line; ctx.stroke(); ctx.fillStyle = longHair.color ?? g.hair; ctx.fill(); };
   const headFacesFront = Math.cos(wrapAngle(p.head_turn)) > -0.1;
 
+  const tail = card.body.tail, tailBehind = Math.cos(p.body_turn) > -0.3; if (tail && tailBehind) drawTail(ctx, tail, r, p, g);
   if (headFacesFront) drawBackHair();
   for (const i of behind) drawArm(ctx, card, r, i, p, g);
   for (const i of order) if (!(d > 0.5 && front)) drawLeg(ctx, card, r, i, p, g, d);
   if (!(d > 0.5 && front)) drawSkirt(ctx, card, r, p, g, d);
   for (const i of [0, 1]) if (!behind.includes(i)) drawArm(ctx, card, r, i, p, g, 'back');
-  drawTorso(ctx, card, r, p, g);
+  drawTorso(ctx, card, r, p, g); if (tail && !tailBehind) drawTail(ctx, tail, r, p, g);
   if (d > 0.5 && front) { for (const i of order) drawLeg(ctx, card, r, i, p, g, d); drawSkirt(ctx, card, r, p, g, d); }
   const near = [0, 1].filter((i) => !behind.includes(i)), aboveHead = near.filter((i) => r.hands[i].y > r.neck.y - 0.13);
   for (const i of near) if (!aboveHead.includes(i)) drawArm(ctx, card, r, i, p, g, 'front');

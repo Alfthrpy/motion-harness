@@ -7,9 +7,9 @@ const [page, output, w = 2000, h = 1200] = process.argv.slice(2);
 const s = await serve();
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: +w, height: +h } });
-p.on('console', (m) => console.log(m.text())); p.on('pageerror', (e) => console.log('GALAT', e.message));
+p.on('console', (m) => console.log(m.text())); let failed; const broken = new Promise((ok) => { failed = ok; }); p.on('pageerror', (e) => { console.log('GALAT', e.message); failed(); });
 await p.goto(`${s.url}/${page}`);
-await p.waitForFunction(() => document.title === 'ok', null, { timeout: 60000 }).catch((e) => console.log(e.message));
+await Promise.race([broken, p.waitForFunction(() => document.title === 'ok', null, { timeout: 60000 }).catch((e) => console.log(e.message))]); // a page error ends the wait at once
 await mkdir(dirname(output), { recursive: true });
 await p.screenshot({ path: output });
 await b.close(); s.close();

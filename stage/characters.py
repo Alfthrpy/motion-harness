@@ -13,22 +13,35 @@ SCHEMA = {
     "color": (True, {"skin": "color", "skin_line": "color", "hair": "color"}),
     "head": (True, {"radius": (0.22, 0.36), "width": (0.8, 1.25), "height": (0.8, 1.25)}),
     "head.hair": (True, {"thickness": (0, 0.3)}),
-    "face.eyes": (True, {"distance_apart": (13, 30), "latitude": (-12, 16), "size": (0.05, 0.16)}),
+    "face.eyes": (True, {"distance_apart": (13, 30), "latitude": (-12, 16), "size": (0.05, 0.24)}),
     "face.brows": (True, {"height": (9, 26), "length": (0.07, 0.24), "thickness": (0.02, 0.12), "curve": (-0.04, 0.12)}),
-    "face.nose": (False, {"latitude": (-20, 4), "forward": (0.02, 0.24), "width": (0.02, 0.14)}),
+    "face.nose": (False, {"latitude": (-20, 4), "forward": (0.02, 0.4), "width": (0.02, 0.2)}),
     "face.mouth": (True, {"latitude": (-42, -16), "width": (0.08, 0.28)}),
     "face.mustache": (False, {"width": (0.1, 0.5), "thickness": (0.03, 0.16)}),
     "face.glasses": (False, {"size": (0.14, 0.34), "color": "color", "shape": ["bulat", "kotak"]}),
     "body": (True, {"legs": (0.3, 0.9), "height": (0.3, 0.72), "width": (0.26, 0.74), "thickness": (0.5, 1.1), "shoulder": (0.6, 1.1), "hips": (0.7, 1.4), "arm": (0.18, 0.36), "arm_thickness": (0.04, 0.13), "leg_thickness": (0.05, 0.14)}),
-    "clothes.top": (True, {"kind": ["kaus", "kemeja", "batik", "jaket", "jas", "gamis"], "color": "color", "arm": ["pendek", "panjang"]}),
-    "clothes.bottom": (True, {"kind": ["celana", "rok", "sarung", "gamis"], "color": "color"}),
+    "clothes.top": (True, {"kind": ["kaus", "kemeja", "batik", "jaket", "jas", "gamis", "hoodie", "rompi", "singlet", "overall", "tanpa"], "color": "color", "arm": ["pendek", "panjang"]}),
+    "clothes.bottom": (True, {"kind": ["celana", "celana_pendek", "rok", "sarung", "gamis", "tanpa"], "color": "color"}),
     "motion": (True, {"speed": (0.5, 1.7), "bounce": (0, 0.7), "windup": (0, 0.2), "weight": (0, 1), "restless": (0, 1), "stoop": (-0.05, 0.25)}),
 }
 # optional traits: may be absent, but must be right when present
 CHOICES = {
     "face.eyes.lashes": (0.4, 1.6), "face.blush": (0, 1), "face.mouth.color": "color",
     "head.earrings.kind": ["butir", "cincin"], "head.earrings.color": "color", "head.earrings.size": (0.05, 0.16),
+    # shapes that make one person look unlike another (SPEC-021); a card without them is a plain oval head
+    "head.shape.square": (0, 1), "head.shape.taper": (-0.35, 0.35), "head.shape.point": (0, 0.6), "head.shape.chin": (0, 0.5),
+    "head.top_ears.kind": ["cat", "round", "long", "floppy", "horn", "antenna"], "head.top_ears.size": (0.2, 0.8), "head.top_ears.color": "color", "head.top_ears.inner": "color",
+    "head.patch.latitude": (-50, 30), "head.patch.width": (15, 80), "head.patch.height": (10, 60), "head.patch.color": "color",
+    "head.hat.kind": ["topi", "peci", "caping", "bucket", "beanie", "helmet", "chef", "crown", "bow"], "head.hat.color": "color", "head.hat.brim": "color", "head.hat.latitude": (20, 60), "head.hat.height": (0.15, 0.8),
+    "face.eyes.kind": ["dot", "white", "tall", "line", "square"], "face.eyes.color": "color", "face.eyes.pupil": ["slit"], "face.eyes.count": (1, 2),
+    "face.nose.kind": ["button", "round", "snout", "beak"], "face.nose.color": "color", "face.nose.snout_color": "color", "face.nose.snout_width": (0.15, 0.6), "face.nose.snout_height": (0.1, 0.45),
+    "face.beard.kind": ["full", "goatee"], "face.beard.size": (0.05, 0.4), "face.beard.color": "color",
+    "body.belly": (0, 0.5), "body.box": (0, 1), "body.hand": ["mitten", "claw"], "body.foot": (0.7, 2), "body.patch": "color",
+    "body.tail.kind": ["thin", "bushy", "short", "flat"], "body.tail.length": (0.2, 0.8), "body.tail.thickness": (0.03, 0.12), "body.tail.color": "color", "body.tail.tip": "color",
+    "clothes.top.pattern": ["garis", "batik", "kotak", "polkadot", "zigzag"], "clothes.top.color2": "color", "clothes.top.color3": "color", "clothes.top.inner": "color", "clothes.feet": ["boot", "bare"], "color.feet": "color",
 }
+TOGETHER = {"head.top_ears": "kind", "head.patch": "color", "head.hat": "color", "face.beard": "kind", "body.tail": "kind", "face.nose.snout_color": "", "clothes.top.pattern": ""}  # a part that is present needs this field
+MARKS = ("stripe", "freckles", "spot")
 SHAPES = ("duri", "ekor", "bulat")
 
 
@@ -55,6 +68,19 @@ def check(k: dict) -> list[str]:
     g = [x for where, b in CHOICES.items() if (v := _get(k, where)) is not None and (x := _score(where, v, b))]
     if _get(k, "head.earrings") and not _get(k, "head.earrings.color"):
         g.append("head.earrings.color: belum diisi")
+    for where, field in TOGETHER.items():
+        part = _get(k, where)
+        if field and part is not None and not (isinstance(part, dict) and part.get(field) is not None):
+            g.append(f"{where}.{field}: belum diisi")
+    if (hat := _get(k, "head.hat")) and isinstance(hat, dict):
+        g += [f"head.hat.{n}: belum diisi" for n in ("kind", "latitude", "height") if hat.get(n) is None]
+    if (patch := _get(k, "head.patch")) and isinstance(patch, dict):
+        g += [f"head.patch.{n}: belum diisi" for n in ("latitude", "width", "height") if patch.get(n) is None]
+    if _get(k, "clothes.top.pattern") and not _get(k, "clothes.top.color2"):
+        g.append("clothes.top.color2: belum diisi, padahal ada pattern")
+    for i, m in enumerate(_get(k, "head.marks") or []):
+        if not isinstance(m, dict) or m.get("kind") not in MARKS or not HEX.fullmatch(str(m.get("color", ""))) or not all(isinstance(m.get(n), (int, float)) for n in ("longitude", "latitude", "size")) or not 0.02 <= m["size"] <= 0.5:
+            g.append(f'head.marks[{i}]: tulis {{"kind": {"/".join(MARKS)}, "longitude", "latitude", "size": 0.02..0.5, "color": "#rrggbb"}}')
     if not re.fullmatch(r"[a-z][a-z0-9_]*@\d+", str(k.get("id", ""))):
         g.append(f'id: "{k.get("id")}" harus seperti "pak_budi@1"')
     for path, (required, fields) in SCHEMA.items():

@@ -1,6 +1,7 @@
 // 2D head computed from angles: all features sit on a virtual ball, so it can turn 360 degrees without swapping images.
 // Units: head radius = 1, head centre (0, 0), y up. Angles on the ball: longitude (+ = screen right) and latitude (+ = up), degrees.
 import { mix, radians, clamp, wrapAngle } from './time.js';
+import { warpOf, warped, ball, drawTopEars, drawPatch, drawMarks, drawNose, drawBeard, drawMoreHats, HATS } from './parts.js';
 
 export function project(longitude, latitude, { turn: turn, nod: nod }, r = 1) {
   const o = radians(longitude) + turn, a = radians(latitude);
@@ -12,6 +13,9 @@ export function project(longitude, latitude, { turn: turn, nod: nod }, r = 1) {
     foreshorten: Math.abs(Math.cos(o)), // horizontal foreshortening
   };
 }
+
+/** project() on a reshaped head. raw = true keeps the plain ball, for callers that bend the points themselves. */
+const placeOn = (W) => (longitude, latitude, angle, r = 1, raw = false) => { const p = project(longitude, latitude, angle, r); return raw ? p : warped(p, W); };
 
 /** Hairline height at a given longitude, from control points [[longitude, latitude], ...]. */
 const SORTED = new WeakMap();
@@ -70,10 +74,10 @@ function clump(ctx, k, p, angle, g) {
 }
 
 /** Draw eyes, brows, nose, mouth, moustache, glasses. */
-function drawFace(ctx, card, w, angle, g) {
-  const f = card.face;
+function drawFace(ctx, card, w, angle, g, W) {
+  const f = card.face, at = placeOn(W), sides = f.eyes.count === 1 ? [0] : [-1, 1], eyeKind = f.eyes.kind ?? 'dot', iris = f.eyes.color;
   const fade = (z) => clamp(z * 5);
-  const place = (b, l, r = 1) => { const p = project(b, l, angle, r); p.sx = mix(1, p.foreshorten, 0.75); return p; };
+  const place = (b, l, r = 1) => { const p = at(b, l, angle, r); p.sx = mix(1, p.foreshorten, 0.75); return p; };
   ctx.lineCap = ctx.lineJoin = 'round';
 
   const blush = Math.max(w.cheeks ?? 0, f.blush ?? 0);
@@ -96,16 +100,16 @@ function drawFace(ctx, card, w, angle, g) {
   // the gaze shifts the eyes across the face surface
   const gx = clamp(w.gaze_x ?? 0, -1, 1), gy = clamp(w.gaze_y ?? 0, -1, 1);
   const eyes = [];
-  for (const s of [-1, 1]) {
+  for (const s of sides) {
     const p = place(s * f.eyes.distance_apart + gx * 5, f.eyes.latitude + gy * 4);
     eyes.push(p);
     if (p.z <= 0.02) continue;
     ctx.globalAlpha = fade(p.z);
     const open = clamp((w.eyelids ?? 1) * (1 - (w.blink ?? 0)), 0, 1.3);
-    const widen = clamp(w.wide_eyes ?? 0), u = f.eyes.size;
-    const rx = u * mix(0.62, 1.55, widen) * p.sx, ry = u * mix(1, 1.6, widen);
+    const wide = clamp(w.wide_eyes ?? 0), widen = eyeKind === 'white' ? mix(0.68, 1.05, wide) : wide, u = f.eyes.size;
+    const tall = eyeKind === 'tall', rx = u * (tall ? mix(0.95, 1.3, widen) : mix(0.62, 1.55, widen)) * p.sx, ry = u * (tall ? mix(1.55, 1.9, widen) : mix(1, 1.6, widen));
     const smile = clamp(w.squint ?? 0);
-    if (open < 0.14 || smile > 0.75) { // closed: a line, or an arc when smiling
+    if (open < 0.14 || smile > 0.75 || (eyeKind === 'line' && wide < 0.3)) { // closed: a line, or an arc when smiling
       const curl = smile > 0.75 ? u * 0.95 : -u * 0.12;
       ctx.beginPath(); ctx.moveTo(p.x - u * 1.25 * p.sx, p.y - curl * 0.3);
       ctx.quadraticCurveTo(p.x, p.y + curl, p.x + u * 1.25 * p.sx, p.y - curl * 0.3);
@@ -118,12 +122,20 @@ function drawFace(ctx, card, w, angle, g) {
       ctx.beginPath(); ctx.moveTo(p.x - 1, lid - m); ctx.lineTo(p.x + 1, lid + m);
       ctx.lineTo(p.x + 1, p.y - 1); ctx.lineTo(p.x - 1, p.y - 1); ctx.closePath(); ctx.clip();
     }
-    if (widen > 0.05) {
+    if (eyeKind === 'square') { // robot display
+      const q = 1 + wide * 0.35; ctx.beginPath(); ctx.roundRect(p.x - u * q * p.sx, p.y - u * q, 2 * u * q * p.sx, 2 * u * q, u * 0.25); ctx.fillStyle = iris ?? g.feature; ctx.fill(); ctx.lineWidth = g.thin * 0.8; ctx.strokeStyle = g.feature; ctx.stroke();
+    } else if (tall) {
+      ellipse(ctx, p.x, p.y, rx, ry); ctx.fillStyle = g.feature; ctx.fill();
+      if (iris) { ellipse(ctx, p.x + gx * rx * 0.15, p.y - ry * 0.34, rx * 0.72, ry * 0.5); ctx.fillStyle = iris; ctx.fill(); }
+      ellipse(ctx, p.x - rx * 0.25 + gx * rx * 0.1, p.y + ry * 0.45, rx * 0.36, ry * 0.26); ctx.fillStyle = '#fff'; ctx.fill();
+    } else if (widen > 0.05) {
       ellipse(ctx, p.x, p.y, rx, ry); fillAndStroke(ctx, '#fffdf7', { line: g.feature }, g.thin * 0.9);
-      ellipse(ctx, p.x + gx * rx * 0.4, p.y + gy * ry * 0.4, u * 0.42 * p.sx, u * 0.46);
+      const px = p.x + gx * rx * 0.4, py = p.y + gy * ry * 0.4, slit = f.eyes.pupil === 'slit';
+      if (iris) { ellipse(ctx, px, py, u * 0.66 * p.sx, u * 0.7); ctx.fillStyle = iris; ctx.fill(); }
+      ellipse(ctx, px, py, u * (slit ? 0.16 : 0.42) * p.sx, u * (slit ? 0.62 : 0.46));
       ctx.fillStyle = g.feature; ctx.fill();
     } else {
-      ellipse(ctx, p.x, p.y, rx, ry); ctx.fillStyle = g.feature; ctx.fill();
+      ellipse(ctx, p.x, p.y, rx, ry); ctx.fillStyle = iris ?? g.feature; ctx.fill();
       ellipse(ctx, p.x - rx * 0.25, p.y + ry * 0.42, rx * 0.3, ry * 0.2); ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fill();
     }
     ctx.restore();
@@ -135,7 +147,7 @@ function drawFace(ctx, card, w, angle, g) {
     lashes(p, s, Math.max(rx, open < 0.9 ? u * 1.15 * p.sx : 0), open < 0.9 ? p.y + ry * (open * 2 - 1) : p.y + ry * 0.72);
   }
 
-  for (const s of [-1, 1]) {
+  for (const s of sides) {
     const tiltDiff = (w.brow_split ?? 0) * s;
     const p = place(s * (f.eyes.distance_apart + 1) + gx * 3, f.eyes.latitude + f.brows.height + 9 * ((w.brows ?? 0) + tiltDiff) + gy * 3);
     if (p.z <= 0.02) continue;
@@ -145,7 +157,9 @@ function drawFace(ctx, card, w, angle, g) {
     ctx.lineWidth = f.brows.thickness; ctx.strokeStyle = f.brows.color ?? g.feature; ctx.stroke();
   }
 
-  if (f.nose) { // gives a clear hint of direction while the head turns
+  const pushed = f.nose?.kind ? drawNose(ctx, f, w, angle, g, at, true) : undefined; // undefined: the plain line below; null: a beak is the mouth
+  if (f.nose?.kind) { ctx.globalAlpha = 1; ctx.lineCap = ctx.lineJoin = 'round'; }
+  if (f.nose && pushed === undefined) { // gives a clear hint of direction while the head turns
     const a = place(0, f.nose.latitude + 5, 1), b = place(0, f.nose.latitude, 1 + f.nose.forward), c = place(0, f.nose.latitude - 7, 1);
     if (b.z > 0) {
       ctx.globalAlpha = fade(b.z);
@@ -156,8 +170,8 @@ function drawFace(ctx, card, w, angle, g) {
     }
   }
 
-  const m = place(0, f.mouth.latitude);
-  if (m.z > 0) {
+  const m = place(0, f.mouth.latitude, pushed || 1);
+  if (m.z > 0 && pushed !== null) {
     ctx.globalAlpha = fade(m.z);
     const open = clamp(w.open ?? 0), round = clamp(w.round ?? 0), smile = w.smile ?? 0;
     const L = f.mouth.width * (w.width ?? 1) * mix(1, 0.5, round) * m.sx, skew = (w.mouth_tilt ?? 0) * 0.07;
@@ -228,13 +242,16 @@ function drawFace(ctx, card, w, angle, g) {
  */
 export function drawHead(ctx, card, w, angle, g) {
   const k = card.head, r = k.hair;
+  const W = warpOf(k.shape), at = placeOn(W), round = (s) => { ctx.beginPath(); ball(ctx, s, W); };
   const lx = k.width ?? 1, ly = k.height ?? 1;
   ctx.save(); ctx.scale(lx, ly);
   ctx.lineJoin = 'round';
   const shell = 1 + (r.thickness ?? 0.06);
   const lagged = { ...angle, turn: angle.turn + (angle.follow_through ?? 0) * 0.35 };
-  const clumps = (r.clumps ?? []).map((b) => ({ b, p: project(b.longitude, b.latitude, lagged, b.r ?? 1) })).sort((a, b) => a.p.z - b.p.z);
-  const ears = [-1, 1].map((s) => project(s * 90, k.ears?.latitude ?? -6, angle, 1.0));
+  const clumps = (r.clumps ?? []).filter((b) => !(k.hat && HATS.includes(k.hat.kind) && !['bow', 'crown'].includes(k.hat.kind) && b.latitude > 38)).map((b) => ({ b, p: at(b.longitude, b.latitude, lagged, b.r ?? 1) })).sort((a, b) => a.p.z - b.p.z);
+  const top = k.top_ears, beard = card.face.beard, f = card.face, far = W || (f.nose?.kind && f.nose.forward > 0.1);
+  const noseBehind = ['snout', 'beak'].includes(f.nose?.kind);
+  const ears = top || k.no_ears || f.nose?.kind === 'beak' ? [] : [-1, 1].map((s) => at(s * 90, k.ears?.latitude ?? -6, angle, 1.0));
   const drawEar = (p, u = 1) => { ellipse(ctx, p.x, p.y, 0.15 * mix(0.75, 1, p.foreshorten) * u, 0.19 * u); fillAndStroke(ctx, g.skin, g);
     ctx.beginPath(); ctx.arc(p.x, p.y, 0.075 * u, -1.2, 1.6); ctx.lineWidth = g.thin * 0.7; ctx.strokeStyle = g.skin_line; ctx.stroke();
     const a = k.earrings; if (!a) return; const q = (a.size ?? 0.09) * u, y = p.y - 0.19 * u - q * 0.7, x = p.x - (angle.follow_through ?? 0) * 0.12;
@@ -244,57 +261,60 @@ export function drawHead(ctx, card, w, angle, g) {
   for (const { b, p } of clumps) if (p.z < 0) clump(ctx, b, p, angle, g);
   if (!r.headscarf) for (const p of ears) if (p.z < 0 && Math.abs(p.x) > 0.8) drawEar(p);
 
+  if (noseBehind) { drawNose(ctx, f, w, angle, g, at, false); ctx.globalAlpha = 1; }
+  if (top) drawTopEars(ctx, top, angle, g, at, false);
   // hair shell and head
-  ellipse(ctx, 0, 0, 1, 1); fillAndStroke(ctx, g.skin, g, g.thickness * 1.0);
+  round(1); fillAndStroke(ctx, g.skin, g, g.thickness * 1.0);
   const shade = () => { // a hard crescent-shaped shadow, not a ball highlight
     const [cx, cy] = g.light;
-    const crescent = (shift, color) => { const q = new Path2D(); q.rect(-2, -2, 4, 4); q.ellipse(cx * shift, cy * shift, 1.02, 1.02, 0, 0, 7); ctx.fillStyle = color; ctx.fill(q, 'evenodd'); };
+    const crescent = (shift, color) => { const q = new Path2D(); W ? q.rect(-3, -3, 6, 6) : q.rect(-2, -2, 4, 4); ball(q, 1.02, W, cx * shift, cy * shift); ctx.fillStyle = color; ctx.fill(q, 'evenodd'); };
     crescent(0.34, g.shade);
   };
-  ctx.save(); ellipse(ctx, 0, 0, 1, 1); ctx.clip(); shade(); ctx.restore();
+  ctx.save(); round(1); ctx.clip(); if (k.patch) drawPatch(ctx, k.patch, angle, at, W); if (k.marks) drawMarks(ctx, k.marks, angle, g, at); shade(); ctx.restore();
 
   const hairEdge = [];
-  for (let v = -90; v <= 90; v += 3) {
+  if (r.line) for (let v = -90; v <= 90; v += 3) {
     const longitude = v - (angle.turn * 180) / Math.PI;
-    hairEdge.push(project(longitude, r.headscarf ? 0 : hairline(r.line, longitude), angle, 1));
+    hairEdge.push(at(longitude, r.headscarf ? 0 : hairline(r.line, longitude), angle, 1));
   }
   const faceVisible = Math.cos(wrapAngle(angle.turn)) > -0.35;
   if (r.headscarf) {
-    ellipse(ctx, 0, 0, shell, shell); fillAndStroke(ctx, g.hair, g);
+    round(shell); fillAndStroke(ctx, g.hair, g);
     if (faceVisible) {
       const opening = [];
       for (let a = 0; a < 360; a += 12) {
-        const p = project(Math.cos(radians(a)) * r.headscarf.width, r.headscarf.latitude + Math.sin(radians(a)) * r.headscarf.height, angle, 1);
+        const p = at(Math.cos(radians(a)) * r.headscarf.width, r.headscarf.latitude + Math.sin(radians(a)) * r.headscarf.height, angle, 1, true);
         if (p.z < 0) { const n = Math.hypot(p.x, p.y) || 1; p.x /= n; p.y /= n; }
-        opening.push(p);
+        opening.push(warped(p, W));
       }
       curve(ctx, opening, true); fillAndStroke(ctx, g.skin, g, g.thin * 1.3);
       ctx.save(); curve(ctx, opening, true); ctx.clip(); shade(); ctx.restore();
     }
   } else if (r.line) {
-    const band = new Path2D();
-    hairEdge.forEach((p, i) => (i ? band.lineTo(p.x * (i === hairEdge.length - 1 ? 1.3 : 1), p.y) : band.moveTo(p.x * 1.3, p.y)));
-    band.lineTo(1.5, 1.6); band.lineTo(-1.5, 1.6); band.closePath();
+    const band = new Path2D(), edge = W ? 1.8 : 1.3, far = W ? 2.4 : 1.5;
+    hairEdge.forEach((p, i) => (i ? band.lineTo(p.x * (i === hairEdge.length - 1 ? edge : 1), p.y) : band.moveTo(p.x * edge, p.y)));
+    band.lineTo(far, W ? 2.4 : 1.6); band.lineTo(-far, W ? 2.4 : 1.6); band.closePath();
     ctx.save(); ctx.clip(band);
-    ellipse(ctx, 0, 0, shell, shell); fillAndStroke(ctx, g.hair, g);
-    ctx.save(); ellipse(ctx, 0, 0, shell, shell); ctx.clip();
+    round(shell); fillAndStroke(ctx, g.hair, g);
+    ctx.save(); round(shell); ctx.clip();
     for (const [b, thickness] of r.shine ?? []) { // the shine strand follows the ball shape
-      const p = []; for (let l = 30; l <= 88; l += 8) p.push(project(b, l, angle, shell * 0.97));
+      const p = []; for (let l = 30; l <= 88; l += 8) p.push(at(b, l, angle, shell * 0.97));
       if (p[0].z > 0.05) { curve(ctx, p); ctx.lineWidth = thickness; ctx.strokeStyle = g.shine; ctx.stroke(); }
     }
     ctx.restore(); ctx.restore();
-    ctx.save(); ellipse(ctx, 0, 0, shell, shell); ctx.clip();
+    ctx.save(); round(shell); ctx.clip();
     tracePath(ctx, hairEdge, false); ctx.lineWidth = g.thin * 1.15; ctx.strokeStyle = g.line; ctx.stroke(); ctx.restore();
   }
 
   if (!r.headscarf) for (const p of ears) if (p.z > 0.05) drawEar(p, clamp((p.z - 0.05) * 5 + 0.35)); // grows out from behind the hair, without transparency
-  if (faceVisible) { ctx.save(); ellipse(ctx, 0, 0, 1.16, 1.1); ctx.clip(); drawFace(ctx, card, w, angle, g); ctx.restore(); }
+  if (faceVisible) { if (beard) drawBeard(ctx, beard, f, angle, g, at, W); ctx.save(); if (far) { ctx.beginPath(); ctx.rect(-2.4, -2.4, 4.8, 4.8); } else ellipse(ctx, 0, 0, 1.16, 1.1); ctx.clip(); drawFace(ctx, card, w, angle, g, W); ctx.restore(); }
   for (const { b, p } of clumps) if (p.z >= 0) clump(ctx, b, p, angle, g);
 
-  if (k.hat) drawHat(ctx, k.hat, angle, g);
+  if (top) drawTopEars(ctx, top, angle, g, at, true);
+  if (k.hat) drawHat(ctx, k.hat, angle, g, W);
   const sweat = w.sweat ?? 0;
   if (sweat > 0.02) {
-    const p = project(52, 30, angle, 1.0), s = 0.12 * sweat;
+    const p = at(52, 30, angle, 1.0), s = 0.12 * sweat;
     if (p.z > 0) { ctx.globalAlpha = clamp(sweat * 2); ctx.beginPath(); ctx.moveTo(p.x, p.y + s * 1.6);
       ctx.bezierCurveTo(p.x + s * 1.3, p.y, p.x + s * 0.7, p.y - s, p.x, p.y - s); ctx.bezierCurveTo(p.x - s * 0.7, p.y - s, p.x - s * 1.3, p.y, p.x, p.y + s * 1.6);
       fillAndStroke(ctx, '#9fdcf5', g, g.thin * 0.8); ctx.globalAlpha = 1; }
@@ -302,8 +322,9 @@ export function drawHead(ctx, card, w, angle, g) {
   ctx.restore();
 }
 
-function drawHat(ctx, t, angle, g) {
-  const a = project(0, t.latitude, { ...angle, turn: 0 }, 1), y = Math.max(0.2, a.y), L = Math.sqrt(Math.max(0.05, 1.08 - y * y)) + 0.06;
+function drawHat(ctx, t, angle, g, W) {
+  const a = project(0, t.latitude, { ...angle, turn: 0 }, 1), y0 = Math.max(0.2, a.y), L0 = Math.sqrt(Math.max(0.05, 1.08 - y0 * y0)) + 0.06, rim = W ? W(L0, y0) : { x: L0, y: y0 }, y = rim.y, L = rim.x;
+  if (HATS.includes(t.kind)) return drawMoreHats(ctx, t, angle, g, y, L);
   if (t.kind === 'peci') {
     ctx.beginPath(); ctx.moveTo(-L, y); ctx.lineTo(-L * 0.86, y + t.height); ctx.quadraticCurveTo(0, y + t.height * 1.14, L * 0.86, y + t.height);
     ctx.lineTo(L, y); ctx.quadraticCurveTo(0, y - 0.12, -L, y); ctx.closePath();
