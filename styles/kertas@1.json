@@ -1,51 +1,51 @@
 {
  "id": "kertas@1",
- "nama": "Potongan kertas",
- "warna": {
-  "kertas": "#f6ead2",
-  "tinta": "#2b1f22",
-  "aksen": [
+ "name": "Potongan kertas",
+ "color": {
+  "paper": "#f6ead2",
+  "ink": "#2b1f22",
+  "accent": [
    "#e4572e",
    "#f2a541",
    "#1f7a6b",
    "#33658a",
    "#7a3b5e"
   ],
-  "bayangan": "#4a3554"
+  "shadow": "#4a3554"
  },
- "garis": {
-  "tebal": 0.035,
-  "tipis": 0.045,
-  "warna": "#6b4a40",
-  "fitur": "#33242a"
+ "line": {
+  "thickness": 0.035,
+  "thin": 0.045,
+  "color": "#6b4a40",
+  "feature": "#33242a"
  },
- "tokoh": {
-  "terang": "rgba(255,250,232,0.22)",
-  "bayang": "rgba(70,36,60,0.16)",
-  "cahaya": [
+ "characters": {
+  "brightness": "rgba(255,250,232,0.22)",
+  "shade": "rgba(70,36,60,0.16)",
+  "light": [
    -0.5,
    0.7
   ],
-  "kilap": "rgba(255,255,255,0)",
-  "pipi": "#e8705f",
-  "tekstur": 0.05,
-  "tepi": null,
-  "sesudah": {
-   "tepi": "#fbf4e4",
-   "lebar": 0.014,
-   "jatuh": "rgba(58,34,52,0.30)",
-   "butir": 0.16
+  "shine": "rgba(255,255,255,0)",
+  "cheeks": "#e8705f",
+  "texture": 0.05,
+  "edge": null,
+  "after": {
+   "edge": "#fbf4e4",
+   "width": 0.014,
+   "falloff": "rgba(58,34,52,0.30)",
+   "speckle": 0.16
   }
  },
- "suasana": {
-  "pagi": {
-   "matahari": "#fff0d0",
-   "kuat": 2.1,
-   "langit": "#cfe6f2",
-   "isi": 1.35,
-   "warna_tokoh": "#fffaf2",
-   "latar": "#dfeef2",
-   "angkat": [
+ "mood": {
+  "morning": {
+   "sun": "#fff0d0",
+   "strength": 2.1,
+   "sky": "#cfe6f2",
+   "content": 1.35,
+   "character_color": "#fffaf2",
+   "backdrop": "#dfeef2",
+   "lift": [
     0.0,
     0.004,
     0.01
@@ -55,16 +55,16 @@
     1.01,
     1.0
    ],
-   "jenuh": 1.05
+   "saturation": 1.05
   },
-  "sore": {
-   "matahari": "#ffc98a",
-   "kuat": 2.6,
-   "langit": "#f3cfa6",
-   "isi": 1.1,
-   "warna_tokoh": "#fff3e6",
-   "latar": "#f2c794",
-   "angkat": [
+  "evening": {
+   "sun": "#ffc98a",
+   "strength": 2.6,
+   "sky": "#f3cfa6",
+   "content": 1.1,
+   "character_color": "#fff3e6",
+   "backdrop": "#f2c794",
+   "lift": [
     0.014,
     0.004,
     0.016
@@ -74,16 +74,16 @@
     1.0,
     0.97
    ],
-   "jenuh": 1.0
+   "saturation": 1.0
   },
-  "tegang": {
-   "matahari": "#ffd9a8",
-   "kuat": 1.5,
-   "langit": "#8aa0a8",
-   "isi": 0.7,
-   "warna_tokoh": "#eadfd6",
-   "latar": "#7d8d93",
-   "angkat": [
+  "tense": {
+   "sun": "#ffd9a8",
+   "strength": 1.5,
+   "sky": "#8aa0a8",
+   "content": 0.7,
+   "character_color": "#eadfd6",
+   "backdrop": "#7d8d93",
+   "lift": [
     0.0,
     0.008,
     0.016
@@ -93,16 +93,16 @@
     0.99,
     0.95
    ],
-   "jenuh": 0.86
+   "saturation": 0.86
   },
-  "malam": {
-   "matahari": "#9db7ff",
-   "kuat": 0.9,
-   "langit": "#34406b",
-   "isi": 0.75,
-   "warna_tokoh": "#e2dbe4",
-   "latar": "#1c2346",
-   "angkat": [
+  "night": {
+   "sun": "#9db7ff",
+   "strength": 0.9,
+   "sky": "#34406b",
+   "content": 0.75,
+   "character_color": "#e2dbe4",
+   "backdrop": "#1c2346",
+   "lift": [
     0.008,
     0.01,
     0.03
@@ -112,28 +112,28 @@
     0.96,
     1.04
    ],
-   "jenuh": 1.0
+   "saturation": 1.0
   }
  },
- "akhir": {
-  "vinyet": 0.16,
+ "finish": {
+  "vignette": 0.16,
   "grain": 0.012,
-  "fokus": 0.55,
+  "focus": 0.55,
   "blur": 0.5,
-  "serat": 0.24
+  "fiber": 0.24
  },
- "huruf": {
+ "type": {
   "subtitle": "Baloo 2",
-  "ukuran": 0.062,
-  "isi": "#fffdf6",
-  "garis": "#2b1f22"
+  "size": 0.062,
+  "content": "#fffdf6",
+  "line": "#2b1f22"
  },
- "kamera": {
+ "camera": {
   "fov": 32,
-  "goyang": 0.006,
-  "curang": 0.5
+  "sway": 0.006,
+  "cheat": 0.5
  },
- "larangan": [
+ "forbidden": [
   "gradien ungu-biru tanpa alasan",
   "bokeh bulat acak",
   "partikel melayang tanpa sumber",

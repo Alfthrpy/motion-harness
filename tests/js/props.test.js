@@ -2,35 +2,35 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { switchHand, assignHands } from '../../engine/props.js';
 import { actor, KAM } from './helpers.js';
-const people = (o) => Object.entries(o).map(([name, events]) => ({ nama: name, kejadian: events }));
+const people = (o) => Object.entries(o).map(([name, events]) => ({ name: name, events: events }));
 
 test('one-handed motion uses the empty hand', () => {
-  const R = { benda: [{ nama: 'hp', jenis: 'ponsel', dipegang: 'raka' }], tokoh: people({ raka: [{ t: 1, lakukan: 'garuk_kepala' }, { t: 2, lakukan: 'ketik' }] }) };
-  assert.deepEqual(assignHands(R), []); assert.equal(R.benda[0].sisi, 'kanan'); assert.equal(R.tokoh[0].kejadian[0].tangan, 'kiri'); assert.equal(R.tokoh[0].kejadian[1].hp, 'kanan');
+  const R = { props: [{ name: 'phone', kind: 'ponsel', held_by: 'raka' }], characters: people({ raka: [{ t: 1, do: 'scratch_head' }, { t: 2, do: 'type' }] }) };
+  assert.deepEqual(assignHands(R), []); assert.equal(R.props[0].side_of, 'right'); assert.equal(R.characters[0].events[0].hand, 'left'); assert.equal(R.characters[0].events[1].phone, 'right');
 });
 test('a received prop goes to the empty hand, and full hands are reported', () => {
-  const R = { benda: [{ nama: 'hp', jenis: 'ponsel', dipegang: 'raka' }, { nama: 'kopi', jenis: 'gelas', dipegang: 'ayu' }, { nama: 'kue', jenis: 'piring', di: 'meja' }], tokoh: people({ ayu: [{ t: 1, lakukan: 'beri', benda: 'kopi', ke: 'raka' }], raka: [{ t: 1.15, lakukan: '_terima', dari: 'ayu' }, { t: 3, lakukan: 'ambil', benda: 'kue' }] }) };
-  const G = assignHands(R); assert.equal(R.tokoh[0].kejadian[0].terima, 'kiri'); assert.equal(R.tokoh[1].kejadian[0].tangan, 'kiri'); assert.match(G[0], /kedua tangan penuh/);
+  const R = { props: [{ name: 'phone', kind: 'ponsel', held_by: 'raka' }, { name: 'kopi', kind: 'gelas', held_by: 'ayu' }, { name: 'kue', kind: 'piring', at: 'table' }], characters: people({ ayu: [{ t: 1, do: 'give', prop: 'kopi', to: 'raka' }], raka: [{ t: 1.15, do: '_receive', from: 'ayu' }, { t: 3, do: 'take', prop: 'kue' }] }) };
+  const G = assignHands(R); assert.equal(R.characters[0].events[0].receive, 'left'); assert.equal(R.characters[1].events[0].hand, 'left'); assert.match(G[0], /kedua tangan penuh/);
 });
 test('a seated body does not turn through the backrest', () => {
-  const p = actor([{ t: 1, lakukan: 'nengok', ke: 'kiri_jauh' }], { hadap: 90, duduk: { tinggi: 0.45 } });
-  assert.ok(Math.abs(p.valueAt('hadap', 4) - Math.PI / 2) < 0.55); p.pose(4, KAM);
+  const p = actor([{ t: 1, do: 'look', to: 'far_left' }], { facing: 90, sit: { height: 0.45 } });
+  assert.ok(Math.abs(p.valueAt('facing', 4) - Math.PI / 2) < 0.55); p.pose(4, KAM);
 });
 test('eating: the prop is in the hand, shrinks, then runs out and frees the hand', async () => {
   const { PropHistory, BITES } = await import('../../engine/props.js');
-  const R = { benda: [{ nama: 'g', jenis: 'gorengan', di: 'meja' }], tokoh: people({ raka: [{ t: 1, lakukan: 'ambil', benda: 'g' }, { t: 2, lakukan: 'makan', benda: 'g' }, { t: 6, lakukan: 'pikir' }] }) };
-  assert.deepEqual(assignHands(R), []); assert.equal(R.tokoh[0].kejadian[2].tangan, 'kanan');
-  const b = new PropHistory(R.benda[0], { handAt: () => ({ x: 0, y: 1, z: 0, pegang: true }), locate: () => ({ x: 1, y: 1, z: 1 }) });
-  b.bites = BITES.slice(0, 2).map((x) => 2 + x); b.moveTo(1, { pegang: 'raka' }); b.moveTo(2 + BITES[2], { habis: true });
+  const R = { props: [{ name: 'g', kind: 'gorengan', at: 'table' }], characters: people({ raka: [{ t: 1, do: 'take', prop: 'g' }, { t: 2, do: 'eat', prop: 'g' }, { t: 6, do: 'think' }] }) };
+  assert.deepEqual(assignHands(R), []); assert.equal(R.characters[0].events[2].hand, 'right');
+  const b = new PropHistory(R.props[0], { handAt: () => ({ x: 0, y: 1, z: 0, hold: true }), locate: () => ({ x: 1, y: 1, z: 1 }) });
+  b.bites = BITES.slice(0, 2).map((x) => 2 + x); b.moveTo(1, { hold: 'raka' }); b.moveTo(2 + BITES[2], { finished: true });
   assert.ok(b.remaining(2) === 1 && b.remaining(3.5) < 0.5); assert.ok(b.locate(3)); assert.equal(b.locate(5), null);
 });
 
 test('a one-handed free sequence moves to the empty hand, mirrored', () => {
-  const ear = { langkah: [{ lama: 0.3, kepala: { miring: 10, angkat: 4 }, tangan_kanan: { atas: 0.5 } }] };
-  assert.deepEqual(switchHand(ear, { kanan: 'tas' }).langkah[0], { lama: 0.3, kepala: { miring: -10, angkat: 4 }, tangan_kiri: { atas: 0.5 } });
+  const ear = { steps: [{ duration: 0.3, head: { tilt: 10, lift: 4 }, hand_right: { top: 0.5 } }] };
+  assert.deepEqual(switchHand(ear, { right: 'tas' }).steps[0], { duration: 0.3, head: { tilt: -10, lift: 4 }, hand_left: { top: 0.5 } });
   assert.equal(switchHand(ear, {}), ear);
-  assert.ok(switchHand(ear, {}, 'kiri').langkah[0].tangan_kiri);
-  assert.ok(!Object.keys(switchHand(ear, { kanan: 'tas', kiri: 'buku' }).langkah[0]).some((k) => k.startsWith('tangan')));
-  const both = { langkah: [{ tangan_kanan: { atas: 1 }, tangan_kiri: { atas: 1 } }] };
-  assert.deepEqual(Object.keys(switchHand(both, { kanan: 'tas' }).langkah[0]), ['tangan_kiri']);
+  assert.ok(switchHand(ear, {}, 'left').steps[0].hand_left);
+  assert.ok(!Object.keys(switchHand(ear, { right: 'tas', left: 'buku' }).steps[0]).some((k) => k.startsWith('hand')));
+  const both = { steps: [{ hand_right: { top: 1 }, hand_left: { top: 1 } }] };
+  assert.deepEqual(Object.keys(switchHand(both, { right: 'tas' }).steps[0]), ['hand_left']);
 });

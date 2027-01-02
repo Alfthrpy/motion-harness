@@ -10,7 +10,7 @@ EXAMPLE = json.loads((ROOT / "examples/malas.json").read_text("utf8"))
 
 def _edit(**content):
     A = copy.deepcopy(EXAMPLE)
-    k = next(b["kartu"][0] for b in A["adegan"][0]["baris"] if b.get("kartu"))
+    k = next(b["card"][0] for b in A["scenes"][0]["lines"] if b.get("card"))
     k.update(content)
     return check(A)
 
@@ -20,12 +20,12 @@ def test_promo_example_is_valid():
 
 
 def test_typos_are_named():
-    assert "ponsel" in _edit(jenis="ponsl")[0]
-    assert "ketik" in _edit(ketikan="x")[0]
+    assert "ponsel" in _edit(kind="ponsl")[0]
+    assert "typed" in _edit(typing="x")[0]
     assert "assets/brands" in _edit(logo="assets/brands/tidak-ada.svg")[0]
-    assert "#2c3a9e" in _edit(warna="biru")[0]
-    assert "hasil" in _edit(hasil="BAB I")[0]
-    assert _edit(sesudah_kata="takada")
+    assert "#2c3a9e" in _edit(color="biru")[0]
+    assert "result" in _edit(result="BAB I")[0]
+    assert _edit(after_word="takada")
 
 
 def test_image_outside_assets_is_rejected():
@@ -34,9 +34,9 @@ def test_image_outside_assets_is_rejected():
 
 def test_adjacent_cards_are_merged():
     D = []
-    _place_card(D, {"jenis": "ponsel", "ketik": "a", "pada_kata": "x"}, 1, 2)
-    _place_card(D, {"jenis": "ponsel", "hasil": ["b"]}, 2.3, 4)
-    assert D == [{"jenis": "ponsel", "ketik": "a", "hasil": ["b"], "t": 1, "sampai": 4, "hasil_t": 2.3}]
-    _place_card(D, {"jenis": "ponsel", "ketik": "c"}, 6, 7)
-    _place_card(D, {"jenis": "penutup"}, 7, 9)
-    assert [k["jenis"] for k in D] == ["ponsel", "ponsel", "penutup"]
+    _place_card(D, {"kind": "ponsel", "typed": "a", "on_word": "x"}, 1, 2)
+    _place_card(D, {"kind": "ponsel", "result": ["b"]}, 2.3, 4)
+    assert D == [{"kind": "ponsel", "typed": "a", "result": ["b"], "t": 1, "until": 4, "result_t": 2.3}]
+    _place_card(D, {"kind": "ponsel", "typed": "c"}, 6, 7)
+    _place_card(D, {"kind": "outro"}, 7, 9)
+    assert [k["kind"] for k in D] == ["ponsel", "ponsel", "outro"]

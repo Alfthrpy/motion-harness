@@ -1,25 +1,25 @@
 {
  "id": "pak_darmo@1",
- "nama": "Pak Darmo",
- "peran": "satpam senior",
- "sifat": "merasa paling tahu, sebenarnya penakut",
- "cara_bicara": "berat, sok resmi",
- "kata_khas": [
+ "name": "Pak Darmo",
+ "role": "satpam senior",
+ "traits": "merasa paling tahu, sebenarnya penakut",
+ "speaking_style": "berat, sok resmi",
+ "catchphrases": [
   "lapor",
   "amankan"
  ],
- "warna": {
-  "kulit": "#b97a4e",
-  "garisKulit": "#6e3d27",
-  "rambut": "#3a3030"
+ "color": {
+  "skin": "#b97a4e",
+  "skin_line": "#6e3d27",
+  "hair": "#3a3030"
  },
- "kepala": {
-  "jari": 0.31,
-  "lebar": 1.08,
-  "tinggi": 0.94,
-  "rambut": {
-   "tebal": 0.03,
-   "garis": [
+ "head": {
+  "radius": 0.31,
+  "width": 1.08,
+  "height": 0.94,
+  "hair": {
+   "thickness": 0.03,
+   "line": [
     [
      -180,
      -38
@@ -70,91 +70,91 @@
     ]
    ]
   },
-  "topi": {
-   "jenis": "topi",
-   "lintang": 34,
-   "tinggi": 0.5,
-   "warna": "#2f4a6b",
-   "lidah": "#22364f"
+  "hat": {
+   "kind": "topi",
+   "latitude": 34,
+   "height": 0.5,
+   "color": "#2f4a6b",
+   "brim": "#22364f"
   }
  },
- "wajah": {
-  "mata": {
-   "jarak": 18,
-   "lintang": 0,
-   "ukuran": 0.075
+ "face": {
+  "eyes": {
+   "distance_apart": 18,
+   "latitude": 0,
+   "size": 0.075
   },
-  "alis": {
-   "tinggi": 13,
-   "panjang": 0.15,
-   "tebal": 0.09,
-   "lengkung": 0.01
+  "brows": {
+   "height": 13,
+   "length": 0.15,
+   "thickness": 0.09,
+   "curve": 0.01
   },
-  "hidung": {
-   "lintang": -10,
-   "maju": 0.14,
-   "lebar": 0.1
+  "nose": {
+   "latitude": -10,
+   "forward": 0.14,
+   "width": 0.1
   },
-  "mulut": {
-   "lintang": -31,
-   "lebar": 0.15
+  "mouth": {
+   "latitude": -31,
+   "width": 0.15
   },
-  "kumis": {
-   "lebar": 0.34,
-   "tebal": 0.11,
-   "ujung": 0.9,
-   "warna": "#3a3030"
+  "mustache": {
+   "width": 0.34,
+   "thickness": 0.11,
+   "tip": 0.9,
+   "color": "#3a3030"
   }
  },
- "badan": {
-  "kaki": 0.5,
-  "tinggi": 0.58,
-  "lebar": 0.66,
-  "tebal": 1.0,
-  "bahu": 0.9,
-  "pinggul": 1.16,
-  "lengan": 0.28,
-  "tebalLengan": 0.1,
-  "tebalKaki": 0.11
+ "body": {
+  "legs": 0.5,
+  "height": 0.58,
+  "width": 0.66,
+  "thickness": 1.0,
+  "shoulder": 0.9,
+  "hips": 1.16,
+  "arm": 0.28,
+  "arm_thickness": 0.1,
+  "leg_thickness": 0.11
  },
- "pakaian": {
-  "atas": {
-   "jenis": "kemeja",
-   "warna": "#e9e2cf",
-   "kerah": "#f6f0df",
-   "lengan": "pendek"
+ "clothes": {
+  "top": {
+   "kind": "kemeja",
+   "color": "#e9e2cf",
+   "collar": "#f6f0df",
+   "arm": "pendek"
   },
-  "bawah": {
-   "jenis": "celana",
-   "warna": "#2f4a6b"
+  "bottom": {
+   "kind": "celana",
+   "color": "#2f4a6b"
   },
-  "sepatu": "#2b2326",
-  "sabuk": "#2b2326",
-  "hiasan": [
+  "shoes": "#2b2326",
+  "belt": "#2b2326",
+  "decorations": [
    {
-    "jenis": "saku",
-    "bujur": 0.6,
-    "tinggi": 0.66
+    "kind": "saku",
+    "longitude": 0.6,
+    "height": 0.66
    },
    {
-    "jenis": "gambar",
-    "bujur": -0.6,
-    "tinggi": 0.68,
-    "ukuran": 0.05,
-    "warna": "#f2a541"
+    "kind": "gambar",
+    "longitude": -0.6,
+    "height": 0.68,
+    "size": 0.05,
+    "color": "#f2a541"
    }
   ]
  },
- "gerak": {
-  "cepat": 0.8,
-  "lentur": 0.2,
-  "ancang": 0.1,
-  "berat": 0.9,
-  "gelisah": 0.3,
-  "bungkuk": 0
+ "motion": {
+  "speed": 0.8,
+  "bounce": 0.2,
+  "windup": 0.1,
+  "weight": 0.9,
+  "restless": 0.3,
+  "stoop": 0
  },
- "suara": {
+ "voice": {
   "dalang": "M4"
  },
- "bawaan": true
+ "accessories": true
 }

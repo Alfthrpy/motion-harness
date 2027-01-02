@@ -40,11 +40,11 @@ def main():
         cost += u["rupiah"]
         calls = m.get("tool_calls") or []
         messages.append({"role": "assistant", "content": m.get("content") or "", **({"tool_calls": calls} if calls else {})})
-        write(langkah=n, teks=m.get("content"), alat=[(c["function"]["name"], c["function"]["arguments"]) for c in calls], **u)
+        write(steps=n, text=m.get("content"), instrument=[(c["function"]["name"], c["function"]["arguments"]) for c in calls], **u)
         if not calls:
-            if (ROOT / "video" / a.id / "draf.mp4").is_file():
+            if (ROOT / "video" / a.id / "draft.mp4").is_file():
                 break
-            messages.append({"role": "user", "content": "Jawaban terpotong. Pikirkan lebih singkat dan langsung panggil alat." if u["henti"] == "length" else "draf.mp4 belum ada. Lanjutkan dengan start(id) untuk melihat langkah berikutnya."})
+            messages.append({"role": "user", "content": "Jawaban terpotong. Pikirkan lebih singkat dan langsung panggil alat." if u["stop_reason"] == "length" else "draft.mp4 belum ada. Lanjutkan dengan start(id) untuk melihat langkah berikutnya."})
         for c in calls:
             name = c["function"]["name"]
             try:
@@ -52,26 +52,26 @@ def main():
                 function = getattr(tools, name) if name in {t["function"]["name"] for t in tool_list} else None
                 if function is None:
                     raise ValueError(f'alat "{name}" tidak ada. Pilih: {", ".join(t["function"]["name"] for t in tool_list)}')
-                if name == "voice" and "tokoh" in content:
-                    content["character"] = content.pop("tokoh")
+                if name == "voice" and "character" in content:
+                    content["character"] = content.pop("character")
                 if name == "render":
                     content["wait"] = 7200  # waiting here is free; asking repeatedly through the LLM is not
                 h = function(**content)
             except (ValueError, TypeError, RuntimeError, FileNotFoundError, KeyError, AttributeError, IndexError) as e:
-                h = {"galat": str(e)}
+                h = {"error": str(e)}
             s = h if isinstance(h, str) else json.dumps(h, ensure_ascii=False)
             print(n, name, c["function"]["arguments"][:80].replace("\n", " "), "->", s[:160].replace("\n", " "), flush=True)
-            write(langkah=n, hasil=name, isi=s[:3000])
+            write(steps=n, result=name, content=s[:3000])
             messages.append({"role": "tool", "tool_call_id": c["id"], "content": s})
         if n == a.forget:
             messages = list(opening)
             print("--- ingatan dihapus ---", flush=True)
     forced = False
-    if not (ROOT / "video" / a.id / "draf.mp4").is_file() and (ROOT / "video" / a.id / "rencana.json").is_file():
+    if not (ROOT / "video" / a.id / "draft.mp4").is_file() and (ROOT / "video" / a.id / "plan.json").is_file():
         print("--- langkah habis; arahan terakhir dirender apa adanya ---", flush=True)
         tools.render(a.id, wait=7200)
         forced = True
-    h = {"id": a.id, "terpaksa": forced, "model": a.model, "langkah": n, "rupiah": round(cost, 2), "menit": round((time.time() - started) / 60, 1), "selesai": (forced or not calls) and (ROOT / "video" / a.id / "draf.mp4").is_file()}
+    h = {"id": a.id, "forced": forced, "model": a.model, "steps": n, "rupiah": round(cost, 2), "minutes": round((time.time() - started) / 60, 1), "end": (forced or not calls) and (ROOT / "video" / a.id / "draft.mp4").is_file()}
     write(**h)
     print(json.dumps(h))
 

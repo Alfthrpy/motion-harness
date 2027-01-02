@@ -9,25 +9,25 @@ from .suggest import choices
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
 # part -> (required, {field: (min, max) | list | "warna" | "teks"})
 SCHEMA = {
-    "": (True, {"nama": "teks", "peran": "teks", "sifat": "teks", "cara_bicara": "teks"}),
-    "warna": (True, {"kulit": "warna", "garisKulit": "warna", "rambut": "warna"}),
-    "kepala": (True, {"jari": (0.22, 0.36), "lebar": (0.8, 1.25), "tinggi": (0.8, 1.25)}),
-    "kepala.rambut": (True, {"tebal": (0, 0.3)}),
-    "wajah.mata": (True, {"jarak": (13, 30), "lintang": (-12, 16), "ukuran": (0.05, 0.16)}),
-    "wajah.alis": (True, {"tinggi": (9, 26), "panjang": (0.07, 0.24), "tebal": (0.02, 0.12), "lengkung": (-0.04, 0.12)}),
-    "wajah.hidung": (False, {"lintang": (-20, 4), "maju": (0.02, 0.24), "lebar": (0.02, 0.14)}),
-    "wajah.mulut": (True, {"lintang": (-42, -16), "lebar": (0.08, 0.28)}),
-    "wajah.kumis": (False, {"lebar": (0.1, 0.5), "tebal": (0.03, 0.16)}),
-    "wajah.kacamata": (False, {"ukuran": (0.14, 0.34), "warna": "warna", "bentuk": ["bulat", "kotak"]}),
-    "badan": (True, {"kaki": (0.3, 0.9), "tinggi": (0.3, 0.72), "lebar": (0.26, 0.74), "tebal": (0.5, 1.1), "bahu": (0.6, 1.1), "pinggul": (0.7, 1.4), "lengan": (0.18, 0.36), "tebalLengan": (0.04, 0.13), "tebalKaki": (0.05, 0.14)}),
-    "pakaian.atas": (True, {"jenis": ["kaus", "kemeja", "batik", "jaket", "jas", "gamis"], "warna": "warna", "lengan": ["pendek", "panjang"]}),
-    "pakaian.bawah": (True, {"jenis": ["celana", "rok", "sarung", "gamis"], "warna": "warna"}),
-    "gerak": (True, {"cepat": (0.5, 1.7), "lentur": (0, 0.7), "ancang": (0, 0.2), "berat": (0, 1), "gelisah": (0, 1), "bungkuk": (-0.05, 0.25)}),
+    "": (True, {"name": "text", "role": "text", "traits": "text", "speaking_style": "text"}),
+    "color": (True, {"skin": "color", "skin_line": "color", "hair": "color"}),
+    "head": (True, {"radius": (0.22, 0.36), "width": (0.8, 1.25), "height": (0.8, 1.25)}),
+    "head.hair": (True, {"thickness": (0, 0.3)}),
+    "face.eyes": (True, {"distance_apart": (13, 30), "latitude": (-12, 16), "size": (0.05, 0.16)}),
+    "face.brows": (True, {"height": (9, 26), "length": (0.07, 0.24), "thickness": (0.02, 0.12), "curve": (-0.04, 0.12)}),
+    "face.nose": (False, {"latitude": (-20, 4), "forward": (0.02, 0.24), "width": (0.02, 0.14)}),
+    "face.mouth": (True, {"latitude": (-42, -16), "width": (0.08, 0.28)}),
+    "face.mustache": (False, {"width": (0.1, 0.5), "thickness": (0.03, 0.16)}),
+    "face.glasses": (False, {"size": (0.14, 0.34), "color": "color", "shape": ["bulat", "kotak"]}),
+    "body": (True, {"legs": (0.3, 0.9), "height": (0.3, 0.72), "width": (0.26, 0.74), "thickness": (0.5, 1.1), "shoulder": (0.6, 1.1), "hips": (0.7, 1.4), "arm": (0.18, 0.36), "arm_thickness": (0.04, 0.13), "leg_thickness": (0.05, 0.14)}),
+    "clothes.top": (True, {"kind": ["kaus", "kemeja", "batik", "jaket", "jas", "gamis"], "color": "color", "arm": ["pendek", "panjang"]}),
+    "clothes.bottom": (True, {"kind": ["celana", "rok", "sarung", "gamis"], "color": "color"}),
+    "motion": (True, {"speed": (0.5, 1.7), "bounce": (0, 0.7), "windup": (0, 0.2), "weight": (0, 1), "restless": (0, 1), "stoop": (-0.05, 0.25)}),
 }
 # optional traits: may be absent, but must be right when present
 CHOICES = {
-    "wajah.mata.bulu": (0.4, 1.6), "wajah.rona": (0, 1), "wajah.mulut.warna": "warna",
-    "kepala.anting.jenis": ["butir", "cincin"], "kepala.anting.warna": "warna", "kepala.anting.ukuran": (0.05, 0.16),
+    "face.eyes.lashes": (0.4, 1.6), "face.blush": (0, 1), "face.mouth.color": "color",
+    "head.earrings.kind": ["butir", "cincin"], "head.earrings.color": "color", "head.earrings.size": (0.05, 0.16),
 }
 SHAPES = ("duri", "ekor", "bulat")
 
@@ -47,14 +47,14 @@ def _score(where, v, b):
         return f"{where}: {v} di luar batas {b[0]} sampai {b[1]}"
     if isinstance(b, list) and v not in b:
         return f'{where}: "{v}" tidak ada. {choices(v, b)}'
-    if b == "warna" and not HEX.fullmatch(str(v)):
+    if b == "color" and not HEX.fullmatch(str(v)):
         return f'{where}: "{v}" bukan warna. Tulis seperti "#dca06e"'
 
 
 def check(k: dict) -> list[str]:
     g = [x for where, b in CHOICES.items() if (v := _get(k, where)) is not None and (x := _score(where, v, b))]
-    if _get(k, "kepala.anting") and not _get(k, "kepala.anting.warna"):
-        g.append("kepala.anting.warna: belum diisi")
+    if _get(k, "head.earrings") and not _get(k, "head.earrings.color"):
+        g.append("head.earrings.color: belum diisi")
     if not re.fullmatch(r"[a-z][a-z0-9_]*@\d+", str(k.get("id", ""))):
         g.append(f'id: "{k.get("id")}" harus seperti "pak_budi@1"')
     for path, (required, fields) in SCHEMA.items():
@@ -72,39 +72,39 @@ def check(k: dict) -> list[str]:
                 g.append(f"{where}: belum diisi" + (f" ({b[0]} sampai {b[1]})" if isinstance(b, tuple) else f". Pilih: {', '.join(b)}" if isinstance(b, list) else ""))
             elif x := _score(where, v, b):
                 g.append(x)
-    r = _get(k, "kepala.rambut") or {}
-    if not (r.get("garis") or r.get("kerudung") or r.get("botak")):
-        g.append('kepala.rambut: isi "garis" ([[bujur, lintang], ...]; lintang 30 = dahi, -40 = tengkuk), "kerudung", atau "botak": true')
-    for i, q in enumerate(r.get("garis") or []):
+    r = _get(k, "head.hair") or {}
+    if not (r.get("line") or r.get("headscarf") or r.get("botak")):
+        g.append('head.hair: isi "line" ([[bujur, lintang], ...]; lintang 30 = dahi, -40 = tengkuk), "headscarf", atau "botak": true')
+    for i, q in enumerate(r.get("line") or []):
         if not (isinstance(q, list) and len(q) == 2 and -180 <= q[0] <= 180 and -80 <= q[1] <= 89):
-            g.append(f"kepala.rambut.garis[{i}]: tulis [bujur -180..180, lintang -80..89]")
-    for i, q in enumerate(r.get("gumpal") or []):
-        if q.get("bentuk", "bulat") not in SHAPES:
-            g.append(f'kepala.rambut.gumpal[{i}].bentuk: "{q.get("bentuk")}" tidak ada. {choices(q.get("bentuk"), SHAPES)}')
-        if not 0.05 <= q.get("ukuran", 0) <= 0.7:
-            g.append(f"kepala.rambut.gumpal[{i}].ukuran: isi 0.05 sampai 0.7")
+            g.append(f"head.hair.line[{i}]: tulis [bujur -180..180, lintang -80..89]")
+    for i, q in enumerate(r.get("clumps") or []):
+        if q.get("shape", "bulat") not in SHAPES:
+            g.append(f'head.hair.clumps[{i}].shape: "{q.get("shape")}" tidak ada. {choices(q.get("shape"), SHAPES)}')
+        if not 0.05 <= q.get("size", 0) <= 0.7:
+            g.append(f"head.hair.clumps[{i}].size: isi 0.05 sampai 0.7")
     return g
 
 
 def save(k: dict) -> dict:
     g = check(k)
     f = ROOT / "characters" / f"{k.get('id')}.json"
-    if not g and f.is_file() and (json.loads(f.read_text("utf8")).get("disetujui") or json.loads(f.read_text("utf8")).get("bawaan")):
+    if not g and f.is_file() and (json.loads(f.read_text("utf8")).get("approved_at") or json.loads(f.read_text("utf8")).get("accessories")):
         n, v = k["id"].split("@")
         g.append(f"{k['id']} adalah tokoh bersama dan dipakai video lain. Simpan perubahan sebagai {n}@{int(v) + 1}")
     if g:
         raise CharacterError("Kartu belum bisa dipakai:\n- " + "\n- ".join(g[:10]))
-    k.pop("disetujui", None)  # only the owner approves
+    k.pop("approved_at", None)  # only the owner approves
     f.write_text(json.dumps(k, ensure_ascii=False, indent=1), "utf8")
-    return {"tokoh": k["id"], "lembar": sheet(k["id"])}
+    return {"character": k["id"], "sheet": sheet(k["id"])}
 
 
 def approve(id_: str) -> dict:
     f = ROOT / "characters" / f"{id_}.json"
     k = json.loads(f.read_text("utf8"))
-    k["disetujui"] = True
+    k["approved_at"] = True
     f.write_text(json.dumps(k, ensure_ascii=False, indent=1), "utf8")
-    return {"tokoh": id_, "disetujui": True}
+    return {"character": id_, "approved_at": True}
 
 
 def sheet(*ids: str) -> str:
@@ -125,23 +125,23 @@ def extra_character(number: int) -> dict:
     u = lambda a, b: round(r.uniform(a, b), 3)
     skin, edge = r.choice([("#dca06e", "#8a4f35"), ("#c58e66", "#7a4a32"), ("#b97a4e", "#6e3d27"), ("#e8b48a", "#9a5d40"), ("#9a6142", "#5c3322")])
     d = u(18, 48)
-    hair = {"tebal": u(0.04, 0.12), "garis": [[-180, -36], [-112, -32], [-84, -8], [-68, 14], [-46, d], [0, u(26, 50)], [46, d], [68, 14], [84, -8], [112, -32]]}
+    hair = {"thickness": u(0.04, 0.12), "line": [[-180, -36], [-112, -32], [-84, -8], [-68, 14], [-46, d], [0, u(26, 50)], [46, d], [68, 14], [84, -8], [112, -32]]}
     style = r.choice(["biasa", "kerudung", "kuncir", "sanggul", "peci"])
     cloth = ["#7d8a72", "#a8745c", "#5f7488", "#b59a6a", "#8a6a7c", "#6f8f8a"]
-    head = {"jari": u(0.27, 0.31), "lebar": u(0.9, 1.1), "tinggi": u(0.92, 1.08), "rambut": hair}
+    head = {"radius": u(0.27, 0.31), "width": u(0.9, 1.1), "height": u(0.92, 1.08), "hair": hair}
     if style == "kerudung":
-        head["rambut"] = {"tebal": 0.12, "kerudung": {"lebar": 56, "tinggi": 46, "lintang": -3}, "panjang": {"panjang": 1.3, "lebar": 0.9}, "gumpal": []}
+        head["hair"] = {"thickness": 0.12, "headscarf": {"width": 56, "height": 46, "latitude": -3}, "length": {"length": 1.3, "width": 0.9}, "clumps": []}
     elif style in ("kuncir", "sanggul"):
-        hair["gumpal"] = [{"bentuk": "ekor" if style == "kuncir" else "bulat", "bujur": 180, "lintang": 40, "ukuran": 0.34, "panjang": 1.0}]
+        hair["clumps"] = [{"shape": "ekor" if style == "kuncir" else "bulat", "longitude": 180, "latitude": 40, "size": 0.34, "length": 1.0}]
     elif style == "peci":
-        head["topi"] = {"jenis": "peci", "lintang": 36, "tinggi": 0.4, "warna": "#2b2326"}
+        head["hat"] = {"kind": "peci", "latitude": 36, "height": 0.4, "color": "#2b2326"}
     t = u(0.82, 1.1)
-    k = {"id": f"figuran{number}@1", "nama": f"Figuran {number}", "peran": "figuran", "sifat": "biasa", "cara_bicara": "singkat",
-         "warna": {"kulit": skin, "garisKulit": edge, "rambut": r.choice(cloth) if style == "kerudung" else r.choice(["#2f2430", "#43291f", "#6b6460"])}, "kepala": head,
-         "wajah": {"mata": {"jarak": u(17, 23), "lintang": u(-3, 5), "ukuran": u(0.065, 0.09)}, "alis": {"tinggi": u(13, 18), "panjang": u(0.1, 0.15), "tebal": u(0.035, 0.07), "lengkung": u(0, 0.06)}, "hidung": {"lintang": -9, "maju": u(0.04, 0.12), "lebar": u(0.04, 0.09)}, "mulut": {"lintang": u(-31, -26), "lebar": u(0.12, 0.17)}},
-         "badan": {"kaki": round(0.58 * t, 3), "tinggi": round(0.5 * t, 3), "lebar": u(0.36, 0.56), "tebal": u(0.74, 0.96), "bahu": u(0.84, 0.95), "pinggul": u(0.92, 1.12), "lengan": round(0.27 * t, 3), "tebalLengan": u(0.066, 0.088), "tebalKaki": u(0.075, 0.095)},
-         "pakaian": {"atas": {"jenis": r.choice(["kaus", "kemeja", "jaket"]), "warna": r.choice(cloth), "dalam": "#e9e2cf", "lengan": "panjang" if style == "kerudung" else r.choice(["pendek", "panjang"])}, "bawah": {"jenis": "celana", "warna": r.choice(["#4c5563", "#5a4a42", "#3f4a44"])}, "sepatu": "#4a3b36"},
-         "gerak": {"cepat": u(0.8, 1.15), "lentur": u(0.1, 0.35), "ancang": 0.06, "berat": u(0.3, 0.8), "gelisah": u(0.1, 0.5), "bungkuk": u(0, 0.06)}, "suara": {"dalang": r.choice(["M3", "M5", "F4", "F5"])}}
+    k = {"id": f"figuran{number}@1", "name": f"Figuran {number}", "role": "extra", "traits": "biasa", "speaking_style": "singkat",
+         "color": {"skin": skin, "skin_line": edge, "hair": r.choice(cloth) if style == "kerudung" else r.choice(["#2f2430", "#43291f", "#6b6460"])}, "head": head,
+         "face": {"eyes": {"distance_apart": u(17, 23), "latitude": u(-3, 5), "size": u(0.065, 0.09)}, "brows": {"height": u(13, 18), "length": u(0.1, 0.15), "thickness": u(0.035, 0.07), "curve": u(0, 0.06)}, "nose": {"latitude": -9, "forward": u(0.04, 0.12), "width": u(0.04, 0.09)}, "mouth": {"latitude": u(-31, -26), "width": u(0.12, 0.17)}},
+         "body": {"legs": round(0.58 * t, 3), "height": round(0.5 * t, 3), "width": u(0.36, 0.56), "thickness": u(0.74, 0.96), "shoulder": u(0.84, 0.95), "hips": u(0.92, 1.12), "arm": round(0.27 * t, 3), "arm_thickness": u(0.066, 0.088), "leg_thickness": u(0.075, 0.095)},
+         "clothes": {"top": {"kind": r.choice(["kaus", "kemeja", "jaket"]), "color": r.choice(cloth), "inner": "#e9e2cf", "arm": "panjang" if style == "kerudung" else r.choice(["pendek", "panjang"])}, "bottom": {"kind": "celana", "color": r.choice(["#4c5563", "#5a4a42", "#3f4a44"])}, "shoes": "#4a3b36"},
+         "motion": {"speed": u(0.8, 1.15), "bounce": u(0.1, 0.35), "windup": 0.06, "weight": u(0.3, 0.8), "restless": u(0.1, 0.5), "stoop": u(0, 0.06)}, "voice": {"dalang": r.choice(["M3", "M5", "F4", "F5"])}}
     g = check(k)
     if g:
         raise CharacterError("; ".join(g))

@@ -1,0 +1,201 @@
+{
+ "title": "Bayar Besok",
+ "set": "warkop@1",
+ "mood": "evening",
+ "music": "akal_bulus",
+ "voice": "dalang",
+ "characters": [
+  "raka@1",
+  "bu_sari@1"
+ ],
+ "scenes": [
+  {
+   "intent": "Raka mau kopi gratis lagi; Bu Sari sudah hafal akal-akalannya",
+   "positions": {
+    "raka": "entrance",
+    "bu_sari": "cashier"
+   },
+   "emotion": {
+    "raka": "happy",
+    "bu_sari": "flat"
+   },
+   "props": {
+    "kopi": {
+     "kind": "gelas",
+     "at": "on_display_case"
+    }
+   },
+   "lines": [
+    {
+     "pause": 1.5,
+     "camera": "wide",
+     "actions": [
+      {
+       "who": "raka",
+       "do": "walk",
+       "to": "front_of_display_case"
+      },
+      {
+       "who": "bu_sari",
+       "do": "look",
+       "to": "raka",
+       "delay": 0.6
+      }
+     ]
+    },
+    {
+     "character": "raka",
+     "text": "Bu Sari, kopi satu. Kayak biasa!",
+     "emotion": "happy",
+     "camera": "medium_raka",
+     "actions": [
+      {
+       "do": "wave",
+       "on_word": "Bu"
+      }
+     ]
+    },
+    {
+     "character": "bu_sari",
+     "text": "Kayak biasa itu maksudnya kopi, atau utang?",
+     "emotion": "suspicious",
+     "camera": "close_bu_sari",
+     "stress": [
+      "utang"
+     ],
+     "actions": [
+      {
+       "who": "raka",
+       "do": "emotion",
+       "become": "nervous",
+       "after_word": "utang"
+      }
+     ]
+    },
+    {
+     "pause": 0.9,
+     "camera": "close_raka",
+     "actions": [
+      {
+       "who": "raka",
+       "do": "glance",
+       "to": "left",
+       "delay": 0.1
+      },
+      {
+       "who": "raka",
+       "do": "glance",
+       "to": "right",
+       "delay": 0.5
+      }
+     ]
+    },
+    {
+     "character": "raka",
+     "text": "Dua-duanya, Bu. Sekalian langganan.",
+     "emotion": "nervous",
+     "camera": "close_raka",
+     "actions": [
+      {
+       "do": "scratch_head",
+       "on_word": "Sekalian"
+      }
+     ]
+    },
+    {
+     "character": "bu_sari",
+     "text": "Utangmu sudah empat puluh tiga gelas, Raka. Empat puluh tiga!",
+     "emotion": "angry",
+     "camera": "medium_bu_sari",
+     "stress": [
+      "empat#2"
+     ],
+     "actions": [
+      {
+       "do": "point",
+       "to": "raka",
+       "on_word": "Empat#2"
+      },
+      {
+       "who": "raka",
+       "do": "startle",
+       "after_word": "Empat#2"
+      }
+     ]
+    },
+    {
+     "character": "raka",
+     "text": "Wah, berarti saya pelanggan paling setia.",
+     "emotion": "proud",
+     "camera": "close_raka",
+     "camera_move": "push_in"
+    },
+    {
+     "pause": 1.1,
+     "camera": "close_bu_sari",
+     "actions": [
+      {
+       "who": "bu_sari",
+       "do": "emotion",
+       "become": "flat"
+      }
+     ]
+    },
+    {
+     "character": "bu_sari",
+     "text": "Ini kopi terakhir. Besok bayar.",
+     "emotion": "annoyed",
+     "camera": "two_raka_bu_sari",
+     "actions": [
+      {
+       "do": "take",
+       "prop": "kopi",
+       "on_word": "kopi"
+      },
+      {
+       "do": "give",
+       "prop": "kopi",
+       "to": "raka",
+       "on_word": "Besok"
+      }
+     ]
+    },
+    {
+     "character": "raka",
+     "text": "Besok kan Ibu libur.",
+     "emotion": "sarcastic",
+     "camera": "close_raka",
+     "music": [
+      {
+       "do": "stop",
+       "before_word": "Besok"
+      },
+      {
+       "do": "in",
+       "after_word": "libur"
+      }
+     ]
+    },
+    {
+     "pause": 1.3,
+     "camera": "extreme_close_bu_sari",
+     "actions": [
+      {
+       "who": "bu_sari",
+       "do": "emotion",
+       "become": "angry",
+       "delay": 0.5
+      }
+     ],
+     "sounds": [
+      {
+       "name": "jeng",
+       "delay": 0.5
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "id": "kopi-utang"
+}

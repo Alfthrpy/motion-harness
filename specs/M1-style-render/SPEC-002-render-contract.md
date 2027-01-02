@@ -16,8 +16,8 @@ Fondasi yang membuat hasil bisa diulang, diparalelkan, dan diperiksa per frame.
 ## Mode
 | Mode | Guna |
 |---|---|
-| `lihat` | Beberapa frame pilihan, resolusi kecil, untuk agen |
-| `draf` | Video penuh resolusi rendah |
+| `preview` | Beberapa frame pilihan, resolusi kecil, untuk agen |
+| `draft` | Video penuh resolusi rendah |
 | `final` | 1080 x 1920, 30 fps, blur gerak |
 
 ## Syarat

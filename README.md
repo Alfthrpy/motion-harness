@@ -36,7 +36,7 @@ uv run stage voice create coba
 uv run stage render coba
 uv run stage check coba
 ```
-Hasilnya di `video/coba/draf.mp4`. Untuk 1080 x 1920 dengan blur gerak: `uv run stage render coba --mode final`.
+Hasilnya di `video/coba/draft.mp4`. Untuk 1080 x 1920 dengan blur gerak: `uv run stage render coba --mode final`.
 
 ## Dipakai agen
 Server MCP lewat stdio, dijalankan dari folder ini:

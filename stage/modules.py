@@ -22,7 +22,7 @@ FORBIDDEN = {
     r"\b(setTimeout|setInterval|requestAnimationFrame|queueMicrotask)\b": "gambar hanya dari t; tanpa pewaktu",
     r"\b(window|globalThis|self|document|navigator|location|localStorage|sessionStorage|indexedDB|parent|top|frames)\b": "modul hanya memakai yang ada di api. Kanvas: api.canvas(lebar, tinggi)",
 }
-MANIFEST = ("guna", "isi", "contoh")
+MANIFEST = ("purpose", "content", "example")
 
 
 class ModuleError(ValueError):
@@ -53,7 +53,7 @@ def find_twin(name: str, purpose: str, code: str = "") -> str | None:
         if f.stem == name:
             continue
         m = json.loads(f.read_text("utf8"))
-        a, b = word_set(purpose), word_set(m.get("guna", ""))
+        a, b = word_set(purpose), word_set(m.get("purpose", ""))
         purpose_similarity = len(a & b) / max(1, len(a | b))
         js = f.with_suffix(".js")
         code_similarity = SequenceMatcher(None, _strip_comments(code), _strip_comments(js.read_text("utf8")), autojunk=False).quick_ratio() if code and js.is_file() else 0
@@ -70,7 +70,7 @@ def create_module(name: str, code: str, manifest: dict, set_: str = "uji@1", rep
     old = ROOT / "modules" / f"{name}.json"
     if old.is_file() and json.loads(old.read_text("utf8")).get("status") == "pustaka":
         g.append(f'"{name}" sudah di pustaka dan dipakai video lain. Pakai nama baru, misalnya {name}2')
-    k = None if replace else find_twin(name, str(manifest.get("guna", "")), code)
+    k = None if replace else find_twin(name, str(manifest.get("purpose", "")), code)
     if k:
         g.append(f'mirip dengan "{k}" yang sudah ada. Pakai itu, atau kirim ulang dengan ganti=true bila memang berbeda')
     if g:
@@ -80,17 +80,17 @@ def create_module(name: str, code: str, manifest: dict, set_: str = "uji@1", rep
     attempt = f.with_name(f"_coba_{name}.js")
     attempt.write_text(code, "utf8")
     try:
-        h = trial(attempt, manifest.get("contoh") or {}, set_)
-        if not h["lolos"]:
-            raise ModuleError("Modul gagal diuji:\n- " + "\n- ".join(h["galat"]))
+        h = trial(attempt, manifest.get("example") or {}, set_)
+        if not h["passed"]:
+            raise ModuleError("Modul gagal diuji:\n- " + "\n- ".join(h["error"]))
         f.write_text(code, "utf8")
     finally:
         attempt.unlink(missing_ok=True)
-    old.write_text(json.dumps({"nama": name, **{k: manifest[k] for k in MANIFEST}, "pembuat": manifest.get("pembuat", "agen"), "lisensi": manifest.get("lisensi", "sama dengan repo"), "status": "karantina", "sidik": fingerprint(f), "ms": h["ms"]}, ensure_ascii=False, indent=1), "utf8")
+    old.write_text(json.dumps({"name": name, **{k: manifest[k] for k in MANIFEST}, "author": manifest.get("author", "agen"), "license": manifest.get("license", "sama dengan repo"), "status": "karantina", "fingerprint": fingerprint(f), "ms": h["ms"]}, ensure_ascii=False, indent=1), "utf8")
     image = ROOT / "out/modules" / f"{name}.png"
     image.parent.mkdir(parents=True, exist_ok=True)
-    image.write_bytes(base64.b64decode(h["gambar"]))
-    return {"modul": name, "status": "karantina", "diam": h["diam"], "gambar": str(image), "pakai": {"modul": [{"nama": name, "isi": manifest["contoh"]}]}}
+    image.write_bytes(base64.b64decode(h["image"]))
+    return {"modules": name, "status": "karantina", "pause": h["pause"], "image": str(image), "usage": {"modules": [{"name": name, "content": manifest["example"]}]}}
 
 
 def trial(f: Path, content: dict, set_: str) -> dict:
@@ -98,7 +98,7 @@ def trial(f: Path, content: dict, set_: str) -> dict:
         p = subprocess.run([require("node"), str(ROOT / "tools/module_trial.mjs"), f.relative_to(ROOT).as_posix(), json.dumps(content), set_], capture_output=True, text=True, cwd=ROOT, timeout=45)
         return json.loads(p.stdout.strip().splitlines()[-1])
     except (subprocess.TimeoutExpired, IndexError, ValueError):
-        return {"lolos": False, "galat": ["pengujian berhenti tanpa hasil; kemungkinan perulangan tanpa akhir atau memori habis"]}
+        return {"passed": False, "error": ["pengujian berhenti tanpa hasil; kemungkinan perulangan tanpa akhir atau memori habis"]}
 
 
 def fingerprint(f: Path) -> str:
@@ -112,8 +112,8 @@ def _check_name(name: str) -> None:
 
 def create_gesture(name: str, steps: list, purpose: str) -> dict:
     _check_name(name)
-    g = _check_sequence("gerak", {"langkah": steps})
-    if name in library()["aksi"]:
+    g = _check_sequence("motion", {"steps": steps})
+    if name in library()["actions"]:
         g.append(f'"{name}" sudah ada sebagai aksi bawaan')
     f = ROOT / "library/gestures" / f"{name}.json"
     if f.is_file() and json.loads(f.read_text("utf8")).get("status") == "pustaka":
@@ -124,8 +124,8 @@ def create_gesture(name: str, steps: list, purpose: str) -> dict:
     if g:
         raise ModuleError("Gerak belum bisa dipakai:\n- " + "\n- ".join(g[:10]))
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps({"nama": name, "guna": purpose, "langkah": steps, "status": "karantina"}, ensure_ascii=False, indent=1), "utf8")
-    return {"gerak": name, "status": "karantina", "pakai": {"lakukan": name}}
+    f.write_text(json.dumps({"name": name, "purpose": purpose, "steps": steps, "status": "karantina"}, ensure_ascii=False, indent=1), "utf8")
+    return {"motion": name, "status": "karantina", "usage": {"do": name}}
 
 
 def approve(name: str) -> dict:
@@ -134,7 +134,7 @@ def approve(name: str) -> dict:
         if f.is_file():
             m = json.loads(f.read_text("utf8"))
             js = f.with_suffix(".js")
-            if js.is_file() and fingerprint(js) != m["sidik"]:
+            if js.is_file() and fingerprint(js) != m["fingerprint"]:
                 raise ModuleError(f'kode "{name}" berubah sejak diuji. Uji ulang dengan stage create modul')
             m["status"] = "pustaka"
             f.write_text(json.dumps(m, ensure_ascii=False, indent=1), "utf8")

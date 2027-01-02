@@ -13,13 +13,13 @@ def one(x):
     i, u = x
     try:
         P = watch(f"uji-kritik-{i}")
-        return {"nomor": i, "ulang": u, **{k: P[k] for k in ("emosi_cocok", "aneh", "cerita", "rupiah")}}
+        return {"number": i, "repeat": u, **{k: P[k] for k in ("emotion_fits", "odd", "story", "rupiah")}}
     except (ValueError, RuntimeError) as e:
-        return {"nomor": i, "ulang": u, "galat": str(e)[:200]}
+        return {"number": i, "repeat": u, "error": str(e)[:200]}
 
 
 with ThreadPoolExecutor(3) as k, (D / "critic-repeat.jsonl").open("a", encoding="utf8") as f:
     for h in k.map(one, [(i, u) for u in range(2, 2 + int(sys.argv[1])) for i in range(1, 11)]):
         f.write(json.dumps(h, ensure_ascii=False) + "\n")
         f.flush()
-        print(h["nomor"], h.get("emosi_cocok"), len(h.get("aneh", [])), h.get("galat", ""), flush=True)
+        print(h["number"], h.get("emotion_fits"), len(h.get("odd", [])), h.get("error", ""), flush=True)

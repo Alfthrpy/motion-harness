@@ -43,7 +43,7 @@ def call(model: str, messages: list, limit: float, max: int = 12000, tools: list
     name, tokens_in, tokens_out = MODEL[model]
     f = D / "cost.json"
     with cost_key:
-        b = json.loads(f.read_text()) if f.is_file() else {"rupiah": 0.0, "panggilan": 0}
+        b = json.loads(f.read_text()) if f.is_file() else {"rupiah": 0.0, "calls": 0}
         if b["rupiah"] > limit - 60:
             raise Exhausted(f"biaya Rp{b['rupiah']:.0f} mendekati batas Rp{limit:.0f}")
     content = {"model": name, "messages": messages, "max_tokens": max, "temperature": 0.7, **({"tools": tools} if tools else {}), **({"reasoning_effort": effort} if effort else {})}
@@ -64,10 +64,10 @@ def call(model: str, messages: list, limit: float, max: int = 12000, tools: list
     a, c = u.get("prompt_tokens", 0), u.get("completion_tokens", 0)
     rp = (a * tokens_in + c * tokens_out) / 1e6
     with cost_key:
-        b = json.loads(f.read_text()) if f.is_file() else {"rupiah": 0.0, "panggilan": 0}
-        b = {"rupiah": round(b["rupiah"] + rp, 2), "panggilan": b["panggilan"] + 1}
+        b = json.loads(f.read_text()) if f.is_file() else {"rupiah": 0.0, "calls": 0}
+        b = {"rupiah": round(b["rupiah"] + rp, 2), "calls": b["calls"] + 1}
         f.write_text(json.dumps(b))
-    return d["choices"][0]["message"], {"masuk": a, "keluar": c, "rupiah": round(rp, 2), "detik": round(time.time() - start, 1), "henti": d["choices"][0].get("finish_reason")}
+    return d["choices"][0]["message"], {"tokens_in": a, "exit": c, "rupiah": round(rp, 2), "seconds": round(time.time() - start, 1), "stop_reason": d["choices"][0].get("finish_reason")}
 
 
 def extract_json(s: str):
@@ -89,23 +89,23 @@ def check_direction(s):
     if g:
         raise direction.DirectionError(g)
     from stage.story import notes
-    B = [b for q in a["adegan"] for b in q["baris"]]
-    return {"hasil": a, "kata": sum(len(b.get("teks", "").split()) for b in B), "baris": len(B), "catatan": notes(a)}
+    B = [b for q in a["scenes"] for b in q["lines"]]
+    return {"result": a, "words": sum(len(b.get("text", "").split()) for b in B), "lines": len(B), "notes": notes(a)}
 
 
 def check_set(s):
     from stage.factory.set import assemble
     a = extract_json(s)
     b = assemble(a)
-    return {"hasil": a, "benda": len(a["benda"]), "titik": len(b[2])}
+    return {"result": a, "props": len(a["props"]), "points": len(b[2])}
 
 
 def check_gesture(s):
     a = extract_json(s)
-    g = direction._check_sequence("gerak", a)
+    g = direction._check_sequence("motion", a)
     if g:
         raise ValueError("\n".join(g[:10]))
-    return {"hasil": a}
+    return {"result": a}
 
 
 def check_module(s):
@@ -123,17 +123,17 @@ def check_module(s):
             h = modules.trial(f, {}, "uji@1")
     finally:
         f.unlink()
-    if not h["lolos"]:
-        raise ValueError("\n".join(h["galat"]))
-    return {"hasil": m[-1], "diam": h["diam"], "ms": h["ms"], "gambar": h["gambar"]}
+    if not h["passed"]:
+        raise ValueError("\n".join(h["error"]))
+    return {"result": m[-1], "pause": h["pause"], "ms": h["ms"], "image": h["image"]}
 
 
 def questions(role):
     if role == "direction":
-        guide_text = "\n\n".join(tools.guide(t) for t in ("direction", "story", "camera")) + "\n\n" + materials("tokoh", "set", "aksi", "emosi", "benda", "bunyi", "kamera", "musik")
+        guide_text = "\n\n".join(tools.guide(t) for t in ("direction", "story", "camera")) + "\n\n" + materials("characters", "set", "actions", "emotion", "props", "sounds", "camera", "music")
         return IDEAS, check_direction, guide_text, "Tulis arahan video sekitar 30 detik untuk ide: {}. Jawab hanya satu blok JSON."
     if role == "set":
-        return ROOMS, check_set, tools.guide("create").split("## Set")[1].split("## Tokoh")[0] + "\n\n" + materials("benda_set") + "\n\nContoh lengkap:\n" + (ROOT / "library/layouts/warkop.json").read_text("utf8"), "Rancang set: {}. Isi 10 sampai 20 benda supaya terasa dihuni, minimal 3 titik berdiri, 1 duduk bila masuk akal, 2 taruh. Jawab hanya satu blok JSON."
+        return ROOMS, check_set, tools.guide("create").split("## Set")[1].split("## Tokoh")[0] + "\n\n" + materials("furniture") + "\n\nContoh lengkap:\n" + (ROOT / "library/layouts/warkop.json").read_text("utf8"), "Rancang set: {}. Isi 10 sampai 20 benda supaya terasa dihuni, minimal 3 titik berdiri, 1 duduk bila masuk akal, 2 taruh. Jawab hanya satu blok JSON."
     if role == "gesture":
         return GESTURES, check_gesture, tools.guide("create").split("## Modul")[0], "Rangkai gerak: {}. Jawab hanya satu blok JSON."
     return MODULES, check_module, tools.guide("create").split("## Modul")[1].split("## Set")[0], "Tulis modul: {}. Jawab hanya satu blok ```js."
@@ -142,29 +142,29 @@ def questions(role):
 def run_one(role, model, i, repeat, limit, rounds):
     tasks, checker, guide_text, template = questions(role)
     messages = [{"role": "system", "content": "Kamu membuat video dengan harness panggung. Ikuti panduan.\n\n" + guide_text}, {"role": "user", "content": template.format(tasks[i])}]
-    record = {"peran": role, "model": model, "tugas": tasks[i], "ulang": repeat, "putaran": 0, "sah": False, "galat": [], "pakai": []}
+    record = {"role": role, "model": model, "task": tasks[i], "repeat": repeat, "round_no": 0, "valid": False, "error": [], "usage": []}
     for p in range(1, rounds + 1):
-        record["putaran"] = p
+        record["round_no"] = p
         try:
             s, u = ask_model(model, messages, limit)
         except (Exhausted, RuntimeError) as e:
-            record["henti"] = str(e)
+            record["stop_reason"] = str(e)
             break
-        record["pakai"].append(u)
+        record["usage"].append(u)
         try:
-            record.update(checker(s), sah=True)
-            if role == "direction" and record["catatan"]:  # one revision round uses the story notes, as the agent sees them
-                messages += [{"role": "assistant", "content": s}, {"role": "user", "content": "Arahan sah. Catatan cerita:\n- " + "\n- ".join(record["catatan"]) + "\n\nRevisi seperlunya tanpa merusak ceritanya, lalu kirim ulang seluruhnya."}]
+            record.update(checker(s), valid=True)
+            if role == "direction" and record["notes"]:  # one revision round uses the story notes, as the agent sees them
+                messages += [{"role": "assistant", "content": s}, {"role": "user", "content": "Arahan sah. Catatan cerita:\n- " + "\n- ".join(record["notes"]) + "\n\nRevisi seperlunya tanpa merusak ceritanya, lalu kirim ulang seluruhnya."}]
                 try:
                     s, u = ask_model(model, messages, limit)
-                    record["pakai"].append(u)
+                    record["usage"].append(u)
                     r = checker(s)
-                    record["revisi"] = {"hasil": r["hasil"], "catatan": r["catatan"]}
+                    record["revision"] = {"result": r["result"], "notes": r["notes"]}
                 except (Exhausted, RuntimeError, ValueError) as e:
-                    record["revisi"] = {"galat": str(e)[:600]}
+                    record["revision"] = {"error": str(e)[:600]}
             break
         except ValueError as e:
-            record["galat"].append(str(e)[:1500])
+            record["error"].append(str(e)[:1500])
             messages += [{"role": "assistant", "content": s}, {"role": "user", "content": f"{e}\n\nPerbaiki dan kirim ulang seluruhnya."}]
     return record
 
@@ -183,18 +183,18 @@ def main():
     tokens_out, n, is_valid = D / f"{a.role}-{a.model}.jsonl", 0, []
     with ThreadPoolExecutor(6) as k, tokens_out.open("a", encoding="utf8") as f:
         for h in (x.result() for x in as_completed([k.submit(run_one, a.role, a.model, i, u, a.limit, a.rounds) for u in range(a.repeat) for i in choose])):
-            g = h.pop("gambar", None)
+            g = h.pop("image", None)
             if g:
                 import base64
                 (ROOT / "out/model-trials").mkdir(parents=True, exist_ok=True)
-                (ROOT / "out/model-trials" / f"{a.model}-{h['tugas'][:30].replace(' ', '_')}-{h['ulang']}.png").write_bytes(base64.b64decode(g))
+                (ROOT / "out/model-trials" / f"{a.model}-{h['task'][:30].replace(' ', '_')}-{h['repeat']}.png").write_bytes(base64.b64decode(g))
             f.write(json.dumps(h, ensure_ascii=False) + "\n")
             f.flush()
             n += 1
-            is_valid.append(h["putaran"] if h["sah"] else 0)
-            if not h["sah"]:
-                print("GAGAL", h["tugas"], (h["galat"] or [h.get("henti")])[-1][:300].replace("\n", " | "))
-    print(json.dumps({"peran": a.role, "model": a.model, "tugas": n, "sah": sum(x > 0 for x in is_valid), "putaran_1": is_valid.count(1), "putaran_2": is_valid.count(2), "putaran_3": is_valid.count(3), **json.loads((D / "cost.json").read_text())}))
+            is_valid.append(h["round_no"] if h["valid"] else 0)
+            if not h["valid"]:
+                print("GAGAL", h["task"], (h["error"] or [h.get("stop_reason")])[-1][:300].replace("\n", " | "))
+    print(json.dumps({"role": a.role, "model": a.model, "task": n, "valid": sum(x > 0 for x in is_valid), "round_1": is_valid.count(1), "round_2": is_valid.count(2), "round_3": is_valid.count(3), **json.loads((D / "cost.json").read_text())}))
 
 
 if __name__ == "__main__":

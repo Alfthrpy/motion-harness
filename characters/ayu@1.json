@@ -1,25 +1,25 @@
 {
  "id": "ayu@1",
- "nama": "Kapten Ayu",
- "peran": "kapten kapal",
- "sifat": "berani, sarkas, benci menunggu",
- "cara_bicara": "singkat, memerintah",
- "kata_khas": [
+ "name": "Kapten Ayu",
+ "role": "kapten kapal",
+ "traits": "berani, sarkas, benci menunggu",
+ "speaking_style": "singkat, memerintah",
+ "catchphrases": [
   "laporan",
   "gerak"
  ],
- "warna": {
-  "kulit": "#9a6142",
-  "garisKulit": "#5c3322",
-  "rambut": "#2a1c22"
+ "color": {
+  "skin": "#9a6142",
+  "skin_line": "#5c3322",
+  "hair": "#2a1c22"
  },
- "kepala": {
-  "jari": 0.29,
-  "lebar": 1.0,
-  "tinggi": 1.0,
-  "rambut": {
-   "tebal": 0.16,
-   "garis": [
+ "head": {
+  "radius": 0.29,
+  "width": 1.0,
+  "height": 1.0,
+  "hair": {
+   "thickness": 0.16,
+   "line": [
     [
      -180,
      -44
@@ -65,126 +65,126 @@
      -40
     ]
    ],
-   "gumpal": [
+   "clumps": [
     {
-     "bujur": -70,
-     "lintang": 40,
-     "ukuran": 0.34
+     "longitude": -70,
+     "latitude": 40,
+     "size": 0.34
     },
     {
-     "bujur": -34,
-     "lintang": 62,
-     "ukuran": 0.36
+     "longitude": -34,
+     "latitude": 62,
+     "size": 0.36
     },
     {
-     "bujur": 10,
-     "lintang": 68,
-     "ukuran": 0.38
+     "longitude": 10,
+     "latitude": 68,
+     "size": 0.38
     },
     {
-     "bujur": 50,
-     "lintang": 56,
-     "ukuran": 0.35
+     "longitude": 50,
+     "latitude": 56,
+     "size": 0.35
     },
     {
-     "bujur": 78,
-     "lintang": 30,
-     "ukuran": 0.33
+     "longitude": 78,
+     "latitude": 30,
+     "size": 0.33
     },
     {
-     "bujur": 110,
-     "lintang": 10,
-     "ukuran": 0.36
+     "longitude": 110,
+     "latitude": 10,
+     "size": 0.36
     },
     {
-     "bujur": -110,
-     "lintang": 10,
-     "ukuran": 0.36
+     "longitude": -110,
+     "latitude": 10,
+     "size": 0.36
     },
     {
-     "bujur": 150,
-     "lintang": -10,
-     "ukuran": 0.38
+     "longitude": 150,
+     "latitude": -10,
+     "size": 0.38
     },
     {
-     "bujur": -150,
-     "lintang": -10,
-     "ukuran": 0.38
+     "longitude": -150,
+     "latitude": -10,
+     "size": 0.38
     },
     {
-     "bujur": 180,
-     "lintang": 35,
-     "ukuran": 0.44
+     "longitude": 180,
+     "latitude": 35,
+     "size": 0.44
     }
    ]
   }
  },
- "wajah": {
-  "mata": {
-   "jarak": 21,
-   "lintang": 2,
-   "ukuran": 0.095
+ "face": {
+  "eyes": {
+   "distance_apart": 21,
+   "latitude": 2,
+   "size": 0.095
   },
-  "alis": {
-   "tinggi": 17,
-   "panjang": 0.14,
-   "tebal": 0.06,
-   "lengkung": 0.03
+  "brows": {
+   "height": 17,
+   "length": 0.14,
+   "thickness": 0.06,
+   "curve": 0.03
   },
-  "hidung": {
-   "lintang": -9,
-   "maju": 0.06,
-   "lebar": 0.07
+  "nose": {
+   "latitude": -9,
+   "forward": 0.06,
+   "width": 0.07
   },
-  "mulut": {
-   "lintang": -28,
-   "lebar": 0.17
+  "mouth": {
+   "latitude": -28,
+   "width": 0.17
   }
  },
- "badan": {
-  "kaki": 0.66,
-  "tinggi": 0.48,
-  "lebar": 0.4,
-  "tebal": 0.8,
-  "bahu": 0.98,
-  "pinggul": 0.98,
-  "lengan": 0.28,
-  "tebalLengan": 0.075,
-  "tebalKaki": 0.08
+ "body": {
+  "legs": 0.66,
+  "height": 0.48,
+  "width": 0.4,
+  "thickness": 0.8,
+  "shoulder": 0.98,
+  "hips": 0.98,
+  "arm": 0.28,
+  "arm_thickness": 0.075,
+  "leg_thickness": 0.08
  },
- "pakaian": {
-  "atas": {
-   "jenis": "jaket",
-   "warna": "#c8452f",
-   "dalam": "#f6ead2",
-   "lengan": "panjang"
+ "clothes": {
+  "top": {
+   "kind": "jaket",
+   "color": "#c8452f",
+   "inner": "#f6ead2",
+   "arm": "panjang"
   },
-  "bawah": {
-   "jenis": "celana",
-   "warna": "#2e3a4f"
+  "bottom": {
+   "kind": "celana",
+   "color": "#2e3a4f"
   },
-  "sepatu": "#f2a541",
-  "sabuk": "#f2a541",
-  "hiasan": [
+  "shoes": "#f2a541",
+  "belt": "#f2a541",
+  "decorations": [
    {
-    "jenis": "gambar",
-    "bujur": 0.75,
-    "tinggi": 0.66,
-    "ukuran": 0.05,
-    "warna": "#f2a541"
+    "kind": "gambar",
+    "longitude": 0.75,
+    "height": 0.66,
+    "size": 0.05,
+    "color": "#f2a541"
    }
   ]
  },
- "gerak": {
-  "cepat": 1.2,
-  "lentur": 0.25,
-  "ancang": 0.08,
-  "berat": 0.5,
-  "gelisah": 0.2,
-  "bungkuk": -0.02
+ "motion": {
+  "speed": 1.2,
+  "bounce": 0.25,
+  "windup": 0.08,
+  "weight": 0.5,
+  "restless": 0.2,
+  "stoop": -0.02
  },
- "suara": {
+ "voice": {
   "dalang": "F2"
  },
- "bawaan": true
+ "accessories": true
 }

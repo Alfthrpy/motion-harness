@@ -1,17 +1,17 @@
 {
  "id": "taman@1",
- "nama": "Taman kampung",
- "jenis": "luar",
- "guna": "obrolan santai, pertemuan, jalan sore",
- "ukuran": [
+ "name": "Taman kampung",
+ "kind": "outdoor",
+ "purpose": "obrolan santai, pertemuan, jalan sore",
+ "size": [
   9,
   6,
   4
  ],
- "lantai": "rumput:#7fae58",
- "petak": [
+ "floor": "rumput:#7fae58",
+ "patches": [
   {
-   "bahan": "pasir:#dcc08f",
+   "material": "pasir:#dcc08f",
    "x": [
     -1,
     1
@@ -22,200 +22,200 @@
    ]
   }
  ],
- "benda": [
+ "props": [
   {
-   "nama": "pohon",
-   "jenis": "pohon",
-   "letak": {
-    "hub": "area",
+   "name": "pohon",
+   "kind": "pohon",
+   "position": {
+    "relation": "area",
     "x": -0.7,
     "z": -0.75
    }
   },
   {
-   "nama": "pohon2",
-   "jenis": "pohon",
-   "letak": {
-    "hub": "area",
+   "name": "pohon2",
+   "kind": "pohon",
+   "position": {
+    "relation": "area",
     "x": 0.85,
     "z": -0.9
    },
-   "besar": 1.15,
-   "warna": "#77ab55"
+   "scale": 1.15,
+   "color": "#77ab55"
   },
   {
-   "nama": "bangku",
-   "jenis": "bangku_taman",
-   "letak": {
-    "hub": "area",
+   "name": "bangku",
+   "kind": "bangku_taman",
+   "position": {
+    "relation": "area",
     "x": 0.05,
     "z": -0.35
    }
   },
   {
-   "nama": "lampu",
-   "jenis": "lampu_jalan",
-   "letak": {
-    "hub": "di_kanan",
-    "ke": "bangku",
-    "jarak": 0.3
+   "name": "lampu",
+   "kind": "lampu_jalan",
+   "position": {
+    "relation": "right_of",
+    "to": "bangku",
+    "distance_apart": 0.3
    },
-   "warna": "#33658a"
+   "color": "#33658a"
   },
   {
-   "nama": "pagar1",
-   "jenis": "pagar",
-   "letak": {
-    "hub": "area",
+   "name": "pagar1",
+   "kind": "pagar",
+   "position": {
+    "relation": "area",
     "x": -0.75,
     "z": -1
    }
   },
   {
-   "nama": "pagar2",
-   "jenis": "pagar",
-   "letak": {
-    "hub": "area",
+   "name": "pagar2",
+   "kind": "pagar",
+   "position": {
+    "relation": "area",
     "x": -0.25,
     "z": -1
    }
   },
   {
-   "nama": "pagar3",
-   "jenis": "pagar",
-   "letak": {
-    "hub": "area",
+   "name": "pagar3",
+   "kind": "pagar",
+   "position": {
+    "relation": "area",
     "x": 0.25,
     "z": -1
    }
   },
   {
-   "nama": "pagar4",
-   "jenis": "pagar",
-   "letak": {
-    "hub": "area",
+   "name": "pagar4",
+   "kind": "pagar",
+   "position": {
+    "relation": "area",
     "x": 0.78,
     "z": -1
    }
   },
   {
-   "nama": "semak1",
-   "jenis": "semak",
-   "letak": {
-    "hub": "area",
+   "name": "semak1",
+   "kind": "semak",
+   "position": {
+    "relation": "area",
     "x": -0.2,
     "z": -0.75
    }
   },
   {
-   "nama": "semak2",
-   "jenis": "semak",
-   "letak": {
-    "hub": "area",
+   "name": "semak2",
+   "kind": "semak",
+   "position": {
+    "relation": "area",
     "x": 0.45,
     "z": -0.7
    },
-   "besar": 1.2
+   "scale": 1.2
   },
   {
-   "nama": "batu",
-   "jenis": "batu",
-   "letak": {
-    "hub": "area",
+   "name": "batu",
+   "kind": "batu",
+   "position": {
+    "relation": "area",
     "x": -0.5,
     "z": -0.25
    }
   },
   {
-   "nama": "sampah",
-   "jenis": "tong_sampah",
-   "letak": {
-    "hub": "di_kiri",
-    "ke": "bangku",
-    "jarak": 0.25
+   "name": "sampah",
+   "kind": "tong_sampah",
+   "position": {
+    "relation": "left_of",
+    "to": "bangku",
+    "distance_apart": 0.25
    }
   },
   {
-   "nama": "semak3",
-   "jenis": "semak",
-   "letak": {
-    "hub": "area",
+   "name": "semak3",
+   "kind": "semak",
+   "position": {
+    "relation": "area",
     "x": 0.95,
     "z": -0.2
    },
-   "besar": 0.8
+   "scale": 0.8
   }
  ],
- "titik": [
+ "points": [
   {
-   "nama": "bangku_kiri",
-   "jenis": "duduk",
-   "pada": "bangku",
-   "geser": -0.6
+   "name": "bench_left",
+   "kind": "sit",
+   "of": "bangku",
+   "shift": -0.6
   },
   {
-   "nama": "bangku_kanan",
-   "jenis": "duduk",
-   "pada": "bangku",
-   "geser": 0.6
+   "name": "bench_right",
+   "kind": "sit",
+   "of": "bangku",
+   "shift": 0.6
   },
   {
-   "nama": "jalan_setapak",
-   "letak": {
-    "hub": "area",
+   "name": "footpath",
+   "position": {
+    "relation": "area",
     "x": 0.05,
     "z": 0.3
    }
   },
   {
-   "nama": "kiri_jauh",
-   "letak": {
-    "hub": "area",
+   "name": "far_left",
+   "position": {
+    "relation": "area",
     "x": -0.95,
     "z": 0.3
    },
-   "menghadap": "kanan"
+   "look_at": "right"
   },
   {
-   "nama": "kanan_jauh",
-   "letak": {
-    "hub": "area",
+   "name": "far_right",
+   "position": {
+    "relation": "area",
     "x": 0.95,
     "z": 0.3
    },
-   "menghadap": "kiri"
+   "look_at": "left"
   },
   {
-   "nama": "bawah_pohon",
-   "letak": {
-    "hub": "area",
+   "name": "under_tree",
+   "position": {
+    "relation": "area",
     "x": -0.55,
     "z": -0.5
    }
   },
   {
-   "nama": "atas_batu",
-   "jenis": "taruh",
-   "pada": "batu",
-   "geser": [
+   "name": "on_rock",
+   "kind": "surface",
+   "of": "batu",
+   "shift": [
     0,
     0
    ]
   },
   {
-   "nama": "lihat_pohon",
-   "jenis": "pandang",
-   "pada": "pohon"
+   "name": "see_tree",
+   "kind": "look",
+   "of": "pohon"
   },
   {
-   "nama": "lihat_lampu",
-   "jenis": "pandang",
-   "pada": "lampu"
+   "name": "see_lamp",
+   "kind": "look",
+   "of": "lampu"
   },
   {
-   "nama": "dekat_batu",
-   "letak": {
-    "hub": "area",
+   "name": "near_rock",
+   "position": {
+    "relation": "area",
     "x": -0.43,
     "z": 0.09
    }

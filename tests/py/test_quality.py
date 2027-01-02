@@ -6,14 +6,14 @@ import numpy as np
 import pytest
 from stage import sound, quality
 
-PEOPLE = {"kepala": [0.5, 0.35], "jari": 0.18, "jarak": 3.0, "putar": 0.2, "tangan": [[0.3, 0.8], [0.7, 0.8]], "tapak": [{"x": 0.0, "menapak": True}, {"x": 0.2, "menapak": True}], "letak": [0, 0, 0]}
-R = {"ukuran": [1080, 1920], "durasi": 6.0, "baris": [{"di": "adegan[0].baris[0]", "mulai": 0, "selesai": 5, "tokoh": "a", "teks": "Halo."}],
-     "ruang": [{"mulai": 0, "sampai": 6.0, "subtitle": [{"t": 0, "sampai": 5, "teks": "Halo."}], "kamera": [{"t": 0, "bidik": "dekat", "siapa": "a"}], "tokoh": [{"nama": "a", "kejadian": [{"t": 1, "lakukan": "angguk"}]}]}]}
-L = {"layar": [{"ruang": 0, "t": i * 0.05, "kamera": [0, 1, 3], "tokoh": {"a": copy.deepcopy(PEOPLE), "b": {**copy.deepcopy(PEOPLE), "kepala": [1.4, 0.3]}}} for i in range(20)]}
+PEOPLE = {"head": [0.5, 0.35], "radius": 0.18, "distance_apart": 3.0, "turn": 0.2, "hand": [[0.3, 0.8], [0.7, 0.8]], "feet": [{"x": 0.0, "grounded": True}, {"x": 0.2, "grounded": True}], "position": [0, 0, 0]}
+R = {"size": [1080, 1920], "total_duration": 6.0, "lines": [{"at": "scenes[0].lines[0]", "start": 0, "end": 5, "character": "a", "text": "Halo."}],
+     "rooms": [{"start": 0, "until": 6.0, "subtitle": [{"t": 0, "until": 5, "text": "Halo."}], "camera": [{"t": 0, "shot": "close", "who": "a"}], "characters": [{"name": "a", "events": [{"t": 1, "do": "nod"}]}]}]}
+L = {"screen": [{"rooms": 0, "t": i * 0.05, "camera": [0, 1, 3], "characters": {"a": copy.deepcopy(PEOPLE), "b": {**copy.deepcopy(PEOPLE), "head": [1.4, 0.3]}}} for i in range(20)]}
 
 
 def kind(r, l):
-    return {x["jenis"] for x in quality.check_layout(r, l) + quality.check_rhythm(r)}
+    return {x["kind"] for x in quality.check_layout(r, l) + quality.check_rhythm(r)}
 
 
 def test_clean():
@@ -21,13 +21,13 @@ def test_clean():
 
 
 @pytest.mark.parametrize("defect,changes", [
-    ("wajah_terpotong", lambda r, l: [f["tokoh"]["a"].update(kepala=[1.05, 0.3]) for f in l["layar"]]),
-    ("wajah_membelakangi", lambda r, l: [f["tokoh"]["a"].update(putar=-3) for f in l["layar"]]),
-    ("subtitle_di_wajah", lambda r, l: [f["tokoh"]["a"].update(kepala=[0.5, 0.68]) for f in l["layar"]]),
-    ("wajah_tertutup", lambda r, l: [f["tokoh"]["a"].update(tutup={"bagian": 0.5, "oleh": "b"}) for f in l["layar"]]),
-    ("kaki_meluncur", lambda r, l: [f["tokoh"]["a"]["tapak"][0].update(x=i * 0.05) for i, f in enumerate(l["layar"])]),
-    ("potongan_kilat", lambda r, l: r["ruang"][0]["kamera"].append({"t": 5.8, "bidik": "lebar"})),
-    ("bidikan_mati", lambda r, l: (r["ruang"][0].update(sampai=12), r["ruang"][0]["tokoh"][0].update(kejadian=[]))),
+    ("wajah_terpotong", lambda r, l: [f["characters"]["a"].update(head=[1.05, 0.3]) for f in l["screen"]]),
+    ("wajah_membelakangi", lambda r, l: [f["characters"]["a"].update(turn=-3) for f in l["screen"]]),
+    ("subtitle_di_wajah", lambda r, l: [f["characters"]["a"].update(head=[0.5, 0.68]) for f in l["screen"]]),
+    ("wajah_tertutup", lambda r, l: [f["characters"]["a"].update(covered={"fraction": 0.5, "by": "b"}) for f in l["screen"]]),
+    ("kaki_meluncur", lambda r, l: [f["characters"]["a"]["feet"][0].update(x=i * 0.05) for i, f in enumerate(l["screen"])]),
+    ("potongan_kilat", lambda r, l: r["rooms"][0]["camera"].append({"t": 5.8, "shot": "wide"})),
+    ("bidikan_mati", lambda r, l: (r["rooms"][0].update(until=12), r["rooms"][0]["characters"][0].update(events=[]))),
 ])
 def test_defects_are_caught(defect, changes):
     r, l = copy.deepcopy(R), copy.deepcopy(L)
@@ -37,7 +37,7 @@ def test_defects_are_caught(defect, changes):
 
 def _mp4(f, image, voice):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", image, *(["-f", "lavfi", "-i", voice] if voice else []), "-t", "4", "-pix_fmt", "yuv420p", *(["-shortest"] if voice else []), str(f)], check=True)
-    return {x["jenis"] for x in quality.video({**R, "durasi": 4}, f)}
+    return {x["kind"] for x in quality.video({**R, "total_duration": 4}, f)}
 
 
 def test_video_defects(tmp_path):
@@ -54,28 +54,28 @@ def test_all_sounds_are_healthy():
         assert np.array_equal(x, f(np.random.default_rng(1))), n
 
 
-@pytest.mark.parametrize("m", ["tanpa", "lucu", "sedih"])
+@pytest.mark.parametrize("m", ["none", "funny", "sad"])
 def test_final_mix(m, tmp_path):
     sr = 44100
     t = np.arange(sr * 2) / sr
     speech = (np.sin(2 * np.pi * 180 * t) * (np.sin(2 * np.pi * 4 * t) > 0) * 0.2).astype(np.float32)
-    r = {"id": "x", "durasi": 8.0, "musik": m, "klip": [{"t": 3, "kunci": [0, 0]}], "bunyi": [], "ruang": [{"set": "warkop@1", "suasana": "malam", "mulai": 0, "sampai": 8.0}]}
-    h = sound.mix(r, {(0, 0): (speech, sr, [], [])}, [{"t": 1, "nama": "langkah"}], tmp_path / "a.wav")
-    assert (h["musik_saat_dialog_db"] or -19) <= -15 and bool(h["musik"]) == (m != "tanpa")
-    assert abs(h["lufs"] + 14) <= 0.5 and h["puncak_db"] <= -0.9
+    r = {"id": "x", "total_duration": 8.0, "music": m, "clips": [{"t": 3, "keys": [0, 0]}], "sounds": [], "rooms": [{"set": "warkop@1", "mood": "night", "start": 0, "until": 8.0}]}
+    h = sound.mix(r, {(0, 0): (speech, sr, [], [])}, [{"t": 1, "name": "langkah"}], tmp_path / "a.wav")
+    assert (h["music_under_dialogue_db"] or -19) <= -15 and bool(h["music"]) == (m != "none")
+    assert abs(h["lufs"] + 14) <= 0.5 and h["peak_db"] <= -0.9
 
 
 def test_prop_and_handover_from_too_far():
     from stage.quality import check_reach
     def R(ke):
-        return {"baris": [{"di": "adegan[0].baris[0]", "mulai": 0, "selesai": 3, "tokoh": "raka", "teks": "x"}], "ruang": [{"mulai": 0, "sampai": 5, "tokoh": [{"nama": "raka", "kejadian": [{"lakukan": "beri", "benda": "gelas", "ke": "ayu", "t": 1}]}, {"nama": "ayu", "kejadian": []}]}]}, {"galat": ["raka: gelas terlalu jauh (2.1 m) untuk diraih pada detik 2.0; tambahkan jalan lebih dulu"], "layar": [{"t": 1, "tokoh": {"raka": {"letak": [0, 0, 0], "tangan": [[0.5, 0.6]]}, "ayu": {"letak": [ke, 0, 0]}}}]}
+        return {"lines": [{"at": "scenes[0].lines[0]", "start": 0, "end": 3, "character": "raka", "text": "x"}], "rooms": [{"start": 0, "until": 5, "characters": [{"name": "raka", "events": [{"do": "give", "prop": "gelas", "to": "ayu", "t": 1}]}, {"name": "ayu", "events": []}]}]}, {"error": ["raka: gelas terlalu jauh (2.1 m) untuk diraih pada detik 2.0; tambahkan jalan lebih dulu"], "screen": [{"t": 1, "characters": {"raka": {"position": [0, 0, 0], "hand": [[0.5, 0.6]]}, "ayu": {"position": [ke, 0, 0]}}}]}
     h = check_reach(*R(3.0))
-    assert [x["jenis"] for x in h] == ["benda_terlalu_jauh", "beri_terlalu_jauh"] and h[0]["t"] == 2 and h[0]["baris"]
+    assert [x["kind"] for x in h] == ["benda_terlalu_jauh", "beri_terlalu_jauh"] and h[0]["t"] == 2 and h[0]["line"]
     assert len(check_reach(*R(0.9))) == 1
 
 
 def test_finding_points_to_the_current_line():
-    R = {"baris": [{"di": "a", "mulai": 0, "selesai": 1}, {"di": "b", "mulai": 1.0, "selesai": 3}]}
+    R = {"lines": [{"at": "a", "start": 0, "end": 1}, {"at": "b", "start": 1.0, "end": 3}]}
     assert [quality._line_at(R, t) for t in (0.5, 1.2, 3.2, 9)] == ["a", "b", "b", None]
 
 
@@ -86,7 +86,7 @@ def test_old_plan_is_not_checked():
     d = video.folder("tes-rencana-lama")
     try:
         d.mkdir(parents=True, exist_ok=True)
-        for n, t in (("rencana.json", 1000), ("arahan.json", 2000)):
+        for n, t in (("plan.json", 1000), ("direction.json", 2000)):
             (d / n).write_text("{}")
             os.utime(d / n, (t, t))
         for f in (tools.check, tools.render):
@@ -98,23 +98,23 @@ def test_old_plan_is_not_checked():
 
 def test_small_face_back_view_and_repeated_shot():
     r, l = copy.deepcopy(R), copy.deepcopy(L)
-    r["ruang"][0]["kamera"] = [{"t": 0, "bidik": "lebar"}]
-    l["layar"] = [{**copy.deepcopy(l["layar"][0]), "t": i * 0.1} for i in range(30)]
-    for f in l["layar"]:
-        f["tokoh"]["a"].update(jari=0.06, putar=2.8)
+    r["rooms"][0]["camera"] = [{"t": 0, "shot": "wide"}]
+    l["screen"] = [{**copy.deepcopy(l["screen"][0]), "t": i * 0.1} for i in range(30)]
+    for f in l["screen"]:
+        f["characters"]["a"].update(radius=0.06, turn=2.8)
     assert {"wajah_kecil", "pembicara_membelakangi"} <= kind(r, l)
-    r["ruang"][0]["kamera"] = [{"t": i, "bidik": "sedang", "siapa": "a"} for i in range(5)]
-    assert "bidikan_berulang" in {x["jenis"] for x in quality.check_rhythm(r)}
+    r["rooms"][0]["camera"] = [{"t": i, "shot": "medium", "who": "a"} for i in range(5)]
+    assert "bidikan_berulang" in {x["kind"] for x in quality.check_rhythm(r)}
 
 
 def test_too_close():
     r, l = copy.deepcopy(R), copy.deepcopy(L)
-    l["layar"] = [{**f, "t": i * 0.1, "tokoh": {"a": {**f["tokoh"]["a"], "kepala": [0.3, 0.35]}, "b": {**f["tokoh"]["b"], "kepala": [0.8, 0.35], "letak": [0.6, 0, 0]}}} for i, f in enumerate(l["layar"])]
+    l["screen"] = [{**f, "t": i * 0.1, "characters": {"a": {**f["characters"]["a"], "head": [0.3, 0.35]}, "b": {**f["characters"]["b"], "head": [0.8, 0.35], "position": [0.6, 0, 0]}}} for i, f in enumerate(l["screen"])]
     assert "terlalu_rapat" in kind(r, l)
 
 
 def test_speaker_missing_from_stage():
     r, l = copy.deepcopy(R), copy.deepcopy(L)
-    for f in l["layar"]:
-        del f["tokoh"]["a"]
+    for f in l["screen"]:
+        del f["characters"]["a"]
     assert "pembicara_tidak_ada" in kind(r, l)

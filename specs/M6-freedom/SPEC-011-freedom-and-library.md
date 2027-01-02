@@ -11,7 +11,7 @@ Membuat harness bertambah mampu saat videonya makin beragam (K-001).
 ## Tiga tingkat
 | Tingkat | Cara | Contoh |
 |---|---|---|
-| 1 | Pakai yang ada | `nengok`, `jalan` |
+| 1 | Pakai yang ada | `look`, `walk` |
 | 2 | Rangkai dari bagian tubuh dan kualitas gerak | kepleset |
 | 3 | Tulis modul kode | hujan, motor, grafik, set yang tidak lazim |
 

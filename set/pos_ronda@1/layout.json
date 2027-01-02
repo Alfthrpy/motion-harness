@@ -1,278 +1,278 @@
 {
-  "id": "pos_ronda@1",
-  "nama": "Pos Ronda Malam",
-  "jenis": "dalam",
-  "guna": "ronda malam: obrolan, jagongan, istirahat",
-  "ukuran": [
-    5,
-    4,
-    2.8
-  ],
-  "lantai": "semen:#b8ab98",
-  "dinding": {
-    "atas": "cat:#d9c08a",
-    "bawah": "panel:#5f7488",
-    "lis": "#6f4028"
+ "id": "pos_ronda@1",
+ "name": "Pos Ronda Malam",
+ "kind": "indoor",
+ "purpose": "ronda malam: obrolan, jagongan, istirahat",
+ "size": [
+  5,
+  4,
+  2.8
+ ],
+ "floor": "semen:#b8ab98",
+ "walls": {
+  "top": "cat:#d9c08a",
+  "bottom": "panel:#5f7488",
+  "trim": "#6f4028"
+ },
+ "props": [
+  {
+   "name": "meja",
+   "kind": "meja_panjang",
+   "position": {
+    "relation": "area",
+    "x": -0.25,
+    "z": -0.12
+   }
   },
-  "benda": [
-    {
-      "nama": "meja",
-      "jenis": "meja_panjang",
-      "letak": {
-        "hub": "area",
-        "x": -0.25,
-        "z": -0.12
-      }
-    },
-    {
-      "nama": "bangku",
-      "jenis": "bangku",
-      "letak": {
-        "hub": "di_belakang",
-        "ke": "meja"
-      }
-    },
-    {
-      "nama": "kursi_kiri",
-      "jenis": "kursi_plastik",
-      "letak": {
-        "hub": "di_kiri",
-        "ke": "meja"
-      },
-      "menghadap": "meja"
-    },
-    {
-      "nama": "kursi_kanan",
-      "jenis": "kursi",
-      "letak": {
-        "hub": "di_kanan",
-        "ke": "meja"
-      },
-      "menghadap": "meja"
-    },
-    {
-      "nama": "jam",
-      "jenis": "jam",
-      "letak": {
-        "hub": "di_dinding",
-        "ke": "dinding_belakang",
-        "geser": 0.45,
-        "tinggi": 1.8
-      },
-      "pukul": [
-        22,
-        30
-      ]
-    },
-    {
-      "nama": "jadwal",
-      "jenis": "gambar",
-      "letak": {
-        "hub": "di_dinding",
-        "ke": "dinding_kiri",
-        "geser": -0.15,
-        "tinggi": 1.45
-      },
-      "teks": [
-        "JADWAL RONDA",
-        "Senin: Budi",
-        "Selasa: Andi",
-        "Rabu: Slamet"
-      ],
-      "warna": "#f6f0d8",
-      "tinta": "#2f3b2f"
-    },
-    {
-      "nama": "lampu1",
-      "jenis": "lampu_gantung",
-      "letak": {
-        "hub": "di_bawah_atap",
-        "geser": [
-          -0.55,
-          -0.15
-        ]
-      }
-    },
-    {
-      "nama": "lampu2",
-      "jenis": "lampu_gantung",
-      "letak": {
-        "hub": "di_bawah_atap",
-        "geser": [
-          0.65,
-          -0.1
-        ]
-      }
-    },
-    {
-      "nama": "termos",
-      "jenis": "termos",
-      "letak": {
-        "hub": "di_atas",
-        "ke": "meja",
-        "geser": [
-          -0.75,
-          0
-        ]
-      },
-      "besar": 0.9
-    },
-    {
-      "nama": "gelas",
-      "jenis": "gelas_deret",
-      "letak": {
-        "hub": "di_atas",
-        "ke": "meja",
-        "geser": [
-          0.55,
-          0.05
-        ]
-      },
-      "besar": 0.85
-    },
-    {
-      "nama": "teko",
-      "jenis": "teko",
-      "letak": {
-        "hub": "di_atas",
-        "ke": "meja",
-        "geser": [
-          -0.25,
-          0.12
-        ]
-      }
-    },
-    {
-      "nama": "galon",
-      "jenis": "galon",
-      "letak": {
-        "hub": "menempel",
-        "ke": "dinding_kanan",
-        "geser": -0.8
-      }
-    },
-    {
-      "nama": "krat",
-      "jenis": "krat",
-      "letak": {
-        "hub": "menempel",
-        "ke": "dinding_kiri",
-        "geser": 0.85
-      }
-    },
-    {
-      "nama": "tanaman",
-      "jenis": "tanaman",
-      "letak": {
-        "hub": "menempel",
-        "ke": "dinding_kanan",
-        "geser": 0.75
-      }
-    },
-    {
-      "nama": "kipas",
-      "jenis": "kipas",
-      "letak": {
-        "hub": "area",
-        "x": 0.78,
-        "z": 0.35
-      }
-    },
-    {
-      "nama": "tong_sampah",
-      "jenis": "tong_sampah",
-      "letak": {
-        "hub": "area",
-        "x": 0.78,
-        "z": -0.55
-      }
-    },
-    {
-      "nama": "papan",
-      "jenis": "papan_nama",
-      "letak": {
-        "hub": "di_dinding",
-        "ke": "dinding_belakang",
-        "geser": -0.45,
-        "tinggi": 2.3
-      },
-      "teks": [
-        "POS RONDA"
-      ],
-      "warna": "#2f5d4c",
-      "tinta": "#fff4d8"
-    },
-    {
-      "nama": "pintu",
-      "jenis": "pintu",
-      "letak": {
-        "hub": "menempel",
-        "ke": "dinding_depan",
-        "geser": 0.62
-      },
-      "warna": "#5f7488"
-    }
-  ],
-  "titik": [
-    {
-      "nama": "depan_meja",
-      "letak": {
-        "hub": "di_depan",
-        "ke": "meja",
-        "jarak": 0.35
-      },
-      "menghadap": "meja"
-    },
-    {
-      "nama": "pintu_masuk",
-      "letak": {
-        "hub": "area",
-        "x": 0.55,
-        "z": 0.75
-      },
-      "menghadap": "kiri"
-    },
-    {
-      "nama": "tengah",
-      "letak": {
-        "hub": "area",
-        "x": 0.15,
-        "z": 0.35
-      }
-    },
-    {
-      "nama": "duduk_bangku",
-      "jenis": "duduk",
-      "pada": "bangku",
-      "geser": 0.35
-    },
-    {
-      "nama": "atas_meja_kanan",
-      "jenis": "taruh",
-      "pada": "meja",
-      "geser": [
-        0.55,
-        0.1
-      ]
-    },
-    {
-      "nama": "atas_meja_kiri",
-      "jenis": "taruh",
-      "pada": "meja",
-      "geser": [
-        -0.75,
-        0.05
-      ]
-    },
-    {
-      "nama": "lihat_jam",
-      "jenis": "pandang",
-      "pada": "jam"
-    },
-    {
-      "nama": "lihat_jadwal",
-      "jenis": "pandang",
-      "pada": "jadwal"
-    }
-  ]
+  {
+   "name": "bangku",
+   "kind": "bangku",
+   "position": {
+    "relation": "behind",
+    "to": "meja"
+   }
+  },
+  {
+   "name": "kursi_kiri",
+   "kind": "kursi_plastik",
+   "position": {
+    "relation": "left_of",
+    "to": "meja"
+   },
+   "look_at": "meja"
+  },
+  {
+   "name": "kursi_kanan",
+   "kind": "kursi",
+   "position": {
+    "relation": "right_of",
+    "to": "meja"
+   },
+   "look_at": "meja"
+  },
+  {
+   "name": "jam",
+   "kind": "jam",
+   "position": {
+    "relation": "on_wall",
+    "to": "back_wall",
+    "shift": 0.45,
+    "height": 1.8
+   },
+   "clock": [
+    22,
+    30
+   ]
+  },
+  {
+   "name": "jadwal",
+   "kind": "gambar",
+   "position": {
+    "relation": "on_wall",
+    "to": "left_wall",
+    "shift": -0.15,
+    "height": 1.45
+   },
+   "text": [
+    "JADWAL RONDA",
+    "Senin: Budi",
+    "Selasa: Andi",
+    "Rabu: Slamet"
+   ],
+   "color": "#f6f0d8",
+   "ink": "#2f3b2f"
+  },
+  {
+   "name": "lampu1",
+   "kind": "lampu_gantung",
+   "position": {
+    "relation": "hanging",
+    "shift": [
+     -0.55,
+     -0.15
+    ]
+   }
+  },
+  {
+   "name": "lampu2",
+   "kind": "lampu_gantung",
+   "position": {
+    "relation": "hanging",
+    "shift": [
+     0.65,
+     -0.1
+    ]
+   }
+  },
+  {
+   "name": "termos",
+   "kind": "termos",
+   "position": {
+    "relation": "on_top_of",
+    "to": "meja",
+    "shift": [
+     -0.75,
+     0
+    ]
+   },
+   "scale": 0.9
+  },
+  {
+   "name": "gelas",
+   "kind": "gelas_deret",
+   "position": {
+    "relation": "on_top_of",
+    "to": "meja",
+    "shift": [
+     0.55,
+     0.05
+    ]
+   },
+   "scale": 0.85
+  },
+  {
+   "name": "teko",
+   "kind": "teko",
+   "position": {
+    "relation": "on_top_of",
+    "to": "meja",
+    "shift": [
+     -0.25,
+     0.12
+    ]
+   }
+  },
+  {
+   "name": "galon",
+   "kind": "galon",
+   "position": {
+    "relation": "against",
+    "to": "right_wall",
+    "shift": -0.8
+   }
+  },
+  {
+   "name": "krat",
+   "kind": "krat",
+   "position": {
+    "relation": "against",
+    "to": "left_wall",
+    "shift": 0.85
+   }
+  },
+  {
+   "name": "tanaman",
+   "kind": "tanaman",
+   "position": {
+    "relation": "against",
+    "to": "right_wall",
+    "shift": 0.75
+   }
+  },
+  {
+   "name": "kipas",
+   "kind": "kipas",
+   "position": {
+    "relation": "area",
+    "x": 0.78,
+    "z": 0.35
+   }
+  },
+  {
+   "name": "tong_sampah",
+   "kind": "tong_sampah",
+   "position": {
+    "relation": "area",
+    "x": 0.78,
+    "z": -0.55
+   }
+  },
+  {
+   "name": "papan",
+   "kind": "papan_nama",
+   "position": {
+    "relation": "on_wall",
+    "to": "back_wall",
+    "shift": -0.45,
+    "height": 2.3
+   },
+   "text": [
+    "POS RONDA"
+   ],
+   "color": "#2f5d4c",
+   "ink": "#fff4d8"
+  },
+  {
+   "name": "pintu",
+   "kind": "pintu",
+   "position": {
+    "relation": "against",
+    "to": "front_wall",
+    "shift": 0.62
+   },
+   "color": "#5f7488"
+  }
+ ],
+ "points": [
+  {
+   "name": "front_of_table",
+   "position": {
+    "relation": "in_front_of",
+    "to": "meja",
+    "distance_apart": 0.35
+   },
+   "look_at": "meja"
+  },
+  {
+   "name": "entrance",
+   "position": {
+    "relation": "area",
+    "x": 0.55,
+    "z": 0.75
+   },
+   "look_at": "left"
+  },
+  {
+   "name": "middle",
+   "position": {
+    "relation": "area",
+    "x": 0.15,
+    "z": 0.35
+   }
+  },
+  {
+   "name": "bench_seat",
+   "kind": "sit",
+   "of": "bangku",
+   "shift": 0.35
+  },
+  {
+   "name": "on_table_right",
+   "kind": "surface",
+   "of": "meja",
+   "shift": [
+    0.55,
+    0.1
+   ]
+  },
+  {
+   "name": "on_table_left",
+   "kind": "surface",
+   "of": "meja",
+   "shift": [
+    -0.75,
+    0.05
+   ]
+  },
+  {
+   "name": "see_clock",
+   "kind": "look",
+   "of": "jam"
+  },
+  {
+   "name": "see_schedule",
+   "kind": "look",
+   "of": "jadwal"
+  }
+ ]
 }

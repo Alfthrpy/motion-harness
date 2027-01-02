@@ -4,20 +4,20 @@
 // Character sheet. One id: 8 body angles, every expression, and a large head. Several ids: side by side, with their silhouettes.
 import { Actor } from '/engine/motion.js'; import { drawCharacter } from '/engine/body.js'; import { radians } from '/engine/time.js';
 const json = async (j) => { const r = await fetch(j); if (!r.ok) throw new Error(`Aset tidak ditemukan: ${j}`); return r.json(); };
-const q = new URLSearchParams(location.search), ids = q.get('id').split(','), E = await json('/library/emotions.json'), G = await json(`/styles/${q.get('gaya') ?? 'utama@1'}.json`), K = await Promise.all(ids.map((i) => json(`/characters/${i}.json`)));
-const g = { tebal: G.garis.tebal, tipis: G.garis.tipis, garis: G.garis.warna, fitur: G.garis.fitur ?? G.garis.warna, ...G.tokoh };
+const q = new URLSearchParams(location.search), ids = q.get('id').split(','), E = await json('/library/emotions.json'), G = await json(`/styles/${q.get('style') ?? 'utama@1'}.json`), K = await Promise.all(ids.map((i) => json(`/characters/${i}.json`)));
+const g = { thickness: G.line.thickness, thin: G.line.thin, line: G.line.color, feature: G.line.feature ?? G.line.color, ...G.characters };
 const k = document.getElementById('k'); k.width = innerWidth; k.height = innerHeight; const c = k.getContext('2d'); c.font = '600 17px system-ui'; c.textAlign = 'center';
-const world = { seed: 'lembar', emotions: E, points: {}, locate: (n) => (n === 'kamera' ? { x: 0, y: 1.5, z: 6 } : null) };
-function drawOne(x, y, s, card, angle, emotion = 'netral', silhouette = false, events = []) {
-  const P = new Actor(card, { nama: card.id, letak: [0, 0, 0], hadap: angle, emosi: emotion, kejadian: events }, world), p = P.pose(0.9, { x: 0, y: 1.5, z: 6 }, 0); p.kedip = 0;
+const world = { seed: 'sheet', emotions: E, points: {}, locate: (n) => (n === 'camera' ? { x: 0, y: 1.5, z: 6 } : null) };
+function drawOne(x, y, s, card, angle, emotion = 'neutral', silhouette = false, events = []) {
+  const P = new Actor(card, { name: card.id, position: [0, 0, 0], facing: angle, emotion: emotion, events: events }, world), p = P.pose(0.9, { x: 0, y: 1.5, z: 6 }, 0); p.blink = 0;
   c.save(); c.translate(x, y); c.scale(s, -s); drawCharacter(c, card, p, g); c.restore();
   if (silhouette) { c.save(); c.globalCompositeOperation = 'source-atop'; c.restore(); }
 }
-function drawSilhouette(x, y, s, card) { const o = new OffscreenCanvas(260, 410), d = o.getContext('2d'), P = new Actor(card, { nama: card.id, letak: [0, 0, 0], hadap: 25 }, world), p = P.pose(0.9, { x: 0, y: 1.5, z: 6 }, 0); d.translate(130, 400); d.scale(s, -s); drawCharacter(d, card, p, g); d.setTransform(1, 0, 0, 1, 0, 0); d.globalCompositeOperation = 'source-in'; d.fillStyle = '#2b1f22'; d.fillRect(0, 0, 260, 410); c.drawImage(o, x - 130, y - 400); }
+function drawSilhouette(x, y, s, card) { const o = new OffscreenCanvas(260, 410), d = o.getContext('2d'), P = new Actor(card, { name: card.id, position: [0, 0, 0], facing: 25 }, world), p = P.pose(0.9, { x: 0, y: 1.5, z: 6 }, 0); d.translate(130, 400); d.scale(s, -s); drawCharacter(d, card, p, g); d.setTransform(1, 0, 0, 1, 0, 0); d.globalCompositeOperation = 'source-in'; d.fillStyle = '#2b1f22'; d.fillRect(0, 0, 260, 410); c.drawImage(o, x - 130, y - 400); }
 const label = (t, x, y) => { c.fillStyle = '#2b1f22'; c.fillText(t, x, y); };
-if (q.get('mode') === 'ekspresi') { const names = Object.keys(E), A = [-100, -60, -25, 0, 25, 60, 100], w = k.width / names.length, h = k.height / A.length, t = K[0]; A.forEach((a, j) => names.forEach((e, i) => { const x = w * (i + 0.5), y = h * j, s = w * 1.25; c.save(); c.beginPath(); c.rect(x - w / 2, y, w, h - 2); c.clip(); drawOne(x, y + h * 0.5 + s * (t.badan.kaki + t.badan.tinggi + t.kepala.jari), s, t, a, e); c.restore(); if (!j) label(e, x, 14); })); }
-else if (ids.length > 1) { const w = k.width / ids.length, s = Math.min(185, w * 1.05); K.forEach((t, i) => { const x = w * (i + 0.5); drawOne(x, 385, s, t, 25); drawSilhouette(x, 825, s, t); label(t.nama, x, 412); }); }
+if (q.get('mode') === 'ekspresi') { const names = Object.keys(E), A = [-100, -60, -25, 0, 25, 60, 100], w = k.width / names.length, h = k.height / A.length, t = K[0]; A.forEach((a, j) => names.forEach((e, i) => { const x = w * (i + 0.5), y = h * j, s = w * 1.25; c.save(); c.beginPath(); c.rect(x - w / 2, y, w, h - 2); c.clip(); drawOne(x, y + h * 0.5 + s * (t.body.legs + t.body.height + t.head.radius), s, t, a, e); c.restore(); if (!j) label(e, x, 14); })); }
+else if (ids.length > 1) { const w = k.width / ids.length, s = Math.min(185, w * 1.05); K.forEach((t, i) => { const x = w * (i + 0.5); drawOne(x, 385, s, t, 25); drawSilhouette(x, 825, s, t); label(t.name, x, 412); }); }
 else { const t = K[0]; for (let i = 0; i < 8; i++) { const x = 100 + i * 200, a = i * 45; drawOne(x, 400, 190, t, a); label(`${a}°`, x, 428); }
-  const names = Object.keys(E), columns = 8; names.forEach((e, i) => { const x = 100 + (i % columns) * 200, y = 450 + Math.floor(i / columns) * 255; c.save(); c.beginPath(); c.rect(x - 98, y, 196, 222); c.clip(); drawOne(x, y + 205 + 190 * (t.badan.kaki + t.badan.tinggi) * 1.3 - 30, 190 * 1.3, t, [0, 28, -28, 0][i % 4], e); c.restore(); label(e, x, y + 243); }); }
+  const names = Object.keys(E), columns = 8; names.forEach((e, i) => { const x = 100 + (i % columns) * 200, y = 450 + Math.floor(i / columns) * 255; c.save(); c.beginPath(); c.rect(x - 98, y, 196, 222); c.clip(); drawOne(x, y + 205 + 190 * (t.body.legs + t.body.height) * 1.3 - 30, 190 * 1.3, t, [0, 28, -28, 0][i % 4], e); c.restore(); label(e, x, y + 243); }); }
 document.title = 'ok';
 </script>

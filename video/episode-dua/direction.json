@@ -1,0 +1,835 @@
+{
+ "scenes": [
+  {
+   "lines": [
+    {
+     "actions": [
+      {
+       "prop": "gorengan",
+       "do": "take",
+       "on_word": "ambil"
+      },
+      {
+       "prop": "gorengan",
+       "do": "eat",
+       "after_word": "bayar"
+      }
+     ],
+     "emotion": "happy",
+     "gap": 2.3,
+     "camera": "medium_raka",
+     "tempo": "fast",
+     "character": "raka",
+     "text": "Aduh, lapar banget. Saya ambil satu, deh. Nanti juga saya bayar."
+    },
+    {
+     "actions": [
+      {
+       "become": "surprised",
+       "do": "emotion",
+       "after_word": "makan",
+       "who": "raka"
+      },
+      {
+       "do": "glance",
+       "to": "on_display_case"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "medium_bu_sari",
+     "character": "bu_sari",
+     "text": "Raka, titip gorengan yang di piring itu, ya. Jangan sampai ada yang makan."
+    },
+    {
+     "actions": [
+      {
+       "become": "panicked",
+       "do": "emotion",
+       "who": "raka"
+      }
+     ],
+     "pause": 1.2,
+     "camera": "close_raka"
+    },
+    {
+     "actions": [
+      {
+       "become": "suspicious",
+       "do": "emotion",
+       "after_word": "Bu",
+       "who": "bu_sari"
+      },
+      {
+       "do": "glance",
+       "to": "piring",
+       "on_word": "gorengan"
+      }
+     ],
+     "emotion": "nervous",
+     "camera": "medium_raka",
+     "character": "raka",
+     "text": "Memangnya gorengan ini punya siapa, Bu?"
+    },
+    {
+     "actions": [
+      {
+       "become": "embarrassed",
+       "do": "emotion",
+       "after_word": "makan",
+       "who": "raka"
+      },
+      {
+       "do": "shake_head",
+       "on_word": "Kasihan"
+      }
+     ],
+     "emotion": "sad",
+     "camera": "medium_bu_sari",
+     "character": "bu_sari",
+     "text": "Itu buat si Manis, di rumah Mbah Tun. Kasihan, dari kemarin dia belum mau makan."
+    },
+    {
+     "actions": [
+      {
+       "become": "nervous",
+       "do": "emotion",
+       "after_word": "datang",
+       "who": "raka"
+      },
+      {
+       "do": "walk",
+       "to": "entrance",
+       "on_word": "Saya"
+      }
+     ],
+     "emotion": "neutral",
+     "camera": "wide",
+     "character": "bu_sari",
+     "text": "Sebentar lagi Mbah Tun datang mengambilnya. Saya ke belakang dulu, ya.",
+     "gap": 0.8
+    },
+    {
+     "actions": [
+      {
+       "to": "piring",
+       "do": "look",
+       "who": "raka"
+      },
+      {
+       "become": "embarrassed",
+       "do": "emotion",
+       "who": "raka"
+      }
+     ],
+     "pause": 1.2,
+     "camera": "prop_piring"
+    },
+    {
+     "actions": [
+      {
+       "do": "facepalm",
+       "on_word": "ampun"
+      },
+      {
+       "to": "piring",
+       "do": "point",
+       "on_word": "makan"
+      }
+     ],
+     "emotion": "embarrassed",
+     "camera": "close_raka",
+     "tempo": "slow",
+     "character": "raka",
+     "text": "Ya ampun. Saya makan jatah cucunya Mbah Tun."
+    }
+   ],
+   "props": {
+    "gorengan": {
+     "at": "on_table",
+     "kind": "gorengan"
+    },
+    "piring": {
+     "at": "on_table",
+     "kind": "piring_kosong"
+    }
+   },
+   "emotion": {
+    "bu_sari": "calm",
+    "raka": "neutral"
+   },
+   "intent": "Raka lapar dan makan gorengan titipan tanpa bertanya, Bu Sari memperingatkan bahwa itu untuk si Manis",
+   "positions": {
+    "bu_sari": "cashier",
+    "raka": "seat_right"
+   },
+   "mood": "morning"
+  },
+  {
+   "lines": [
+    {
+     "actions": [
+      {
+       "to": "piring",
+       "do": "point",
+       "on_word": "kosong"
+      },
+      {
+       "become": "panicked",
+       "do": "emotion",
+       "after_word": "kosong",
+       "who": "raka"
+      }
+     ],
+     "emotion": "surprised",
+     "camera": "close_bu_sari",
+     "character": "bu_sari",
+     "text": "Lho, piringnya kok sudah kosong? Raka, gorengannya mana?"
+    },
+    {
+     "actions": [
+      {
+       "do": "shrug",
+       "after_word": "kucing"
+      },
+      {
+       "become": "suspicious",
+       "do": "emotion",
+       "after_word": "kucing",
+       "who": "bu_sari"
+      }
+     ],
+     "emotion": "nervous",
+     "camera": "medium_raka",
+     "tempo": "fast",
+     "character": "raka",
+     "text": "Anu, Bu. Tadi gorengannya dimakan kucing."
+    },
+    {
+     "actions": [
+      {
+       "to": "middle",
+       "do": "walk",
+       "on_word": "Selamat"
+      },
+      {
+       "become": "surprised",
+       "do": "emotion",
+       "after_word": "pencurian",
+       "who": "bu_sari"
+      },
+      {
+       "become": "panicked",
+       "do": "emotion",
+       "after_word": "pencurian",
+       "who": "raka"
+      }
+     ],
+     "emotion": "proud",
+     "camera": "full_pak_darmo",
+     "character": "pak_darmo",
+     "text": "Selamat pagi. Saya dengar di sini ada pencurian."
+    },
+    {
+     "actions": [
+      {
+       "do": "shrug",
+       "on_word": "Cuma"
+      },
+      {
+       "become": "suspicious",
+       "do": "emotion",
+       "after_word": "satu",
+       "who": "pak_darmo"
+      }
+     ],
+     "emotion": "sarcastic",
+     "camera": "close_bu_sari",
+     "character": "bu_sari",
+     "text": "Cuma gorengan satu, Pak Darmo."
+    },
+    {
+     "actions": [
+      {
+       "to": "bu_sari",
+       "do": "face",
+       "on_word": "Hari"
+      },
+      {
+       "become": "panicked",
+       "do": "emotion",
+       "after_word": "kompornya",
+       "who": "raka"
+      },
+      {
+       "do": "hands_on_hips"
+      }
+     ],
+     "emotion": "proud",
+     "camera_move": "push_in",
+     "camera": "medium_pak_darmo",
+     "text": "Hari ini cuma gorengan, Bu. Besok bisa kompornya.",
+     "tempo": "slow",
+     "character": "pak_darmo",
+     "addressee": "bu_sari"
+    },
+    {
+     "actions": [
+      {
+       "become": "nervous",
+       "do": "emotion",
+       "after_word": "apa",
+       "who": "raka"
+      }
+     ],
+     "emotion": "suspicious",
+     "camera": "medium_pak_darmo",
+     "character": "pak_darmo",
+     "text": "Mas Raka, coba jelaskan. Kucingnya seperti apa?"
+    },
+    {
+     "actions": [
+      {
+       "become": "suspicious",
+       "do": "emotion",
+       "after_word": "sekali",
+       "who": "pak_darmo"
+      },
+      {
+       "do": "scratch_head",
+       "on_word": "Warnanya"
+      }
+     ],
+     "emotion": "nervous",
+     "camera": "medium_raka",
+     "tempo": "fast",
+     "character": "raka",
+     "text": "Warnanya oranye, Pak. Badannya besar sekali."
+    },
+    {
+     "actions": [
+      {
+       "become": "panicked",
+       "do": "emotion",
+       "after_word": "seberapa",
+       "who": "raka"
+      },
+      {
+       "do": "think"
+      }
+     ],
+     "emotion": "suspicious",
+     "camera": "close_pak_darmo",
+     "tempo": "slow",
+     "character": "pak_darmo",
+     "text": "Besarnya seberapa?"
+    },
+    {
+     "actions": [
+      {
+       "become": "suspicious",
+       "do": "emotion",
+       "after_word": "saya",
+       "who": "pak_darmo"
+      },
+      {
+       "do": "raise_hands",
+       "on_word": "sebesar"
+      }
+     ],
+     "emotion": "panicked",
+     "gap": 0.8,
+     "camera": "medium_raka",
+     "tempo": "fast",
+     "character": "raka",
+     "text": "Ya, kira-kira sebesar saya."
+    },
+    {
+     "actions": [
+      {
+       "to": "raka",
+       "do": "walk",
+       "who": "pak_darmo"
+      },
+      {
+       "to": "raka",
+       "do": "look",
+       "who": "pak_darmo"
+      }
+     ],
+     "pause": 1.5,
+     "camera": "medium_raka"
+    },
+    {
+     "actions": [
+      {
+       "to": "raka",
+       "do": "point",
+       "on_word": "baju"
+      },
+      {
+       "become": "embarrassed",
+       "do": "emotion",
+       "after_word": "Raka",
+       "who": "raka"
+      }
+     ],
+     "emotion": "sarcastic",
+     "camera": "medium_pak_darmo",
+     "tempo": "slow",
+     "character": "pak_darmo",
+     "text": "Terus kenapa remah gorengannya ada di baju Mas Raka?"
+    },
+    {
+     "actions": [
+      {
+       "become": "suspicious",
+       "do": "emotion",
+       "after_word": "peluk",
+       "who": "bu_sari"
+      },
+      {
+       "do": "fold_arms",
+       "on_word": "peluk"
+      }
+     ],
+     "emotion": "nervous",
+     "camera": "medium_raka",
+     "tempo": "fast",
+     "character": "raka",
+     "text": "Soalnya tadi kucingnya sempat saya peluk, Pak. Biar dia tidak kabur."
+    },
+    {
+     "actions": [
+      {
+       "do": "shake_head",
+       "on_word": "Kalau"
+      },
+      {
+       "become": "panicked",
+       "do": "emotion",
+       "after_word": "kabur",
+       "who": "raka"
+      }
+     ],
+     "emotion": "suspicious",
+     "gap": 1.0,
+     "camera": "medium_pak_darmo",
+     "tempo": "slow",
+     "character": "pak_darmo",
+     "text": "Kalau sudah dipeluk, kenapa masih bisa kabur?"
+    },
+    {
+     "actions": [
+      {
+       "do": "shrug",
+       "on_word": "kegelian"
+      },
+      {
+       "become": "confused",
+       "do": "emotion",
+       "after_word": "kegelian",
+       "who": "pak_darmo"
+      }
+     ],
+     "emotion": "embarrassed",
+     "camera": "extreme_close_raka",
+     "tempo": "fast",
+     "character": "raka",
+     "text": "Saya kegelian, Pak."
+    }
+   ],
+   "props": {
+    "piring": {
+     "at": "on_table",
+     "kind": "piring_kosong"
+    }
+   },
+   "emotion": {
+    "bu_sari": "surprised",
+    "pak_darmo": "suspicious",
+    "raka": "panicked"
+   },
+   "music": "tense",
+   "intent": "Raka berbohong soal kucing oranye sebesar dirinya, Pak Darmo menyelidiki remah di bajunya",
+   "positions": {
+    "bu_sari": "front_of_display_case",
+    "pak_darmo": "entrance",
+    "raka": "seat_right"
+   },
+   "mood": "morning",
+   "time": "07:20"
+  },
+  {
+   "lines": [
+    {
+     "actions": [
+      {
+       "to": "middle",
+       "do": "walk",
+       "who": "mbah_tun"
+      }
+     ],
+     "pause": 2.0,
+     "camera": "wide"
+    },
+    {
+     "actions": [
+      {
+       "do": "wave",
+       "on_word": "Permisi"
+      },
+      {
+       "become": "panicked",
+       "do": "emotion",
+       "after_word": "Manis",
+       "who": "raka"
+      },
+      {
+       "do": "look",
+       "to": "camera"
+      }
+     ],
+     "emotion": "happy",
+     "camera": "medium_mbah_tun",
+     "character": "mbah_tun",
+     "text": "Permisi. Bu Sari, gorengan buat si Manis sudah ada?"
+    },
+    {
+     "actions": [
+      {
+       "to": "raka",
+       "do": "look",
+       "who": "mbah_tun"
+      },
+      {
+       "to": "raka",
+       "do": "look",
+       "who": "bu_sari"
+      },
+      {
+       "to": "raka",
+       "do": "look",
+       "who": "pak_darmo"
+      }
+     ],
+     "pause": 1.0,
+     "camera": "wide"
+    },
+    {
+     "actions": [
+      {
+       "do": "shake_head",
+       "on_word": "sabar"
+      },
+      {
+       "become": "sad",
+       "do": "emotion",
+       "after_word": "tertolong",
+       "who": "mbah_tun"
+      }
+     ],
+     "emotion": "sad",
+     "camera": "close_pak_darmo",
+     "character": "pak_darmo",
+     "text": "Yang sabar ya, Mbah. Gorengannya sudah tidak tertolong."
+    },
+    {
+     "actions": [
+      {
+       "become": "embarrassed",
+       "do": "emotion",
+       "after_word": "menunggu",
+       "who": "raka"
+      },
+      {
+       "do": "look",
+       "to": "camera"
+      },
+      {
+       "do": "shake_head",
+       "on_word": "kasihan"
+      }
+     ],
+     "emotion": "sad",
+     "camera": "medium_mbah_tun",
+     "character": "mbah_tun",
+     "text": "Walah, kasihan. Padahal si Manis sudah menunggu di depan pintu dari subuh."
+    },
+    {
+     "actions": [
+      {
+       "become": "surprised",
+       "do": "emotion",
+       "after_word": "saya",
+       "who": "mbah_tun"
+      },
+      {
+       "do": "facepalm",
+       "on_word": "saya#2"
+      }
+     ],
+     "emotion": "embarrassed",
+     "camera": "medium_raka",
+     "tempo": "slow",
+     "character": "raka",
+     "text": "Mbah, saya minta maaf. Yang makan gorengannya bukan kucing, tapi saya."
+    },
+    {
+     "actions": [
+      {
+       "do": "raise_hands",
+       "on_word": "sepuluh"
+      },
+      {
+       "become": "confused",
+       "do": "emotion",
+       "after_word": "baru",
+       "who": "mbah_tun"
+      }
+     ],
+     "emotion": "nervous",
+     "camera": "medium_raka",
+     "character": "raka",
+     "text": "Nanti saya belikan sepuluh yang baru buat cucunya Mbah."
+    },
+    {
+     "actions": [
+      {
+       "do": "shake_head",
+       "on_word": "Cucu"
+      },
+      {
+       "become": "nervous",
+       "do": "emotion",
+       "after_word": "mana",
+       "who": "raka"
+      }
+     ],
+     "emotion": "confused",
+     "camera": "close_mbah_tun",
+     "character": "mbah_tun",
+     "text": "Cucu? Cucu saya yang mana?"
+    },
+    {
+     "actions": [
+      {
+       "become": "confused",
+       "do": "emotion",
+       "after_word": "itu",
+       "who": "mbah_tun"
+      }
+     ],
+     "emotion": "neutral",
+     "gap": 0.9,
+     "camera": "medium_raka",
+     "character": "raka",
+     "text": "Ya si Manis itu, Mbah."
+    },
+    {
+     "actions": [
+      {
+       "become": "surprised",
+       "do": "emotion",
+       "who": "mbah_tun"
+      }
+     ],
+     "pause": 1.2,
+     "camera": "close_mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "do": "shake_head",
+       "on_word": "Nak"
+      },
+      {
+       "become": "surprised",
+       "do": "emotion",
+       "after_word": "kucing",
+       "who": "raka"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "close_mbah_tun",
+     "tempo": "slow",
+     "character": "mbah_tun",
+     "text": "Nak, si Manis itu kucing.",
+     "music": [
+      {
+       "do": "stop",
+       "before_word": "kucing"
+      }
+     ]
+    },
+    {
+     "actions": [
+      {
+       "become": "surprised",
+       "do": "emotion",
+       "who": "raka"
+      }
+     ],
+     "pause": 1.8,
+     "camera": "close_raka"
+    },
+    {
+     "actions": [
+      {
+       "become": "happy",
+       "do": "emotion",
+       "after_word": "gorengan",
+       "who": "mbah_tun"
+      },
+      {
+       "do": "think",
+       "on_word": "Kucing"
+      }
+     ],
+     "emotion": "confused",
+     "camera": "medium_raka",
+     "tempo": "fast",
+     "character": "raka",
+     "text": "Sebentar. Kucing kok dibelikan gorengan, Mbah?"
+    },
+    {
+     "actions": [
+      {
+       "to": "piring",
+       "do": "point",
+       "on_word": "gorengan"
+      },
+      {
+       "become": "embarrassed",
+       "do": "emotion",
+       "after_word": "terinjak",
+       "who": "raka"
+      },
+      {
+       "become": "confused",
+       "do": "emotion",
+       "after_word": "lantai",
+       "who": "pak_darmo"
+      }
+     ],
+     "emotion": "sarcastic",
+     "camera": "close_bu_sari",
+     "character": "bu_sari",
+     "text": "Siapa yang beli? Itu gorengan kemarin yang jatuh ke lantai, terus terinjak Pak Darmo."
+    },
+    {
+     "actions": [
+      {
+       "become": "embarrassed",
+       "do": "emotion",
+       "who": "raka"
+      },
+      {
+       "to": "bottom",
+       "do": "look",
+       "who": "raka"
+      }
+     ],
+     "pause": 1.2,
+     "camera": "medium_raka"
+    },
+    {
+     "actions": [
+      {
+       "do": "shrug",
+       "on_word": "Oh"
+      },
+      {
+       "to": "bottom",
+       "do": "look",
+       "on_word": "sepatu"
+      },
+      {
+       "become": "embarrassed",
+       "do": "emotion",
+       "after_word": "wangi",
+       "who": "raka"
+      }
+     ],
+     "emotion": "confused",
+     "gap": 0.9,
+     "camera": "close_pak_darmo",
+     "character": "pak_darmo",
+     "text": "Oh, pantas sepatu saya wangi.",
+     "music": [
+      {
+       "do": "in",
+       "on_word": "Oh"
+      }
+     ]
+    },
+    {
+     "actions": [
+      {
+       "become": "embarrassed",
+       "do": "emotion",
+       "who": "raka"
+      }
+     ],
+     "pause": 1.0,
+     "camera": "close_raka"
+    },
+    {
+     "actions": [
+      {
+       "become": "happy",
+       "do": "emotion",
+       "after_word": "putih",
+       "who": "bu_sari"
+      },
+      {
+       "do": "wave",
+       "on_word": "Bu"
+      }
+     ],
+     "emotion": "embarrassed",
+     "camera": "medium_raka",
+     "tempo": "slow",
+     "character": "raka",
+     "text": "Bu, kucing yang tadi boleh minta air putih?"
+    }
+   ],
+   "props": {
+    "piring": {
+     "at": "on_table",
+     "kind": "piring_kosong"
+    }
+   },
+   "emotion": {
+    "bu_sari": "neutral",
+    "mbah_tun": "happy",
+    "pak_darmo": "confused",
+    "raka": "embarrassed"
+   },
+   "music": "relaxed",
+   "intent": "Mbah Tun datang untuk si Manis, Raka mengaku, lalu tahu si Manis itu kucing dan gorengannya bekas jatuh terinjak",
+   "positions": {
+    "bu_sari": "cashier",
+    "mbah_tun": "entrance",
+    "pak_darmo": "front_of_display_case",
+    "raka": "seat_right"
+   },
+   "mood": "morning",
+   "time": "07:40"
+  }
+ ],
+ "title": "Gorengan si Manis",
+ "music": "funny",
+ "set": "warkop@1",
+ "voice": {
+  "provider": "dalang"
+ },
+ "mood": "morning",
+ "characters": [
+  "raka@1",
+  "bu_sari@1",
+  "pak_darmo@1",
+  "mbah_tun@1"
+ ],
+ "id": "episode-dua",
+ "time": "07:10"
+}

@@ -13,11 +13,11 @@ from stage.music import SR, _index, chord, play, melody, build_music, segments
 @pytest.mark.parametrize("name", SONGS)
 def test_songs_are_written_correctly(name):
     G = SONGS[name]
-    tap, I = G.get("ketuk", 4), _index()
-    for part, (A, M) in G["bagian"].items():
+    tap, I = G.get("beat", 4), _index()
+    for part, (A, M) in G["sections"].items():
         A, M = A.split(), melody(M)
-        assert len(A) == len(M) == (2 if part == "akhir" else 8), part
-        instrument = G.get("alat_B", G["alat"]) if part == "B" else G["alat"]
+        assert len(A) == len(M) == (2 if part == "ending" else 8), part
+        instrument = G.get("instrument_b", G["instrument"]) if part == "B" else G["instrument"]
         low, height = I[instrument][0][0], max(x[0] for x in I[instrument])
         low = min(x[0] for x in I[instrument])
         for i, (a, b) in enumerate(zip(A, M)):
@@ -29,12 +29,12 @@ def test_songs_are_written_correctly(name):
                 assert low - 3 <= n <= height + 3, f"{part} birama {i + 1}: nada {n} di luar jangkauan {instrument}"
                 if d >= 2:
                     assert (n - root) % 12 in {*intervals, 9, 10, 11, 2}, f"{part} birama {i + 1}: nada panjang {n} bentrok dengan {a}"
-    for instrument, _, pattern, *_ in G["iring"]:
+    for instrument, _, pattern, *_ in G["backing"]:
         assert instrument in I and len(pattern) == tap * 2
 
 
 def test_every_mood_has_two_songs():
-    assert all(sum(v["suasana"] == s for v in SONGS.values()) >= 2 for s in MOODS)
+    assert all(sum(v["mood"] == s for v in SONGS.values()) >= 2 for s in MOODS)
 
 
 @pytest.mark.parametrize("name", ["akal_bulus", "surat_lama"])
@@ -50,10 +50,10 @@ def test_ends_and_stops_on_time(name, duration):
 
 
 def test_command_on_a_word():
-    R = {"id": "x", "durasi": 20.0, "musik": [{"t": 0, "lagu": "lucu"}, {"t": 6.0, "lakukan": "henti"}, {"t": 8.5, "lakukan": "masuk"}, {"t": 12.0, "lagu": "haru"}, {"t": 15, "lakukan": "turun"}]}
+    R = {"id": "x", "total_duration": 20.0, "music": [{"t": 0, "song": "funny"}, {"t": 6.0, "do": "stop"}, {"t": 8.5, "do": "in"}, {"t": 12.0, "song": "touching"}, {"t": 15, "do": "down"}]}
     L = segments(R)
-    assert [(p["dari"], p["sampai"], p["penutup"]) for p in L] == [(0, 6, False), (8.5, 12, True), (12, 20, True)]
-    assert L[0]["lagu"] == L[1]["lagu"] != L[2]["lagu"] and SONGS[L[2]["lagu"]]["suasana"] == "haru"
+    assert [(p["from"], p["until"], p["outro"]) for p in L] == [(0, 6, False), (8.5, 12, True), (12, 20, True)]
+    assert L[0]["song"] == L[1]["song"] != L[2]["song"] and SONGS[L[2]["song"]]["mood"] == "touching"
     x, _ = build_music(R)
     assert np.abs(x[int(6.4 * SR):int(8.4 * SR)]).max() == 0 and np.abs(x[int(8.5 * SR):int(9.2 * SR)]).max() > 0.02
 
@@ -66,37 +66,37 @@ def _story():
 def _voice(A):
     """Fake voice: 0.3 seconds per word."""
     H = {}
-    for i, s in enumerate(A["adegan"]):
-        for j, b in enumerate(s["baris"]):
-            if b.get("teks"):
-                K = [{"teks": k, "mulai": n * 0.3, "selesai": n * 0.3 + 0.28} for n, k in enumerate(b["teks"].split())]
+    for i, s in enumerate(A["scenes"]):
+        for j, b in enumerate(s["lines"]):
+            if b.get("text"):
+                K = [{"text": k, "start": n * 0.3, "end": n * 0.3 + 0.28} for n, k in enumerate(b["text"].split())]
                 H[i, j] = (np.full(int(len(K) * 0.3 * 24000), 0.1, np.float32), 24000, K, [])
     return H
 
 
 def test_music_direction_per_word_and_per_scene():
     A = _story()
-    j = next(j for j, b in enumerate(A["adegan"][0]["baris"]) if len(b.get("teks", "").split()) > 2)
-    b = A["adegan"][0]["baris"][j]
-    words = b["teks"].split()[-1]
-    b["musik"] = [{"lakukan": "henti", "sebelum_kata": words}, {"lakukan": "masuk", "lagu": "haru", "sesudah_kata": words}]
+    j = next(j for j, b in enumerate(A["scenes"][0]["lines"]) if len(b.get("text", "").split()) > 2)
+    b = A["scenes"][0]["lines"][j]
+    words = b["text"].split()[-1]
+    b["music"] = [{"do": "stop", "before_word": words}, {"do": "in", "song": "touching", "after_word": words}]
     assert check(A) == []
     R = compile_plan(A, _voice(A))
-    k = next(x for x in R["baris"] if x["di"] == f"adegan[0].baris[{j}]")["kata"][-1]
-    assert abs(R["musik"][1]["t"] - (k["mulai"] - 0.4)) < 0.01 and abs(R["musik"][2]["t"] - (k["selesai"] + 0.04)) < 0.01
-    A["adegan"][0]["musik"] = "tanpa"
-    assert segments(compile_plan(A, _voice(A)))[0]["dari"] > 1, "musik adegan menggantikan musik video"
+    k = next(x for x in R["lines"] if x["at"] == f"scenes[0].lines[{j}]")["words"][-1]
+    assert abs(R["music"][1]["t"] - (k["start"] - 0.4)) < 0.01 and abs(R["music"][2]["t"] - (k["end"] + 0.04)) < 0.01
+    A["scenes"][0]["music"] = "none"
+    assert segments(compile_plan(A, _voice(A)))[0]["from"] > 1, "musik adegan menggantikan musik video"
 
 
 def test_wrong_music_direction_is_reported():
     A = _story()
-    A["adegan"][0]["musik"] = "jazz"
-    b = next(b for b in A["adegan"][0]["baris"] if b.get("teks"))
-    b["musik"] = [{"lakukan": "stop"}, {"lakukan": "masuk", "lagu": "x", "pada_kata": "zzz"}]
+    A["scenes"][0]["music"] = "jazz"
+    b = next(b for b in A["scenes"][0]["lines"] if b.get("text"))
+    b["music"] = [{"do": "berhenti"}, {"do": "in", "song": "x", "on_word": "zzz"}]
     g = "\n".join(check(A))
-    for x in ("adegan[0].musik", ".lakukan", ".lagu", "zzz"):
+    for x in ("scenes[0].music", ".do", ".song", "zzz"):
         assert x in g
-    b["musik"] = "lucu"
+    b["music"] = "funny"
     assert "daftar perintah" in "\n".join(check(A))
 
 
@@ -117,5 +117,5 @@ def test_owner_music(tmp_path, monkeypatch):
     monkeypatch.setattr(M, "OWN_DIR", tmp_path)
     sf.write(tmp_path / "laguku.wav", np.sin(np.arange(SR * 5) / 20) * 0.3, SR)
     assert "sendiri/laguku" in M.music_names()
-    x, L = M.build_music({"id": "x", "durasi": 12.0, "musik": [{"t": 0, "lagu": "sendiri/laguku"}]})
+    x, L = M.build_music({"id": "x", "total_duration": 12.0, "music": [{"t": 0, "song": "sendiri/laguku"}]})
     assert np.sqrt(np.mean(x[9 * SR:10 * SR] ** 2)) > 0.05, "lagu pendek diulang"

@@ -31,7 +31,7 @@ def main(path, output, size, samples, gpu):
 
     P, N, material = D["P"], D["N"], []
     image = bpy.data.images.new("peta", size, size, alpha=True, float_buffer=True)
-    for c, passable in zip(D["warna"], D["tembus"]):
+    for c, passable in zip(D["color"], D["see_through"]):
         m = bpy.data.materials.new("b")
         m.use_nodes = True
         m.node_tree.nodes.clear()
@@ -49,7 +49,7 @@ def main(path, output, size, samples, gpu):
         m.node_tree.nodes.active = t
         material.append(m)
     for is_front in (False, True):
-        mask = D["depan"] == is_front
+        mask = D["front"] == is_front
         if not mask.any():
             continue
         used, F = np.unique(D["F"][mask], return_inverse=True)
@@ -58,7 +58,7 @@ def main(path, output, size, samples, gpu):
         mesh.from_pydata([(float(x), float(-z), float(y)) for x, y, z in P[used]], [], F.tolist())
         mesh.polygons.foreach_set("use_smooth", [True] * len(F))
         mesh.normals_split_custom_set_from_vertices([(float(x), float(-z), float(y)) for x, y, z in N[used]])
-        uv = mesh.uv_layers.new(name="cahaya")
+        uv = mesh.uv_layers.new(name="light")
         u = D["uc"][used][F.reshape(-1)].copy()
         u[:, 1] = 1 - u[:, 1]
         uv.data.foreach_set("uv", u.astype(np.float32).reshape(-1))
@@ -66,20 +66,20 @@ def main(path, output, size, samples, gpu):
             mesh.materials.append(m)
         mesh.polygons.foreach_set("material_index", D["B"][mask].astype(np.int32))
         mesh.update()
-        ob = bpy.data.objects.new("depan" if is_front else "set", mesh)
+        ob = bpy.data.objects.new("front" if is_front else "set", mesh)
         S.collection.objects.link(ob)
         bpy.context.view_layer.objects.active = ob
         ob.select_set(True)
         if is_front:  # the front wall receives light but does not block light coming from the camera side
             ob.visible_shadow = ob.visible_diffuse = False
 
-    W = bpy.data.worlds.new("langit")
+    W = bpy.data.worlds.new("sky")
     S.world = W
     W.use_nodes = True
     background = next(n for n in W.node_tree.nodes if n.type == "BACKGROUND")
     background.inputs["Color"].default_value = (1, 1, 1, 1)
     background.inputs["Strength"].default_value = 0
-    sources = {"langit": [], "matahari": [], "isi": [], "lampu": []}
+    sources = {"sky": [], "sun": [], "content": [], "lamps": []}
 
     def light(kind, strength, pos, ke=None, **extra):
         L = bpy.data.lights.new(kind, kind)
@@ -95,18 +95,18 @@ def main(path, output, size, samples, gpu):
         S.collection.objects.link(o)
         return o
 
-    sources["matahari"].append(light("SUN", 3.0, D["matahari"], (0, 0, 0), angle=math.radians(2.5)))
-    if len(D["isi"]):
-        x, y, z, w = map(float, D["isi"])
-        sources["isi"].append(light("AREA", 300, (x, y, z), (0, 0.9, -0.5), size=w))
-    for x, y, z, k in D["lampu"]:
-        sources["lampu"].append(light("POINT", 60 * float(k), (float(x), float(y), float(z)), shadow_soft_size=0.09))
+    sources["sun"].append(light("SUN", 3.0, D["sun"], (0, 0, 0), angle=math.radians(2.5)))
+    if len(D["content"]):
+        x, y, z, w = map(float, D["content"])
+        sources["content"].append(light("AREA", 300, (x, y, z), (0, 0.9, -0.5), size=w))
+    for x, y, z, k in D["lamps"]:
+        sources["lamps"].append(light("POINT", 60 * float(k), (float(x), float(y), float(z)), shadow_soft_size=0.09))
     timings = {}
     for name, items in sources.items():
-        if name != "langit" and not items:
+        if name != "sky" and not items:
             continue
         started = time.time()
-        background.inputs["Strength"].default_value = 1.0 if name == "langit" else 0.0
+        background.inputs["Strength"].default_value = 1.0 if name == "sky" else 0.0
         for n, d in sources.items():
             for o in d:
                 o.hide_render = n != name
@@ -115,7 +115,7 @@ def main(path, output, size, samples, gpu):
         image.pixels.foreach_get(a)
         np.save(f"{output}/{name}.npy", a.reshape(size, size, 4)[::-1, :, :3])
         timings[name] = round(time.time() - started, 1)
-    print("HASIL " + json.dumps({"waktu": timings, "alat": device, "blender": bpy.app.version_string}), flush=True)
+    print("HASIL " + json.dumps({"at_times": timings, "instrument": device, "blender": bpy.app.version_string}), flush=True)
 
 
 def denoise(output, items, size):
@@ -196,7 +196,7 @@ def use_gpu(S):
 
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
-    if a[0] == "redam":  # separate process: if Blender fails here, the baked result is still safe
+    if a[0] == "denoise":  # separate process: if Blender fails here, the baked result is still safe
         denoise(a[1], a[2].split(","), int(a[3]))
         print("HASIL {}", flush=True)
     else:

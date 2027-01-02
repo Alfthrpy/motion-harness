@@ -1,0 +1,523 @@
+{
+ "title": "Bukan Sifatnya",
+ "set": "warkop@1",
+ "mood": "evening",
+ "music": "kucing_oren",
+ "voice": "dalang",
+ "characters": [
+  "nina@1",
+  "raka@1",
+  "bu_sari@1",
+  "pak_darmo@1"
+ ],
+ "scenes": [
+  {
+   "intent": "Nina panik soal makalah; Raka menawarkan MALAS dan disangka menyuruh bermalas-malasan; Bu Sari menutup dengan membalik kalimat Raka sendiri",
+   "positions": {
+    "nina": "seat_left",
+    "raka": "seat_right",
+    "bu_sari": "cashier"
+   },
+   "emotion": {
+    "nina": "panicked",
+    "raka": "calm",
+    "bu_sari": "flat"
+   },
+   "lines": [
+    {
+     "pause": 0.7,
+     "camera": "wide",
+     "actions": [
+      {
+       "who": "nina",
+       "do": "tremble",
+       "duration": 0.6
+      }
+     ]
+    },
+    {
+     "character": "nina",
+     "text": "Makalah dikumpul besok, aku baru nulis judul!",
+     "emotion": "panicked",
+     "camera": "two_nina_raka",
+     "tempo": "fast",
+     "stress": [
+      "judul"
+     ],
+     "actions": [
+      {
+       "do": "raise_hands",
+       "on_word": "baru"
+      }
+     ]
+    },
+    {
+     "character": "raka",
+     "text": "Santai. Pakai MALAS aja.",
+     "emotion": "calm",
+     "camera": "medium_raka",
+     "stress": [
+      "MALAS"
+     ],
+     "spelling": {
+      "MALAS": "malas"
+     }
+    },
+    {
+     "pause": 0.9,
+     "camera": "close_nina",
+     "actions": [
+      {
+       "who": "nina",
+       "do": "emotion",
+       "become": "flat",
+       "delay": 0.1
+      }
+     ]
+    },
+    {
+     "character": "nina",
+     "text": "Malas sih udah, Kak. Dari minggu lalu.",
+     "emotion": "flat",
+     "camera": "close_nina"
+    },
+    {
+     "character": "raka",
+     "text": "Bukan sifatnya. Webnya!",
+     "emotion": "annoyed",
+     "camera": "medium_raka",
+     "stress": [
+      "Webnya"
+     ],
+     "actions": [
+      {
+       "do": "shake_head",
+       "on_word": "Bukan"
+      }
+     ],
+     "card": [
+      {
+       "kind": "ponsel",
+       "after_word": "sifatnya",
+       "brand": "MALAS",
+       "logo": "assets/brands/malas/logo.svg",
+       "address": "malas.alfthrpy.my.id",
+       "color": "#2c3a9e",
+       "highlight": "#ffe55c",
+       "label": "Judul makalah",
+       "typed": "Dampak Media Sosial bagi Remaja",
+       "button": "Buat makalah"
+      }
+     ]
+    },
+    {
+     "character": "raka",
+     "text": "Ketik judul, nanti dia yang nulis drafnya. Lengkap sampai daftar pustaka.",
+     "emotion": "proud",
+     "camera": "medium_raka",
+     "card": [
+      {
+       "kind": "ponsel"
+      },
+      {
+       "kind": "ponsel",
+       "on_word": "drafnya",
+       "result": [
+        "BAB I",
+        "BAB II",
+        "BAB III",
+        "DAFTAR PUSTAKA"
+       ],
+       "each": 0.5
+      }
+     ]
+    },
+    {
+     "character": "nina",
+     "text": "Jurnalnya ngarang, ya?",
+     "emotion": "suspicious",
+     "camera": "close_nina",
+     "actions": [
+      {
+       "do": "lean",
+       "on_word": "ngarang",
+       "distance": 0.4
+      }
+     ]
+    },
+    {
+     "character": "raka",
+     "text": "Jurnal asli. Bisa kamu buka satu-satu.",
+     "emotion": "proud",
+     "camera": "close_raka",
+     "camera_move": "push_in",
+     "stress": [
+      "asli"
+     ]
+    },
+    {
+     "character": "nina",
+     "text": "Berarti aku tinggal rebahan!",
+     "emotion": "happy",
+     "camera": "medium_nina",
+     "actions": [
+      {
+       "do": "raise_hands",
+       "on_word": "rebahan"
+      }
+     ]
+    },
+    {
+     "character": "bu_sari",
+     "text": "Dibaca dulu, Nak. Baru dikumpul.",
+     "emotion": "flat",
+     "camera": "medium_bu_sari",
+     "addressee": "nina",
+     "stress": [
+      "Dibaca"
+     ],
+     "actions": [
+      {
+       "do": "point",
+       "to": "nina",
+       "on_word": "Dibaca"
+      },
+      {
+       "who": "nina",
+       "do": "emotion",
+       "become": "embarrassed",
+       "after_word": "Dibaca"
+      }
+     ]
+    },
+    {
+     "character": "nina",
+     "text": "Yah. Kirain bisa malas beneran.",
+     "emotion": "sad",
+     "camera": "medium_nina",
+     "addressee": "bu_sari",
+     "gap": 0.6
+    }
+   ]
+  },
+  {
+   "intent": "Pak Darmo, satpam, menginterogasi Nina dan salah paham yang sama terulang; Nina membalas karena benar-benar membaca makalahnya",
+   "set": "kelas@1",
+   "mood": "morning",
+   "music": "akal_bulus",
+   "positions": {
+    "nina": "beside_teacher_desk",
+    "pak_darmo": "middle",
+    "raka": "outside",
+    "bu_sari": "outside"
+   },
+   "emotion": {
+    "nina": "happy",
+    "pak_darmo": "suspicious"
+   },
+   "props": {
+    "makalah": {
+     "kind": "kertas",
+     "at": "on_teacher_desk"
+    }
+   },
+   "lines": [
+    {
+     "pause": 1.3,
+     "camera": "two_nina_pak_darmo",
+     "actions": [
+      {
+       "who": "pak_darmo",
+       "do": "lean",
+       "distance": 0.5,
+       "delay": 0.5
+      },
+      {
+       "who": "nina",
+       "do": "take",
+       "prop": "makalah",
+       "delay": 0.2
+      }
+     ]
+    },
+    {
+     "character": "pak_darmo",
+     "text": "Itu makalah, siapa yang bikin?",
+     "emotion": "suspicious",
+     "camera": "medium_pak_darmo",
+     "actions": [
+      {
+       "do": "point",
+       "to": "nina",
+       "on_word": "Itu"
+      }
+     ]
+    },
+    {
+     "character": "nina",
+     "text": "MALAS, Pak!",
+     "emotion": "proud",
+     "camera": "medium_nina",
+     "spelling": {
+      "MALAS": "malas"
+     }
+    },
+    {
+     "pause": 0.9,
+     "camera": "close_pak_darmo",
+     "actions": [
+      {
+       "who": "pak_darmo",
+       "do": "emotion",
+       "become": "flat",
+       "delay": 0.1
+      }
+     ]
+    },
+    {
+     "character": "pak_darmo",
+     "text": "Malas kok bangga!",
+     "emotion": "angry",
+     "camera": "close_pak_darmo",
+     "stress": [
+      "bangga"
+     ],
+     "actions": [
+      {
+       "who": "nina",
+       "do": "startle",
+       "after_word": "Malas"
+      }
+     ]
+    },
+    {
+     "character": "nina",
+     "text": "Itu nama webnya, Pak. Yang baca sama ngecek sumbernya, saya.",
+     "emotion": "annoyed",
+     "camera": "two_nina_pak_darmo",
+     "stress": [
+      "saya"
+     ]
+    },
+    {
+     "character": "pak_darmo",
+     "text": "Oh ya? Coba, apa dampak media sosial?",
+     "emotion": "suspicious",
+     "camera": "medium_pak_darmo",
+     "actions": [
+      {
+       "do": "hands_on_hips",
+       "on_word": "Coba"
+      }
+     ]
+    },
+    {
+     "character": "nina",
+     "text": "Satpam lupa jaga gerbang.",
+     "emotion": "sarcastic",
+     "camera": "close_nina",
+     "camera_move": "push_in",
+     "stress": [
+      "Satpam"
+     ]
+    },
+    {
+     "pause": 1.1,
+     "camera": "extreme_close_pak_darmo",
+     "actions": [
+      {
+       "who": "pak_darmo",
+       "do": "emotion",
+       "become": "nervous",
+       "delay": 0.25
+      },
+      {
+       "who": "pak_darmo",
+       "do": "glance",
+       "to": "right",
+       "delay": 0.5
+      }
+     ]
+    },
+    {
+     "character": "pak_darmo",
+     "text": "Cuma lima menit, kok.",
+     "emotion": "nervous",
+     "camera": "two_nina_pak_darmo",
+     "gap": 0.7,
+     "actions": [
+      {
+       "do": "scratch_head",
+       "on_word": "lima"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "intent": "Kembali ke warkop: Raka menyombong, lalu kalimatnya sendiri dipakai Bu Sari untuk menagih utang",
+   "set": "warkop@1",
+   "mood": "evening",
+   "music": "kucing_oren",
+   "positions": {
+    "nina": "seat_left",
+    "raka": "seat_right",
+    "bu_sari": "cashier",
+    "pak_darmo": "outside"
+   },
+   "emotion": {
+    "nina": "happy",
+    "raka": "calm",
+    "bu_sari": "flat"
+   },
+   "lines": [
+    {
+     "character": "nina",
+     "text": "Kak, makalahku beres!",
+     "emotion": "happy",
+     "camera": "wide",
+     "actions": [
+      {
+       "do": "raise_hands",
+       "on_word": "beres"
+      }
+     ]
+    },
+    {
+     "character": "raka",
+     "text": "Kan. Apa kubilang. Pakai MALAS.",
+     "emotion": "proud",
+     "camera": "medium_raka",
+     "spelling": {
+      "MALAS": "malas"
+     }
+    },
+    {
+     "character": "bu_sari",
+     "text": "Raka. Utang kopimu, kapan dibayar?",
+     "emotion": "suspicious",
+     "addressee": "raka",
+     "camera": "close_bu_sari",
+     "actions": [
+      {
+       "who": "raka",
+       "do": "startle",
+       "after_word": "Utang"
+      },
+      {
+       "who": "raka",
+       "do": "emotion",
+       "become": "nervous",
+       "after_word": "Utang"
+      }
+     ]
+    },
+    {
+     "character": "raka",
+     "text": "Malas, Bu.",
+     "emotion": "nervous",
+     "camera": "close_raka",
+     "music": [
+      {
+       "do": "stop",
+       "before_word": "Malas"
+      }
+     ],
+     "actions": [
+      {
+       "do": "scratch_head",
+       "on_word": "Malas"
+      }
+     ]
+    },
+    {
+     "pause": 1.1,
+     "camera": "extreme_close_bu_sari",
+     "actions": [
+      {
+       "who": "bu_sari",
+       "do": "emotion",
+       "become": "flat",
+       "delay": 0.1
+      }
+     ]
+    },
+    {
+     "character": "bu_sari",
+     "text": "Nah. Kalau itu, sifatnya.",
+     "emotion": "flat",
+     "camera": "close_bu_sari",
+     "stress": [
+      "sifatnya"
+     ],
+     "music": [
+      {
+       "do": "in",
+       "after_word": "sifatnya"
+      }
+     ]
+    },
+    {
+     "pause": 1.1,
+     "camera": "two_nina_raka",
+     "actions": [
+      {
+       "who": "raka",
+       "do": "emotion",
+       "become": "embarrassed",
+       "delay": 0.1
+      },
+      {
+       "who": "nina",
+       "do": "emotion",
+       "become": "happy",
+       "delay": 0.25
+      },
+      {
+       "who": "raka",
+       "do": "facepalm",
+       "delay": 0.35
+      }
+     ]
+    },
+    {
+     "character": "nina",
+     "text": "Kamu mager, MALAS yang gerak.",
+     "emotion": "happy",
+     "camera": "two_nina_raka",
+     "spelling": {
+      "MALAS": "malas"
+     },
+     "card": [
+      {
+       "kind": "outro",
+       "brand": "MALAS",
+       "by": "by studiocerdas",
+       "logo": "assets/brands/malas/logo.svg",
+       "image": "assets/brands/malas/mascot.svg",
+       "asleep": true,
+       "color": "#2c3a9e",
+       "highlight": "#ffe55c",
+       "text": [
+        "Kamu mager,",
+        "*MALAS*",
+        "yang gerak."
+       ],
+       "address": "malas.alfthrpy.my.id",
+       "notes": "Hasilnya draf. Kamu yang cek."
+      }
+     ]
+    },
+    {
+     "pause": 2.2,
+     "card": [
+      {
+       "kind": "outro"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "id": "malas-promo"
+}

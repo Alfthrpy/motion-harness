@@ -1,6 +1,6 @@
 # Cerita berlapis, 90 sampai 150 detik
 
-Dipakai bila pemilik meminta cerita yang lebih panjang atau lebih kompleks. Aturan di panduan `cerita` tetap berlaku.
+Dipakai bila pemilik meminta cerita yang lebih panjang atau lebih kompleks. Aturan di panduan `story` tetap berlaku.
 
 **Kompleks berarti masalahnya makin rumit, bukan ceritanya makin sulit diikuti.** Penonton hanya mendengar sekali, tanpa membaca apa pun. Kalau ragu, pilih yang lebih sederhana.
 
@@ -16,7 +16,7 @@ Dipakai bila pemilik meminta cerita yang lebih panjang atau lebih kompleks. Atur
 - **15 detik pertama** menjawab dengan kata-kata biasa: siapa dia, mau apa, kenapa harus sekarang.
 - **Kalimat pertama tiap adegan** memberi tahu apa yang berubah: "Nah, ini kantornya. Pak Dimas pasti sudah nunggu."
 - Hubungkan adegan dengan "karena itu" atau "tetapi", bukan "lalu".
-- Satu adegan pelan di tengah. `henti` musik sekali saja, di kalimat terpenting.
+- Satu adegan pelan di tengah. `stop` musik sekali saja, di kalimat terpenting.
 
 ## Kalimat yang enak diucapkan
 Ini menentukan intonasi. Mesin suara membaca potongan dua kata seperti daftar belanja.

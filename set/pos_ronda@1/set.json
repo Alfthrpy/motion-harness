@@ -1,18 +1,18 @@
 {
  "id": "pos_ronda@1",
- "nama": "Pos Ronda Malam",
- "jenis": "dalam",
- "guna": "ronda malam: obrolan, jagongan, istirahat",
+ "name": "Pos Ronda Malam",
+ "kind": "indoor",
+ "purpose": "ronda malam: obrolan, jagongan, istirahat",
  "glb": "set.glb",
- "gaya": "utama@1",
- "batas": [
+ "style": "utama@1",
+ "bounds": [
   -2.35,
   2.35,
   -1.8,
   5.2,
   2.7
  ],
- "halang": [
+ "obstacles": [
   [
    2.23,
    1.275,
@@ -131,22 +131,22 @@
    1.138
   ]
  ],
- "depan": 2.0,
- "matahari": [
+ "front": 2.0,
+ "sun": [
   -2.5,
   5.5,
   2.5
  ],
- "bayangan": 0.2,
- "kamera": {
-  "arah": 0,
-  "lebar": {
-   "dari": [
+ "shadow": 0.2,
+ "camera": {
+  "direction": 0,
+  "wide": {
+   "from": [
     0,
     1.6,
     5.0
    ],
-   "ke": [
+   "to": [
     0,
     1.15,
     -0.4
@@ -154,94 +154,94 @@
    "fov": 50
   }
  },
- "titik": {
-  "depan_meja": {
+ "points": {
+  "front_of_table": {
    "pos": [
     -0.325,
     0,
     0.714
    ],
-   "jenis": "berdiri",
-   "hadap": 180
+   "kind": "stand",
+   "facing": 180
   },
-  "pintu_masuk": {
+  "entrance": {
    "pos": [
     1.183,
     0,
     1.275
    ],
-   "jenis": "berdiri",
-   "hadap": -90
+   "kind": "stand",
+   "facing": -90
   },
-  "tengah": {
+  "middle": {
    "pos": [
     0.322,
     0,
     0.595
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "duduk_bangku": {
+  "bench_seat": {
    "pos": [
     0.105,
     0,
     -0.726
    ],
-   "jenis": "duduk",
-   "hadap": 0,
-   "tinggi": 0.44
+   "kind": "sit",
+   "facing": 0,
+   "height": 0.44
   },
-  "atas_meja_kanan": {
+  "on_table_right": {
    "pos": [
     0.214,
     0.76,
     -0.161
    ],
-   "jenis": "taruh"
+   "kind": "surface"
   },
-  "atas_meja_kiri": {
+  "on_table_left": {
    "pos": [
     -1.06,
     0.76,
     -0.173
    ],
-   "jenis": "taruh"
+   "kind": "surface"
   },
-  "lihat_jam": {
+  "see_clock": {
    "pos": [
     1.008,
     2.01,
     -1.97
    ],
-   "jenis": "pandang"
+   "kind": "look"
   },
-  "lihat_jadwal": {
+  "see_schedule": {
    "pos": [
     -2.485,
     1.85,
     -0.247
    ],
-   "jenis": "pandang"
+   "kind": "look"
   },
-  "samping_meja_kiri": {
+  "beside_table_left": {
    "pos": [
     -0.814,
     0,
     0.745
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   }
  },
- "skala_cahaya": {
-  "pagi": 1.8,
-  "sore": 1.8,
-  "tegang": 1.8,
-  "malam": 1.7171
+ "light_scale": {
+  "morning": 1.8,
+  "evening": 1.8,
+  "tense": 1.8,
+  "night": 1.7171
  },
- "kisi": {
-  "pagi": {
+ "light_grid": {
+  "morning": {
    "n": 12,
    "x": [
     -2.5,
@@ -251,7 +251,7 @@
     -1.9999999999999991,
     6.2
    ],
-   "isi": [
+   "content": [
     0.632,
     0.607,
     0.575,
@@ -686,7 +686,7 @@
     1.192
    ]
   },
-  "sore": {
+  "evening": {
    "n": 12,
    "x": [
     -2.5,
@@ -696,7 +696,7 @@
     -1.9999999999999991,
     6.2
    ],
-   "isi": [
+   "content": [
     0.696,
     0.624,
     0.567,
@@ -1131,7 +1131,7 @@
     1.047
    ]
   },
-  "tegang": {
+  "tense": {
    "n": 12,
    "x": [
     -2.5,
@@ -1141,7 +1141,7 @@
     -1.9999999999999991,
     6.2
    ],
-   "isi": [
+   "content": [
     0.683,
     0.634,
     0.581,
@@ -1576,7 +1576,7 @@
     1.17
    ]
   },
-  "malam": {
+  "night": {
    "n": 12,
    "x": [
     -2.5,
@@ -1586,7 +1586,7 @@
     -1.9999999999999991,
     6.2
    ],
-   "isi": [
+   "content": [
     1.284,
     0.986,
     0.733,

@@ -14,12 +14,12 @@ from .timing import from_characters
 BASE_URL = "https://api.elevenlabs.io"
 SR = 24000
 # lower stability = more expressive
-STYLES = {"netral": (0.5, 0.0), "tenang": (0.65, 0.0), "lega": (0.55, 0.1), "datar": (0.8, 0.0), "lelah": (0.7, 0.0)}
+STYLES = {"neutral": (0.5, 0.0), "calm": (0.65, 0.0), "relieved": (0.55, 0.1), "flat": (0.8, 0.0), "tired": (0.7, 0.0)}
 
 
 class ElevenLabs:
     name, paid = "elevenlabs", True
-    capabilities = {"waktu_kata": "penyedia", "emosi": "lewat kestabilan suara", "bahasa": ["id", "en", "lainnya"], "lokal": False}
+    capabilities = {"word_timing": "provider", "emotion": "lewat kestabilan suara", "languages": ["id", "en", "lainnya"], "local": False}
     retry_pauses = (1.0, 3.0)
 
     def __init__(self):
@@ -62,9 +62,9 @@ class ElevenLabs:
         try:
             d = self._request("/v1/user/subscription")
         except VoiceError as e:
-            return {"siap": False, "pesan": str(e)}
+            return {"ready": False, "message": str(e)}
         remaining = int(d.get("character_limit", 0)) - int(d.get("character_count", 0))
-        return {"siap": remaining > 0, "sisa_karakter": remaining, "paket": d.get("tier", ""), "pesan": f"siap, sisa {remaining} karakter" if remaining > 0 else "elevenlabs: kuota habis. Tambah kuota atau pakai penyedia dalang"}
+        return {"ready": remaining > 0, "characters_left": remaining, "plan_tier": d.get("tier", ""), "message": f"siap, sisa {remaining} karakter" if remaining > 0 else "elevenlabs: kuota habis. Tambah kuota atau pakai penyedia dalang"}
 
     def voices(self) -> dict[str, str]:
         d = self._request("/v1/voices")
@@ -73,20 +73,20 @@ class ElevenLabs:
     def create(self, lines: list[dict]):
         """Generator: each line is stored by the caller before the next one is sent."""
         for b in lines:
-            text, replacements = b["teks"], {}
-            for original, spoken in (b.get("ejaan") or {}).items():
+            text, replacements = b["text"], {}
+            for original, spoken in (b.get("spelling") or {}).items():
                 replacements[original] = spoken
             sent, mapping = _apply_spelling(text, replacements)
-            stability, style = STYLES.get(b.get("emosi", "netral"), (0.35, 0.35))
-            content = {"text": sent, "model_id": self.model, "voice_settings": {"stability": stability, "similarity_boost": 0.8, "style": style, "speed": {"lambat": 0.88, "cepat": 1.14}.get(b.get("tempo"), 1.0)}}
-            d = self._request(f"/v1/text-to-speech/{b['suara']}/with-timestamps?output_format=pcm_{SR}", content)
+            stability, style = STYLES.get(b.get("emotion", "neutral"), (0.35, 0.35))
+            content = {"text": sent, "model_id": self.model, "voice_settings": {"stability": stability, "similarity_boost": 0.8, "style": style, "speed": {"slow": 0.88, "fast": 1.14}.get(b.get("tempo"), 1.0)}}
+            d = self._request(f"/v1/text-to-speech/{b['voice']}/with-timestamps?output_format=pcm_{SR}", content)
             x = np.frombuffer(base64.b64decode(d["audio_base64"]), "<i2").astype(np.float32) / 32768
             a = d.get("alignment") or d.get("normalized_alignment")
             words = from_characters(sent, a["characters"], a["character_start_times_seconds"], a["character_end_times_seconds"])
             rms = float(np.sqrt(np.mean(x[np.abs(x) > 0.01] ** 2))) if (np.abs(x) > 0.01).any() else 0
             if rms:
                 x = np.clip(x * min(0.06 / rms, 0.98 / float(np.abs(x).max())), -1, 1)
-            yield x, SR, _restore(words, mapping), ["penekanan kata tidak didukung elevenlabs, diabaikan"] if b.get("tekan") else []
+            yield x, SR, _restore(words, mapping), ["penekanan kata tidak didukung elevenlabs, diabaikan"] if b.get("stress") else []
 
 
 def _apply_spelling(text: str, spelling: dict) -> tuple[str, list[tuple[str, int]]]:
@@ -94,7 +94,7 @@ def _apply_spelling(text: str, spelling: dict) -> tuple[str, list[tuple[str, int
     from .timing import split, plain
     lowered = {plain(k): v for k, v in spelling.items()}
     output, mapping = [], []
-    for k in split(text)["tampil"]:
+    for k in split(text)["shown"]:
         g = lowered.get(plain(k))
         if g:
             tail = k[len(k.rstrip(".,?!…\"”")):]
@@ -109,6 +109,6 @@ def _apply_spelling(text: str, spelling: dict) -> tuple[str, list[tuple[str, int
 def _restore(words: list[dict], mapping) -> list[dict]:
     result, i = [], 0
     for text, n in mapping:
-        result.append({"teks": text, "mulai": words[i]["mulai"], "selesai": words[i + n - 1]["selesai"]})
+        result.append({"text": text, "start": words[i]["start"], "end": words[i + n - 1]["end"]})
         i += n
     return result

@@ -1,6 +1,6 @@
 """Halaman penilaian pemilik: satu file HTML berisi video, tanpa memberi tahu asalnya.
 
-  python tools/rate.py single video/*/draf.mp4              layak tayang atau tidak, beserta alasannya
+  python tools/rate.py single video/*/draft.mp4              layak tayang atau tidak, beserta alasannya
   python tools/rate.py pair a1.mp4:b1.mp4 a2.mp4:b2.mp4 uji buta dua pilihan; posisi diacak, kunci disimpan terpisah
   python tools/rate.py count <penilaian.json> <kunci.json> buka kunci uji buta setelah semua dinilai
 """
@@ -42,23 +42,23 @@ def create(kind, content):
             shutil.copy(q, d / f)
             name.append(f)
         questions.append({"id": f"s{i}", "video": name})
-        key[f"s{i}"] = {"A": ordered[0], **({"B": ordered[1]} if len(ordered) > 1 else {}), "pertama": v[0]}
-    choices = [["A", "A lebih baik"], ["B", "B lebih baik"], ["seri", "Setara"]] if kind == "pair" else [["ya", "Layak tayang"], ["tidak", "Belum layak"]]
-    data = {"id": id_, "soal": questions, "pilihan": choices}
+        key[f"s{i}"] = {"A": ordered[0], **({"B": ordered[1]} if len(ordered) > 1 else {}), "first": v[0]}
+    choices = [["A", "A lebih baik"], ["B", "B lebih baik"], ["tie", "Setara"]] if kind == "pair" else [["ya", "Layak tayang"], ["tidak", "Belum layak"]]
+    data = {"id": id_, "question": questions, "options": choices}
     (d / "index.html").write_text(PAGES.replace("__DATA__", json.dumps(data)).replace("__PETUNJUK__", "Tonton dengan suara, lalu pilih yang lebih baik." if kind == "pair" else "Tonton dengan suara, lalu jawab: layak tayang atau belum?"), "utf8")
     k = ROOT / "out" / f"key-{id_}.json"
     k.write_text(json.dumps(key, indent=1), "utf8")
-    return {"buka": str(d / "index.html"), "kunci": str(k), "catatan": "Jangan buka kunci sebelum semua dinilai"}
+    return {"open": str(d / "index.html"), "keys": str(k), "notes": "Jangan buka kunci sebelum semua dinilai"}
 
 
 def count(score, key):
-    J, K = json.loads(Path(score).read_text("utf8"))["jawaban"], json.loads(Path(key).read_text("utf8"))
-    if [s for s in K if not J.get(s, {}).get("pilih")]:
+    J, K = json.loads(Path(score).read_text("utf8"))["answer"], json.loads(Path(key).read_text("utf8"))
+    if [s for s in K if not J.get(s, {}).get("pick")]:
         raise SystemExit("GALAT: masih ada yang belum dinilai. Kunci tidak dibuka.")
     if "B" not in next(iter(K.values())):
-        return {"layak": sum(J[s]["pilih"] == "ya" for s in K), "dari": len(K), "rinci": [{"video": K[s]["A"], **J[s]} for s in K]}
-    win = [None if J[s]["pilih"] == "seri" else K[s][J[s]["pilih"]] == K[s]["pertama"] for s in K]
-    return {"pertama_menang": win.count(True), "kedua_menang": win.count(False), "seri": win.count(None), "rinci": [{"pilih": J[s]["pilih"] if J[s]["pilih"] == "seri" else K[s][J[s]["pilih"]], "alasan": J[s].get("alasan", "")} for s in K]}
+        return {"watchable": sum(J[s]["pick"] == "ya" for s in K), "from": len(K), "details": [{"video": K[s]["A"], **J[s]} for s in K]}
+    win = [None if J[s]["pick"] == "tie" else K[s][J[s]["pick"]] == K[s]["first"] for s in K]
+    return {"first_wins": win.count(True), "second_wins": win.count(False), "tie": win.count(None), "details": [{"pick": J[s]["pick"] if J[s]["pick"] == "tie" else K[s][J[s]["pick"]], "reason": J[s].get("reason", "")} for s in K]}
 
 
 if __name__ == "__main__":

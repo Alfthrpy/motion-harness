@@ -9,13 +9,13 @@ status: draf
 Audio adalah jam untuk semua gerak. Penyedia suara bisa diganti tanpa mengubah bagian lain (ADR-003).
 
 ## Kontrak penyedia
-Masukan: daftar baris (`teks`, `tokoh`, `emosi`, `tempo`, `jeda`, `ejaan`). Keluaran:
+Masukan: daftar baris (`text`, `characters`, `emotion`, `tempo`, `gap`, `spelling`). Keluaran:
 
 ```json
-{"penyedia": "dalang",
- "baris": [{"indeks": 0, "wav": "out/a1.wav", "durasi_ms": 1840,
-            "kata": [{"teks": "Lho", "mulai_ms": 30, "selesai_ms": 260}],
-            "sumber_waktu": "penyedia", "peringatan": []}]}
+{"provider": "dalang",
+ "lines": [{"indeks": 0, "wav": "out/a1.wav", "durasi_ms": 1840,
+            "words": [{"text": "Lho", "mulai_ms": 30, "selesai_ms": 260}],
+            "sumber_waktu": "penyedia", "warnings": []}]}
 ```
 
 - Setiap penyedia menyatakan kemampuannya: waktu kata, emosi, bahasa, batas karakter, lokal atau awan, berbayar atau gratis.

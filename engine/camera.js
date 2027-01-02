@@ -1,7 +1,7 @@
 // Camera from meaningful shots ("dekat raka"), not coordinates. The position is computed from the desired frame height.
 import { mix, radians, noise, smooth, clamp, wrapAngle, channel } from './time.js';
 
-const FRAME_HEIGHT = { sangat_dekat: 1.25, dekat: 1.6, sedang: 2.05, penuh: 2.7 }; // frame height in metres
+const FRAME_HEIGHT = { extreme_close: 1.25, close: 1.6, medium: 2.05, full: 2.7 }; // frame height in metres
 /** Fraction of the line P to q (0-1) where it enters the box [x, z, turn, width, depth, y0, y1]; infinite when it misses. */
 function hitsBox(P, q, [x, z, h, w, d, y0 = 0, y1 = 9]) {
   const a = radians(h), C = Math.cos(a), S = Math.sin(a), px = P.x - x, pz = P.z - z, dx = q.x - P.x, dz = q.z - P.z; let m = 0, k = 1;
@@ -14,38 +14,38 @@ function hitsBox(P, q, [x, z, h, w, d, y0 = 0, y1 = 9]) {
 function hitsBall(P, q, b) { const dx = q.x - P.x, dy = q.y - P.y, dz = q.z - P.z, l = dx * dx + dy * dy + dz * dz, u = ((b.x - P.x) * dx + (b.y - P.y) * dy + (b.z - P.z) * dz) / l; return u > 0 && u < 1 && Math.hypot(P.x + dx * u - b.x, P.y + dy * u - b.y, P.z + dz * u - b.z) < b.r ? u : Infinity; }
 export { hitsBox };
 
-export const SHOTS = ['sangat_dekat', 'dekat', 'sedang', 'penuh', 'dua', 'bahu', 'lebar', 'benda', 'bebas'];
-export const CAMERA_MOVES = ['potong', 'geser', 'lembut', 'dorong', 'tarik', 'diam'];
+export const SHOTS = ['extreme_close', 'close', 'medium', 'full', 'two', 'shoulder', 'wide', 'prop', 'free'];
+export const CAMERA_MOVES = ['cut', 'pan', 'smooth', 'push_in', 'pull_out', 'hold'];
 
 export class Camera {
   constructor(shots, world, set, style, ratio) {
     Object.assign(this, { world, set, style, ratio });
-    this.shots = shots.length ? [...shots].sort((a, b) => a.t - b.t) : [{ t: 0, bidik: 'lebar' }];
+    this.shots = shots.length ? [...shots].sort((a, b) => a.t - b.t) : [{ t: 0, shot: 'wide' }];
     this.segments = this.shots.map((k, i) => this.compute(k, this.shots[i + 1]?.t ?? k.t + 4));
   }
 
   compute(k, until) {
-    const { world, set } = this, who = [k.siapa ?? []].flat(), t0 = k.t;
+    const { world, set } = this, who = [k.who ?? []].flat(), t0 = k.t;
     const heads = who.map((n) => (t) => world.headAt(n, t)).filter((f) => f(t0));
-    const main = radians((set.kamera?.arah ?? 0) + (k.sisi ?? 0));
-    let center, height, angle = main, lift = k.tinggi ?? 0, offset = 0;
-    if (k.bidik === 'bebas' && k.dari && k.ke) {
-      const D = k.dari, K = k.ke;
+    const main = radians((set.camera?.direction ?? 0) + (k.side_of ?? 0));
+    let center, height, angle = main, lift = k.height ?? 0, offset = 0;
+    if (k.shot === 'free' && k.from && k.to) {
+      const D = k.from, K = k.to;
       return this.buildShot(k, until, () => ({ px: D[0], py: D[1], pz: D[2], tx: K[0], ty: K[1], tz: K[2], fov: k.fov ?? 40 }));
     }
-    if (k.bidik === 'lebar' || (!heads.length && k.bidik !== 'benda')) return this.buildShot(k, until, this.wideShot(k, until, main));
-    if (k.bidik === 'benda') {
-      const f = (t) => world.locate(k.benda ?? who[0], t) ?? { x: 0, y: 1, z: 0 };
-      center = (t) => { const q = f(t); return { x: q.x, y: q.y, z: q.z }; }; height = k.bingkai ?? 0.8; lift += 0.3;
-    } else if (k.bidik === 'dua' && heads.length > 1) {
+    if (k.shot === 'wide' || (!heads.length && k.shot !== 'prop')) return this.buildShot(k, until, this.wideShot(k, until, main));
+    if (k.shot === 'prop') {
+      const f = (t) => world.locate(k.prop ?? who[0], t) ?? { x: 0, y: 1, z: 0 };
+      center = (t) => { const q = f(t); return { x: q.x, y: q.y, z: q.z }; }; height = k.frame_style ?? 0.8; lift += 0.3;
+    } else if (k.shot === 'two' && heads.length > 1) {
       center = (t) => { const p = heads[0](t), q = heads[1](t); return { x: (p.x + q.x) / 2, y: Math.max(p.y, q.y) - 0.34, z: (p.z + q.z) / 2 }; };
       const measure = (h) => { const a = heads[0](t0), b = heads[1](t0); return Math.max(1.9, (Math.hypot(a.x - b.x, a.z - b.z) * Math.abs(Math.sin(Math.atan2(b.x - a.x, b.z - a.z) - h)) + 1.15) / this.ratio); };
-      angle = k.sisi !== undefined ? main : this.findAngle(who, center, measure, main, t0, until, 9); height = measure(angle);
-      const tooClose = [t0 + 0.05, (t0 + until) / 2, until - 0.05].map((t) => { const P = this.placeInside(center(t), angle, height / 2 / Math.tan(radians(this.style.kamera.fov) / 2), 1.5); return this.isInside(P) || heads.some((f) => Math.hypot(f(t).x - P.x, f(t).z - P.z) < 1) || this.fit({ x: P.x, z: P.z }, heads.map((f) => f(t)), 0.45, 1).needed > 80; });
-      if (k.sisi === undefined && tooClose.some(Boolean)) return this.buildShot(k, until, this.wideShot(k, until, main, who)); // too narrow for two people: back off
-      const distance = height / 2 / Math.tan(radians(k.fov ?? this.style.kamera.fov) / 2);
+      angle = k.side_of !== undefined ? main : this.findAngle(who, center, measure, main, t0, until, 9); height = measure(angle);
+      const tooClose = [t0 + 0.05, (t0 + until) / 2, until - 0.05].map((t) => { const P = this.placeInside(center(t), angle, height / 2 / Math.tan(radians(this.style.camera.fov) / 2), 1.5); return this.isInside(P) || heads.some((f) => Math.hypot(f(t).x - P.x, f(t).z - P.z) < 1) || this.fit({ x: P.x, z: P.z }, heads.map((f) => f(t)), 0.45, 1).needed > 80; });
+      if (k.side_of === undefined && tooClose.some(Boolean)) return this.buildShot(k, until, this.wideShot(k, until, main, who)); // too narrow for two people: back off
+      const distance = height / 2 / Math.tan(radians(k.fov ?? this.style.camera.fov) / 2);
       return this.buildShot(k, until, (t) => { const c = center(t), P = this.placeInside(c, angle, distance, c.y + 0.06 + lift), m = this.fit(P, heads.map((f) => f(t)), 0.45, Math.max(1, Math.hypot(c.x - P.x, c.z - P.z))); return { px: P.x, py: P.y, pz: P.z, tx: m.tx, ty: c.y, tz: m.tz, fov: clamp(Math.max(this.fovFor(height, P.j), m.needed), 12, 88) }; });
-    } else if (k.bidik === 'bahu' && heads.length > 1) { // from behind the first person's shoulder, facing the second person
+    } else if (k.shot === 'shoulder' && heads.length > 1) { // from behind the first person's shoulder, facing the second person
       const a = heads[1], b = heads[0], p = a(t0), q = b(t0), s = Math.atan2(q.x - p.x, q.z - p.z);
       const side = Math.sign(Math.sin(main - s)) || 1;
       center = (t) => { const c = a(t); return { x: c.x, y: c.y - 0.16, z: c.z }; };
@@ -54,13 +54,13 @@ export class Camera {
         const n = (this.isInside(P) ? 6 : 0) + this.blocked(P, p, who[1], [who[1]], t0, 1) * 3 + (z !== side ? 1 : 0) + i * 0.2 + (1.25 - extra) + Math.max(0, l + extra - P.j) * 1.5; if (n < lowest) { lowest = n; angle = h; distance = l + extra; } }
       return this.buildShot(k, until, (t) => { const c = center(t), P = this.placeInside(c, angle, distance, c.y + 0.2); return { px: P.x, py: P.y, pz: P.z, tx: c.x, ty: c.y, tz: c.z, fov: this.fovFor(1.35, P.j) }; });
     } else {
-      height = FRAME_HEIGHT[k.bidik] ?? FRAME_HEIGHT.sedang;
+      height = FRAME_HEIGHT[k.shot] ?? FRAME_HEIGHT.medium;
       const H = height; center = (t) => { const c = heads[0](t); return { x: c.x, y: c.y - H * 0.16, z: c.z }; };
-      if (k.sisi === undefined) angle = this.findAngle(who.slice(0, 1), center, () => k.bingkai ?? H, main, t0, until, 0);
-      offset = k.ruang ?? 0;
+      if (k.side_of === undefined) angle = this.findAngle(who.slice(0, 1), center, () => k.frame_style ?? H, main, t0, until, 0);
+      offset = k.rooms ?? 0;
     }
-    if (k.bingkai) height = k.bingkai;
-    const fov = k.fov ?? this.style.kamera.fov, distance = height / 2 / Math.tan(radians(fov) / 2);
+    if (k.frame_style) height = k.frame_style;
+    const fov = k.fov ?? this.style.camera.fov, distance = height / 2 / Math.tan(radians(fov) / 2);
     const kx = Math.cos(angle) * offset * height * 0.5, kz = -Math.sin(angle) * offset * height * 0.5;
     return this.buildShot(k, until, (t) => {
       const c = center(t); c.x += kx; c.z += kz;
@@ -70,13 +70,13 @@ export class Camera {
   }
   /** Wide shot: every character present is in frame, from the front side of the set. */
   wideShot(k, until, main, only) {
-    const s = this.set.kamera?.lebar ?? { dari: [0, 1.7, 6], ke: [0, 1.1, 0], fov: 50 }, n = only ?? this.world.presentBetween?.(k.t, until) ?? [], T = [k.t + 0.05, (k.t + until) / 2, until - 0.05], P = n.flatMap((o) => T.map((t) => this.world.headAt(o, t))).filter(Boolean);
-    if (!P.length || k.tetap) return () => ({ px: s.dari[0], py: s.dari[1], pz: s.dari[2], tx: s.ke[0], ty: s.ke[1], tz: s.ke[2], fov: s.fov ?? 50 });
-    const x0 = Math.min(...P.map((p) => p.x)), x1 = Math.max(...P.map((p) => p.x)), z = P.reduce((a, p) => a + p.z, 0) / P.length, zd = Math.max(...P.map((p) => p.z)), b = this.set.batas;
+    const s = this.set.camera?.wide ?? { from: [0, 1.7, 6], to: [0, 1.1, 0], fov: 50 }, n = only ?? this.world.presentBetween?.(k.t, until) ?? [], T = [k.t + 0.05, (k.t + until) / 2, until - 0.05], P = n.flatMap((o) => T.map((t) => this.world.headAt(o, t))).filter(Boolean);
+    if (!P.length || k.fixed) return () => ({ px: s.from[0], py: s.from[1], pz: s.from[2], tx: s.to[0], ty: s.to[1], tz: s.to[2], fov: s.fov ?? 50 });
+    const x0 = Math.min(...P.map((p) => p.x)), x1 = Math.max(...P.map((p) => p.x)), z = P.reduce((a, p) => a + p.z, 0) / P.length, zd = Math.max(...P.map((p) => p.z)), b = this.set.bounds;
     const fov = 50, needed = Math.max(x1 - x0 + 1.5, 2.1) / this.ratio, j = needed / 2 / Math.tan(radians(fov) / 2), maxZ = b ? b[3] + 0.3 : 12, pz = Math.min(maxZ, Math.max(zd + j, zd + 2.6)), cx = (x0 + x1) / 2, narrowFov = clamp(Math.atan(needed / 2 / Math.max(0.5, pz - zd)) * 2 * 180 / Math.PI, 30, 72);
     // when one character covers another, the camera shifts sideways just enough
     const R = pz - z; let chosen = null, lowest = Infinity;
-    const speakers = only ?? [k.bicara ?? []].flat().filter((o) => n.includes(o));
+    const speakers = only ?? [k.speaking ?? []].flat().filter((o) => n.includes(o));
     // heading and field of view from the angle of each head to the camera, so characters close to the camera stay in frame
     const aim = (q) => { const F = (speakers.length ? speakers.map((o) => this.world.headAt(o, T[1])).filter(Boolean) : P), m = this.fit({ x: q.px, z: q.pz }, P, 0.5, F.reduce((a, p) => a + Math.hypot(p.x - q.px, p.z - q.pz), 0) / F.length); return { ...m, ty: 1.12, fov: clamp(Math.max(m.needed, narrowFov), 30, 88) }; };
     for (let d = -66; d <= 66; d += 6) { const h = radians(d), q = { px: cx * 0.8 + Math.sin(h) * R, pz: z + Math.cos(h) * R }; if (b) { q.px = clamp(q.px, b[0] + 0.2, b[1] - 0.2); q.pz = Math.min(q.pz, maxZ); }
@@ -85,7 +85,7 @@ export class Camera {
   }
   /** Find the camera heading (radians) where the face is visible, unblocked, and on the same side as the other shots. */
   findAngle(who, center, measure, main, t0, until, hold) {
-    const D = this.world, end = Math.min(until, t0 + 6), T = [0.12, 0.5, 0.9].map((u) => t0 + (end - t0) * u), everyone = D.presentBetween?.(t0, until) ?? who, fov = this.style.kamera.fov, axis = everyone.length > 1 ? this.axisLine(everyone, who, t0) : null; let chosen = main, lowest = Infinity;
+    const D = this.world, end = Math.min(until, t0 + 6), T = [0.12, 0.5, 0.9].map((u) => t0 + (end - t0) * u), everyone = D.presentBetween?.(t0, until) ?? who, fov = this.style.camera.fov, axis = everyone.length > 1 ? this.axisLine(everyone, who, t0) : null; let chosen = main, lowest = Infinity;
     for (let d = -180; d < 180; d += 9) {
       const h = main + radians(d), height = measure(h), wanted = height / 2 / Math.tan(radians(fov) / 2); let n = Math.abs(d) * 0.008;
       for (const t of T) {
@@ -108,13 +108,13 @@ export class Camera {
   /** The line between two people talking; the camera should stay on one side of it. */
   axisLine(everyone, who, t) {
     const a = this.world.headAt(who[0], t), nearest = everyone.filter((n) => n !== who[0]).map((n) => this.world.headAt(n, t)).filter(Boolean).sort((p, q) => Math.hypot(p.x - a.x, p.z - a.z) - Math.hypot(q.x - a.x, q.z - a.z))[0]; if (!nearest) return null;
-    let [p, q] = [a, nearest]; if (p.x > q.x || (p.x === q.x && p.z > q.z)) [p, q] = [q, p]; const f = (o) => (q.x - p.x) * (o.z - p.z) - (q.z - p.z) * (o.x - p.x); const s = this.set.kamera?.lebar?.dari ?? [0, 1.6, 5]; f.side = Math.sign(f({ x: s[0], z: s[2] })) || 1; return f;
+    let [p, q] = [a, nearest]; if (p.x > q.x || (p.x === q.x && p.z > q.z)) [p, q] = [q, p]; const f = (o) => (q.x - p.x) * (o.z - p.z) - (q.z - p.z) * (o.x - p.x); const s = this.set.camera?.wide?.from ?? [0, 1.6, 5]; f.side = Math.sign(f({ x: s[0], z: s[2] })) || 1; return f;
   }
   /** Props lying around, as centre and radius. Held ones follow the hand and are not counted. */
   propsAt(t) { return (this.world.lyingProps?.(t) ?? []); }
   /** Fraction of the frame (0-1) covered by furniture far in front of the character: a board at the image edge, a tablecloth at the camera's feet. */
   foreground(P, c, height, t) {
-    const D = Math.hypot(c.x - P.x, c.z - P.z), h = Math.atan2(c.x - P.x, c.z - P.z), rx = -Math.cos(h), rz = Math.sin(h), H = this.set.halang ?? [], B = this.propsAt(t); let n = 0, weight = 0;
+    const D = Math.hypot(c.x - P.x, c.z - P.z), h = Math.atan2(c.x - P.x, c.z - P.z), rx = -Math.cos(h), rz = Math.sin(h), H = this.set.obstacles ?? [], B = this.propsAt(t); let n = 0, weight = 0;
     for (const u of [-0.42, -0.25, 0, 0.25, 0.42]) for (const v of [-0.42, -0.27, -0.1, 0.1, 0.3, 0.44]) {
       const q = { x: c.x + rx * u * height * this.ratio, y: c.y + v * height, z: c.z + rz * u * height * this.ratio }, w = v > -0.2 ? 1.6 : 1; weight += w;
       if (H.some((k) => hitsBox(P, q, k) < 0.72) || B.some((b) => hitsBall(P, q, b) < 0.85)) n += w;
@@ -123,12 +123,12 @@ export class Camera {
   }
   blocked(P, q, who, everyone, t, strict) {
     for (const n of everyone) { if (n === who) continue; const o = this.world.headAt(n, t); if (!o) continue; const dx = q.x - P.x, dz = q.z - P.z, l = Math.hypot(dx, dz), u = ((o.x - P.x) * dx + (o.z - P.z) * dz) / (l * l); if (u > -0.05 && u < 0.97 && Math.abs((o.x - P.x) * dz - (o.z - P.z) * dx) / l < 0.3 + 0.16 * strict) return 1; }
-    for (const [hx, hz, h, w, d, y0 = 0, y1 = 9] of this.set.halang ?? []) { const a = radians(h), C = Math.cos(a), S = Math.sin(a);
+    for (const [hx, hz, h, w, d, y0 = 0, y1 = 9] of this.set.obstacles ?? []) { const a = radians(h), C = Math.cos(a), S = Math.sin(a);
       for (let i = 1; i < 24; i++) { const u = i / 24, y = P.y + (q.y - P.y) * u; if (y < y0 || y > y1 + 0.16 * strict) continue; const dx = P.x + (q.x - P.x) * u - hx, dz = P.z + (q.z - P.z) * u - hz; if (Math.abs(dx * C - dz * S) < w / 2 + 0.05 && Math.abs(dx * S + dz * C) < d / 2 + 0.05) return 1; } }
     for (const b of this.propsAt(t)) if (hitsBall(P, q, b) < 0.97) return 1;
     return 0;
   }
-  isInside(P) { return (this.set.halang ?? []).some(([x, z, h, w, d, y0 = 0, y1 = 9]) => { const a = radians(h), dx = P.x - x, dz = P.z - z; return P.y > y0 - 0.1 && P.y < y1 + 0.1 && Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < w / 2 + 0.12 && Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) < d / 2 + 0.12; }); }
+  isInside(P) { return (this.set.obstacles ?? []).some(([x, z, h, w, d, y0 = 0, y1 = 9]) => { const a = radians(h), dx = P.x - x, dz = P.z - z; return P.y > y0 - 0.1 && P.y < y1 + 0.1 && Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < w / 2 + 0.12 && Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) < d / 2 + 0.12; }); }
   /** Heading and field of view that fit all heads from the camera point. */
   fit(K, heads, margin, R) {
     const A = heads.map((p) => { const dx = p.x - K.x, dz = K.z - p.z; return [Math.atan2(dx, dz), Math.atan(margin / Math.max(0.6, Math.hypot(dx, dz)))]; }), reference = A[0][0]; for (const q of A) q[0] = reference + wrapAngle(q[0] - reference);
@@ -138,22 +138,22 @@ export class Camera {
   fovFor(height, distance) { return clamp((2 * Math.atan(height / 2 / distance) * 180) / Math.PI, 12, 68); }
   /** Camera position; pulled in when it crosses the set bounds, and its field of view widens so the framing stays the same. */
   placeInside(c, heading, distance, y) {
-    const b = this.set.batas; let j = distance; const dx = Math.sin(heading), dz = Math.cos(heading);
+    const b = this.set.bounds; let j = distance; const dx = Math.sin(heading), dz = Math.cos(heading);
     if (b) for (const [d, p, lo, hi] of [[dx, c.x, b[0], b[1]], [dz, c.z, b[2], b[3]]]) { if (d > 1e-3) j = Math.min(j, (hi - p) / d); if (d < -1e-3) j = Math.min(j, (lo - p) / d); }
     j = Math.max(0.7, j); return { x: c.x + dx * j, y: clamp(y, 0.25, (b?.[4] ?? 9) - 0.15), z: c.z + dz * j, j };
   }
   buildShot(k, until, f) { // push-in and pull-out move slowly throughout the shot
-    const push = { dorong: 0.16, tarik: -0.16 }[k.gerak] ?? 0;
+    const push = { push_in: 0.16, pull_out: -0.16 }[k.motion] ?? 0;
     const g = (t) => { const v = f(t); if (push) { const u = push * smooth((t - k.t) / Math.max(1.2, until - k.t)); v.px = mix(v.px, v.tx, u); v.py = mix(v.py, v.ty, u); v.pz = mix(v.pz, v.tz, u); } return v; };
-    return { t: k.t, f: g, lama: { geser: 0.5, lembut: 1.3 }[k.gerak] ?? 0.0001 };
+    return { t: k.t, f: g, duration: { pan: 0.5, smooth: 1.3 }[k.motion] ?? 0.0001 };
   }
 
   at(t) {
     const v = {}, segments = this.segments;
-    let first = 0; segments.forEach((b, i) => { if (b.lama < 0.001 && b.t <= t) first = i; }); // a cut discards the history before it
+    let first = 0; segments.forEach((b, i) => { if (b.duration < 0.001 && b.t <= t) first = i; }); // a cut discards the history before it
     const used = segments.slice(first).filter((b, i) => i === 0 || b.t <= t), values = used.map((b) => b.f(t));
-    for (const k of Object.keys(values[0])) v[k] = channel(used.map((b, i) => ({ t: b.t, v: values[i][k], lama: b.lama })), t, { lentur: 0.05 });
-    const g = this.style.kamera.goyang, j = Math.hypot(v.px - v.tx, v.pz - v.tz);
+    for (const k of Object.keys(values[0])) v[k] = channel(used.map((b, i) => ({ t: b.t, v: values[i][k], duration: b.duration })), t, { bounce: 0.05 });
+    const g = this.style.camera.sway, j = Math.hypot(v.px - v.tx, v.pz - v.tz);
     v.tx += noise(t * 0.55, 'kamx') * g * j; v.ty += noise(t * 0.47, 'kamy') * g * j; v.px += noise(t * 0.38, 'kampx') * g * 1.5; v.roll = noise(t * 0.3, 'kamr') * g * 0.5;
     v.focus = j; return v;
   }

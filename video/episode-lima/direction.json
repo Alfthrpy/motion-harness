@@ -1,0 +1,548 @@
+{
+ "title": "Tanda Tangan Menyusul",
+ "set": "kapal@1",
+ "mood": "night",
+ "music": "funny",
+ "characters": [
+  "dimas@1",
+  "nina@1"
+ ],
+ "scenes": [
+  {
+   "intent": "Dimas di tengah mengobrol dengan Nina di depan konsol dekat kotak. Nina mengambil gorengan dari kotak ke piring di atas konsol, lalu mengambil sisa gorengan. Dimas mendekat, menaruh kabel, dan mengambil satu gorengan; Nina kemudian menarik piringnya.",
+   "positions": {
+    "dimas": "middle",
+    "nina": "front_of_console"
+   },
+   "props": {
+    "kertas": {
+     "kind": "kertas",
+     "held_by": "dimas"
+    },
+    "kabel": {
+     "kind": "kabel",
+     "held_by": "dimas"
+    },
+    "kotak": {
+     "kind": "kotak",
+     "at": "on_console"
+    },
+    "piring": {
+     "kind": "piring",
+     "at": "on_console"
+    },
+    "gorengan": {
+     "kind": "gorengan",
+     "at": "on_console"
+    }
+   },
+   "emotion": {
+    "dimas": "proud",
+    "nina": "calm"
+   },
+   "lines": [
+    {
+     "pause": 1.0,
+     "actions": [
+      {
+       "who": "dimas",
+       "do": "emotion",
+       "become": "proud",
+       "delay": 0.1
+      },
+      {
+       "who": "nina",
+       "do": "emotion",
+       "become": "neutral",
+       "delay": 0.3
+      }
+     ],
+     "camera": "wide"
+    },
+    {
+     "emotion": "proud",
+     "tempo": "normal",
+     "stress": [
+      "wajib",
+      "tanda"
+     ],
+     "gap": 0.5,
+     "actions": [
+      {
+       "who": "nina",
+       "do": "emotion",
+       "become": "suspicious",
+       "after_word": "wajib"
+      }
+     ],
+     "camera": "medium_dimas",
+     "character": "dimas",
+     "text": "Nina, ingat aturan saya. Semua yang diambil dari kotak perbekalan wajib ada tanda tangan kapten di kertas."
+    },
+    {
+     "emotion": "confused",
+     "tempo": "normal",
+     "stress": [
+      "tidak",
+      "boleh"
+     ],
+     "gap": 0.1,
+     "actions": [
+      {
+       "who": "dimas",
+       "do": "emotion",
+       "become": "happy",
+       "after_word": "boleh"
+      }
+     ],
+     "camera": "close_nina",
+     "character": "nina",
+     "text": "Tanpa kertas, tidak boleh ambil?"
+    },
+    {
+     "emotion": "proud",
+     "tempo": "normal",
+     "stress": [
+      "Harus",
+      "tanda"
+     ],
+     "gap": 0.6,
+     "actions": [
+      {
+       "who": "nina",
+       "do": "emotion",
+       "become": "suspicious",
+       "after_word": "Harus"
+      }
+     ],
+     "camera": "shoulder_nina_dimas",
+     "character": "dimas",
+     "text": "Saya juga. Harus tanda tangan dulu."
+    },
+    {
+     "emotion": "nervous",
+     "tempo": "fast",
+     "stress": [
+      "dua",
+      "gorengan",
+      "penuh"
+     ],
+     "gap": 0.1,
+     "actions": [
+      {
+       "who": "nina",
+       "do": "emotion",
+       "become": "suspicious",
+       "after_word": "gorengan"
+      }
+     ],
+     "camera": "two_dimas_nina",
+     "character": "dimas",
+     "text": "Nina, ambilkan dua gorengan dari kotak. Tangan saya penuh kertas."
+    },
+    {
+     "emotion": "sarcastic",
+     "tempo": "normal",
+     "stress": [
+      "belum",
+      "tanda",
+      "tangan"
+     ],
+     "gap": 0.7,
+     "actions": [
+      {
+       "who": "dimas",
+       "do": "emotion",
+       "become": "nervous",
+       "after_word": "belum"
+      }
+     ],
+     "camera": "medium_nina",
+     "character": "nina",
+     "text": "Kertas izinnya belum ada tanda tangan Kapten."
+    },
+    {
+     "emotion": "panicked",
+     "tempo": "fast",
+     "stress": [
+      "Kabelnya",
+      "penuh"
+     ],
+     "gap": 0.1,
+     "actions": [
+      {
+       "who": "nina",
+       "do": "glance",
+       "to": "kabel",
+       "after_word": "mau"
+      }
+     ],
+     "camera": "close_dimas",
+     "character": "dimas",
+     "text": "Kabelnya mau jatuh. Tangan saya penuh."
+    },
+    {
+     "emotion": "sarcastic",
+     "tempo": "slow",
+     "stress": [
+      "tanpa",
+      "tanda"
+     ],
+     "gap": 0.8,
+     "actions": [
+      {
+       "who": "nina",
+       "do": "look",
+       "to": "dimas",
+       "after_word": "Jadi"
+      },
+      {
+       "who": "nina",
+       "do": "emotion",
+       "become": "sarcastic",
+       "after_word": "mau"
+      },
+      {
+       "who": "dimas",
+       "do": "startle",
+       "after_word": "tanpa"
+      }
+     ],
+     "camera": "shoulder_dimas_nina",
+     "character": "nina",
+     "text": "Jadi Kapten mau makan tanpa tanda tangan?"
+    },
+    {
+     "emotion": "nervous",
+     "tempo": "fast",
+     "stress": [
+      "Khusus",
+      "cukup"
+     ],
+     "gap": 0.15,
+     "actions": [
+      {
+       "who": "nina",
+       "do": "emotion",
+       "become": "suspicious",
+       "after_word": "Khusus"
+      }
+     ],
+     "camera": "shoulder_nina_dimas",
+     "character": "dimas",
+     "text": "Darurat. Khusus saya. Perintah lisan saya cukup."
+    },
+    {
+     "emotion": "sarcastic",
+     "tempo": "normal",
+     "stress": [
+      "Khusus",
+      "sekarang"
+     ],
+     "gap": 0.3,
+     "actions": [
+      {
+       "who": "dimas",
+       "do": "emotion",
+       "become": "happy",
+       "after_word": "ambilkan"
+      }
+     ],
+     "camera": "close_nina",
+     "character": "nina",
+     "text": "Khusus Kapten, ya. Saya ambilkan sekarang."
+    },
+    {
+     "pause": 3.0,
+     "actions": [
+      {
+       "who": "nina",
+       "do": "walk",
+       "to": "kotak"
+      },
+      {
+       "who": "nina",
+       "do": "take",
+       "prop": "gorengan",
+       "hand": "right",
+       "delay": 1.5
+      },
+      {
+       "who": "nina",
+       "do": "put",
+       "prop": "gorengan",
+       "at": "on_console",
+       "delay": 2.3
+      },
+      {
+       "who": "nina",
+       "do": "emotion",
+       "become": "happy",
+       "delay": 0.2
+      },
+      {
+       "who": "dimas",
+       "do": "glance",
+       "to": "nina",
+       "delay": 0.5
+      }
+     ],
+     "sounds": [
+      {
+       "name": "taruh",
+       "delay": 0.8
+      }
+     ],
+     "camera": "full_nina"
+    },
+    {
+     "emotion": "happy",
+     "tempo": "normal",
+     "stress": [
+      "Dua",
+      "tinggal"
+     ],
+     "gap": 0.5,
+     "actions": [
+      {
+       "who": "dimas",
+       "do": "emotion",
+       "become": "happy",
+       "after_word": "Dua"
+      }
+     ],
+     "camera": "medium_nina",
+     "character": "nina",
+     "text": "Dua untuk Kapten. Di kotak tinggal dua lagi."
+    },
+    {
+     "emotion": "happy",
+     "tempo": "fast",
+     "stress": [
+      "nanti"
+     ],
+     "gap": 0.1,
+     "actions": [
+      {
+       "who": "nina",
+       "do": "emotion",
+       "become": "annoyed",
+       "after_word": "saya"
+      }
+     ],
+     "camera": "close_dimas",
+     "character": "dimas",
+     "text": "Dua itu untuk saya nanti."
+    },
+    {
+     "emotion": "tired",
+     "tempo": "slow",
+     "stress": [
+      "belum",
+      "makan"
+     ],
+     "gap": 0.7,
+     "actions": [
+      {
+       "who": "dimas",
+       "do": "emotion",
+       "become": "nervous",
+       "after_word": "belum"
+      }
+     ],
+     "camera": "medium_nina",
+     "character": "nina",
+     "text": "Saya belum makan sejak jaga pagi, Kapten."
+    },
+    {
+     "emotion": "annoyed",
+     "tempo": "normal",
+     "stress": [
+      "jatah",
+      "rapat"
+     ],
+     "gap": 0.1,
+     "actions": [
+      {
+       "who": "nina",
+       "do": "emotion",
+       "become": "angry",
+       "after_word": "jatah"
+      }
+     ],
+     "camera": "shoulder_nina_dimas",
+     "character": "dimas",
+     "text": "Nanti. Itu jatah rapat saya."
+    },
+    {
+     "emotion": "angry",
+     "tempo": "fast",
+     "stress": [
+      "pengambilan",
+      "sisanya"
+     ],
+     "gap": 0.6,
+     "actions": [
+      {
+       "who": "dimas",
+       "do": "startle",
+       "after_word": "dua"
+      }
+     ],
+     "camera": "extreme_close_nina",
+     "camera_move": "push_in",
+     "character": "nina",
+     "text": "Perintah tadi untuk pengambilan dari kotak. Saya ambil dua sisanya."
+    },
+    {
+     "pause": 3.0,
+     "actions": [
+      {
+       "who": "nina",
+       "do": "take",
+       "prop": "gorengan",
+       "hand": "right"
+      },
+      {
+       "who": "nina",
+       "do": "put",
+       "prop": "gorengan",
+       "at": "on_console",
+       "delay": 0.8
+      },
+      {
+       "who": "dimas",
+       "do": "walk",
+       "to": "on_console"
+      },
+      {
+       "who": "dimas",
+       "do": "put",
+       "prop": "kabel",
+       "at": "on_console",
+       "delay": 1.5
+      },
+      {
+       "who": "nina",
+       "do": "emotion",
+       "become": "surprised",
+       "delay": 0.2
+      },
+      {
+       "who": "dimas",
+       "do": "emotion",
+       "become": "panicked",
+       "delay": 0.5
+      }
+     ],
+     "sounds": [
+      {
+       "name": "ambil",
+       "delay": 0.4
+      }
+     ],
+     "camera": "two_dimas_nina"
+    },
+    {
+     "emotion": "panicked",
+     "tempo": "fast",
+     "stress": [
+      "ambil",
+      "tetap"
+     ],
+     "gap": 0.5,
+     "actions": [
+      {
+       "who": "dimas",
+       "do": "take",
+       "prop": "gorengan",
+       "hand": "right",
+       "on_word": "ambil"
+      },
+      {
+       "who": "nina",
+       "do": "emotion",
+       "become": "angry",
+       "after_word": "ambil"
+      }
+     ],
+     "sounds": [
+      {
+       "name": "ambil",
+       "on_word": "ambil"
+      }
+     ],
+     "camera": "medium_dimas",
+     "character": "dimas",
+     "text": "Itu jatah saya. Saya ambil satu. Tanda tangan menyusul, tetap tercatat."
+    },
+    {
+     "pause": 1.0,
+     "actions": [
+      {
+       "who": "nina",
+       "do": "take",
+       "prop": "piring",
+       "hand": "left"
+      },
+      {
+       "who": "nina",
+       "do": "hands_on_hips",
+       "delay": 0.1
+      },
+      {
+       "who": "nina",
+       "do": "emotion",
+       "become": "angry",
+       "delay": 0.3
+      },
+      {
+       "who": "dimas",
+       "do": "emotion",
+       "become": "nervous",
+       "delay": 0.5
+      }
+     ],
+     "music": [
+      {
+       "do": "stop"
+      }
+     ],
+     "camera": "two_dimas_nina"
+    },
+    {
+     "emotion": "sarcastic",
+     "tempo": "slow",
+     "stress": [
+      "sekarang",
+      "tintanya",
+      "kering"
+     ],
+     "gap": 0.8,
+     "actions": [
+      {
+       "who": "dimas",
+       "do": "facepalm",
+       "after_word": "sekarang"
+      }
+     ],
+     "sounds": [
+      {
+       "name": "kertas",
+       "on_word": "kertas"
+      }
+     ],
+     "music": [
+      {
+       "do": "in"
+      }
+     ],
+     "camera": "medium_nina",
+     "character": "nina",
+     "text": "Tulis sekarang di kertas itu, Kapten. Saya jaga gorengan saya sampai tintanya kering."
+    }
+   ]
+  }
+ ],
+ "id": "episode-lima"
+}

@@ -12,7 +12,7 @@ def test_card_and_voice_are_locked():
     with pytest.raises(ValueError, match="sudah memakai suara dalang"):
         tools.voice("choose", provider="dalang", character="dimas@1", choice="M3")
     k = json.loads(first)
-    k["warna"]["kulit"] = "#ffffff"
+    k["color"]["skin"] = "#ffffff"
     with pytest.raises(ValueError, match="dimas@2"):
         characters.save(k)
     assert f.read_bytes() == first
@@ -21,7 +21,7 @@ def test_card_and_voice_are_locked():
 def test_optional_traits_may_be_empty_but_not_wrong():
     k = json.loads((ROOT / "characters/ayu@3.json").read_text("utf8"))
     assert characters.check(k) == []
-    k["wajah"]["mata"]["bulu"] = 9
-    k["kepala"]["anting"] = {"jenis": "cincn"}
+    k["face"]["eyes"]["lashes"] = 9
+    k["head"]["earrings"] = {"kind": "cincn"}
     g = "\n".join(characters.check(k))
-    assert "wajah.mata.bulu: 9 di luar batas" in g and "cincin" in g and "kepala.anting.warna" in g
+    assert "face.eyes.lashes: 9 di luar batas" in g and "cincin" in g and "head.earrings.color" in g

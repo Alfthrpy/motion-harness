@@ -20,13 +20,13 @@ def test_direction_example():
 def test_create_example():
     from stage.factory.set import assemble
     gesture, set_ = map(json.loads, code_block("create", "json"))
-    assert _check_sequence("gerak", gesture) == []
+    assert _check_sequence("motion", gesture) == []
     points = assemble(set_)[2]
-    assert {"kanan_meja", "depan", "duduk", "atas_meja"} <= set(points)
+    assert {"right_of_table", "front", "seat", "on_table"} <= set(points)
     assert check_code(code_block("create", "js")[0]) == []
 
 
-@pytest.mark.parametrize("j", ["tokoh", "set", "aksi", "emosi", "benda", "bunyi", "modul", "gerak", "kamera", "musik", "benda_set"])
+@pytest.mark.parametrize("j", ["characters", "set", "actions", "emotion", "props", "sounds", "modules", "gestures", "camera", "music", "furniture"])
 def test_search_answers_are_limited(j):
     h = search(j)
     assert j in h, "jawaban terpotong"
@@ -41,5 +41,5 @@ def test_guides_are_short():
 def test_face_values_are_explained():
     """K-016: an agent cannot guess that kelopak 0 means closed."""
     from stage.direction import BODY_PARTS
-    content = (ROOT / "guides/create.md").read_text("utf8").split("Arti `wajah`")[1].split("\n\n")[0]
-    assert [k for k in BODY_PARTS["wajah"] if f"`{k}`" not in content] == []
+    content = (ROOT / "guides/create.md").read_text("utf8").split("Arti `face`")[1].split("\n\n")[0]
+    assert [k for k in BODY_PARTS["face"] if f"`{k}`" not in content] == []

@@ -1,0 +1,407 @@
+{
+ "scenes": [
+  {
+   "lines": [
+    {
+     "actions": [
+      {
+       "do": "lean",
+       "distance": 0.6
+      },
+      {
+       "do": "glance",
+       "to": "left",
+       "on_word": "Dimas"
+      },
+      {
+       "do": "nod",
+       "on_word": "budek",
+       "times": 1
+      }
+     ],
+     "emotion": "nervous",
+     "camera": "two_raka_ayu",
+     "character": "raka",
+     "text": "Mbak Ayu, kalau Pak Dimas nyuruh saya lembur, saya mau pura-pura budek, ya.",
+     "addressee": "ayu"
+    },
+    {
+     "emotion": "flat",
+     "camera": "close_ayu",
+     "character": "ayu",
+     "text": "Alasannya apa?"
+    },
+    {
+     "emotion": "proud",
+     "camera": "medium_raka",
+     "character": "raka",
+     "text": "Telinga saya kemasukan air.",
+     "actions": [
+      {
+       "do": "pegang_telinga",
+       "on_word": "Telinga"
+      }
+     ]
+    },
+    {
+     "emotion": "flat",
+     "camera": "close_ayu",
+     "character": "ayu",
+     "text": "Di kantor?",
+     "actions": [
+      {
+       "do": "glance",
+       "to": "dimas",
+       "after_word": "kantor"
+      }
+     ]
+    },
+    {
+     "actions": [
+      {
+       "do": "fold_arms",
+       "who": "dimas",
+       "delay": 0
+      },
+      {
+       "do": "emotion",
+       "who": "dimas",
+       "become": "sarcastic"
+      }
+     ],
+     "pause": 1.8,
+     "camera": "medium_dimas",
+     "sounds": [
+      {
+       "name": "jeng",
+       "delay": 0.1
+      }
+     ]
+    },
+    {
+     "emotion": "neutral",
+     "camera": "two_dimas_raka",
+     "character": "dimas",
+     "text": "Nah, Raka. Malam ini kamu lembur, ya.",
+     "actions": [
+      {
+       "do": "relax"
+      },
+      {
+       "do": "walk",
+       "to": "raka"
+      },
+      {
+       "do": "startle",
+       "who": "raka",
+       "on_word": "Raka"
+      }
+     ]
+    },
+    {
+     "emotion": "happy",
+     "camera": "medium_raka",
+     "character": "raka",
+     "text": "Libur, Pak? Wah, terima kasih banyak!",
+     "actions": [
+      {
+       "do": "raise_hands",
+       "on_word": "terima"
+      }
+     ]
+    },
+    {
+     "emotion": "annoyed",
+     "camera": "medium_dimas",
+     "stress": [
+      "Lembur"
+     ],
+     "character": "dimas",
+     "text": "Bukan libur. Lembur! Laporan kamu belum selesai."
+    },
+    {
+     "emotion": "confused",
+     "camera": "medium_raka",
+     "character": "raka",
+     "text": "Oh, Bapak lapar? Ya sudah, Bapak makan dulu. Saya pulang, ya.",
+     "actions": [
+      {
+       "do": "point",
+       "to": "dimas",
+       "on_word": "Bapak"
+      },
+      {
+       "do": "wave",
+       "on_word": "pulang"
+      }
+     ]
+    },
+    {
+     "actions": [
+      {
+       "do": "look",
+       "who": "dimas",
+       "to": "ayu"
+      },
+      {
+       "do": "emotion",
+       "who": "dimas",
+       "become": "confused"
+      }
+     ],
+     "pause": 0.9,
+     "camera": "two_dimas_ayu"
+    },
+    {
+     "emotion": "flat",
+     "camera": "close_ayu",
+     "character": "ayu",
+     "text": "Telinganya kemasukan air, Pak."
+    },
+    {
+     "actions": [
+      {
+       "do": "nod",
+       "on_word": "begitu",
+       "times": 1
+      },
+      {
+       "do": "look",
+       "to": "ayu",
+       "on_word": "Padahal"
+      },
+      {
+       "do": "glance",
+       "to": "raka",
+       "on_word": "juta"
+      },
+      {
+       "do": "emotion",
+       "who": "raka",
+       "become": "surprised",
+       "on_word": "dua"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "medium_dimas",
+     "stress": [
+      "juta"
+     ],
+     "character": "dimas",
+     "text": "Oh, begitu. Sayang sekali. Padahal yang lembur malam ini dapat bonus dua juta."
+    },
+    {
+     "actions": [
+      {
+       "become": "surprised",
+       "do": "emotion",
+       "who": "raka"
+      }
+     ],
+     "pause": 1.4,
+     "camera": "extreme_close_raka",
+     "sounds": [
+      {
+       "name": "plop",
+       "delay": 0.1
+      }
+     ],
+     "camera_move": "push_in"
+    },
+    {
+     "emotion": "happy",
+     "camera": "medium_raka",
+     "character": "raka",
+     "text": "Pak, airnya barusan keluar.",
+     "actions": [
+      {
+       "do": "shake_head",
+       "times": 2,
+       "on_word": "airnya"
+      }
+     ]
+    },
+    {
+     "emotion": "suspicious",
+     "camera": "medium_dimas",
+     "character": "dimas",
+     "text": "Masa? Coba, tadi saya bilang apa?",
+     "actions": [
+      {
+       "do": "think",
+       "on_word": "Coba"
+      }
+     ]
+    },
+    {
+     "emotion": "proud",
+     "camera": "medium_raka",
+     "stress": [
+      "juta"
+     ],
+     "character": "raka",
+     "text": "Yang lembur malam ini dapat bonus dua juta, Pak!",
+     "actions": [
+      {
+       "do": "jump",
+       "height": 0.15,
+       "on_word": "juta"
+      }
+     ]
+    },
+    {
+     "emotion": "sarcastic",
+     "camera": "close_dimas",
+     "character": "dimas",
+     "text": "Wah, sudah sembuh. Bonusnya tidak ada, Raka. Itu cuma obat telinga.",
+     "actions": [
+      {
+       "do": "relax"
+      },
+      {
+       "do": "nod",
+       "times": 2,
+       "on_word": "sembuh"
+      },
+      {
+       "do": "shake_head",
+       "times": 1,
+       "on_word": "tidak"
+      }
+     ]
+    },
+    {
+     "actions": [
+      {
+       "become": "sad",
+       "do": "emotion",
+       "who": "raka"
+      }
+     ],
+     "pause": 1.1,
+     "camera": "close_raka"
+    },
+    {
+     "emotion": "happy",
+     "camera": "close_dimas",
+     "character": "dimas",
+     "text": "Kalau lemburnya, ada."
+    },
+    {
+     "emotion": "sad",
+     "camera": "medium_raka",
+     "character": "raka",
+     "text": "Ya sudah, saya lembur. Tapi ada uang lembur kan, Pak?"
+    },
+    {
+     "actions": [
+      {
+       "do": "pegang_telinga",
+       "who": "dimas",
+       "delay": 0.25,
+       "hand": "left"
+      }
+     ],
+     "pause": 1.2,
+     "camera": "medium_dimas",
+     "music": [
+      {
+       "do": "stop",
+       "delay": 0
+      }
+     ]
+    },
+    {
+     "actions": [
+      {
+       "do": "raise_hands",
+       "on_word": "terima"
+      }
+     ],
+     "emotion": "happy",
+     "camera": "medium_dimas",
+     "character": "dimas",
+     "text": "Pulang, libur? Wah, terima kasih banyak!"
+    },
+    {
+     "actions": [
+      {
+       "do": "walk",
+       "who": "dimas",
+       "to": "entrance"
+      },
+      {
+       "do": "emotion",
+       "who": "raka",
+       "become": "surprised"
+      }
+     ],
+     "pause": 2.0,
+     "camera": "wide",
+     "music": [
+      {
+       "do": "in"
+      }
+     ]
+    },
+    {
+     "emotion": "surprised",
+     "camera": "close_raka",
+     "character": "raka",
+     "text": "Pak? Pak Dimas!"
+    },
+    {
+     "pause": 1.0,
+     "camera": "two_raka_ayu",
+     "actions": [
+      {
+       "do": "look",
+       "who": "raka",
+       "to": "ayu"
+      },
+      {
+       "do": "emotion",
+       "who": "raka",
+       "become": "sad"
+      }
+     ]
+    },
+    {
+     "emotion": "flat",
+     "gap": 1.3,
+     "camera": "close_ayu",
+     "character": "ayu",
+     "text": "Menular, ya."
+    }
+   ],
+   "props": {
+    "tas": {
+     "held_by": "raka",
+     "kind": "tas"
+    }
+   },
+   "emotion": {
+    "ayu": "flat",
+    "dimas": "neutral",
+    "raka": "nervous"
+   },
+   "intent": "Raka mau pulang dengan pura-pura budek, Dimas menghalangi dengan tawaran lembur, lalu memakai akal yang sama",
+   "positions": {
+    "raka": "middle",
+    "ayu": "front_of_table",
+    "dimas": "entrance"
+   }
+  }
+ ],
+ "time": "16:55",
+ "title": "Kemasukan Air",
+ "music": "funny",
+ "set": "kantor@1",
+ "mood": "evening",
+ "characters": [
+  "raka@1",
+  "dimas@1",
+  "ayu@3"
+ ],
+ "id": "episode-tiga"
+}

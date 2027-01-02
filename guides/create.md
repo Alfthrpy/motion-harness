@@ -4,14 +4,14 @@ Cari dulu. Bila tidak ada, pilih yang paling sederhana.
 
 ## Gerak: merangkai bagian tubuh
 ```json
-{"nama": "kepleset", "guna": "terpeleset lalu menyeimbangkan badan", "langkah": [
-  {"lama": 0.15, "badan": {"miring": -25}, "tangan_kiri": {"samping": 0.8, "atas": 0.5}, "tangan_kanan": {"samping": 0.8, "atas": 0.3}, "wajah": {"belalak": 1}, "kualitas": "tersentak"},
-  {"lama": 0.4, "badan": {"miring": 14}},
-  {"lama": 0.5, "badan": {"miring": 0}, "wajah": {"belalak": 0}, "kualitas": "lembut"}]}
+{"name": "kepleset", "purpose": "terpeleset lalu menyeimbangkan badan", "steps": [
+  {"duration": 0.15, "body": {"tilt": -25}, "hand_left": {"side": 0.8, "top": 0.5}, "hand_right": {"side": 0.8, "top": 0.3}, "face": {"wide_eyes": 1}, "quality": "jerky"},
+  {"duration": 0.4, "body": {"tilt": 14}},
+  {"duration": 0.5, "body": {"tilt": 0}, "face": {"wide_eyes": 0}, "quality": "soft"}]}
 ```
-Bagian: `kepala` (putar, angkat, miring), `badan` (putar, miring, condong, naik, jongkok, geser, gepeng), `tangan_kiri` dan `tangan_kanan` (samping, atas, depan: -1 sampai 1), `wajah`. Sudut dalam derajat. Kualitas: biasa, lembut, berat, ragu, tersentak, pegas. Kirim dengan `create("gerak", ...)`, atau tulis langsung di `lakukan`.
+Bagian: `head` (`turn`, `lift`, `tilt`), `body` (`turn`, `tilt`, `lean`, `rise`, `crouch`, `shift`, `squash`), `hand_left` dan `hand_right` (`side`, `top`, `front`: -1 sampai 1), `face`. Sudut dalam derajat. `quality`: plain, soft, heavy, hesitant, jerky, springy. Kirim dengan `create("gesture", ...)`, atau tulis langsung di `do`.
 
-Arti `wajah`: `kelopak` 1 terbuka dan **0 terpejam**; `belalak` 1 melotot; `sipit` 1 mata tersenyum; `senyum` -1 cemberut sampai 1; `alis` -1 turun sampai 1 naik; `alis_miring` 1 marah, -1 sedih; `alis_beda` satu alis naik; `buka` mulut terbuka; `bulat` mulut membentuk O; `mulut_miring` senyum sebelah; `lebar` 1 lebar mulut biasa; `gelombang` bibir gemetar; `tatap_y` -1 ke bawah sampai 1 ke atas; `pipi` merona; `keringat` tetes. Untuk ekspresi biasa pakai `emosi`, termasuk `tidur`.
+Arti `face`: `eyelids` 1 terbuka dan **0 terpejam**; `wide_eyes` 1 melotot; `squint` 1 mata tersenyum; `smile` -1 cemberut sampai 1; `brows` -1 turun sampai 1 naik; `brow_tilt` 1 marah, -1 sedih; `brow_split` satu alis naik; `open` mulut terbuka; `round` mulut membentuk O; `mouth_tilt` senyum sebelah; `width` 1 lebar mulut biasa; `waver` bibir gemetar; `gaze_y` -1 ke bawah sampai 1 ke atas; `cheeks` merona; `sweat` tetes. Untuk ekspresi biasa pakai `emotion`, termasuk `asleep`.
 
 ## Modul: kode untuk hujan, kendaraan, grafik, efek
 ```js
@@ -25,7 +25,7 @@ export function build(api, data) {
   } };
 }
 ```
-- Kirim `{"nama", "guna", "isi", "contoh", "kode"}` dengan `create("modul", ...)`. `isi` menjelaskan masukan, `contoh` nilai siap pakai.
+- Kirim `{"name", "purpose", "content", "example", "code"}` dengan `create("module", ...)`. `content` menjelaskan masukan, `example` nilai siap pakai.
 - Kode hanya berisi `export function build`. `create(...)` adalah alat, jangan ditulis di dalam kode.
 - Semua dihitung dari `t`. Tanpa `Date`, `Math.random`, impor, jaringan, atau `document`. Kanvas: `api.canvas(w, h)`.
 - `api`: THREE, group, style, mood, set, seed, locate(nama, t), canvas, random, noise, spring, smooth, clamp, mix, bump.
@@ -33,20 +33,20 @@ export function build(api, data) {
 
 ## Set: hubungan, bukan koordinat
 ```json
-{"id": "pos_ronda@1", "nama": "Pos Ronda", "guna": "obrolan malam", "ukuran": [5, 4, 2.8],
- "lantai": "semen:#b8ab98", "dinding": {"atas": "cat:#d9c08a", "bawah": "panel:#5f7488", "lis": "#6f4028"},
- "benda": [
-  {"nama": "meja", "jenis": "meja", "letak": {"hub": "area", "x": 0, "z": -0.1}},
-  {"nama": "kursi1", "jenis": "kursi", "letak": {"hub": "di_kiri", "ke": "meja"}, "menghadap": "meja"},
-  {"nama": "jam", "jenis": "jam", "letak": {"hub": "di_dinding", "ke": "dinding_belakang", "geser": 0.3, "tinggi": 1.7}},
-  {"nama": "termos", "jenis": "termos", "letak": {"hub": "di_atas", "ke": "meja"}}],
- "titik": [
-  {"nama": "kanan_meja", "letak": {"hub": "di_kanan", "ke": "meja", "jarak": 0.3}, "menghadap": "meja"},
-  {"nama": "depan", "letak": {"hub": "area", "x": -0.5, "z": 0.7}},
-  {"nama": "duduk", "jenis": "duduk", "pada": "kursi1"},
-  {"nama": "atas_meja", "jenis": "taruh", "pada": "meja"}]}
+{"id": "pos_ronda@1", "name": "Pos Ronda", "purpose": "obrolan malam", "size": [5, 4, 2.8],
+ "floor": "semen:#b8ab98", "walls": {"top": "cat:#d9c08a", "bottom": "panel:#5f7488", "trim": "#6f4028"},
+ "props": [
+  {"name": "meja", "kind": "meja", "position": {"relation": "area", "x": 0, "z": -0.1}},
+  {"name": "kursi1", "kind": "kursi", "position": {"relation": "left_of", "to": "meja"}, "look_at": "meja"},
+  {"name": "jam", "kind": "jam", "position": {"relation": "on_wall", "to": "back_wall", "shift": 0.3, "height": 1.7}},
+  {"name": "termos", "kind": "termos", "position": {"relation": "on_top_of", "to": "meja"}}],
+ "points": [
+  {"name": "right_of_table", "position": {"relation": "right_of", "to": "meja", "distance_apart": 0.3}, "look_at": "meja"},
+  {"name": "front", "position": {"relation": "area", "x": -0.5, "z": 0.7}},
+  {"name": "seat", "kind": "sit", "of": "kursi1"},
+  {"name": "on_table", "kind": "surface", "of": "meja"}]}
 ```
-Nama benda: `search("benda_set")`. `area`: x dan z dari -1 sampai 1. Contoh lengkap ada di `library/layouts/`. Pemeriksa menyebut hubungan dan letak yang benar bila salah. Membuat set butuh Blender dan beberapa menit.
+Nama benda: `search("furniture")`. `area`: x dan z dari -1 sampai 1. Contoh lengkap ada di `library/layouts/`. Pemeriksa menyebut hubungan dan letak yang benar bila salah. Membuat set butuh Blender dan beberapa menit.
 
 ## Tokoh
-Salin kartu di `characters/` yang paling mirip, ganti `id`, lalu ubah siluet dulu (tinggi kaki, lebar badan, bentuk rambut), baru warna. Supaya terbaca perempuan, jangan hanya memanjangkan rambut: pakai juga `wajah.mata.bulu` (0.4 sampai 1.6), `wajah.mulut.warna`, `wajah.rona`, atau `kepala.anting` (`{"jenis": "butir", "warna": "#f3d9a0", "ukuran": 0.055}`); pakai tipis-tipis supaya tidak menor, contoh di `characters/ayu@3`. Jangan meniru tokoh yang sudah terkenal. Figuran: `create("figuran", {"nomor": 7})`.
+Salin kartu di `characters/` yang paling mirip, ganti `id`, lalu ubah siluet dulu (tinggi kaki, lebar badan, bentuk rambut), baru warna. Supaya terbaca perempuan, jangan hanya memanjangkan rambut: pakai juga `face.eyes.lashes` (0.4 sampai 1.6), `face.mouth.color`, `face.blush`, atau `head.earrings` (`{"kind": "butir", "color": "#f3d9a0", "size": 0.055}`); pakai tipis-tipis supaya tidak menor, contoh di `characters/ayu@3`. Jangan meniru tokoh yang sudah terkenal. Figuran: `create("figuran", {"number": 7})`.

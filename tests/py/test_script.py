@@ -10,12 +10,12 @@ s.loader.exec_module(N)
 def test_telegram_sentences_score_worse():
     broken = N.spoken_stats("RAKA: Password ganti. Belum lunas. Aku panik.\nAYU: File jam sembilan.")
     whole = N.spoken_stats("RAKA: Password-nya saya ganti soalnya utang kopi kamu belum dibayar.\nAYU: Lho, saya kan harus kirim file sebelum jam sembilan.")
-    assert broken["bagian_pendek"] == 1 and whole["bagian_pendek"] == 0 and whole["rata_kata"] > 8
-    assert N.score({"lisan": broken}) > N.score({"lisan": whole}) == 0
+    assert broken["short_share"] == 1 and whole["short_share"] == 0 and whole["mean_words"] > 8
+    assert N.score({"spoken": broken}) > N.score({"spoken": whole}) == 0
 
 
 def test_story_that_is_not_understood_scores_worse():
-    assert N.score({"cocok": {"skor": 4}}) > N.score({"cocok": {"skor": 9}})
+    assert N.score({"match": {"score": 4}}) > N.score({"match": {"score": 9}})
 
 
 def test_short_story_does_not_get_long_story_shape():
@@ -27,6 +27,6 @@ def test_short_story_does_not_get_long_story_shape():
 
 def test_premise_with_one_broken_leg_drops():
     from tools.premise import rank
-    P = [{"judul": "timpang"}, {"judul": "rata"}, {"judul": "tanpa nilai"}]
-    N = [{"no": 0, "kejutan": 10, "logis": 1, "jelas": 9, "pukulan": 8}, {"no": 1, "kejutan": 6, "logis": 6, "jelas": 6, "pukulan": 6}, {"no": 9}]
-    assert [p["judul"] for p in rank(P, N)] == ["rata", "timpang", "tanpa nilai"]
+    P = [{"title": "timpang"}, {"title": "align"}, {"title": "tanpa nilai"}]
+    N = [{"no": 0, "surprise": 10, "logical": 1, "clear": 9, "punch": 8}, {"no": 1, "surprise": 6, "logical": 6, "clear": 6, "punch": 6}, {"no": 9}]
+    assert [p["title"] for p in rank(P, N)] == ["align", "timpang", "tanpa nilai"]

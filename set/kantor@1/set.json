@@ -1,18 +1,18 @@
 {
  "id": "kantor@1",
- "nama": "Kantor kecil",
- "jenis": "dalam",
- "guna": "rapat, bos dan karyawan, kerja lembur",
+ "name": "Kantor kecil",
+ "kind": "indoor",
+ "purpose": "rapat, bos dan karyawan, kerja lembur",
  "glb": "set.glb",
- "gaya": "utama@1",
- "batas": [
+ "style": "utama@1",
+ "bounds": [
   -3.05,
   3.05,
   -2.1,
   5.5,
   2.8
  ],
- "halang": [
+ "obstacles": [
   [
    -2.75,
    -1.88,
@@ -167,22 +167,22 @@
    0.94
   ]
  ],
- "depan": 2.3,
- "matahari": [
+ "front": 2.3,
+ "sun": [
   -6.0,
   4.6,
   0.8
  ],
- "bayangan": 0.2,
- "kamera": {
-  "arah": 0,
-  "lebar": {
-   "dari": [
+ "shadow": 0.2,
+ "camera": {
+  "direction": 0,
+  "wide": {
+   "from": [
     0,
     1.6,
     5.3
    ],
-   "ke": [
+   "to": [
     0,
     1.15,
     -0.4
@@ -190,139 +190,139 @@
    "fov": 50
   }
  },
- "titik": {
-  "belakang_meja": {
+ "points": {
+  "behind_table": {
    "pos": [
     1.8,
     0,
     -1.132
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "depan_meja": {
+  "front_of_table": {
    "pos": [
     0.975,
     0,
     0.338
    ],
-   "jenis": "berdiri",
-   "hadap": 180
+   "kind": "stand",
+   "facing": 180
   },
-  "tengah": {
+  "middle": {
    "pos": [
     -0.057,
     0,
     0.7
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "pintu_masuk": {
+  "entrance": {
    "pos": [
     -2.28,
     0,
     1.6
    ],
-   "jenis": "berdiri",
-   "hadap": 90
+   "kind": "stand",
+   "facing": 90
   },
-  "depan_papan": {
+  "front_of_board": {
    "pos": [
     -0.997,
     0,
     -1.5
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "dispenser_air": {
+  "water_dispenser": {
    "pos": [
     1.55,
     0,
     -1.64
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "kursi_bos": {
+  "boss_chair": {
    "pos": [
     1.2,
     0,
     -1.103
    ],
-   "jenis": "duduk",
-   "hadap": 0,
-   "tinggi": 0.48
+   "kind": "sit",
+   "facing": 0,
+   "height": 0.48
   },
-  "kursi_kerja": {
+  "desk_chair": {
    "pos": [
     -2.175,
     0,
     -0.094
    ],
-   "jenis": "duduk",
-   "hadap": 90,
-   "tinggi": 0.48
+   "kind": "sit",
+   "facing": 90,
+   "height": 0.48
   },
-  "atas_meja": {
+  "on_table": {
    "pos": [
     1.142,
     0.74,
     -0.337
    ],
-   "jenis": "taruh"
+   "kind": "surface"
   },
-  "atas_meja_kerja": {
+  "on_desk": {
    "pos": [
     -1.462,
     0.74,
     -0.395
    ],
-   "jenis": "taruh"
+   "kind": "surface"
   },
-  "lihat_papan": {
+  "see_board": {
    "pos": [
     -1.013,
     1.7,
     -2.27
    ],
-   "jenis": "pandang"
+   "kind": "look"
   },
-  "lihat_jam": {
+  "see_clock": {
    "pos": [
     0.941,
     2.21,
     -2.27
    ],
-   "jenis": "pandang"
+   "kind": "look"
   },
-  "lihat_monitor": {
+  "see_monitor": {
    "pos": [
     1.546,
     0.916,
     -0.486
    ],
-   "jenis": "pandang"
+   "kind": "look"
   },
-  "samping_meja_kerja": {
+  "beside_desk": {
    "pos": [
     -0.997,
     0,
     0.42
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   }
  },
- "skala_cahaya": {
-  "pagi": 1.7921,
-  "sore": 1.7966,
-  "tegang": 1.767,
-  "malam": 1.798
+ "light_scale": {
+  "morning": 1.7921,
+  "evening": 1.7966,
+  "tense": 1.767,
+  "night": 1.798
  },
- "kisi": {
-  "pagi": {
+ "light_grid": {
+  "morning": {
    "n": 12,
    "x": [
     -3.2,
@@ -332,7 +332,7 @@
     -2.3000000000000007,
     6.5
    ],
-   "isi": [
+   "content": [
     0.623,
     0.598,
     0.576,
@@ -767,7 +767,7 @@
     1.215
    ]
   },
-  "sore": {
+  "evening": {
    "n": 12,
    "x": [
     -3.2,
@@ -777,7 +777,7 @@
     -2.3000000000000007,
     6.5
    ],
-   "isi": [
+   "content": [
     0.657,
     0.596,
     0.556,
@@ -1212,7 +1212,7 @@
     1.217
    ]
   },
-  "tegang": {
+  "tense": {
    "n": 12,
    "x": [
     -3.2,
@@ -1222,7 +1222,7 @@
     -2.3000000000000007,
     6.5
    ],
-   "isi": [
+   "content": [
     0.627,
     0.593,
     0.563,
@@ -1657,7 +1657,7 @@
     1.263
    ]
   },
-  "malam": {
+  "night": {
    "n": 12,
    "x": [
     -3.2,
@@ -1667,7 +1667,7 @@
     -2.3000000000000007,
     6.5
    ],
-   "isi": [
+   "content": [
     0.98,
     0.788,
     0.639,

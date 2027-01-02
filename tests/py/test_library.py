@@ -7,7 +7,7 @@ from stage.environment import ROOT
 
 N = "tes_kotak_naik"
 CODE = "export function build(api, data) { const { THREE, group } = api; const m = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshBasicMaterial({color:'#f00'})); group.add(m); return { draw(t) { m.position.set(0, 1 + Math.sin(t) * 0.3, 0); } }; }"
-M = {"guna": "kotak merah bergoyang untuk pengujian otomatis", "isi": {}, "contoh": {}}
+M = {"purpose": "kotak merah bergoyang untuk pengujian otomatis", "content": {}, "example": {}}
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def test_quarantine_to_library(clean):
     h = modules.create_module(N, CODE, M)
     assert h["status"] == "karantina"
     a = {"id": "x", **json.loads((ROOT / "examples/kopi-utang.json").read_text("utf8"))}
-    a["adegan"][0]["modul"] = [{"nama": N, "isi": {}}]
+    a["scenes"][0]["modules"] = [{"name": N, "content": {}}]
     assert check(a) == []
     with pytest.raises(modules.ModuleError, match=f'mirip dengan "{N}"'):  # twins are detected before they are accepted
         modules.create_module("tes_kotak_lain", CODE, M)
@@ -37,7 +37,7 @@ def test_quarantine_to_library(clean):
 
 
 def test_library_gesture_is_locked(clean):
-    L = [{"lama": 0.3, "badan": {"miring": 10}}]
+    L = [{"duration": 0.3, "body": {"tilt": 10}}]
     modules.create_gesture("tes_goyang", L, "goyang kecil untuk pengujian otomatis")
     modules.approve("tes_goyang")
     with pytest.raises(modules.ModuleError, match="sudah di pustaka"):

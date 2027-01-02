@@ -12,7 +12,7 @@ Pemilik menilai musik sekarang jelek (2027-01-01). Spec ini menggantikannya.
 - Nada dibuat dari rumus sederhana, bukan alat musik yang direkam.
 - Hanya akor berulang dengan hiasan acak. Tidak ada melodi, bagian, atau penutup.
 - Satu jenis untuk seluruh video, tidak tahu kapan lelucon atau adegan berganti.
-- `musik` di tingkat adegan diterima pemeriksa tetapi tidak dipakai, tanpa peringatan.
+- `music` di tingkat adegan diterima pemeriksa tetapi tidak dipakai, tanpa peringatan.
 
 ## Sumber musik
 | Pilihan | Kelebihan | Kekurangan |
@@ -25,9 +25,9 @@ Ketiganya memenuhi kontrak yang sama: suasana dan durasi masuk; WAV, tempo, leta
 
 ## Musik mengikuti cerita
 - Tiap adegan punya musiknya sendiri, boleh `tanpa`.
-- Perintah menempel ke kata: `masuk`, `henti`, `naik`, `turun`. Contoh utama: musik berhenti tepat sebelum kalimat lucu.
+- Perintah menempel ke kata: `tokens_in`, `stop_reason`, `rise`, `turun`. Contoh utama: musik berhenti tepat sebelum kalimat lucu.
 - Pergantian jatuh di ketukan terdekat. Akhir lagu memakai penutup, bukan dipotong.
-- `henti` memotong lagu tepat di kata; tempo digeser sedikit supaya potongannya jatuh di ketukan. `naik` dan `turun` digeser ke ketukan terdekat.
+- `stop_reason` memotong lagu tepat di kata; tempo digeser sedikit supaya potongannya jatuh di ketukan. `rise` dan `turun` digeser ke ketukan terdekat.
 - Agen memilih dari `search(musik)` berdasarkan suasana dan alat, bukan membuat lagu sendiri.
 
 ## Campuran

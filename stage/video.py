@@ -19,10 +19,12 @@ def folder(id_: str) -> Path:
     return VIDEO / id_
 
 
-def load(id_: str, name: str = "arahan.json") -> dict:
+def load(id_: str, name: str = "direction.json") -> dict:
     f = folder(id_) / name
     if not f.is_file():
-        raise ValueError(f"{f.relative_to(ROOT)} belum ada. " + ("Tulis arahannya dulu" if name == "arahan.json" else f"Jalankan dulu: stage voice create {id_}"))
+        if (f.parent / "arahan.json").is_file():
+            raise ValueError(f"video \"{id_}\" masih memakai format lama. Jalankan sekali: python tools/migrate_json.py")
+        raise ValueError(f"{f.relative_to(ROOT)} belum ada. " + ("Tulis arahannya dulu" if name == "direction.json" else f"Jalankan dulu: stage voice create {id_}"))
     return json.loads(f.read_text("utf8"))
 
 
@@ -36,48 +38,48 @@ def write(f: Path, d) -> None:
 def save_direction(id_: str, A: dict, guard=None) -> dict:
     """Save only when it passes the checker. Errors are raised together, 10 at most."""
     A = {**A, "id": id_}
-    script = folder(id_) / "naskah.txt"
+    script = folder(id_) / "script.txt"
     if script.is_file():
-        A["naskah"] = script.read_text("utf8")
+        A["script"] = script.read_text("utf8")
     A = json.loads(json.dumps(A))  # a copy is filled in; what the agent wrote does not change
     g = fill_from_script(A) or check(A)
     if g:
         raise DirectionError(g)
-    A.pop("naskah", None)
+    A.pop("script", None)
     if guard:
         guard(A)
-    write(folder(id_) / "arahan.json", A)
+    write(folder(id_) / "direction.json", A)
     return A
 
 
 def character_voices(A: dict) -> tuple[str, int, dict[str, dict]]:
-    s = A.get("suara", "dalang")
-    s = {"penyedia": s} if isinstance(s, str) else s
-    name = s.get("penyedia", "dalang")
+    s = A.get("voice", "dalang")
+    s = {"provider": s} if isinstance(s, str) else s
+    name = s.get("provider", "dalang")
     result, errors = {}, []
-    for t in A["tokoh"]:
+    for t in A["characters"]:
         n, k = character_name(t)
         card = json.loads((ROOT / "characters" / f"{k}.json").read_text("utf8"))
-        v = (s.get("tokoh") or {}).get(n) or (card.get("suara") or {}).get(name)
+        v = (s.get("character") or {}).get(n) or (card.get("voice") or {}).get(name)
         if not v:
             errors.append(f'{n}: belum punya suara {name}. Pilih dengan: stage voice choose {k} {name} <suara>')
-        result[n] = {"suara": v, "tempo": (card.get("suara") or {}).get("tempo", "normal"), "ejaan": A.get("ejaan") or {}}
+        result[n] = {"voice": v, "tempo": (card.get("voice") or {}).get("tempo", "normal"), "spelling": A.get("spelling") or {}}
     if errors:
         raise ValueError("\n".join(errors))
-    return name, int(s.get("batas_karakter", 2000)), result
+    return name, int(s.get("character_limit", 2000)), result
 
 
 def voice_lines(A: dict) -> tuple[str, int, list]:
     name, limit, v = character_voices(A)
     result, emotion = [], {}
-    for i, s in enumerate(A["adegan"]):
-        emotion.update(s.get("emosi") or {})
-        for j, b in enumerate(s["baris"]):
-            if not b.get("teks"):
+    for i, s in enumerate(A["scenes"]):
+        emotion.update(s.get("emotion") or {})
+        for j, b in enumerate(s["lines"]):
+            if not b.get("text"):
                 continue
-            n = b["tokoh"]
-            emotion[n] = b.get("emosi") or emotion.get(n, "netral")
-            result.append(((i, j), {"teks": b["teks"], "suara": v[n]["suara"], "emosi": emotion[n], "tempo": b.get("tempo") or v[n]["tempo"], "ejaan": b.get("ejaan") or {}, "tekan": [re.sub(r"#\d+$", "", k) for k in b.get("tekan") or []]}))
+            n = b["character"]
+            emotion[n] = b.get("emotion") or emotion.get(n, "neutral")
+            result.append(((i, j), {"text": b["text"], "voice": v[n]["voice"], "emotion": emotion[n], "tempo": b.get("tempo") or v[n]["tempo"], "spelling": b.get("spelling") or {}, "stress": [re.sub(r"#\d+$", "", k) for k in b.get("stress") or []]}))
     return name, limit, result
 
 
@@ -105,21 +107,21 @@ def prepare(id_: str) -> dict:
     name, limit, lines = voice_lines(A)
     result = dict(zip([k for k, _ in lines], create(name, [b for _, b in lines], limit))) if lines else {}
     R = compile_plan(A, result)
-    write(d / "rencana.json", R)
+    write(d / "plan.json", R)
     report = node(d, "--report")
-    L = json.loads((d / "laporan.json").read_text("utf8"))
-    audio = mix(R, result, L["bunyi"], d / "audio.wav")
-    R["peringatan"] += report["peringatan"]
-    if (audio["musik_saat_dialog_db"] or -99) > -12:
-        R["peringatan"].append(f"musik hanya {-audio['musik_saat_dialog_db']} dB di bawah dialog; kata bisa tertutup")
-    write(d / "rencana.json", R)
-    return {**summarise(R), "peringatan": R["peringatan"][:8], "audio": audio, "penyedia": name}
+    L = json.loads((d / "report.json").read_text("utf8"))
+    audio = mix(R, result, L["sounds"], d / "audio.wav")
+    R["warnings"] += report["warnings"]
+    if (audio["music_under_dialogue_db"] or -99) > -12:
+        R["warnings"].append(f"musik hanya {-audio['music_under_dialogue_db']} dB di bawah dialog; kata bisa tertutup")
+    write(d / "plan.json", R)
+    return {**summarise(R), "warnings": R["warnings"][:8], "audio": audio, "provider": name}
 
 
 def replace_audio(id_: str, file: str) -> None:
     """Replace the audio in the MP4 without redrawing."""
     d = folder(id_)
-    t = d / f"{file}.baru.mp4"
+    t = d / f"{file}.new.mp4"
     p = subprocess.run([require("ffmpeg"), "-v", "error", "-y", "-i", str(d / file), "-i", str(d / "audio.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(t)], capture_output=True, text=True)
     if p.returncode:
         t.unlink(missing_ok=True)
@@ -130,8 +132,8 @@ def replace_audio(id_: str, file: str) -> None:
 def _plan(id_: str) -> dict:
     """A plan that still matches its direction; a stale one shows old pictures without any sign."""
     d = folder(id_)
-    R = load(id_, "rencana.json")
-    if (d / "arahan.json").is_file() and (d / "arahan.json").stat().st_mtime > (d / "rencana.json").stat().st_mtime:
+    R = load(id_, "plan.json")
+    if (d / "direction.json").is_file() and (d / "direction.json").stat().st_mtime > (d / "plan.json").stat().st_mtime:
         raise ValueError(f"arahan {id_} berubah setelah suara dibuat. Panggil voice('create') dulu")
     return R
 
@@ -143,16 +145,16 @@ def preview(id_: str, times: list[float] | None = None, line: str | None = None,
     from .factory.textures import font
     R = _plan(id_)
     if line:
-        b = next((x for x in R["baris"] if x["di"] == line or x["di"].replace("adegan[", "").replace("].baris[", ".").rstrip("]") == line), None)
+        b = next((x for x in R["lines"] if x["at"] == line or x["at"].replace("scenes[", "").replace("].lines[", ".").rstrip("]") == line), None)
         if not b:
             raise ValueError(f'baris "{line}" tidak ada. Contoh: 0.2 untuk adegan 0 baris 2')
         n = 6
-        times = [b["mulai"] + (b["selesai"] - b["mulai"] + 0.25) * i / (n - 1) for i in range(n)]
+        times = [b["start"] + (b["end"] - b["start"] + 0.25) * i / (n - 1) for i in range(n)]
     if not times:
-        times = [(b["mulai"] + b["selesai"]) / 2 for b in R["baris"]]
+        times = [(b["start"] + b["end"]) / 2 for b in R["lines"]]
         if len(times) > 12:
             times = [times[round(i * (len(times) - 1) / 11)] for i in range(12)]
-    times = [round(min(max(0, t), R["durasi"] - 0.04), 2) for t in times]
+    times = [round(min(max(0, t), R["total_duration"] - 0.04), 2) for t in times]
     h = node(folder(id_), "--stills", ",".join(map(str, times)))
     if not sheet:
         return h
@@ -167,12 +169,12 @@ def preview(id_: str, times: list[float] | None = None, line: str | None = None,
         L.paste(g, (x, y))
         t_.rectangle([x, y, x + 66, y + 26], fill="#1d1a22")
         t_.text((x + 6, y + 1), f"{t:.2f}", font=font(18), fill="#ffd05c")
-    f = folder(id_) / "lembar.jpg"
+    f = folder(id_) / "sheet.jpg"
     L.save(f, quality=88)
-    return {"lembar": str(f), "waktu": times, "peringatan": h["peringatan"]}
+    return {"sheet": str(f), "at_times": times, "warnings": h["warnings"]}
 
 
-def render(id_: str, mode: str = "draf", start_at: float | None = None, until: float | None = None) -> dict:
+def render(id_: str, mode: str = "draft", start_at: float | None = None, until: float | None = None) -> dict:
     _plan(id_)
     a = [folder(id_), "--mode", mode]
     for k, v in (("--from", start_at), ("--to", until)):

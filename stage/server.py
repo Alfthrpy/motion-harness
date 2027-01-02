@@ -12,29 +12,29 @@ server = MCPServer("stage", instructions="Membuat video motion dengan tokoh 2D d
 
 def start(id: str, request: str = "", script: str = "") -> dict:
     h = tools.start(id, request, script)
-    return {**tools.start(id), "baru": h["baru"]} if review.ensure(id) else h
+    return {**tools.start(id), "new": h["new"]} if review.ensure(id) else h
 
 
 def write_direction(id: str, direction: dict | str, line: str = "") -> dict:
-    review.guard(id, "arahan")
+    review.guard(id, "direction")
     h = tools.write_direction(id, direction, line)
-    return {**h, "langkah_berikutnya": review.for_agent(id)[1] or h["langkah_berikutnya"]}
+    return {**h, "next_step": review.for_agent(id)[1] or h["next_step"]}
 
 
 def voice(action: str, id: str = "", provider: str = "", character: str = "", choice: str = "") -> dict:
     if action == "create":
-        review.guard(id, "suara")
+        review.guard(id, "voice")
     return tools.voice(action, id, provider, character, choice)
 
 
-def render(id: str, mode: str = "draf", wait: int = 50) -> dict:
-    review.guard(id, "final" if mode == "final" else "draf")
+def render(id: str, mode: str = "draft", wait: int = 50) -> dict:
+    review.guard(id, "final" if mode == "final" else "draft")
     return tools.render(id, mode, wait)
 
 
 def check(id: str) -> dict:
     h = tools.check(id)
-    return h if h["jumlah"] else {**h, "langkah_berikutnya": review.for_agent(id)[1] or h["langkah_berikutnya"]}
+    return h if h["count"] else {**h, "next_step": review.for_agent(id)[1] or h["next_step"]}
 
 
 for f in (start, write_direction, voice, render, check):  # agent version of the same tools, with the owner's review points
@@ -49,7 +49,7 @@ def _tool(f):
             with redirect_stdout(io.StringIO()):  # stdout belongs to the protocol
                 return f(*a, **k)
         except (ValueError, RuntimeError, FileNotFoundError, KeyError) as e:
-            return {"galat": str(e)[:3000], "langkah_berikutnya": "Perbaiki sesuai pesan, lalu panggil lagi"}
+            return {"error": str(e)[:3000], "next_step": "Perbaiki sesuai pesan, lalu panggil lagi"}
     return server.tool()(safe)
 
 
@@ -63,6 +63,6 @@ def preview(id: str, times: list[float] | None = None, line: str = "") -> list:
     try:
         with redirect_stdout(io.StringIO()):
             h = tools.preview(id, times, line)
-        return [str(h), Image(path=h["lembar"])]
+        return [str(h), Image(path=h["sheet"])]
     except (ValueError, RuntimeError) as e:
         return [f"GALAT: {str(e)[:2000]}"]

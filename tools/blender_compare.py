@@ -15,7 +15,7 @@ from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-LAMPS = {"pagi": 0.1, "sore": 0.3, "tegang": 0.6, "malam": 1.0}
+LAMPS = {"morning": 0.1, "evening": 0.3, "tense": 0.6, "night": 1.0}
 
 
 def rgb(h):
@@ -32,9 +32,9 @@ def main():
     a = a.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
     d = Path(a.folder).resolve()
     J = json.loads((d / "shot.json").read_text())
-    B0 = J["bingkai"][0]
+    B0 = J["frame_style"][0]
     T = json.loads((ROOT / "set" / B0["set"] / "set.json").read_text("utf8"))
-    G = json.loads((ROOT / "styles" / f"{B0['gaya']}.json").read_text("utf8"))["suasana"][B0["suasana"]]
+    G = json.loads((ROOT / "styles" / f"{B0['style']}.json").read_text("utf8"))["mood"][B0["mood"]]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     import addon_utils
     addon_utils.enable("io_scene_gltf2")
@@ -43,7 +43,7 @@ def main():
     S = bpy.context.scene
     for o in list(S.objects):
         if o.name.startswith("depan"):
-            o.hide_render = B0["kamera"][2] > T["depan"]
+            o.hide_render = B0["camera"][2] > T["front"]
             o.visible_shadow = False
     for m in bpy.data.materials:
         m.use_nodes = True
@@ -54,8 +54,8 @@ def main():
     W = S.world = bpy.data.worlds.new("w")
     W.use_nodes = True
     background = next(n for n in W.node_tree.nodes if n.type == "BACKGROUND")
-    background.inputs["Color"].default_value = (*rgb(G["langit"]), 1)
-    background.inputs["Strength"].default_value = 0.5 * G["isi"]
+    background.inputs["Color"].default_value = (*rgb(G["sky"]), 1)
+    background.inputs["Strength"].default_value = 0.5 * G["content"]
 
     def light(kind, strength, pos, color, ke=(0, 0, 0), **k):
         L = bpy.data.lights.new(kind, kind)
@@ -66,12 +66,12 @@ def main():
         o.location = v(*pos)
         o.rotation_euler = (Vector(v(*ke)) - Vector(v(*pos))).to_track_quat("-Z", "Y").to_euler()
         S.collection.objects.link(o)
-    light("SUN", 2.6 * G["kuat"], T["matahari"], rgb(G["matahari"]), angle=math.radians(2.5))
-    if T["jenis"] != "luar":
-        light("AREA", 260 * G["isi"], (0.3, 2.3, T["batas"][3] - 0.9), rgb(G["matahari"]), (0, 0.9, -0.5), size=2.6)
+    light("SUN", 2.6 * G["strength"], T["sun"], rgb(G["sun"]), angle=math.radians(2.5))
+    if T["kind"] != "outdoor":
+        light("AREA", 260 * G["content"], (0.3, 2.3, T["bounds"][3] - 0.9), rgb(G["sun"]), (0, 0.9, -0.5), size=2.6)
     from stage.factory.set import assemble
     for x, y, z, k in assemble(json.loads((ROOT / "set" / B0["set"] / "layout.json").read_text("utf8")))[3]:
-        light("POINT", 40 * k * LAMPS.get(B0["suasana"], 0.3), (x, y, z), rgb("#ffca85"), shadow_soft_size=0.09)
+        light("POINT", 40 * k * LAMPS.get(B0["mood"], 0.3), (x, y, z), rgb("#ffca85"), shadow_soft_size=0.09)
 
     K = bpy.data.cameras.new("k")
     K.sensor_fit, kam = "VERTICAL", bpy.data.objects.new("k", K)
@@ -79,12 +79,12 @@ def main():
     S.camera = kam
     K.dof.use_dof, K.dof.aperture_fstop = True, 2.8
     sheet = {}
-    for q in B0["lembar"]:
+    for q in B0["sheet"]:
         x0, y0, x1, y1 = q["kotak"]
-        me = bpy.data.meshes.new(q["nama"])
+        me = bpy.data.meshes.new(q["name"])
         me.from_pydata([v(x0, y0, 0), v(x1, y0, 0), v(x1, y1, 0), v(x0, y1, 0)], [], [(0, 1, 2, 3)])
         me.uv_layers.new().data.foreach_set("uv", [0, 0, 1, 0, 1, 1, 0, 1])
-        m = bpy.data.materials.new(q["nama"])
+        m = bpy.data.materials.new(q["name"])
         m.use_nodes = True
         N, L = m.node_tree.nodes, m.node_tree.links
         N.clear()
@@ -92,10 +92,10 @@ def main():
         w.operation = "MULTIPLY"
         L.new(g.outputs["Color"], w.inputs[0]), L.new(w.outputs[0], e.inputs["Color"]), L.new(g.outputs["Alpha"], c.inputs[0]), L.new(t.outputs[0], c.inputs[1]), L.new(e.outputs[0], c.inputs[2]), L.new(c.outputs[0], o.inputs["Surface"])
         me.materials.append(m)
-        ob = bpy.data.objects.new(q["nama"], me)
+        ob = bpy.data.objects.new(q["name"], me)
         ob.visible_diffuse = False
         S.collection.objects.link(ob)
-        sheet[q["nama"]] = (ob, g, w)
+        sheet[q["name"]] = (ob, g, w)
     if a.engine == "CYCLES":
         S.render.engine = "CYCLES"
         S.cycles.samples, S.cycles.use_denoising = a.samples, True
@@ -108,32 +108,32 @@ def main():
         if hasattr(S.eevee, "use_raytracing"):
             S.eevee.use_raytracing = True
     S.view_settings.view_transform = "Standard"
-    S.render.resolution_x, S.render.resolution_y = J["ukuran"]
+    S.render.resolution_x, S.render.resolution_y = J["size"]
     S.render.resolution_percentage = a.scale
     S.render.image_settings.file_format = "PNG"
-    choose = [int(x) for x in a.frame.split(",")] if a.frame else range(len(J["bingkai"]))
+    choose = [int(x) for x in a.frame.split(",")] if a.frame else range(len(J["frame_style"]))
     start = time.time()
     for i in choose:
-        b = J["bingkai"][i]
-        px, py, pz, tx, ty, tz, fov = b["kamera"]
+        b = J["frame_style"][i]
+        px, py, pz, tx, ty, tz, fov = b["camera"]
         kam.location = v(px, py, pz)
         kam.rotation_euler = (Vector(v(tx, ty, tz)) - Vector(v(px, py, pz))).to_track_quat("-Z", "Y").to_euler()
         K.angle = math.radians(fov)
         K.dof.focus_distance = (Vector((tx, ty, tz)) - Vector((px, py, pz))).length
-        found = {q["nama"]: q for q in b["lembar"]}
+        found = {q["name"]: q for q in b["sheet"]}
         for n, (ob, g, w) in sheet.items():
             ob.hide_render = n not in found
             if n in found:
                 q = found[n]
-                ob.location, ob.rotation_euler = v(*q["pos"]), (0, 0, q["putar"])
+                ob.location, ob.rotation_euler = v(*q["pos"]), (0, 0, q["turn"])
                 duration, g.image = g.image, bpy.data.images.load(str(d / q["png"]))
-                w.inputs[1].default_value = q["warna"]
+                w.inputs[1].default_value = q["color"]
                 if duration:
                     bpy.data.images.remove(duration)
         S.render.filepath = str(d / f"blender-{a.engine}-{i:04d}.png")
         bpy.ops.render.render(write_still=True)
     n = len(choose)
-    print(json.dumps({"mesin": S.render.engine, "frame": n, "detik": round(time.time() - start, 1), "detik_per_frame": round((time.time() - start) / n, 2), "hasil": str(d / f"blender-{a.engine}-%04d.png")}))
+    print(json.dumps({"machine": S.render.engine, "frame": n, "seconds": round(time.time() - start, 1), "seconds_per_frame": round((time.time() - start) / n, 2), "result": str(d / f"blender-{a.engine}-%04d.png")}))
 
 
 if __name__ == "__main__":

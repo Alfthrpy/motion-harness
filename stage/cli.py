@@ -41,7 +41,7 @@ def run_cli(arguments=None) -> int:
     q = b("check", "pemeriksaan teknis video")
     q.add_argument("id")
     q = b("render", "buat MP4")
-    q.add_argument("--skip-review", action="store_true", help="pemilik melewati persetujuan draf"), q.add_argument("id"), q.add_argument("--mode", default="draf", choices=["draf", "final"]), q.add_argument("--from", dest="from_", type=float), q.add_argument("--to", type=float)
+    q.add_argument("--skip-review", action="store_true", help="pemilik melewati persetujuan draf"), q.add_argument("id"), q.add_argument("--mode", default="draft", choices=["draft", "final"]), q.add_argument("--from", dest="from_", type=float), q.add_argument("--to", type=float)
     q = b("set", "panggang set dari file denah")
     q.add_argument("layout"), q.add_argument("--samples", type=int), q.add_argument("--atlas", type=int, default=2048)
     q = b("photo", "foto set dan denah atas")
@@ -57,8 +57,8 @@ def run_cli(arguments=None) -> int:
         missing = 0
         print(environment.machine())
         for k in environment.check():
-            missing += k["wajib"] and not k["ada"]
-            print(f"{'ada   ' if k['ada'] else 'KURANG' if k['wajib'] else 'tidak '} {k['nama']}: {k['info'] if k['ada'] else k['cara']}")
+            missing += k["required"] and not k["has"]
+            print(f"{'ada   ' if k['has'] else 'KURANG' if k['required'] else 'tidak '} {k['name']}: {k['info'] if k['has'] else k['how']}")
         return 1 if missing else 0
     if c == "download-models":
         environment.download_models()
@@ -91,7 +91,7 @@ def run_cli(arguments=None) -> int:
     elif c == "create":
         content = _json(a.content)
         if a.code:
-            content["kode"] = Path(a.code).read_text("utf8")
+            content["code"] = Path(a.code).read_text("utf8")
         _print(tools.create(a.kind, content))
     elif c == "check":
         _print(tools.check(a.id))
@@ -102,7 +102,7 @@ def run_cli(arguments=None) -> int:
         _print(video.render(a.id, a.mode, a.from_, a.to))
     elif c == "set":
         from .factory.set import build
-        gpu = next(k["ada"] for k in environment.check() if k["nama"] == "GPU NVIDIA") if a.samples is None else False
+        gpu = next(k["has"] for k in environment.check() if k["name"] == "GPU NVIDIA") if a.samples is None else False
         from .factory.photo import photo
         layout = json.loads(Path(a.layout).read_text("utf8"))
         _print({**build(layout, samples=a.samples or (256 if gpu else 24), atlas=a.atlas), **photo(layout["id"])})

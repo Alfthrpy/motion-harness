@@ -1,0 +1,316 @@
+{
+ "scenes": [
+  {
+   "lines": [
+    {
+     "actions": [
+      {
+       "to": "pak_darmo",
+       "do": "point",
+       "who": "mbah_tun",
+       "delay": 0.3
+      }
+     ],
+     "pause": 1.2,
+     "camera": "wide"
+    },
+    {
+     "emotion": "calm",
+     "camera": "medium_mbah_tun",
+     "text": "Pak Darmo, bangku itu teduh sekali.",
+     "character": "mbah_tun"
+    },
+    {
+     "emotion": "proud",
+     "camera": "medium_pak_darmo",
+     "stress": [
+      "amankan"
+     ],
+     "text": "Maaf, Bu. Bangku ini sudah saya amankan.",
+     "character": "pak_darmo"
+    },
+    {
+     "emotion": "sarcastic",
+     "camera": "close_mbah_tun",
+     "text": "Walah. Diamankan dari siapa, Pak?",
+     "character": "mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "do": "hands_on_hips",
+       "on_word": "sembarangan"
+      }
+     ],
+     "emotion": "proud",
+     "camera": "close_pak_darmo",
+     "text": "Dari warga yang duduk sembarangan, Bu.",
+     "character": "pak_darmo"
+    },
+    {
+     "actions": [
+      {
+       "do": "fold_arms",
+       "who": "mbah_tun",
+       "delay": 0.2
+      }
+     ],
+     "pause": 0.8,
+     "camera": "close_mbah_tun"
+    },
+    {
+     "emotion": "calm",
+     "camera": "medium_mbah_tun",
+     "text": "Saya duduk lima menit saja, Pak.",
+     "character": "mbah_tun"
+    },
+    {
+     "emotion": "annoyed",
+     "camera": "medium_pak_darmo",
+     "stress": [
+      "resmi"
+     ],
+     "text": "Tidak bisa. Ini pos pengamanan resmi.",
+     "character": "pak_darmo"
+    },
+    {
+     "emotion": "suspicious",
+     "camera": "close_mbah_tun",
+     "text": "Resmi dari mana? Tidak ada papan namanya.",
+     "character": "mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "do": "scratch_head",
+       "on_word": "amankan"
+      }
+     ],
+     "emotion": "nervous",
+     "camera": "close_pak_darmo",
+     "text": "Papannya... sedang saya amankan juga.",
+     "character": "pak_darmo"
+    },
+    {
+     "actions": [
+      {
+       "do": "shrug",
+       "on_word": "Lucu"
+      }
+     ],
+     "emotion": "happy",
+     "camera": "medium_mbah_tun",
+     "text": "Papan kok diamankan? Lucu sekali, Pak.",
+     "character": "mbah_tun"
+    },
+    {
+     "emotion": "proud",
+     "camera": "medium_pak_darmo",
+     "text": "Saya satpam senior di gang ini, Bu.",
+     "character": "pak_darmo"
+    },
+    {
+     "actions": [
+      {
+       "times": 1,
+       "do": "nod",
+       "who": "mbah_tun",
+       "delay": 0.2
+      }
+     ],
+     "pause": 1.0,
+     "camera": "two_pak_darmo_mbah_tun"
+    },
+    {
+     "emotion": "calm",
+     "camera": "medium_mbah_tun",
+     "text": "Pak, saya cuma mau selonjoran sebentar.",
+     "character": "mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "to": "bench_right",
+       "do": "point",
+       "on_word": "kanan"
+      }
+     ],
+     "emotion": "proud",
+     "camera": "medium_pak_darmo",
+     "text": "Selonjor di bangku kanan saja, Bu.",
+     "character": "pak_darmo"
+    },
+    {
+     "emotion": "sarcastic",
+     "camera": "close_mbah_tun",
+     "text": "Bangku kanan panas, Pak. Matahari semua.",
+     "character": "mbah_tun"
+    },
+    {
+     "emotion": "proud",
+     "camera": "close_pak_darmo",
+     "stress": [
+      "Lapor"
+     ],
+     "text": "Justru panas itu sehat. Lapor, Bu.",
+     "character": "pak_darmo"
+    },
+    {
+     "actions": [
+      {
+       "times": 2,
+       "do": "shake_head",
+       "who": "mbah_tun",
+       "delay": 0.2
+      }
+     ],
+     "pause": 0.8,
+     "camera": "close_mbah_tun"
+    },
+    {
+     "emotion": "sarcastic",
+     "camera": "medium_mbah_tun",
+     "stress": [
+      "pindah"
+     ],
+     "text": "Kalau panas sehat, Pak Darmo pindah ke sana.",
+     "character": "mbah_tun"
+    },
+    {
+     "emotion": "nervous",
+     "camera": "close_pak_darmo",
+     "text": "Saya... saya memang mau pindah, Bu.",
+     "character": "pak_darmo"
+    },
+    {
+     "actions": [
+      {
+       "times": 1,
+       "do": "nod",
+       "on_word": "silakan"
+      }
+     ],
+     "emotion": "sarcastic",
+     "camera": "medium_mbah_tun",
+     "text": "Walah, silakan, Pak.",
+     "character": "mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "do": "stand",
+       "who": "pak_darmo",
+       "delay": 0.1
+      },
+      {
+       "to": "bench_right",
+       "do": "walk",
+       "who": "pak_darmo",
+       "delay": 0.4
+      },
+      {
+       "at": "bench_right",
+       "do": "sit",
+       "who": "pak_darmo",
+       "delay": 1.8
+      }
+     ],
+     "pause": 2.8,
+     "camera": "full_pak_darmo"
+    },
+    {
+     "actions": [
+      {
+       "at": "bench_left",
+       "do": "sit",
+       "on_word": "sekarang"
+      }
+     ],
+     "emotion": "happy",
+     "camera": "shoulder_pak_darmo_mbah_tun",
+     "text": "Nah, sekarang bangku teduh ini kosong, Pak.",
+     "character": "mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "do": "facepalm",
+       "on_word": "resmi"
+      }
+     ],
+     "emotion": "nervous",
+     "camera": "close_pak_darmo",
+     "text": "Saya tidak kepanasan, Bu. Saya berkeringat resmi.",
+     "character": "pak_darmo"
+    },
+    {
+     "actions": [
+      {
+       "become": "laughing",
+       "do": "emotion",
+       "who": "mbah_tun",
+       "delay": 0.2
+      }
+     ],
+     "pause": 1.0,
+     "camera": "close_mbah_tun"
+    },
+    {
+     "emotion": "laughing",
+     "camera": "close_mbah_tun",
+     "stress": [
+      "kepanasan"
+     ],
+     "text": "Walah, Pak. Yang diamankan malah kepanasan.",
+     "character": "mbah_tun"
+    },
+    {
+     "character": "pak_darmo",
+     "text": "Lapor! Bangku kanan... aman, Bu.",
+     "emotion": "embarrassed",
+     "camera": "medium_pak_darmo",
+     "actions": [
+      {
+       "do": "shake_head",
+       "on_word": "aman"
+      }
+     ]
+    },
+    {
+     "actions": [
+      {
+       "do": "relax",
+       "who": "mbah_tun",
+       "delay": 0.1
+      },
+      {
+       "do": "facepalm",
+       "who": "pak_darmo",
+       "delay": 0.3
+      }
+     ],
+     "pause": 1.2,
+     "camera": "wide"
+    }
+   ],
+   "emotion": {
+    "mbah_tun": "calm",
+    "pak_darmo": "proud"
+   },
+   "intent": "Pak Darmo ingin mempertahankan bangku kiri yang teduh sebagai pos resminya, Mbah Tun ingin duduk di situ dan mengusirnya dengan sindiran pelan",
+   "positions": {
+    "mbah_tun": "footpath",
+    "pak_darmo": "bench_left"
+   }
+  }
+ ],
+ "title": "Bangku Aman",
+ "music": "funny",
+ "set": "taman@1",
+ "mood": "morning",
+ "characters": [
+  "pak_darmo@1",
+  "mbah_tun@1"
+ ],
+ "id": "janji-tetangga"
+}

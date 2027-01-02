@@ -1,302 +1,302 @@
 {
-  "id": "studio_radio@1",
-  "nama": "Studio Siaran Radio",
-  "jenis": "dalam",
-  "guna": "siaran radio malam: siaran langsung, obrolan, request lagu",
-  "ukuran": [
-    5.6,
-    4.4,
-    2.8
-  ],
-  "lantai": "kain:#3a4656",
-  "dinding": {
-    "atas": "panel:#3f4a5a",
-    "bawah": "panel:#26303d",
-    "lis": "#8a6a4a"
+ "id": "studio_radio@1",
+ "name": "Studio Siaran Radio",
+ "kind": "indoor",
+ "purpose": "siaran radio malam: siaran langsung, obrolan, request lagu",
+ "size": [
+  5.6,
+  4.4,
+  2.8
+ ],
+ "floor": "kain:#3a4656",
+ "walls": {
+  "top": "panel:#3f4a5a",
+  "bottom": "panel:#26303d",
+  "trim": "#8a6a4a"
+ },
+ "props": [
+  {
+   "name": "meja_siaran",
+   "kind": "meja_kantor",
+   "position": {
+    "relation": "area",
+    "x": -0.1,
+    "z": -0.15
+   }
   },
-  "benda": [
-    {
-      "nama": "meja_siaran",
-      "jenis": "meja_kantor",
-      "letak": {
-        "hub": "area",
-        "x": -0.1,
-        "z": -0.15
-      }
-    },
-    {
-      "nama": "kursi_operator",
-      "jenis": "kursi_kantor",
-      "letak": {
-        "hub": "di_belakang",
-        "ke": "meja_siaran"
-      },
-      "menghadap": "meja_siaran"
-    },
-    {
-      "nama": "monitor",
-      "jenis": "monitor",
-      "letak": {
-        "hub": "di_atas",
-        "ke": "meja_siaran",
-        "geser": [
-          -0.4,
-          -0.12
-        ]
-      }
-    },
-    {
-      "nama": "laptop",
-      "jenis": "laptop",
-      "letak": {
-        "hub": "di_atas",
-        "ke": "meja_siaran",
-        "geser": [
-          0.4,
-          -0.12
-        ]
-      }
-    },
-    {
-      "nama": "papan_ketik",
-      "jenis": "papan_ketik",
-      "letak": {
-        "hub": "di_atas",
-        "ke": "meja_siaran",
-        "geser": [
-          0,
-          0.18
-        ]
-      }
-    },
-    {
-      "nama": "alat_tulis",
-      "jenis": "alat_tulis",
-      "letak": {
-        "hub": "di_atas",
-        "ke": "meja_siaran",
-        "geser": [
-          0.62,
-          0.18
-        ]
-      }
-    },
-    {
-      "nama": "kertas_tumpuk",
-      "jenis": "kertas_tumpuk",
-      "letak": {
-        "hub": "di_atas",
-        "ke": "meja_siaran",
-        "geser": [
-          -0.58,
-          0.18
-        ]
-      }
-    },
-    {
-      "nama": "rak_buku",
-      "jenis": "rak_buku",
-      "letak": {
-        "hub": "menempel",
-        "ke": "dinding_belakang",
-        "geser": -0.75
-      }
-    },
-    {
-      "nama": "lemari",
-      "jenis": "lemari",
-      "letak": {
-        "hub": "menempel",
-        "ke": "dinding_kiri",
-        "geser": -0.55
-      }
-    },
-    {
-      "nama": "tanaman",
-      "jenis": "tanaman",
-      "letak": {
-        "hub": "menempel",
-        "ke": "dinding_kanan",
-        "geser": 0.75
-      }
-    },
-    {
-      "nama": "jam",
-      "jenis": "jam",
-      "letak": {
-        "hub": "di_dinding",
-        "ke": "dinding_belakang",
-        "geser": 0.55,
-        "tinggi": 1.7
-      },
-      "pukul": [
-        21,
-        30
-      ]
-    },
-    {
-      "nama": "papan_onair",
-      "jenis": "papan_nama",
-      "letak": {
-        "hub": "di_dinding",
-        "ke": "dinding_belakang",
-        "geser": 0.1,
-        "tinggi": 2.4
-      },
-      "teks": [
-        "ON AIR"
-      ]
-    },
-    {
-      "nama": "poster",
-      "jenis": "gambar",
-      "letak": {
-        "hub": "di_dinding",
-        "ke": "dinding_kiri",
-        "geser": 0.35,
-        "tinggi": 1.45
-      },
-      "teks": [
-        "RADIO",
-        "88.6 FM"
-      ],
-      "warna": "#1f2a44",
-      "tinta": "#f5e6c8"
-    },
-    {
-      "nama": "lampu_gantung",
-      "jenis": "lampu_gantung",
-      "letak": {
-        "hub": "di_bawah_atap",
-        "geser": [
-          0,
-          0.35
-        ]
-      }
-    },
-    {
-      "nama": "lampu_neon",
-      "jenis": "lampu_neon",
-      "letak": {
-        "hub": "di_bawah_atap",
-        "geser": [
-          0,
-          -0.35
-        ]
-      }
-    },
-    {
-      "nama": "dispenser",
-      "jenis": "dispenser",
-      "letak": {
-        "hub": "menempel",
-        "ke": "dinding_kanan",
-        "geser": -0.85
-      }
-    },
-    {
-      "nama": "meja_rendah",
-      "jenis": "meja_rendah",
-      "letak": {
-        "hub": "area",
-        "x": 0.55,
-        "z": 0.5
-      }
-    },
-    {
-      "nama": "lampu_meja",
-      "jenis": "lampu_meja",
-      "letak": {
-        "hub": "di_atas",
-        "ke": "meja_rendah",
-        "geser": [
-          -0.3,
-          0
-        ]
-      },
-      "besar": 0.8
-    },
-    {
-      "nama": "gelas_deret",
-      "jenis": "gelas_deret",
-      "letak": {
-        "hub": "di_atas",
-        "ke": "meja_rendah",
-        "geser": [
-          0.3,
-          0
-        ]
-      }
-    }
-  ],
-  "titik": [
-    {
-      "nama": "tamu",
-      "letak": {
-        "hub": "di_depan",
-        "ke": "meja_siaran",
-        "jarak": 0.45
-      },
-      "menghadap": "meja_siaran"
-    },
-    {
-      "nama": "samping_kanan",
-      "letak": {
-        "hub": "di_kanan",
-        "ke": "meja_siaran",
-        "jarak": 0.35
-      },
-      "menghadap": "meja_siaran"
-    },
-    {
-      "nama": "pintu_masuk",
-      "letak": {
-        "hub": "area",
-        "x": -0.85,
-        "z": 0.8
-      },
-      "menghadap": "kanan"
-    },
-    {
-      "nama": "tengah",
-      "letak": {
-        "hub": "area",
-        "x": 0.05,
-        "z": 0.35
-      }
-    },
-    {
-      "nama": "operator_duduk",
-      "jenis": "duduk",
-      "pada": "kursi_operator"
-    },
-    {
-      "nama": "atas_meja",
-      "jenis": "taruh",
-      "pada": "meja_siaran",
-      "geser": [
-        0.3,
-        0.28
-      ]
-    },
-    {
-      "nama": "atas_meja_rendah",
-      "jenis": "taruh",
-      "pada": "meja_rendah",
-      "geser": [
-        0,
-        0.18
-      ]
-    },
-    {
-      "nama": "lihat_jam",
-      "jenis": "pandang",
-      "pada": "jam"
-    },
-    {
-      "nama": "lihat_onair",
-      "jenis": "pandang",
-      "pada": "papan_onair"
-    }
-  ]
+  {
+   "name": "kursi_operator",
+   "kind": "kursi_kantor",
+   "position": {
+    "relation": "behind",
+    "to": "meja_siaran"
+   },
+   "look_at": "meja_siaran"
+  },
+  {
+   "name": "monitor",
+   "kind": "monitor",
+   "position": {
+    "relation": "on_top_of",
+    "to": "meja_siaran",
+    "shift": [
+     -0.4,
+     -0.12
+    ]
+   }
+  },
+  {
+   "name": "laptop",
+   "kind": "laptop",
+   "position": {
+    "relation": "on_top_of",
+    "to": "meja_siaran",
+    "shift": [
+     0.4,
+     -0.12
+    ]
+   }
+  },
+  {
+   "name": "papan_ketik",
+   "kind": "papan_ketik",
+   "position": {
+    "relation": "on_top_of",
+    "to": "meja_siaran",
+    "shift": [
+     0,
+     0.18
+    ]
+   }
+  },
+  {
+   "name": "alat_tulis",
+   "kind": "alat_tulis",
+   "position": {
+    "relation": "on_top_of",
+    "to": "meja_siaran",
+    "shift": [
+     0.62,
+     0.18
+    ]
+   }
+  },
+  {
+   "name": "kertas_tumpuk",
+   "kind": "kertas_tumpuk",
+   "position": {
+    "relation": "on_top_of",
+    "to": "meja_siaran",
+    "shift": [
+     -0.58,
+     0.18
+    ]
+   }
+  },
+  {
+   "name": "rak_buku",
+   "kind": "rak_buku",
+   "position": {
+    "relation": "against",
+    "to": "back_wall",
+    "shift": -0.75
+   }
+  },
+  {
+   "name": "lemari",
+   "kind": "lemari",
+   "position": {
+    "relation": "against",
+    "to": "left_wall",
+    "shift": -0.55
+   }
+  },
+  {
+   "name": "tanaman",
+   "kind": "tanaman",
+   "position": {
+    "relation": "against",
+    "to": "right_wall",
+    "shift": 0.75
+   }
+  },
+  {
+   "name": "jam",
+   "kind": "jam",
+   "position": {
+    "relation": "on_wall",
+    "to": "back_wall",
+    "shift": 0.55,
+    "height": 1.7
+   },
+   "clock": [
+    21,
+    30
+   ]
+  },
+  {
+   "name": "papan_onair",
+   "kind": "papan_nama",
+   "position": {
+    "relation": "on_wall",
+    "to": "back_wall",
+    "shift": 0.1,
+    "height": 2.4
+   },
+   "text": [
+    "ON AIR"
+   ]
+  },
+  {
+   "name": "poster",
+   "kind": "gambar",
+   "position": {
+    "relation": "on_wall",
+    "to": "left_wall",
+    "shift": 0.35,
+    "height": 1.45
+   },
+   "text": [
+    "RADIO",
+    "88.6 FM"
+   ],
+   "color": "#1f2a44",
+   "ink": "#f5e6c8"
+  },
+  {
+   "name": "lampu_gantung",
+   "kind": "lampu_gantung",
+   "position": {
+    "relation": "hanging",
+    "shift": [
+     0,
+     0.35
+    ]
+   }
+  },
+  {
+   "name": "lampu_neon",
+   "kind": "lampu_neon",
+   "position": {
+    "relation": "hanging",
+    "shift": [
+     0,
+     -0.35
+    ]
+   }
+  },
+  {
+   "name": "dispenser",
+   "kind": "dispenser",
+   "position": {
+    "relation": "against",
+    "to": "right_wall",
+    "shift": -0.85
+   }
+  },
+  {
+   "name": "meja_rendah",
+   "kind": "meja_rendah",
+   "position": {
+    "relation": "area",
+    "x": 0.55,
+    "z": 0.5
+   }
+  },
+  {
+   "name": "lampu_meja",
+   "kind": "lampu_meja",
+   "position": {
+    "relation": "on_top_of",
+    "to": "meja_rendah",
+    "shift": [
+     -0.3,
+     0
+    ]
+   },
+   "scale": 0.8
+  },
+  {
+   "name": "gelas_deret",
+   "kind": "gelas_deret",
+   "position": {
+    "relation": "on_top_of",
+    "to": "meja_rendah",
+    "shift": [
+     0.3,
+     0
+    ]
+   }
+  }
+ ],
+ "points": [
+  {
+   "name": "guest",
+   "position": {
+    "relation": "in_front_of",
+    "to": "meja_siaran",
+    "distance_apart": 0.45
+   },
+   "look_at": "meja_siaran"
+  },
+  {
+   "name": "right_side",
+   "position": {
+    "relation": "right_of",
+    "to": "meja_siaran",
+    "distance_apart": 0.35
+   },
+   "look_at": "meja_siaran"
+  },
+  {
+   "name": "entrance",
+   "position": {
+    "relation": "area",
+    "x": -0.85,
+    "z": 0.8
+   },
+   "look_at": "right"
+  },
+  {
+   "name": "middle",
+   "position": {
+    "relation": "area",
+    "x": 0.05,
+    "z": 0.35
+   }
+  },
+  {
+   "name": "operator_seat",
+   "kind": "sit",
+   "of": "kursi_operator"
+  },
+  {
+   "name": "on_table",
+   "kind": "surface",
+   "of": "meja_siaran",
+   "shift": [
+    0.3,
+    0.28
+   ]
+  },
+  {
+   "name": "on_low_table",
+   "kind": "surface",
+   "of": "meja_rendah",
+   "shift": [
+    0,
+    0.18
+   ]
+  },
+  {
+   "name": "see_clock",
+   "kind": "look",
+   "of": "jam"
+  },
+  {
+   "name": "see_onair",
+   "kind": "look",
+   "of": "papan_onair"
+  }
+ ]
 }

@@ -17,7 +17,7 @@ ELEVEN = {n: "suara Indonesia ElevenLabs" for n in ("Putra", "Pratama", "Bian", 
 
 class Kenari:
     name, paid = "kenari", True
-    capabilities = {"waktu_kata": "whisper", "emosi": [], "bahasa": ["id"], "lokal": False}
+    capabilities = {"word_timing": "whisper", "emotion": [], "languages": ["id"], "local": False}
 
     def __init__(self):
         self.model = env_key("KENARI_TTS_MODEL") or "gemini-3-8-flash-lite-tts"
@@ -49,7 +49,7 @@ class Kenari:
 
     def check(self) -> dict:
         price = next(v for k, v in PRICES.items() if self.model.startswith(k))
-        return {"siap": bool(env_key("LLM_API_KEY")), "pesan": f"model {self.model}, Rp{price} per 1.000 huruf, memotong saldo (bukan paket)"}
+        return {"ready": bool(env_key("LLM_API_KEY")), "message": f"model {self.model}, Rp{price} per 1.000 huruf, memotong saldo (bukan paket)"}
 
     def create(self, lines: list[dict]):
         import soundfile as sf
@@ -60,8 +60,8 @@ class Kenari:
         Dalang._judge = Dalang._judge or Judge()
         from .elevenlabs import _restore, _apply_spelling
         for b in lines:  # one at a time: what has been paid for is stored right away
-            sent, mapping = _apply_spelling(b["teks"], b.get("ejaan") or {})
-            x, sr = sf.read(io.BytesIO(self._request(sent, b["suara"])), dtype="float32", always_2d=True)
+            sent, mapping = _apply_spelling(b["text"], b.get("spelling") or {})
+            x, sr = sf.read(io.BytesIO(self._request(sent, b["voice"])), dtype="float32", always_2d=True)
             x = resample(x.mean(1), sr)
             active = np.flatnonzero(np.abs(x) > 0.01)
             if len(active):

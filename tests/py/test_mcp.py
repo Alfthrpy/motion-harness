@@ -28,23 +28,23 @@ def test_flow_and_memory():
     async def first(s):
         name = {t.name for t in (await s.list_tools()).tools}
         assert {"start", "guide", "search", "write_direction", "voice", "preview", "create", "check", "render", "submit", "answer_note"} == name, "persetujuan pemilik tidak boleh ada di MCP"
-        assert _content(await s.call_tool("start", {"id": ID, "request": "lucu, 20 detik"}))["baru"]
+        assert _content(await s.call_tool("start", {"id": ID, "request": "lucu, 20 detik"}))["new"]
         corrupt = {**A, "set": "warkop"}
         h = _content(await s.call_tool("write_direction", {"id": ID, "direction": corrupt}))
-        assert "warkop@1" in h["galat"]
+        assert "warkop@1" in h["error"]
         h = _content(await s.call_tool("write_direction", {"id": ID, "direction": json.dumps(A)[:-3]}))
-        assert "JSON rusak" in h["galat"]
-        assert _content(await s.call_tool("write_direction", {"id": ID, "direction": json.dumps(A)}))["baris"] == 11
-        assert "tidak sah" in _content(await s.call_tool("start", {"id": "../luar"}))["galat"]
+        assert "JSON rusak" in h["error"]
+        assert _content(await s.call_tool("write_direction", {"id": ID, "direction": json.dumps(A)}))["lines"] == 11
+        assert "tidak sah" in _content(await s.call_tool("start", {"id": "../luar"}))["error"]
 
     async def forget(s):  # a new agent without memory
         h = _content(await s.call_tool("start", {"id": ID}))
-        assert h["arahan"]["adegan"] == A["adegan"], "agen yang lupa harus bisa membaca arahannya"
-        b = {**A["adegan"][0]["baris"][2], "emosi": "marah"}
-        assert "baris" in _content(await s.call_tool("write_direction", {"id": ID, "direction": b, "line": "0.2"}))
-        assert _content(await s.call_tool("start", {"id": ID}))["arahan"]["adegan"][0]["baris"][2]["emosi"] == "marah"
-        assert "tidak ada" in _content(await s.call_tool("write_direction", {"id": ID, "direction": b, "line": "0.99"}))["galat"]
-        assert h["kebutuhan"] == "lucu, 20 detik" and h["sudah_ada"]["arahan"] and "submit" in h["langkah_berikutnya"]
+        assert h["direction"]["scenes"] == A["scenes"], "agen yang lupa harus bisa membaca arahannya"
+        b = {**A["scenes"][0]["lines"][2], "emotion": "angry"}
+        assert "lines" in _content(await s.call_tool("write_direction", {"id": ID, "direction": b, "line": "0.2"}))
+        assert _content(await s.call_tool("start", {"id": ID}))["direction"]["scenes"][0]["lines"][2]["emotion"] == "angry"
+        assert "tidak ada" in _content(await s.call_tool("write_direction", {"id": ID, "direction": b, "line": "0.99"}))["error"]
+        assert h["request"] == "lucu, 20 detik" and h["existing"]["direction"] and "submit" in h["next_step"]
     try:
         asyncio.run(_session(first))
         asyncio.run(_session(forget))
@@ -60,6 +60,6 @@ def test_owner_script_is_locked():
         with pytest.raises(ValueError, match="tidak boleh diubah"):
             tools.start("tes-naskah", script="RAKA: Hai.")
         with pytest.raises(ValueError, match="Halo"):
-            tools.write_direction("tes-naskah", {"tokoh": ["raka@1"], "set": "warkop@1", "adegan": [{"niat": "x", "posisi": {"raka": "kasir"}, "baris": [{"tokoh": "raka", "teks": "Hai."}]}]})
+            tools.write_direction("tes-naskah", {"characters": ["raka@1"], "set": "warkop@1", "scenes": [{"intent": "x", "positions": {"raka": "cashier"}, "lines": [{"character": "raka", "text": "Hai."}]}]})
     finally:
         shutil.rmtree(ROOT / "video/tes-naskah", ignore_errors=True)

@@ -15,7 +15,7 @@ uv run stage direction coba examples/kopi-utang.json
 uv run stage voice create coba
 uv run stage render coba --mode final
 ```
-Angka yang dicari: `fps_render`. Di cloud tanpa GPU, mode draf sekitar 3,8 frame per detik. Bila angka di PC tidak jauh di atas itu, Chromium mungkin tidak memakai GPU.
+Angka yang dicari: `render_fps`. Di cloud tanpa GPU, mode draf sekitar 3,8 frame per detik. Bila angka di PC tidak jauh di atas itu, Chromium mungkin tidak memakai GPU.
 
 ## 3. Set dengan kualitas penuh (T-020)
 ```bash
@@ -30,7 +30,7 @@ node tools/export_shot.mjs video/coba out/adu 7 12 30
 ```bash
 blender -b -P tools/blender_compare.py -- out/adu --engine EEVEE --samples 64
 ```
-Shot, tokoh, set, arah cahaya, dan gerak kameranya sama. Catat `detik_per_frame`. Gabungkan PNG-nya menjadi MP4, render potongan yang sama dengan `stage render coba --mode final --from 7 --to 12`, lalu nilai tanpa tahu asalnya:
+Shot, tokoh, set, arah cahaya, dan gerak kameranya sama. Catat `seconds_per_frame`. Gabungkan PNG-nya menjadi MP4, render potongan yang sama dengan `stage render coba --mode final --from 7 --to 12`, lalu nilai tanpa tahu asalnya:
 ```bash
 uv run python tools/rate.py pair three.mp4:blender.mp4
 ```
@@ -43,7 +43,7 @@ uv run stage voice check --provider elevenlabs
 
 ## 6. Penilaian pemilik
 ```bash
-uv run python tools/rate.py single video/kopi-utang/draf.mp4
+uv run python tools/rate.py single video/kopi-utang/draft.mp4
 ```
 Lembar tokoh: `uv run stage sheet raka@1`. Bila setuju: `uv run stage approve raka@1`. Gaya: pilih satu dari tiga di [003-styles.md](../research/003-styles.md).
 

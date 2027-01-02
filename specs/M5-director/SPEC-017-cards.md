@@ -10,7 +10,7 @@ Permintaan pemilik (2027-01-01): video cerita yang sekaligus mempromosikan produ
 
 ## Isi
 - `ponsel`: layar ponsel dengan isian yang terketik dan hasil yang muncul satu per satu.
-- `penutup`: layar penuh berisi merek, satu kalimat, gambar, dan alamat.
+- `outro`: layar penuh berisi merek, satu kalimat, gambar, dan alamat.
 - Ditulis di baris, menempel ke kata seperti aksi dan musik. Kartu sejenis yang bersambung menjadi satu.
 
 ## Aturan

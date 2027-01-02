@@ -10,9 +10,10 @@ import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qsl, unquote, urlsplit
 
-from . import agent, tools, environment, llm, music, review, video
+from . import agent, tools, environment, llm, music, review, series, studio, video
+from .labels import show
 from .songs import SONGS, MOODS
 from .environment import ROOT
 from .suggest import choices
@@ -20,10 +21,11 @@ from .voice import PROVIDERS
 
 PAGES_DIR = ROOT / "app"
 PREVIEWS = ROOT / "out/previews"
-FONTS = {"badan": "atkinson-hyperlegible-next-latin-wght-normal.woff2", "600": "baloo-2-latin-600-normal.woff2", "800": "baloo-2-latin-800-normal.woff2"}
-ALLOWED = re.compile(r"(draf|final)\.mp4|audio\.wav|poster\.jpg|versi/\d+\.mp4|versi/\d+-papan/\d+\.jpg")
+FONTS = {"body": "atkinson-hyperlegible-next-latin-wght-normal.woff2", "600": "baloo-2-latin-600-normal.woff2", "800": "baloo-2-latin-800-normal.woff2"}
+ALLOWED = re.compile(r"(draft|final)\.mp4|audio\.wav|poster\.jpg|versions/\d+\.mp4|versions/\d+-board/\d+\.jpg")
 KEYS = ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "ELEVENLABS_API_KEY")
 SECRETS = ("LLM_API_KEY", "ELEVENLABS_API_KEY")
+STUDIOS = {"assets": studio, "series": series}
 _requirements: list = []
 _lock_file = threading.Lock()
 
@@ -43,7 +45,7 @@ def _launch(id_: str, task: str, *command: str) -> None:
         with (d / "kerja.log").open("w", encoding="utf8") as f:
             p = subprocess.Popen([sys.executable, "-m", "stage", *command], stdout=f, stderr=subprocess.STDOUT, cwd=ROOT, start_new_session=os.name != "nt", env={**os.environ, "PYTHONIOENCODING": "utf8"})
         tools._CHILDREN[p.pid] = p
-        video.write(d / "kerja.json", {"pid": p.pid, "apa": task, "mulai": time.time()})
+        video.write(d / "kerja.json", {"pid": p.pid, "what": task, "start": time.time()})
 
 
 def _stop(id_: str) -> None:
@@ -60,7 +62,7 @@ def _stop(id_: str) -> None:
         os.killpg(K["pid"], signal.SIGTERM)  # its own group: the agent, node, and its render browser
     if p:
         p.wait(20)
-    r = tools.ROOT / "out/jobs" / f"render-{id_}-draf.json"  # the agent's render runs in a separate group
+    r = tools.ROOT / "out/jobs" / f"render-{id_}-draft.json"  # the agent's render runs in a separate group
     if r.is_file():
         q = json.loads(r.read_text("utf8"))
         if os.name != "nt" and tools._alive(q["pid"]) and id_ in _command_line(q["pid"]):
@@ -73,7 +75,7 @@ def _command_line(pid: int) -> str:
 
 
 def _agent_log(id_: str) -> list[dict]:
-    f = video.folder(id_) / "agen.jsonl"
+    f = video.folder(id_) / "agent.jsonl"
     L = []
     for x in f.read_text("utf8").splitlines() if f.is_file() else []:
         try:
@@ -92,103 +94,103 @@ def _progress(f: Path) -> float | None:
 def summary(id_: str) -> dict:
     d, T = video.folder(id_), review.read(id_)
     K, m = _job(id_), review.waiting_stage(T)
-    A = json.loads((d / "arahan.json").read_text("utf8")) if (d / "arahan.json").is_file() else {}
-    C = json.loads((d / "catatan.json").read_text("utf8")) if (d / "catatan.json").is_file() else {}
-    found = {n: (d / n).is_file() for n in ("draf.mp4", "final.mp4")}
-    final_is_fresh = found["final.mp4"] and (d / "final.mp4").stat().st_mtime >= max((d / n).stat().st_mtime for n in ("rencana.json", "arahan.json") if (d / n).is_file())
+    A = json.loads((d / "direction.json").read_text("utf8")) if (d / "direction.json").is_file() else {}
+    C = json.loads((d / "notes.json").read_text("utf8")) if (d / "notes.json").is_file() else {}
+    found = {n: (d / n).is_file() for n in ("draft.mp4", "final.mp4")}
+    final_is_fresh = found["final.mp4"] and (d / "final.mp4").stat().st_mtime >= max((d / n).stat().st_mtime for n in ("plan.json", "direction.json") if (d / n).is_file())
     if K:
-        status, label = "bekerja", "Membuat video final" if K["apa"] == "final" else "Agen sedang bekerja"
+        status, label = "bekerja", "Membuat video final" if K["what"] == "final" else "Agen sedang bekerja"
     elif m:
         status, label = "menunggu", f"{review.STAGES[m]} menunggu kamu"
-    elif final_is_fresh and (review.is_valid(id_, T) or T["mode"] == "bebas"):
-        status, label = "jadi", "Siap tayang" if T["mode"] != "bebas" else "Jadi, belum ditinjau"
-    elif found["draf.mp4"] and review.is_valid(id_, T):
+    elif final_is_fresh and (review.is_valid(id_, T) or T["mode"] == "free"):
+        status, label = "jadi", "Siap tayang" if T["mode"] != "free" else "Jadi, belum ditinjau"
+    elif found["draft.mp4"] and review.is_valid(id_, T):
         status, label = "berhenti", "Draf disetujui, final belum dibuat"
     elif review.open_notes(T):
         status, label = "berhenti", "Catatanmu belum dikerjakan"
-    elif found["draf.mp4"]:
+    elif found["draft.mp4"]:
         status, label = "berhenti", "Ada draf, belum diserahkan"
     else:
         status, label = "berhenti", "Belum selesai"
-    return {"id": id_, "judul": C.get("judul") or A.get("judul") or id_.replace("-", " ").capitalize(), "status": status, "kata": label, "mode": T["mode"], "poster": found["draf.mp4"] or found["final.mp4"], "diubah": max((f.stat().st_mtime for f in d.iterdir() if f.is_file()), default=0)}
+    return {"id": id_, "title": C.get("title") or A.get("title") or id_.replace("-", " ").capitalize(), "status": status, "words": label, "mode": T["mode"], "poster": found["draft.mp4"] or found["final.mp4"], "modified": max((f.stat().st_mtime for f in d.iterdir() if f.is_file()), default=0)}
 
 
 def list_videos() -> list[dict]:
     L = [summary(d.name) for d in video.VIDEO.iterdir() if d.is_dir() and re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,60}", d.name) and not d.name.startswith(("uji-", "tes-"))] if video.VIDEO.is_dir() else []
-    return sorted(L, key=lambda v: (("menunggu", "bekerja", "berhenti", "jadi").index(v["status"]), -v["diubah"]))
+    return sorted(L, key=lambda v: (("menunggu", "bekerja", "berhenti", "jadi").index(v["status"]), -v["modified"]))
 
 
 def _describe_action(a: dict, b: dict, card: dict) -> str:
     """One action in plain words: "Raka jalan ke depan etalase"."""
-    tidy = lambda x: card.get(x, str(x or "").split("@")[0].replace("_", " "))
-    who, action = tidy(a.get("siapa") or b.get("tokoh")), a.get("lakukan", "")
-    if action == "emosi":
-        return f"{who} jadi {tidy(a.get('jadi'))}"
-    props, ke = a.get("benda"), a.get("ke")
+    tidy = lambda x: card.get(x) or show(str(x or "").split("@")[0])
+    who, action = tidy(a.get("who") or b.get("character")), a.get("do", "")
+    if action == "emotion":
+        return f"{who} jadi {tidy(a.get('become'))}"
+    props, ke = a.get("prop"), a.get("to")
     return " ".join(x for x in (who, tidy(action), tidy(props) if props else "", f"ke {tidy(ke)}" if isinstance(ke, str) else "") if x)
 
 
 def _script(id_: str) -> list[dict]:
     """All lines, with their timing when the voice exists."""
     d = video.folder(id_)
-    if not (d / "arahan.json").is_file():
+    if not (d / "direction.json").is_file():
         return []
     A = video.load(id_)
-    R = video.load(id_, "rencana.json") if (d / "rencana.json").is_file() and (d / "rencana.json").stat().st_mtime >= (d / "arahan.json").stat().st_mtime else None
-    w = {x["di"]: x for x in R["baris"]} if R and "baris" in R else {}
+    R = video.load(id_, "plan.json") if (d / "plan.json").is_file() and (d / "plan.json").stat().st_mtime >= (d / "direction.json").stat().st_mtime else None
+    w = {x["at"]: x for x in R["lines"]} if R and "lines" in R else {}
     card = {}
-    for t in A["tokoh"]:
+    for t in A["characters"]:
         n, k = video.character_name(t)
         f = ROOT / "characters" / f"{k}.json"
-        card[n] = json.loads(f.read_text("utf8")).get("nama", n) if f.is_file() else n
+        card[n] = json.loads(f.read_text("utf8")).get("name", n) if f.is_file() else n
     result = []
-    for i, s in enumerate(A["adegan"]):
-        for j, b in enumerate(s["baris"]):
-            x = w.get(f"adegan[{i}].baris[{j}]")
-            action = [_describe_action(a, b, card) for a in b.get("aksi") or []]
-            result.append({"baris": f"{i}.{j}", "adegan": i, "tempat": s.get("set") or A.get("set"), "niat": s.get("niat", ""), "tokoh": b.get("tokoh"), "nama": card.get(b.get("tokoh"), ""), "teks": b.get("teks") or "", "emosi": b.get("emosi") or "", "aksi": action, "mulai": x and x["mulai"], "selesai": x and x["selesai"]})
+    for i, s in enumerate(A["scenes"]):
+        for j, b in enumerate(s["lines"]):
+            x = w.get(f"scenes[{i}].lines[{j}]")
+            action = [_describe_action(a, b, card) for a in b.get("actions") or []]
+            result.append({"line": f"{i}.{j}", "scene": i, "place": s.get("set") or A.get("set"), "intent": s.get("intent", ""), "character": b.get("character"), "name": card.get(b.get("character"), ""), "text": b.get("text") or "", "emotion": show(b.get("emotion") or ""), "actions": action, "start": x and x["start"], "end": x and x["end"]})
     return result
 
 
 def _music(id_: str) -> str:
     """Name of the music in use, in plain words."""
-    if not (video.folder(id_) / "arahan.json").is_file():
+    if not (video.folder(id_) / "direction.json").is_file():
         return ""
     A = video.load(id_)
-    L = dict.fromkeys(x for x in (A.get("musik", "tanpa"), *(s.get("musik") for s in A["adegan"])) if x)
-    return ", ".join(x.split("/", 1)[-1].replace("_", " ") for x in L if x != "tanpa" or len(L) == 1)
+    L = dict.fromkeys(x for x in (A.get("music", "none"), *(s.get("music") for s in A["scenes"])) if x)
+    return ", ".join("tanpa musik" if x == "none" else show(x.split("/", 1)[-1]) for x in L if x != "none" or len(L) == 1)
 
 
 def details(id_: str) -> dict:
     if not video.folder(id_).is_dir():
         raise LookupError(f'video "{id_}" tidak ada')
     d, T, L, K = video.folder(id_), review.read(id_), _agent_log(id_), _job(id_)
-    C = json.loads((d / "catatan.json").read_text("utf8")) if (d / "catatan.json").is_file() else {}
-    latest_run = max((i for i, x in enumerate(L) if x["jenis"] == "mulai"), default=0)  # only the latest job is shown
+    C = json.loads((d / "notes.json").read_text("utf8")) if (d / "notes.json").is_file() else {}
+    latest_run = max((i for i, x in enumerate(L) if x["kind"] == "start"), default=0)  # only the latest job is shown
     progress = None
     if K:
-        progress = _progress(d / "kerja.log") if K["apa"] == "final" else _progress(ROOT / "out/jobs" / f"render-{id_}-draf.log") if L and L[-1].get("alat") == "render" else None
-    started = L[-1]["pada"] if L and K.get("apa") == "agen" else K.get("mulai", 0)
+        progress = _progress(d / "kerja.log") if K["what"] == "final" else _progress(ROOT / "out/jobs" / f"render-{id_}-draft.log") if L and L[-1].get("tool") == "render" else None
+    started = L[-1]["at"] if L and K.get("what") == "agent" else K.get("start", 0)
     remaining = round((time.time() - started) * (1 - progress) / progress) if progress else None
     error = ""
     if not K and (d / "kerja.json").is_file():
         last = L[-1] if L else {}
-        task = json.loads((d / "kerja.json").read_text("utf8"))["apa"]
-        if task == "agen":
-            error = "" if last.get("hasil") == "diserahkan" else last.get("hasil") or "Agen berhenti sebelum selesai"
+        task = json.loads((d / "kerja.json").read_text("utf8"))["what"]
+        if task == "agent":
+            error = "" if last.get("result") == "submitted" else last.get("result") or "Agen berhenti sebelum selesai"
         elif "GALAT:" in (content := (d / "kerja.log").read_text("utf8", "replace")):
             error = content.split("GALAT:")[-1].strip()[:400]
     m = review.waiting_stage(T)
-    return {**summary(id_), "kebutuhan": C.get("kebutuhan", ""), "milik_naskah": (d / "naskah.txt").is_file(), "tahap": m, "urutan": [{"id": n, "nama": review.STAGES[n], "status": T["tahap"].get(n, {}).get("status", "")} for n in review.MODE.get(T["mode"], [])],
-            "catatan": T["catatan"], "versi": T["versi"], "naskah": _script(id_), "musik": _music(id_), "ada": {n: int((d / n).stat().st_mtime) if (d / n).is_file() else 0 for n in ("draf.mp4", "final.mp4", "audio.wav")},
-            "kerja": K.get("apa", ""), "kemajuan": progress, "sisa": remaining, "galat": error, "langkah": [{k: x.get(k) for k in ("pada", "jenis", "sebut", "isi", "hasil")} for x in L[latest_run:] if x["jenis"] in ("mulai", "alat", "galat", "selesai")][-40:], "sebut": next((x["sebut"] for x in reversed(L) if x.get("sebut")), ""), "biaya": round(agent.spending(id_)), "batas": C.get("batas_rupiah", 3000), "llm": llm.is_ready()}
+    return {**summary(id_), "request": C.get("request", ""), "owns_script": (d / "script.txt").is_file(), "stage": m, "order": [{"id": n, "name": review.STAGES[n], "status": T["stages"].get(n, {}).get("status", "")} for n in review.MODE.get(T["mode"], [])],
+            "notes": T["notes"], "versions": T["versions"], "script": _script(id_), "music": _music(id_), "has": {n: int((d / n).stat().st_mtime) if (d / n).is_file() else 0 for n in ("draft.mp4", "final.mp4", "audio.wav")},
+            "working": K.get("what", ""), "progress": progress, "remaining": remaining, "error": error, "steps": [{k: x.get(k) for k in ("at", "kind", "activity", "content", "result")} for x in L[latest_run:] if x["kind"] in ("start", "tool", "error", "end")][-40:], "activity": next((x["activity"] for x in reversed(L) if x.get("activity")), ""), "cost": round(agent.spending(id_)), "limit": C.get("rupiah_limit", 3000), "llm": llm.is_ready()}
 
 
 # ------------------------------------------------------------- owner commands
 def create_video(j: dict) -> dict:
-    title, content = str(j.get("judul") or "").strip(), str(j.get("isi") or "").strip()
+    title, content = str(j.get("title") or "").strip(), str(j.get("content") or "").strip()
     if not content:
-        raise ValueError("isi idenya dulu, satu kalimat cukup" if j.get("jenis") != "naskah" else "tempel naskahnya dulu")
+        raise ValueError("isi idenya dulu, satu kalimat cukup" if j.get("kind") != "script" else "tempel naskahnya dulu")
     if len(content) > 8000:
         raise ValueError("terlalu panjang. Batasnya 8.000 huruf")
     title = title or " ".join(content.split()[:5]).strip(".,!?")
@@ -198,74 +200,74 @@ def create_video(j: dict) -> dict:
     id_, n = base, 2
     while video.folder(id_).exists():
         id_, n = f"{base}-{n}", n + 1
-    style = j.get("gaya") or "utama@1"
+    style = j.get("style") or "utama@1"
     found = [f.stem for f in (ROOT / "styles").glob("*.json")]
     if style not in found:
         raise ValueError(f'gaya "{style}" tidak ada. {choices(style, found)}')
-    voice = j.get("suara") if j.get("suara") in PROVIDERS else "dalang"
-    mode = j.get("mode") or "ringkas"
+    voice = j.get("voice") if j.get("voice") in PROVIDERS else "dalang"
+    mode = j.get("mode") or "brief"
     if mode not in review.MODE:
         raise ValueError(f'mode "{mode}" tidak ada. {choices(mode, review.MODE)}')
-    script = j.get("jenis") == "naskah"
-    song = j.get("musik") or ""
+    script = j.get("kind") == "script"
+    song = j.get("music") or ""
     if song and song not in music.music_names():
-        raise ValueError(f'musik "{song}" tidak ada. {choices(song, ["tanpa", *MOODS])}')
-    length_hint = "" if script else f" Panjang sekitar {max(10, min(120, int(j.get('durasi') or 30)))} detik."
-    request_text = (f"Pakai naskah pemilik kata demi kata." if script else content) + f'{length_hint} Judul: "{title}". Di arahan isi "gaya": "{style}"' + (f' dan "suara": "{voice}"' if voice != "dalang" else "") + (f' dan "musik": "{song}"' if song else "") + "."
+        raise ValueError(f'musik "{song}" tidak ada. {choices(song, ["none", *MOODS])}')
+    length_hint = "" if script else f" Panjang sekitar {max(10, min(120, int(j.get("duration") or 30)))} detik."
+    request_text = (f"Pakai naskah pemilik kata demi kata." if script else content) + f'{length_hint} Judul: "{title}". Di arahan isi "style": "{style}"' + (f' dan "voice": "{voice}"' if voice != "dalang" else "") + (f' dan "music": "{song}"' if song else "") + "."
     tools.start(id_, request_text, content if script else "")
-    f = video.folder(id_) / "catatan.json"
-    video.write(f, {**json.loads(f.read_text("utf8")), "judul": title, "batas_rupiah": 3000})
+    f = video.folder(id_) / "notes.json"
+    video.write(f, {**json.loads(f.read_text("utf8")), "title": title, "rupiah_limit": 3000})
     review.ensure(id_, mode)
     if llm.is_ready():
-        _launch(id_, "agen", "agent", id_)
-    return {"id": id_, "agen": llm.is_ready()}
+        _launch(id_, "agent", "agent", id_)
+    return {"id": id_, "agent": llm.is_ready()}
 
 
 def decide(id_: str, j: dict) -> dict:
     if _job(id_):
         raise ValueError("agen masih bekerja")
     m = review.waiting_stage(review.read(id_))
-    review.decide(id_, bool(j.get("setuju")))
-    if j.get("setuju") and m == "draf":
+    review.decide(id_, bool(j.get("approve")))
+    if j.get("approve") and m == "draft":
         _launch(id_, "final", "render", id_, "--mode", "final")
     elif llm.is_ready():
-        _launch(id_, "agen", "agent", id_)
+        _launch(id_, "agent", "agent", id_)
     return {"ok": True}
 
 
 def control_agent(id_: str, j: dict) -> dict:
-    if j.get("aksi") == "henti":
+    if j.get("action") == "stop":
         _stop(id_)
         return {"ok": True}
-    if j.get("aksi") == "tinjau":
+    if j.get("action") == "review":
         if _job(id_):
             raise ValueError("agen masih bekerja")
         review.open_draft(id_)
         return {"ok": True}
-    if j.get("aksi") == "final":
+    if j.get("action") == "final":
         _launch(id_, "final", "render", id_, "--mode", "final")
         return {"ok": True}
     if not llm.is_ready():
         raise ValueError("kunci LLM belum diisi. Buka Pengaturan")
     review.ensure(id_)
-    f = video.folder(id_) / "catatan.json"
-    C = json.loads(f.read_text("utf8")) if f.is_file() else {"kebutuhan": "", "percobaan": {}}
-    if agent.spending(id_) >= C.get("batas_rupiah", 3000):
-        if not j.get("tambah"):
+    f = video.folder(id_) / "notes.json"
+    C = json.loads(f.read_text("utf8")) if f.is_file() else {"request": "", "attempts": {}}
+    if agent.spending(id_) >= C.get("rupiah_limit", 3000):
+        if not j.get("raise_limit"):
             raise ValueError("batas biaya video ini sudah tercapai")
-        C["batas_rupiah"] = round(agent.spending(id_)) + 2000
+        C["rupiah_limit"] = round(agent.spending(id_)) + 2000
     video.write(f, C)
-    _launch(id_, "agen", "agent", id_)
+    _launch(id_, "agent", "agent", id_)
     return {"ok": True}
 
 
 def music_list() -> dict:
-    return {"suasana": [{"id": k, "guna": v, "lagu": [{"id": n, "nama": n.replace("_", " ").capitalize(), "rasa": L["rasa"]} for n, L in SONGS.items() if L["suasana"] == k]} for k, v in MOODS.items()],
-            "sendiri": [{"id": n, "nama": n.split("/", 1)[1]} for n in music.owned()]}
+    return {"mood": [{"id": k, "name": show(k).capitalize(), "purpose": v, "songs": [{"id": n, "name": n.replace("_", " ").capitalize(), "feeling": L["feeling"]} for n, L in SONGS.items() if L["mood"] == k]} for k, v in MOODS.items()],
+            "own": [{"id": n, "name": n.split("/", 1)[1]} for n in music.owned()]}
 
 
 def preview(name: str) -> Path:
-    if name not in music.music_names() or name == "tanpa":
+    if name not in music.music_names() or name == "none":
         raise LookupError("musik itu tidak ada")
     sources = [ROOT / "stage/songs.py", ROOT / "stage/music.py", *(f for f in music.OWN_DIR.glob("*") if name.startswith("sendiri/") and f.stem == name.split("/", 1)[1])]
     f = PREVIEWS / (name.replace("/", "-") + ".wav")
@@ -279,12 +281,12 @@ def change_music(id_: str, j: dict) -> dict:
     with _lock_file:
         if _job(id_):
             raise ValueError("agen masih bekerja")
-        return review.change_music(id_, str(j.get("lagu") or ""))
+        return review.change_music(id_, str(j.get("song") or ""))
 
 
 def save_key(j: dict) -> dict:
     """Write to .env. The value is never returned."""
-    name, value = j.get("nama"), str(j.get("nilai") or "").strip()
+    name, value = j.get("name"), str(j.get("value") or "").strip()
     if name not in KEYS:
         raise ValueError("nama kunci tidak dikenal")
     if re.search(r"[\s\"'#]", value) or len(value) > 400:
@@ -304,19 +306,19 @@ def save_key(j: dict) -> dict:
 
 
 def key_state() -> dict:
-    return {n: bool(environment.env_key(n)) if n in SECRETS else environment.env_key(n) for n in KEYS} | {"model_bawaan": llm.DEFAULT}
+    return {n: bool(environment.env_key(n)) if n in SECRETS else environment.env_key(n) for n in KEYS} | {"default_model": llm.DEFAULT}
 
 
 def requirements(repeat: bool) -> dict:
     with _lock_file:
         if repeat or not _requirements:
-            _requirements[:] = [k for k in environment.check() if k["nama"] != "Kunci ElevenLabs"]
-    return {"mesin": environment.machine(), "program": _requirements, "kunci": key_state()}
+            _requirements[:] = [k for k in environment.check() if k["name"] != "Kunci ElevenLabs"]
+    return {"machine": environment.machine(), "programs": _requirements, "keys": key_state()}
 
 
 def poster(id_: str) -> Path:
     d = video.folder(id_)
-    sources = next((d / n for n in ("draf.mp4", "final.mp4") if (d / n).is_file()), None)
+    sources = next((d / n for n in ("draft.mp4", "final.mp4") if (d / n).is_file()), None)
     f = d / "poster.jpg"
     if sources and (not f.is_file() or f.stat().st_mtime < sources.stat().st_mtime):
         subprocess.run([environment.require("ffmpeg"), "-v", "error", "-y", "-ss", "4", "-i", str(sources), "-frames:v", "1", "-vf", "scale=360:-2", str(f)], check=False)
@@ -356,7 +358,7 @@ class Handler(BaseHTTPRequestHandler):
     def _file(self, f: Path, download=""):
         """A file with Range support, so the video can be scrubbed."""
         if not f.is_file():
-            return self._json({"galat": "berkas belum ada"}, 404)
+            return self._json({"error": "berkas belum ada"}, 404)
         n, m = f.stat().st_size, re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range") or "")
         a, b = 0, n - 1
         if m and (m[1] or m[2]):
@@ -388,12 +390,12 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if not self._is_safe():
                 self.close_connection = True
-                return self._json({"galat": "permintaan ditolak"}, 403)
+                return self._json({"error": "permintaan ditolak"}, 403)
             f()
         except LookupError as e:
-            self._json({"galat": str(e.args[0])}, 404)
+            self._json({"error": str(e.args[0])}, 404)
         except (ValueError, RuntimeError, TypeError) as e:
-            self._json({"galat": str(e)[:600]}, 400)
+            self._json({"error": str(e)[:600]}, 400)
         except (BrokenPipeError, ConnectionResetError):
             self.close_connection = True
 
@@ -405,21 +407,21 @@ class Handler(BaseHTTPRequestHandler):
     def _get(self):
         u = urlsplit(self.path)
         j = unquote(u.path)
-        if j in ("/", "/app.js", "/app.css"):
+        if j == "/" or re.fullmatch(r"/(app|studio|series|start)\.(js|css)", j) and (PAGES_DIR / j[1:]).is_file():
             f = PAGES_DIR / (j[1:] or "index.html")
             return self._send(200, f.read_bytes(), {".html": "text/html", ".js": "text/javascript", ".css": "text/css"}[f.suffix] + "; charset=utf-8")
-        if m := re.fullmatch(r"/huruf/(600|800|badan)", j):
+        if m := re.fullmatch(r"/huruf/(600|800|body)", j):
             return self._file(ROOT / "assets/fonts" / FONTS[m[1]])
         if m := re.fullmatch(r"/gambar/([a-z-]+)\.jpg", j):
             return self._file(PAGES_DIR / f"{m[1]}.jpg")
-        if j == "/api/musik":
+        if j == "/api/music":
             return self._json(music_list())
         if m := re.fullmatch(r"/cuplikan/([a-z_]+|sendiri/[^/]+)", j):
             return self._file(preview(m[1]))
         if j == "/api/video":
             return self._json({"video": list_videos(), "llm": llm.is_ready()})
-        if j == "/api/lengkap":
-            return self._json(requirements("ulang" in u.query))
+        if j == "/api/requirements":
+            return self._json(requirements("again" in u.query))
         if m := re.fullmatch(r"/api/video/([^/]+)", j):
             return self._json(details(m[1]))
         if m := re.fullmatch(r"/berkas/([^/]+)/(.+)", j):
@@ -427,6 +429,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise LookupError("berkas tidak tersedia")
             f = poster(m[1]) if m[2] == "poster.jpg" else video.folder(m[1]) / m[2]
             return self._file(f, f"{m[1]}.mp4" if "unduh" in u.query else "")
+        if (m := re.fullmatch(r"/api/(assets|series)(/.*)?", j)) and (r := STUDIOS[m[1]].get(m[2] or "", dict(parse_qsl(u.query)))) is not None:
+            return self._file(r) if isinstance(r, Path) else self._json(r)
         raise LookupError("halaman tidak ada")
 
     def do_POST(self):
@@ -442,17 +446,19 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("isi harus berupa objek")
         if self.path == "/api/video":
             return self._json(create_video(j))
-        if self.path == "/api/kunci":
+        if self.path == "/api/key":
             return self._json(save_key(j))
-        m = re.fullmatch(r"/api/video/([^/]+)/(catatan|hapus|ulangi|putuskan|agen|musik)", self.path)
+        if (m := re.fullmatch(r"/api/(assets|series)(/.*)?", unquote(self.path))) and (r := STUDIOS[m[1]].post(m[2] or "", j)) is not None:
+            return self._json(r)
+        m = re.fullmatch(r"/api/video/([^/]+)/(notes|delete|reopen|decide|agent|music)", self.path)
         if not m:
             raise LookupError("perintah tidak ada")
         id_, route = m[1], m[2]
         if not video.folder(id_).is_dir():
             raise LookupError(f'video "{id_}" tidak ada')
         t = j.get("t")
-        h = {"catatan": lambda: review.add_note(id_, j.get("isi", ""), j.get("baris", ""), round(float(t), 2) if t is not None else None), "hapus": lambda: review.delete(id_, int(j["no"])), "ulangi": lambda: review.reopen(id_, int(j["no"]), j.get("isi", "")),
-             "putuskan": lambda: decide(id_, j), "agen": lambda: control_agent(id_, j), "musik": lambda: change_music(id_, j)}[route]()
+        h = {"notes": lambda: review.add_note(id_, j.get("content", ""), j.get("line", ""), round(float(t), 2) if t is not None else None), "delete": lambda: review.delete(id_, int(j["no"])), "reopen": lambda: review.reopen(id_, int(j["no"]), j.get("content", "")),
+             "decide": lambda: decide(id_, j), "agent": lambda: control_agent(id_, j), "music": lambda: change_music(id_, j)}[route]()
         self._json(h)
 
 

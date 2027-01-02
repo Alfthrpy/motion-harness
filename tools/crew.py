@@ -1,6 +1,6 @@
 """Kru model murah: tiap peran mengerjakan satu hal, hasilnya disimpan, dan juri boleh menolak (SPEC-009).
 
-  python tools/crew.py <id> [--brief "..."] [--seconds 60] [--model ember] [--limit 30000] [--mode draf]
+  python tools/crew.py <id> [--brief "..."] [--seconds 60] [--model ember] [--limit 30000] [--mode draft]
 Urutan: penulis (banyak draf, empat resep alur) <-> juri -> penata posisi -> pengarah akting -> juru kamera <-> pemeriksa -> penonton (melihat gambar) -> render.
 Keadaan di video/<id>/crew.json; diulang dengan id sama, lanjut dari tahap terakhir. Jejak di docs/research/model-trials/crew-<id>.jsonl.
 """
@@ -23,8 +23,8 @@ from stage.direction import DirectionError, _dialogue, _set_points, check, fill_
 from stage.environment import ROOT  # noqa: E402
 
 REFERENCE = "episode-tiga"  # naskah yang dinilai lucu oleh pemilik; patokan juri dan contoh gaya
-STAGING = ("jalan", "duduk", "berdiri", "ambil", "taruh", "beri", "makan")
-SCORES = ("lucu", "masuk_akal", "maju", "jelas", "akhir")
+STAGING = ("walk", "sit", "stand", "take", "put", "give", "eat")
+SCORES = ("funny", "makes_sense", "forward", "clear", "finish")
 PASS_MIN, PASS_GAP = 6.0, 0.8  # tiap nilai minimal 6, rata-rata paling jauh 0,8 di bawah naskah patokan
 OWNER = {**dict.fromkeys(("terlalu_rapat", "kepala_bertabrakan", "benda_terlalu_jauh", "beri_terlalu_jauh", "pembicara_tidak_ada"), "staging"),
          **dict.fromkeys(("wajah_terpotong", "wajah_membelakangi", "subtitle_di_wajah", "wajah_tertutup", "wajah_kecil", "pembicara_membelakangi", "depan_penuh", "bidikan_berulang", "bidikan_mati", "potongan_kilat", "serah_tak_terlihat"), "camera")}
@@ -74,20 +74,20 @@ Tempat yang tersedia:
 
 Jawab persis dengan bentuk ini, tanpa markdown:
 JUDUL - ...
-SET - id@versi, pagi|sore|malam
+SET - id@versi, morning|evening|night
 TOKOH - id@versi, id@versi
 NASKAH
 (keterangan)
 NAMA: kalimat
 NAMA ditulis seperti id tanpa versi dengan huruf besar, misalnya BU_SARI."""
 JUDGE = """Kamu penonton yang mudah bosan dan kritikus komedi yang jujur. Ada dua naskah kartun pendek, A dan B, yang hanya didengar sekali. Nilai masing-masing 0 sampai 10:
-- "lucu": bikin tertawa, bukan sekadar niat lucu
-- "masuk_akal": tiap orang bertindak seperti orang sungguhan yang punya alasan
-- "maju": tiap giliran mengubah keadaan, tidak mengulang debat yang sama
-- "jelas": sekali dengar langsung tahu siapa mau apa dan kenapa
-- "akhir": kalimat penutupnya mengejutkan tetapi pas, dan belum bocor di tengah
-Lalu untuk tiap naskah tulis "masalah": paling banyak 4, yang paling merusak dulu, dengan kutipan persis.
-Jawab hanya JSON: {"A": {"lucu": 0, "masuk_akal": 0, "maju": 0, "jelas": 0, "akhir": 0, "masalah": [{"kutipan": "...", "kenapa": "..."}]}, "B": {...}}"""
+- "funny": bikin tertawa, bukan sekadar niat lucu
+- "makes_sense": tiap orang bertindak seperti orang sungguhan yang punya alasan
+- "forward": tiap giliran mengubah keadaan, tidak mengulang debat yang sama
+- "clear": sekali dengar langsung tahu siapa mau apa dan kenapa
+- "finish": kalimat penutupnya mengejutkan tetapi pas, dan belum bocor di tengah
+Lalu untuk tiap naskah tulis "problems": paling banyak 4, yang paling merusak dulu, dengan kutipan persis.
+Jawab hanya JSON: {"A": {"funny": 0, "makes_sense": 0, "forward": 0, "clear": 0, "finish": 0, "problems": [{"quote": "...", "why": "..."}]}, "B": {...}}"""
 REVISE = """Penonton yang tidak tahu niatmu memberi nilai {scores} dan keluhan ini:
 {problems}
 
@@ -103,26 +103,26 @@ Jarak antartitik berdiri dan duduk: {distances}
 Aturan:
 - Orang yang mengobrol berjarak 0,9 sampai 1,8 meter. Di bawah 0,8 kepala mereka bertumpuk. Jangan semua orang berderet lurus ke belakang; beri beda x.
 - Dua orang tidak boleh di titik yang sama, termasuk sebagai tujuan jalan.
-- Yang belum datang mulai di "luar", lalu masuk dengan jalan ke sebuah titik atau ke tokoh lain. Yang pergi: jalan ke "luar".
+- Yang belum datang mulai di "outside", lalu masuk dengan walk ke sebuah titik atau ke tokoh lain. Yang pergi: walk ke "outside".
 - Semua keterangan dalam naskah harus terjadi: yang masuk benar-benar masuk, yang diberi benar-benar diberi. Jangan menambah perpindahan yang tidak perlu; 1 sampai 4 kali jalan cukup.
-- Jalan butuh waktu sekitar 1,3 detik per meter. Taruh di baris keterangan dengan "diam" yang cukup, atau di baris dialog.
+- Jalan butuh waktu sekitar 1,3 detik per meter. Taruh di baris keterangan dengan "pause" yang cukup, atau di baris dialog.
 - Beberapa aksi satu orang di baris yang sama dimainkan bergantian menurut urutannya.
 - Jangan menyuruh orang di belakang meja atau di kursi bila ia harus berpindah atau bersalaman; perabot akan menutupi wajahnya.
-- ambil dulu baru beri atau taruh. Meraih paling jauh 0,9 m; kalau jauh, jalan dulu ke benda atau meja itu di baris sebelumnya. beri hanya kepada orang dalam 1,2 m; kalau jauh, jalan dulu ke orangnya. Satu orang memegang satu benda.
-- Benda hanya bila cerita membutuhkannya. Tulis "di" titik taruh, atau "dipegang" seorang tokoh sejak awal. Jenis: {props}.
-- Aksi yang boleh: {actions}. Waktu aksi di baris dialog boleh diberi "pada_kata" atau "sesudah_kata" (satu kata persis dari kalimatnya), atau "tunda" detik.
+- `take` dulu baru `give` atau `put`. Meraih paling jauh 0,9 m; kalau jauh, walk dulu ke benda atau meja itu di baris sebelumnya. `give` hanya kepada orang dalam 1,2 m; kalau jauh, walk dulu ke orangnya. Satu orang memegang satu benda.
+- Benda hanya bila cerita membutuhkannya. Tulis "at" titik taruh, atau "held_by" seorang tokoh sejak awal. Jenis: {props}.
+- Aksi yang boleh: {actions}. Waktu aksi di baris dialog boleh diberi "on_word" atau "after_word" (satu kata persis dari kalimatnya), atau "delay" detik.
 
 Jawab hanya JSON:
-{{"niat": "siapa mau apa", "posisi": {{"raka": "titik atau luar"}}, "benda": {{"kopi": {{"jenis": "gelas", "di": "atas_meja"}}}}, "baris": {{"0": {{"diam": 1.6, "aksi": [{{"siapa": "raka", "lakukan": "jalan", "ke": "tengah"}}]}}}}}}
-"baris" hanya berisi nomor yang punya aksi posisi atau diam. "diam" hanya untuk baris keterangan, 0.6 sampai 3.5 detik; yang tidak ditulis menjadi 1 detik."""
+{{"intent": "siapa mau apa", "positions": {{"raka": "titik atau luar"}}, "props": {{"kopi": {{"kind": "gelas", "at": "on_table"}}}}, "lines": {{"0": {{"pause": 1.6, "actions": [{{"who": "raka", "do": "walk", "to": "middle"}}]}}}}}}
+"lines" hanya berisi nomor yang punya aksi posisi atau diam. "pause" hanya untuk baris keterangan, 0.6 sampai 3.5 detik; yang tidak ditulis menjadi 1 detik."""
 ACT = """Kamu pengarah akting untuk kartun komedi. Posisi orang dan benda sudah ditetapkan; kamera dikerjakan orang lain. Tugasmu: perasaan, gerak tubuh, tekanan kata, jeda, musik, dan bunyi.
 
-- Reaksi lebih lucu daripada kalimat. Minimal separuh baris dialog memberi reaksi kepada orang yang MENDENGAR: aksi dengan "siapa" pendengar dan "sesudah_kata" yang mengejutkannya, misalnya emosi, lirik, geleng, kaget, garuk_kepala.
+- Reaksi lebih lucu daripada kalimat. Minimal separuh baris dialog memberi reaksi kepada orang yang MENDENGAR: aksi dengan "who" pendengar dan "after_word" yang mengejutkannya, misalnya emotion, glance, shake_head, startle, scratch_head.
 - Emosi berubah mengikuti cerita. Jangan satu emosi dipakai terus. Yang berbohong terlihat gugup di saat yang salah.
-- Pilih gerak besar untuk 3 sampai 5 momen penting saja (kaget, tepuk_jidat, tangan_pinggang, lipat_tangan, angkat_bahu, tunjuk, pikir, angkat_tangan). Gerak yang sama paling banyak tiga kali. Ucapan biasa tidak perlu aksi; tangan pembicara, anggukan kecil, dan saling menoleh sudah otomatis.
-- Baris keterangan tanpa kata adalah tempat reaksi wajah. Isi dengan emosi baru atau lirik.
-- Sebelum kalimat paling lucu: "musik": [{{"lakukan": "henti"}}] di satu baris saja, lalu "masuk" di baris sesudahnya.
-- "jeda" 0.5 sampai 1.0 detik setelah kalimat yang butuh dicerna; kalimat yang saling menyambar memakai "jeda" 0.05 sampai 0.15.
+- Pilih gerak besar untuk 3 sampai 5 momen penting saja (startle, facepalm, hands_on_hips, fold_arms, shrug, point, think, raise_hands). Gerak yang sama paling banyak tiga kali. Ucapan biasa tidak perlu aksi; tangan pembicara, anggukan kecil, dan saling menoleh sudah otomatis.
+- Baris keterangan tanpa kata adalah tempat reaksi wajah. Isi dengan emosi baru atau glance.
+- Sebelum kalimat paling lucu: "music": [{{"do": "stop"}}] di satu baris saja, lalu "in" di baris sesudahnya.
+- "gap" 0.5 sampai 1.0 detik setelah kalimat yang butuh dicerna; kalimat yang saling menyambar memakai "gap" 0.05 sampai 0.15.
 
 Aksi: {actions}
 Gerak tambahan: {moves}
@@ -130,31 +130,31 @@ Emosi: {emotions}
 Musik adegan: {music}. Bunyi: {sounds}.
 
 Jawab hanya JSON:
-{{"musik": "lucu", "emosi": {{"raka": "gugup"}}, "baris": {{"1": {{"emosi": "senang", "tempo": "normal", "tekan": ["kata"], "jeda": 0.3, "aksi": [{{"siapa": "bu_sari", "lakukan": "emosi", "jadi": "curiga", "sesudah_kata": "besok"}}], "bunyi": [{{"nama": "plop", "pada_kata": "..."}}]}}}}}}
-"emosi", "tempo" (lambat, normal, cepat), "tekan", dan "jeda" hanya untuk baris dialog dan milik pembicaranya. Di baris keterangan, ubah wajah lewat aksi emosi dengan "siapa". pada_kata dan sesudah_kata harus kata yang persis ada di kalimat baris itu; di baris keterangan pakai "tunda"."""
+{{"music": "funny", "emotion": {{"raka": "nervous"}}, "lines": {{"1": {{"emotion": "happy", "tempo": "normal", "stress": ["kata"], "gap": 0.3, "actions": [{{"who": "bu_sari", "do": "emotion", "become": "suspicious", "after_word": "besok"}}], "sounds": [{{"name": "plop", "on_word": "..."}}]}}}}}}
+"emotion", "tempo" (slow, normal, fast), "stress", dan "gap" hanya untuk baris dialog dan milik pembicaranya. Di baris keterangan, ubah wajah lewat aksi emotion dengan "who". on_word dan after_word harus kata yang persis ada di kalimat baris itu; di baris keterangan pakai "delay"."""
 SHOOT = """Kamu juru kamera kartun vertikal 9:16. Posisi dan akting sudah ditetapkan. Tugasmu: satu bidikan untuk tiap baris.
 
-- Baris 0: "lebar" atau "dua_a_b" supaya tempat dan jaraknya terbaca, paling lama 2 detik.
-- Orang yang bicara biasanya "sedang_x" atau "dekat_x". "sangat_dekat_x" satu atau dua kali saja, di momen terpenting.
-- Baris reaksi tanpa kata: "dekat_x" pada orang yang BEREAKSI.
-- Orang berjalan atau masuk: "penuh_x" atau "lebar". Benda berpindah tangan: "dua_a_b" atau "sedang_x". "dekat" memotong tangan.
-- "dua_a_b" hanya bila keduanya berdekatan. "bahu_a_b" = dari belakang a melihat b, bagus untuk debat.
+- Baris 0: "wide" atau "two_a_b" supaya tempat dan jaraknya terbaca, paling lama 2 detik.
+- Orang yang bicara biasanya "medium_x" atau "close_x". "extreme_close_x" satu atau dua kali saja, di momen terpenting.
+- Baris reaksi tanpa kata: "close_x" pada orang yang BEREAKSI.
+- Orang berjalan atau masuk: "full_x" atau "wide". Benda berpindah tangan: "two_a_b" atau "medium_x". "close" memotong tangan.
+- "two_a_b" hanya bila keduanya berdekatan. "shoulder_a_b" = dari belakang a melihat b, bagus untuk debat.
 - Ukuran berubah saat emosi berubah. Satu bidikan paling banyak tiga kali; jangan bolak-balik dua bidikan yang sama.
-- "gerak_kamera": "dorong" mendekat pelan untuk satu momen penting; selain itu kosongkan.
+- "camera_move": "push_in" mendekat pelan untuk satu momen penting; selain itu kosongkan.
 - x, a, b hanya orang yang sedang ada di tempat pada baris itu.
 
-Jawab hanya JSON: {{"baris": {{"0": {{"kamera": "lebar"}}, "1": {{"kamera": "sedang_raka", "gerak_kamera": "dorong"}}}}}} untuk SEMUA baris 0 sampai {last}."""
+Jawab hanya JSON: {{"lines": {{"0": {{"camera": "wide"}}, "1": {{"camera": "medium_raka", "camera_move": "push_in"}}}}}} untuk SEMUA baris 0 sampai {last}."""
 WATCH = """Kamu penonton teliti. Ini potongan gambar berurutan dari satu video kartun; angka kuning adalah nomor baris naskah. Gaya gambarnya sudah ditetapkan, jangan dikomentari. Cari yang membuat adegan terlihat salah atau membosankan:
 - staging: orang berdempetan atau saling menutupi, berdiri di tempat aneh, benda tidak terlihat padahal dipegang, orang yang seharusnya datang tidak ada
 - acting: wajah tidak cocok dengan kalimatnya, pendengar tidak bereaksi pada kalimat yang mengejutkan
 - camera: wajah pembicara tidak terlihat atau terlalu kecil, bidikan yang itu-itu saja, perabot menutupi gambar
-Hanya yang benar-benar terlihat di gambar, paling banyak 6, yang paling mengganggu dulu. Jawab hanya JSON: {"masalah": [{"baris": 0, "peran": "staging", "apa": "...", "saran": "..."}]}"""
+Hanya yang benar-benar terlihat di gambar, paling banyak 6, yang paling mengganggu dulu. Jawab hanya JSON: {"problems": [{"line": 0, "role": "staging", "what": "...", "suggestion": "..."}]}"""
 
 
 def cards() -> dict[str, dict]:
     """Satu kartu per orang: versi terbaru saja, supaya model tidak memilih desain lama."""
     best = {}
-    for i, c in tools.search("tokoh")["tokoh"].items():
+    for i, c in tools.search("characters")["characters"].items():
         base, _, v = i.partition("@")
         k = base.split("_")[0] if base.startswith("ayu") else base
         if k not in best or (base == k, int(v)) > best[k][0]:
@@ -163,7 +163,7 @@ def cards() -> dict[str, dict]:
 
 
 def cast_text() -> str:
-    return "\n".join(f"- {i}: {c['nama']}, {c['peran']}; {c['sifat']}; bicaranya {c['cara_bicara']}" for i, c in cards().items())
+    return "\n".join(f"- {i}: {c['name']}, {c['role']}; {c['traits']}; bicaranya {c['speaking_style']}" for i, c in cards().items())
 
 
 def places() -> dict:
@@ -171,15 +171,15 @@ def places() -> dict:
 
 
 def places_text() -> str:
-    return "\n".join(f"- {k}: {v['nama']}; {v['guna']}" for k, v in places().items())
+    return "\n".join(f"- {k}: {v['name']}; {v['purpose']}" for k, v in places().items())
 
 
 def done_before() -> str:
     r = []
-    for f in sorted((ROOT / "video").glob("*/arahan.json")):
+    for f in sorted((ROOT / "video").glob("*/direction.json")):
         if not f.parent.name.startswith(("uji-", "tes-")):
             A = json.loads(f.read_text("utf8"))
-            r.append(f"{A.get('judul')} ({A['adegan'][0].get('niat', '')[:90]})")
+            r.append(f"{A.get('title')} ({A['scenes'][0].get('intent', '')[:90]})")
     return "; ".join(r)
 
 
@@ -225,7 +225,7 @@ def parse_script(s: str, seconds: int) -> dict:
         bad.append(f'frasa diulang tiga kali: "{again[0]}"')
     if bad:
         raise ValueError("Naskah belum bisa dipakai:\n- " + "\n- ".join(bad))
-    return {"title": head["JUDUL"], "place": place, "mood": mood if mood in ("pagi", "sore", "malam", "tegang") else "sore", "cast": cast, "script": script, "words": words}
+    return {"title": head["JUDUL"], "place": place, "mood": mood if mood in ("morning", "evening", "night", "tense") else "evening", "cast": cast, "script": script, "words": words}
 
 
 def passes(s: dict) -> bool:
@@ -251,17 +251,17 @@ def numbered(rows: list[dict], extra=None) -> str:
     return "\n".join(f"[{i}] {r['note'] if 'note' in r else r['who'] + ': ' + r['text']}" + (f"   <<{extra[i]}>>" if extra and extra.get(i) else "") for i, r in enumerate(rows))
 
 
-TAKES = {"jalan": 1.5, "duduk": 0.7, "berdiri": 0.6, "ambil": 0.8, "taruh": 0.7, "beri": 1.0, "makan": 2.3}
+TAKES = {"walk": 1.5, "sit": 0.7, "stand": 0.6, "take": 0.8, "put": 0.7, "give": 1.0, "eat": 2.3}
 
 
 def in_sequence(moves: list) -> tuple[list, float]:
     """Aksi beruntun satu orang tanpa waktu dimainkan bergantian, bukan serempak. Mengembalikan aksi dan detik selesainya."""
     busy, out = {}, []
     for x in moves:
-        if isinstance(x, dict) and not any(k in x for k in ("pada_kata", "sesudah_kata", "sebelum_kata")):
-            start = max(float(x.get("tunda") or 0), busy.get(x.get("siapa"), 0.0))
-            x = {**x, "tunda": round(start, 2)} if start else x
-            busy[x.get("siapa")] = start + TAKES.get(x.get("lakukan"), 0.6)
+        if isinstance(x, dict) and not any(k in x for k in ("on_word", "after_word", "before_word")):
+            start = max(float(x.get("delay") or 0), busy.get(x.get("who"), 0.0))
+            x = {**x, "delay": round(start, 2)} if start else x
+            busy[x.get("who")] = start + TAKES.get(x.get("do"), 0.6)
         out.append(x)
     return out, max(busy.values(), default=0.0)
 
@@ -271,52 +271,52 @@ def assemble(S: dict, rows: list[dict], parts: dict) -> dict:
     st, ac, ca = parts["staging"], parts.get("acting") or {}, parts.get("camera") or {}
     out = []
     for i, r in enumerate(rows):
-        a, b, c = ((p.get("baris") or {}).get(str(i)) or {} for p in (st, ac, ca))
-        moves, end = in_sequence([x for x in a.get("aksi") or [] if not isinstance(x, dict) or x.get("lakukan") in STAGING])
-        row = {"diam": min(6.0, max(0.5, float(a.get("diam") or 1.0), end))} if "note" in r else {"naskah": r["n"], **{k: b[k] for k in ("emosi", "tempo", "tekan", "jeda") if b.get(k) not in (None, "", [])}}
-        acts = [x for x in b.get("aksi") or [] if not isinstance(x, dict) or x.get("lakukan") not in STAGING]
+        a, b, c = ((p.get("lines") or {}).get(str(i)) or {} for p in (st, ac, ca))
+        moves, end = in_sequence([x for x in a.get("actions") or [] if not isinstance(x, dict) or x.get("do") in STAGING])
+        row = {"pause": min(6.0, max(0.5, float(a.get("pause") or 1.0), end))} if "note" in r else {"script": r["n"], **{k: b[k] for k in ("emotion", "tempo", "stress", "gap") if b.get(k) not in (None, "", [])}}
+        acts = [x for x in b.get("actions") or [] if not isinstance(x, dict) or x.get("do") not in STAGING]
         if moves + acts:
-            row["aksi"] = moves + acts
-        row.update({k: b[k] for k in ("bunyi", "musik") if b.get(k)})
-        row.update({k: c[k] for k in ("kamera", "gerak_kamera") if c.get(k)})
+            row["actions"] = moves + acts
+        row.update({k: b[k] for k in ("sounds", "music") if b.get(k)})
+        row.update({k: c[k] for k in ("camera", "camera_move") if c.get(k)})
         out.append(row)
-    return {"judul": S["title"], "set": S["place"], "suasana": S["mood"], "musik": ac.get("musik") or "lucu", "tokoh": S["cast"],
-            "adegan": [{"niat": st.get("niat") or S["title"], "posisi": st.get("posisi") or {}, "benda": st.get("benda") or {}, **({"emosi": ac["emosi"]} if ac.get("emosi") else {}), "baris": out}]}
+    return {"title": S["title"], "set": S["place"], "mood": S["mood"], "music": ac.get("music") or "funny", "characters": S["cast"],
+            "scenes": [{"intent": st.get("intent") or S["title"], "positions": st.get("positions") or {}, "props": st.get("props") or {}, **({"emotion": ac["emotion"]} if ac.get("emotion") else {}), "lines": out}]}
 
 
 def check_acting(rows: list[dict], p: dict) -> list[str]:
-    B, bad = p.get("baris") or {}, []
+    B, bad = p.get("lines") or {}, []
     talk = [i for i, r in enumerate(rows) if "n" in r]
-    react = sum(any(isinstance(x, dict) and x.get("siapa") not in (None, rows[i]["who"]) for x in (B.get(str(i)) or {}).get("aksi") or []) for i in talk)
+    react = sum(any(isinstance(x, dict) and x.get("who") not in (None, rows[i]["who"]) for x in (B.get(str(i)) or {}).get("actions") or []) for i in talk)
     if react < 0.4 * len(talk):
         bad.append(f"pendengar hanya bereaksi di {react} dari {len(talk)} baris dialog; minimal {round(0.4 * len(talk) + 0.5)}")
-    used = Counter(x["lakukan"] for b in B.values() for x in (b or {}).get("aksi") or [] if isinstance(x, dict) and isinstance(x.get("lakukan"), str) and x["lakukan"] not in ("emosi", "lirik", "nengok"))
+    used = Counter(x["do"] for b in B.values() for x in (b or {}).get("actions") or [] if isinstance(x, dict) and isinstance(x.get("do"), str) and x["do"] not in ("emotion", "glance", "look"))
     bad += [f"{k} dipakai {n} kali; paling banyak 3" for k, n in used.items() if n > 3]
-    moods = {(B.get(str(i)) or {}).get("emosi") for i in talk} - {None}
+    moods = {(B.get(str(i)) or {}).get("emotion") for i in talk} - {None}
     if len(moods) < 4:
         bad.append(f"hanya {len(moods)} emosi pembicara yang berbeda; minimal 4")
     return bad
 
 
 def check_camera(rows: list[dict], p: dict) -> list[str]:
-    B, bad = p.get("baris") or {}, []
-    if missing := [i for i in range(len(rows)) if not (B.get(str(i)) or {}).get("kamera")]:
+    B, bad = p.get("lines") or {}, []
+    if missing := [i for i in range(len(rows)) if not (B.get(str(i)) or {}).get("camera")]:
         bad.append(f"baris tanpa kamera: {missing}")
-    shots = [str((B.get(str(i)) or {}).get("kamera")) for i in range(len(rows))]
+    shots = [str((B.get(str(i)) or {}).get("camera")) for i in range(len(rows))]
     top = max(3, round(0.25 * len(rows)))
     bad += [f"{k} dipakai {n} kali; paling banyak {top}" for k, n in Counter(shots).items() if n > top]
-    if n := sum(s == "lebar" for s in shots) > 3:
+    if n := sum(s == "wide" for s in shots) > 3:
         bad.append("lebar dipakai lebih dari 3 kali; wajahnya terlalu kecil")
     return bad
 
 
 def findings_text(H: list[dict]) -> str:
-    return "\n".join(f"- baris {re.search(r'baris.([0-9]+)', h['baris'] or 'baris[0]')[1]}, detik {h['t']}: {h['isi']}. {h['saran']}" for h in H[:8])
+    return "\n".join(f"- baris {re.search(r'lines.([0-9]+)', h['line'] or 'lines[0]')[1]}, detik {h['t']}: {h['content']}. {h['suggestion']}" for h in H[:8])
 
 
 def weight(H: list[dict]) -> int:
     """Benda melayang dan orang bertumpuk lebih merusak daripada bidikan yang kurang pas."""
-    return sum(3 if OWNER.get(h["jenis"]) == "staging" else 1 for h in H)
+    return sum(3 if OWNER.get(h["kind"]) == "staging" else 1 for h in H)
 
 
 class Crew:
@@ -352,7 +352,7 @@ class Crew:
     # ---------------------------------------------------------------- cerita
     def judge(self, S: dict) -> dict:
         """Dinilai dua kali berdampingan dengan naskah patokan, urutannya ditukar, tanpa tahu mana yang mana."""
-        ref = (ROOT / "video" / REFERENCE / "naskah.txt").read_text("utf8").split("\n", 1)[1]
+        ref = (ROOT / "video" / REFERENCE / "script.txt").read_text("utf8").split("\n", 1)[1]
 
         def one(swap):
             pair = (S["script"], ref) if swap else (ref, S["script"])
@@ -360,7 +360,7 @@ class Crew:
             def parse(s):
                 j = extract_json(s)
                 mine, other = (j["A"], j["B"]) if swap else (j["B"], j["A"])
-                return [float(mine[k]) for k in SCORES], [float(other[k]) for k in SCORES], mine.get("masalah") or []
+                return [float(mine[k]) for k in SCORES], [float(other[k]) for k in SCORES], mine.get("problems") or []
             return self.ask([{"role": "system", "content": JUDGE}, {"role": "user", "content": f"### A\n{pair[0]}\n\n### B\n{pair[1]}"}], parse)[0]
         with ThreadPoolExecutor(2) as x:
             R = list(x.map(one, (True, False)))
@@ -371,8 +371,8 @@ class Crew:
         if self.S.get("story"):
             return
         sec = self.a.seconds
-        example = (ROOT / "video" / REFERENCE / "naskah.txt").read_text("utf8").split("\n", 1)[1]
-        system = {"role": "system", "content": WRITE.format(seconds=sec, low=round(sec * 1.5), high=round(sec * 2.2), example=example, done=done_before(), props=", ".join(tools.search("benda")["benda"]), cast=cast_text(), places=places_text())}
+        example = (ROOT / "video" / REFERENCE / "script.txt").read_text("utf8").split("\n", 1)[1]
+        system = {"role": "system", "content": WRITE.format(seconds=sec, low=round(sec * 1.5), high=round(sec * 2.2), example=example, done=done_before(), props=", ".join(tools.search("props")["props"]), cast=cast_text(), places=places_text())}
 
         def parse(s):
             return parse_script(s, sec)
@@ -424,12 +424,12 @@ class Crew:
                 best = C[0]
             if best and passes(best):
                 break
-            faults = "\n\nNaskah sebelumnya ditolak penonton karena: " + "; ".join(p["kenapa"] for S in C[:2] for p in S["problems"][:3] if p.get("kenapa"))
+            faults = "\n\nNaskah sebelumnya ditolak penonton karena: " + "; ".join(p["why"] for S in C[:2] for p in S["problems"][:3] if p.get("why"))
         if not best:
             raise RuntimeError("tidak ada naskah yang sah")
         best.pop("messages", None)
         best["passed"] = passes(best)
-        (self.dir / "naskah.txt").write_text(f"ADEGAN 1 - {best['place']}, {best['mood']} - {best['title']}\n{best['script']}\n", "utf8")
+        (self.dir / "script.txt").write_text(f"ADEGAN 1 - {best['place']}, {best['mood']} - {best['title']}\n{best['script']}\n", "utf8")
         self.save(story=best)
         self.log("story", title=best["title"], passed=best["passed"], mean=best["mean"], reference=best["reference"], cost=self.S["cost"])
 
@@ -441,28 +441,28 @@ class Crew:
         names = [c.split("@")[0] for c in S["cast"]]
         if name == "staging":
             T = _set_points(S["place"])
-            spots = [n for n, v in T.items() if v["jenis"] in ("berdiri", "duduk")]
+            spots = [n for n, v in T.items() if v["kind"] in ("stand", "sit")]
             dist = ", ".join(f"{a}-{b} {((T[a]['pos'][0] - T[b]['pos'][0]) ** 2 + (T[a]['pos'][2] - T[b]['pos'][2]) ** 2) ** 0.5:.1f}" for i, a in enumerate(spots) for b in spots[i + 1:])
-            system = STAGE.format(place=S["place"], points="\n".join(f"- {n}: {v['jenis']}, x {v['pos'][0]:.1f}, z {v['pos'][2]:.1f}" for n, v in T.items() if v["jenis"] != "pandang"), distances=dist, props=", ".join(P["benda"]), actions=json.dumps({k: P["aksi"][k].get("isi", {}) for k in STAGING}, ensure_ascii=False))
+            system = STAGE.format(place=S["place"], points="\n".join(f"- {n}: {v['kind']}, x {v['pos'][0]:.1f}, z {v['pos'][2]:.1f}" for n, v in T.items() if v["kind"] != "look"), distances=dist, props=", ".join(P["props"]), actions=json.dumps({k: P["actions"][k].get("content", {}) for k in STAGING}, ensure_ascii=False))
             user = f"Tokoh: {', '.join(names)}\n\nNaskah:\n{numbered(rows)}"
         elif name == "acting":
-            system = ACT.format(actions=json.dumps({k: [v["guna"], v.get("isi") or {}] for k, v in P["aksi"].items() if k not in STAGING}, ensure_ascii=False), moves=json.dumps({k: v.get("guna") for k, v in P["gerak"].items()}, ensure_ascii=False), emotions=", ".join(P["emosi"]), music="lucu, santai, riang, tegang, sedih, haru, misteri", sounds=", ".join(P["bunyi"]))
+            system = ACT.format(actions=json.dumps({k: [v["purpose"], v.get("content") or {}] for k, v in P["actions"].items() if k not in STAGING}, ensure_ascii=False), moves=json.dumps({k: v.get("purpose") for k, v in P["motion"].items()}, ensure_ascii=False), emotions=", ".join(P["emotion"]), music="lucu, santai, riang, tegang, sedih, haru, misteri", sounds=", ".join(P["sounds"]))
             user = f"Judul: {S['title']}\nTokoh: {', '.join(names)}\n\nNaskah dengan gerak panggungnya:\n{numbered(rows, self.notes('staging'))}"
         else:
             system = SHOOT.format(last=len(rows) - 1)
-            user = f"Tokoh: {', '.join(names)}\nPosisi awal: {json.dumps(parts['staging'].get('posisi'), ensure_ascii=False)}\n\nNaskah dengan gerak dan akting:\n{numbered(rows, self.notes('staging', 'acting'))}"
+            user = f"Tokoh: {', '.join(names)}\nPosisi awal: {json.dumps(parts['staging'].get('positions'), ensure_ascii=False)}\n\nNaskah dengan gerak dan akting:\n{numbered(rows, self.notes('staging', 'acting'))}"
 
         def parse(s):
             p = extract_json(s)
-            if not isinstance(p.get("baris"), dict):
+            if not isinstance(p.get("lines"), dict):
                 raise ValueError('"baris" harus objek dengan kunci nomor baris, misalnya {"0": {...}}')
-            if unknown := [k for k in p["baris"] if not k.isdigit() or int(k) >= len(rows)]:
+            if unknown := [k for k in p["lines"] if not k.isdigit() or int(k) >= len(rows)]:
                 raise ValueError(f"nomor baris tidak ada: {unknown}")
             bad = check_acting(rows, p) if name == "acting" else check_camera(rows, p) if name == "camera" else []
             if bad:
                 raise ValueError("\n- ".join(["Belum memenuhi syarat:", *bad]))
             keep = {"staging": {"staging": p}, "acting": {**parts, "acting": p, "camera": None}, "camera": {**parts, "camera": p}}[name] if not complaint else {**parts, name: p}
-            A = {**assemble(S, rows, keep), "id": self.id, "naskah": (self.dir / "naskah.txt").read_text("utf8")}
+            A = {**assemble(S, rows, keep), "id": self.id, "script": (self.dir / "script.txt").read_text("utf8")}
             if bad := fill_from_script(A) or check(A):
                 raise DirectionError(bad)
             return p
@@ -490,8 +490,8 @@ class Crew:
         for i in range(len(self.rows)):
             x = []
             for role in roles:
-                b = (self.S["parts"][role].get("baris") or {}).get(str(i)) or {}
-                x += [f"{a.get('siapa') or self.rows[i].get('who')} {a['lakukan'] if isinstance(a['lakukan'], str) else 'gerak'} {a.get('ke') or a.get('jadi') or a.get('benda') or ''}".strip() for a in b.get("aksi") or []] + ([b["emosi"]] if isinstance(b.get("emosi"), str) else [])
+                b = (self.S["parts"][role].get("lines") or {}).get(str(i)) or {}
+                x += [f"{a.get('who') or self.rows[i].get('who')} {a['do'] if isinstance(a['do'], str) else 'gerak'} {a.get('to') or a.get('become') or a.get('prop') or ''}".strip() for a in b.get("actions") or []] + ([b["emotion"]] if isinstance(b.get("emotion"), str) else [])
             r[i] = "; ".join(x)
         return r
 
@@ -500,7 +500,7 @@ class Crew:
 
     def inspect(self) -> list[dict]:
         video.prepare(self.id)
-        return quality.check(self.id)["temuan"] and json.loads((self.dir / "temuan.json").read_text("utf8"))
+        return quality.check(self.id)["findings"] and json.loads((self.dir / "findings.json").read_text("utf8"))
 
     def try_fix(self, name: str, complaint: str, before: list[dict]) -> list[dict]:
         """Perbaikan yang menambah temuan dibatalkan."""
@@ -508,7 +508,7 @@ class Crew:
         try:
             self.role(name, complaint)
             after = self.inspect()
-            if name == "staging" and (mine := [h for h in after if OWNER.get(h["jenis"], "camera") == "camera"]):  # posisi baru butuh bidikan baru sebelum dinilai
+            if name == "staging" and (mine := [h for h in after if OWNER.get(h["kind"], "camera") == "camera"]):  # posisi baru butuh bidikan baru sebelum dinilai
                 self.role("camera", "Posisi tokoh berubah. Pemeriksa menemukan cacat ini pada bidikan lama:\n" + findings_text(mine))
                 after = self.inspect()
         except (RuntimeError, DirectionError) as e:
@@ -530,10 +530,10 @@ class Crew:
             if not H:
                 break
             for name in ("staging", "camera"):
-                mine = [h for h in H if OWNER.get(h["jenis"], "camera") == name or (name == "staging" and k and h["jenis"] in ("wajah_tertutup", "depan_penuh"))]
+                mine = [h for h in H if OWNER.get(h["kind"], "camera") == name or (name == "staging" and k and h["kind"] in ("wajah_tertutup", "depan_penuh"))]
                 if mine:
                     H = self.try_fix(name, "Pemeriksa menemukan cacat ini di hasilmu:\n" + findings_text(mine), H)
-        self.log("inspector", left=[(h["jenis"], h["t"]) for h in H])
+        self.log("inspector", left=[(h["kind"], h["t"]) for h in H])
         return H
 
     def sheet(self) -> str:
@@ -541,8 +541,8 @@ class Crew:
         from PIL import Image, ImageDraw
 
         from stage.factory.textures import font
-        R = video.load(self.id, "rencana.json")
-        want = [(i, b["mulai"] + (b["selesai"] - b["mulai"]) * u) for i, b in enumerate(R["baris"]) for u in ((0.3, 0.9) if b["selesai"] - b["mulai"] > 2.4 else (0.7,))]
+        R = video.load(self.id, "plan.json")
+        want = [(i, b["start"] + (b["end"] - b["start"]) * u) for i, b in enumerate(R["lines"]) for u in ((0.3, 0.9) if b["end"] - b["start"] > 2.4 else (0.7,))]
         want = want if len(want) <= 30 else [want[round(k * (len(want) - 1) / 29)] for k in range(30)]
         F = video.preview(self.id, [t for _, t in want], sheet=False)["frame"]
         w, h, col = 250, 444, 8
@@ -555,16 +555,16 @@ class Crew:
             d.text((x + 6, y + 2), str(i), font=font(24), fill="#ffd05c")
         buf = io.BytesIO()
         im.save(buf, "JPEG", quality=85)
-        (self.dir / "lembar.jpg").write_bytes(buf.getvalue())
+        (self.dir / "sheet.jpg").write_bytes(buf.getvalue())
         return base64.b64encode(buf.getvalue()).decode()
 
     def watch(self, H: list[dict]) -> list[dict]:
         m = [{"role": "system", "content": WATCH}, {"role": "user", "content": [{"type": "text", "text": f"Naskah:\n{numbered(self.rows)}"}, {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + self.sheet()}}]}]
-        seen = [x for x in self.ask(m, lambda s: extract_json(s)["masalah"])[0] if x.get("peran") in ("staging", "acting", "camera")]
+        seen = [x for x in self.ask(m, lambda s: extract_json(s)["problems"])[0] if x.get("role") in ("staging", "acting", "camera")]
         self.log("viewer", problems=seen)
         for name in ("staging", "acting", "camera"):
-            if mine := [x for x in seen if x["peran"] == name]:
-                H = self.try_fix(name, "Penonton yang melihat gambarnya mengeluh:\n" + "\n".join(f"- baris {x.get('baris')}: {x.get('apa')}. {x.get('saran', '')}" for x in mine), H)
+            if mine := [x for x in seen if x["role"] == name]:
+                H = self.try_fix(name, "Penonton yang melihat gambarnya mengeluh:\n" + "\n".join(f"- baris {x.get('line')}: {x.get('what')}. {x.get('suggestion', '')}" for x in mine), H)
         return H
 
     def run(self) -> None:
@@ -589,7 +589,7 @@ def main():
     a.add_argument("id"), a.add_argument("--brief", default=""), a.add_argument("--seconds", type=int, default=60), a.add_argument("--model", default="ember")
     a.add_argument("--limit", type=float, default=30000, help="batas biaya kumulatif di biaya.json, rupiah")
     a.add_argument("--takes", type=int, default=4), a.add_argument("--drafts", type=int, default=16), a.add_argument("--batches", type=int, default=2), a.add_argument("--revisions", type=int, default=3), a.add_argument("--viewings", type=int, default=2)
-    a.add_argument("--mode", default="draf", choices=["draf", "final"]), a.add_argument("--no-render", action="store_true")
+    a.add_argument("--mode", default="draft", choices=["draft", "final"]), a.add_argument("--no-render", action="store_true")
     Crew(a.parse_args()).run()
 
 

@@ -73,6 +73,7 @@ Dibuat oleh `python3 tools/project.py board`. Jangan disunting; ubah status di f
 | [T-047](M5-director/T-047-cards.md) | Kartu produk dan video promo MALAS | SPEC-017 | T-027 | tinjau |
 | [T-048](M5-director/T-048-writers-room.md) | Cerita berlapis yang ditulis model murah | SPEC-009 | T-027 | tinjau |
 | [T-050](M5-director/T-050-cheap-model-crew.md) | Kru model murah dengan peran terpisah | SPEC-009 | T-048 | tinjau |
+| [T-053](M5-director/T-053-english-keys.md) | Kunci JSON dan nama berkas berbahasa Inggris | SPEC-008 | T-027 | tinjau |
 
 ## M6: Kebebasan dan pustaka
 
@@ -96,3 +97,10 @@ Dibuat oleh `python3 tools/project.py board`. Jangan disunting; ubah status di f
 |---|---|---|---|---|
 | [T-038](M8-release/T-038-thirty-stories.md) | Jalankan 30 cerita uji | SPEC-013 | T-034, T-035, T-037 | todo |
 | [T-039](M8-release/T-039-release.md) | Siap dipasang orang lain | SPEC-013 | T-038 | todo |
+
+## M9: Studio aset dan studio seri
+
+| Tiket | Judul | Spec | Butuh | Status |
+|---|---|---|---|---|
+| [T-051](M9-studio/T-051-asset-studio.md) | Studio aset | SPEC-018 | T-046 | todo |
+| [T-052](M9-studio/T-052-series-studio.md) | Studio seri | SPEC-019 | T-046 | todo |

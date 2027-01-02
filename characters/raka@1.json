@@ -1,25 +1,25 @@
 {
  "id": "raka@1",
- "nama": "Raka",
- "peran": "pegawai muda",
- "sifat": "cepat bereaksi, pura-pura santai",
- "cara_bicara": "santai, sering mengelak",
- "kata_khas": [
+ "name": "Raka",
+ "role": "pegawai muda",
+ "traits": "cepat bereaksi, pura-pura santai",
+ "speaking_style": "santai, sering mengelak",
+ "catchphrases": [
   "lho",
   "santai"
  ],
- "warna": {
-  "kulit": "#dca06e",
-  "garisKulit": "#8a4f35",
-  "rambut": "#2f2430"
+ "color": {
+  "skin": "#dca06e",
+  "skin_line": "#8a4f35",
+  "hair": "#2f2430"
  },
- "kepala": {
-  "jari": 0.3,
-  "lebar": 1.02,
-  "tinggi": 0.98,
-  "rambut": {
-   "tebal": 0.08,
-   "garis": [
+ "head": {
+  "radius": 0.3,
+  "width": 1.02,
+  "height": 0.98,
+  "hair": {
+   "thickness": 0.08,
+   "line": [
     [
      -180,
      -42
@@ -73,7 +73,7 @@
      -36
     ]
    ],
-   "kilap": [
+   "shine": [
     [
      -30,
      0.05
@@ -91,98 +91,98 @@
      0.05
     ]
    ],
-   "gumpal": [
+   "clumps": [
     {
-     "bentuk": "duri",
-     "bujur": 20,
-     "lintang": 82,
-     "ukuran": 0.2,
-     "condong": -0.9
+     "shape": "duri",
+     "longitude": 20,
+     "latitude": 82,
+     "size": 0.2,
+     "lean": -0.9
     },
     {
-     "bentuk": "duri",
-     "bujur": -40,
-     "lintang": 74,
-     "ukuran": 0.16,
-     "condong": -0.7
+     "shape": "duri",
+     "longitude": -40,
+     "latitude": 74,
+     "size": 0.16,
+     "lean": -0.7
     },
     {
-     "bentuk": "duri",
-     "bujur": 160,
-     "lintang": 66,
-     "ukuran": 0.17,
-     "condong": 0.5
+     "shape": "duri",
+     "longitude": 160,
+     "latitude": 66,
+     "size": 0.17,
+     "lean": 0.5
     }
    ]
   },
-  "telinga": {
-   "lintang": -6
+  "ears": {
+   "latitude": -6
   }
  },
- "wajah": {
-  "mata": {
-   "jarak": 21,
-   "lintang": 2,
-   "ukuran": 0.1
+ "face": {
+  "eyes": {
+   "distance_apart": 21,
+   "latitude": 2,
+   "size": 0.1
   },
-  "alis": {
-   "tinggi": 17,
-   "panjang": 0.15,
-   "tebal": 0.06,
-   "lengkung": 0.03
+  "brows": {
+   "height": 17,
+   "length": 0.15,
+   "thickness": 0.06,
+   "curve": 0.03
   },
-  "hidung": {
-   "lintang": -9,
-   "maju": 0.06,
-   "lebar": 0.05
+  "nose": {
+   "latitude": -9,
+   "forward": 0.06,
+   "width": 0.05
   },
-  "mulut": {
-   "lintang": -28,
-   "lebar": 0.17
+  "mouth": {
+   "latitude": -28,
+   "width": 0.17
   }
  },
- "badan": {
-  "kaki": 0.62,
-  "tinggi": 0.5,
-  "lebar": 0.4,
-  "tebal": 0.78,
-  "bahu": 0.9,
-  "pinggul": 0.92,
-  "lengan": 0.27,
-  "tebalLengan": 0.072,
-  "tebalKaki": 0.085
+ "body": {
+  "legs": 0.62,
+  "height": 0.5,
+  "width": 0.4,
+  "thickness": 0.78,
+  "shoulder": 0.9,
+  "hips": 0.92,
+  "arm": 0.27,
+  "arm_thickness": 0.072,
+  "leg_thickness": 0.085
  },
- "pakaian": {
-  "atas": {
-   "jenis": "kemeja",
-   "warna": "#f0a63a",
-   "kerah": "#f7bd62",
-   "lengan": "pendek"
+ "clothes": {
+  "top": {
+   "kind": "kemeja",
+   "color": "#f0a63a",
+   "collar": "#f7bd62",
+   "arm": "pendek"
   },
-  "bawah": {
-   "jenis": "celana",
-   "warna": "#35506b"
+  "bottom": {
+   "kind": "celana",
+   "color": "#35506b"
   },
-  "sepatu": "#f4efe4",
-  "sabuk": "#5a3526",
-  "hiasan": [
+  "shoes": "#f4efe4",
+  "belt": "#5a3526",
+  "decorations": [
    {
-    "jenis": "saku",
-    "bujur": 0.6,
-    "tinggi": 0.66
+    "kind": "saku",
+    "longitude": 0.6,
+    "height": 0.66
    }
   ]
  },
- "gerak": {
-  "cepat": 1.15,
-  "lentur": 0.45,
-  "ancang": 0.12,
-  "berat": 0.4,
-  "gelisah": 0.7,
-  "bungkuk": 0.02
+ "motion": {
+  "speed": 1.15,
+  "bounce": 0.45,
+  "windup": 0.12,
+  "weight": 0.4,
+  "restless": 0.7,
+  "stoop": 0.02
  },
- "suara": {
+ "voice": {
   "dalang": "M2"
  },
- "bawaan": true
+ "accessories": true
 }

@@ -1,518 +1,518 @@
 {
- "judul": "Bukan Sifatnya",
+ "title": "Bukan Sifatnya",
  "set": "warkop@1",
- "suasana": "sore",
- "musik": "kucing_oren",
- "suara": "dalang",
- "tokoh": [
+ "mood": "evening",
+ "music": "kucing_oren",
+ "voice": "dalang",
+ "characters": [
   "nina@1",
   "raka@1",
   "bu_sari@1",
   "pak_darmo@1"
  ],
- "adegan": [
+ "scenes": [
   {
-   "niat": "Nina panik soal makalah; Raka menawarkan MALAS dan disangka menyuruh bermalas-malasan; Bu Sari menutup dengan membalik kalimat Raka sendiri",
-   "posisi": {
-    "nina": "duduk_kiri",
-    "raka": "duduk_kanan",
-    "bu_sari": "kasir"
+   "intent": "Nina panik soal makalah; Raka menawarkan MALAS dan disangka menyuruh bermalas-malasan; Bu Sari menutup dengan membalik kalimat Raka sendiri",
+   "positions": {
+    "nina": "seat_left",
+    "raka": "seat_right",
+    "bu_sari": "cashier"
    },
-   "emosi": {
-    "nina": "panik",
-    "raka": "tenang",
-    "bu_sari": "datar"
+   "emotion": {
+    "nina": "panicked",
+    "raka": "calm",
+    "bu_sari": "flat"
    },
-   "baris": [
+   "lines": [
     {
-     "diam": 0.7,
-     "kamera": "lebar",
-     "aksi": [
+     "pause": 0.7,
+     "camera": "wide",
+     "actions": [
       {
-       "siapa": "nina",
-       "lakukan": "gemetar",
-       "lama": 0.6
+       "who": "nina",
+       "do": "tremble",
+       "duration": 0.6
       }
      ]
     },
     {
-     "tokoh": "nina",
-     "teks": "Makalah dikumpul besok, aku baru nulis judul!",
-     "emosi": "panik",
-     "kamera": "dua_nina_raka",
-     "tempo": "cepat",
-     "tekan": [
+     "character": "nina",
+     "text": "Makalah dikumpul besok, aku baru nulis judul!",
+     "emotion": "panicked",
+     "camera": "two_nina_raka",
+     "tempo": "fast",
+     "stress": [
       "judul"
      ],
-     "aksi": [
+     "actions": [
       {
-       "lakukan": "angkat_tangan",
-       "pada_kata": "baru"
+       "do": "raise_hands",
+       "on_word": "baru"
       }
      ]
     },
     {
-     "tokoh": "raka",
-     "teks": "Santai. Pakai MALAS aja.",
-     "emosi": "tenang",
-     "kamera": "sedang_raka",
-     "tekan": [
+     "character": "raka",
+     "text": "Santai. Pakai MALAS aja.",
+     "emotion": "calm",
+     "camera": "medium_raka",
+     "stress": [
       "MALAS"
      ],
-     "ejaan": {
+     "spelling": {
       "MALAS": "malas"
      }
     },
     {
-     "diam": 0.9,
-     "kamera": "dekat_nina",
-     "aksi": [
+     "pause": 0.9,
+     "camera": "close_nina",
+     "actions": [
       {
-       "siapa": "nina",
-       "lakukan": "emosi",
-       "jadi": "datar",
-       "tunda": 0.1
+       "who": "nina",
+       "do": "emotion",
+       "become": "flat",
+       "delay": 0.1
       }
      ]
     },
     {
-     "tokoh": "nina",
-     "teks": "Malas sih udah, Kak. Dari minggu lalu.",
-     "emosi": "datar",
-     "kamera": "dekat_nina"
+     "character": "nina",
+     "text": "Malas sih udah, Kak. Dari minggu lalu.",
+     "emotion": "flat",
+     "camera": "close_nina"
     },
     {
-     "tokoh": "raka",
-     "teks": "Bukan sifatnya. Webnya!",
-     "emosi": "kesal",
-     "kamera": "sedang_raka",
-     "tekan": [
+     "character": "raka",
+     "text": "Bukan sifatnya. Webnya!",
+     "emotion": "annoyed",
+     "camera": "medium_raka",
+     "stress": [
       "Webnya"
      ],
-     "aksi": [
+     "actions": [
       {
-       "lakukan": "geleng",
-       "pada_kata": "Bukan"
+       "do": "shake_head",
+       "on_word": "Bukan"
       }
      ],
-     "kartu": [
+     "card": [
       {
-       "jenis": "ponsel",
-       "sesudah_kata": "sifatnya",
-       "merek": "MALAS",
+       "kind": "ponsel",
+       "after_word": "sifatnya",
+       "brand": "MALAS",
        "logo": "assets/brands/malas/logo.svg",
-       "alamat": "malas.alfthrpy.my.id",
-       "warna": "#2c3a9e",
-       "sorot": "#ffe55c",
+       "address": "malas.alfthrpy.my.id",
+       "color": "#2c3a9e",
+       "highlight": "#ffe55c",
        "label": "Judul makalah",
-       "ketik": "Dampak Media Sosial bagi Remaja",
-       "tombol": "Buat makalah"
+       "typed": "Dampak Media Sosial bagi Remaja",
+       "button": "Buat makalah"
       }
      ]
     },
     {
-     "tokoh": "raka",
-     "teks": "Ketik judul, nanti dia yang nulis drafnya. Lengkap sampai daftar pustaka.",
-     "emosi": "bangga",
-     "kamera": "sedang_raka",
-     "kartu": [
+     "character": "raka",
+     "text": "Ketik judul, nanti dia yang nulis drafnya. Lengkap sampai daftar pustaka.",
+     "emotion": "proud",
+     "camera": "medium_raka",
+     "card": [
       {
-       "jenis": "ponsel"
+       "kind": "ponsel"
       },
       {
-       "jenis": "ponsel",
-       "pada_kata": "drafnya",
-       "hasil": [
+       "kind": "ponsel",
+       "on_word": "drafnya",
+       "result": [
         "BAB I",
         "BAB II",
         "BAB III",
         "DAFTAR PUSTAKA"
        ],
-       "tiap": 0.5
+       "each": 0.5
       }
      ]
     },
     {
-     "tokoh": "nina",
-     "teks": "Jurnalnya ngarang, ya?",
-     "emosi": "curiga",
-     "kamera": "dekat_nina",
-     "aksi": [
+     "character": "nina",
+     "text": "Jurnalnya ngarang, ya?",
+     "emotion": "suspicious",
+     "camera": "close_nina",
+     "actions": [
       {
-       "lakukan": "condong",
-       "pada_kata": "ngarang",
-       "sejauh": 0.4
+       "do": "lean",
+       "on_word": "ngarang",
+       "distance": 0.4
       }
      ]
     },
     {
-     "tokoh": "raka",
-     "teks": "Jurnal asli. Bisa kamu buka satu-satu.",
-     "emosi": "bangga",
-     "kamera": "dekat_raka",
-     "gerak_kamera": "dorong",
-     "tekan": [
+     "character": "raka",
+     "text": "Jurnal asli. Bisa kamu buka satu-satu.",
+     "emotion": "proud",
+     "camera": "close_raka",
+     "camera_move": "push_in",
+     "stress": [
       "asli"
      ]
     },
     {
-     "tokoh": "nina",
-     "teks": "Berarti aku tinggal rebahan!",
-     "emosi": "senang",
-     "kamera": "sedang_nina",
-     "aksi": [
+     "character": "nina",
+     "text": "Berarti aku tinggal rebahan!",
+     "emotion": "happy",
+     "camera": "medium_nina",
+     "actions": [
       {
-       "lakukan": "angkat_tangan",
-       "pada_kata": "rebahan"
+       "do": "raise_hands",
+       "on_word": "rebahan"
       }
      ]
     },
     {
-     "tokoh": "bu_sari",
-     "teks": "Dibaca dulu, Nak. Baru dikumpul.",
-     "emosi": "datar",
-     "kamera": "sedang_bu_sari",
-     "kepada": "nina",
-     "tekan": [
+     "character": "bu_sari",
+     "text": "Dibaca dulu, Nak. Baru dikumpul.",
+     "emotion": "flat",
+     "camera": "medium_bu_sari",
+     "addressee": "nina",
+     "stress": [
       "Dibaca"
      ],
-     "aksi": [
+     "actions": [
       {
-       "lakukan": "tunjuk",
-       "ke": "nina",
-       "pada_kata": "Dibaca"
+       "do": "point",
+       "to": "nina",
+       "on_word": "Dibaca"
       },
       {
-       "siapa": "nina",
-       "lakukan": "emosi",
-       "jadi": "malu",
-       "sesudah_kata": "Dibaca"
+       "who": "nina",
+       "do": "emotion",
+       "become": "embarrassed",
+       "after_word": "Dibaca"
       }
      ]
     },
     {
-     "tokoh": "nina",
-     "teks": "Yah. Kirain bisa malas beneran.",
-     "emosi": "sedih",
-     "kamera": "sedang_nina",
-     "kepada": "bu_sari",
-     "jeda": 0.6
+     "character": "nina",
+     "text": "Yah. Kirain bisa malas beneran.",
+     "emotion": "sad",
+     "camera": "medium_nina",
+     "addressee": "bu_sari",
+     "gap": 0.6
     }
    ]
   },
   {
-   "niat": "Pak Darmo, satpam, menginterogasi Nina dan salah paham yang sama terulang; Nina membalas karena benar-benar membaca makalahnya",
+   "intent": "Pak Darmo, satpam, menginterogasi Nina dan salah paham yang sama terulang; Nina membalas karena benar-benar membaca makalahnya",
    "set": "kelas@1",
-   "suasana": "pagi",
-   "musik": "akal_bulus",
-   "posisi": {
-    "nina": "samping_meja_guru",
-    "pak_darmo": "tengah",
-    "raka": "luar",
-    "bu_sari": "luar"
+   "mood": "morning",
+   "music": "akal_bulus",
+   "positions": {
+    "nina": "beside_teacher_desk",
+    "pak_darmo": "middle",
+    "raka": "outside",
+    "bu_sari": "outside"
    },
-   "emosi": {
-    "nina": "senang",
-    "pak_darmo": "curiga"
+   "emotion": {
+    "nina": "happy",
+    "pak_darmo": "suspicious"
    },
-   "benda": {
+   "props": {
     "makalah": {
-     "jenis": "kertas",
-     "di": "atas_meja_guru"
+     "kind": "kertas",
+     "at": "on_teacher_desk"
     }
    },
-   "baris": [
+   "lines": [
     {
-     "diam": 1.3,
-     "kamera": "dua_nina_pak_darmo",
-     "aksi": [
+     "pause": 1.3,
+     "camera": "two_nina_pak_darmo",
+     "actions": [
       {
-       "siapa": "pak_darmo",
-       "lakukan": "condong",
-       "sejauh": 0.5,
-       "tunda": 0.5
+       "who": "pak_darmo",
+       "do": "lean",
+       "distance": 0.5,
+       "delay": 0.5
       },
       {
-       "siapa": "nina",
-       "lakukan": "ambil",
-       "benda": "makalah",
-       "tunda": 0.2
+       "who": "nina",
+       "do": "take",
+       "prop": "makalah",
+       "delay": 0.2
       }
      ]
     },
     {
-     "tokoh": "pak_darmo",
-     "teks": "Itu makalah, siapa yang bikin?",
-     "emosi": "curiga",
-     "kamera": "sedang_pak_darmo",
-     "aksi": [
+     "character": "pak_darmo",
+     "text": "Itu makalah, siapa yang bikin?",
+     "emotion": "suspicious",
+     "camera": "medium_pak_darmo",
+     "actions": [
       {
-       "lakukan": "tunjuk",
-       "ke": "nina",
-       "pada_kata": "Itu"
+       "do": "point",
+       "to": "nina",
+       "on_word": "Itu"
       }
      ]
     },
     {
-     "tokoh": "nina",
-     "teks": "MALAS, Pak!",
-     "emosi": "bangga",
-     "kamera": "sedang_nina",
-     "ejaan": {
+     "character": "nina",
+     "text": "MALAS, Pak!",
+     "emotion": "proud",
+     "camera": "medium_nina",
+     "spelling": {
       "MALAS": "malas"
      }
     },
     {
-     "diam": 0.9,
-     "kamera": "dekat_pak_darmo",
-     "aksi": [
+     "pause": 0.9,
+     "camera": "close_pak_darmo",
+     "actions": [
       {
-       "siapa": "pak_darmo",
-       "lakukan": "emosi",
-       "jadi": "datar",
-       "tunda": 0.1
+       "who": "pak_darmo",
+       "do": "emotion",
+       "become": "flat",
+       "delay": 0.1
       }
      ]
     },
     {
-     "tokoh": "pak_darmo",
-     "teks": "Malas kok bangga!",
-     "emosi": "marah",
-     "kamera": "dekat_pak_darmo",
-     "tekan": [
+     "character": "pak_darmo",
+     "text": "Malas kok bangga!",
+     "emotion": "angry",
+     "camera": "close_pak_darmo",
+     "stress": [
       "bangga"
      ],
-     "aksi": [
+     "actions": [
       {
-       "siapa": "nina",
-       "lakukan": "kaget",
-       "sesudah_kata": "Malas"
+       "who": "nina",
+       "do": "startle",
+       "after_word": "Malas"
       }
      ]
     },
     {
-     "tokoh": "nina",
-     "teks": "Itu nama webnya, Pak. Yang baca sama ngecek sumbernya, saya.",
-     "emosi": "kesal",
-     "kamera": "dua_nina_pak_darmo",
-     "tekan": [
+     "character": "nina",
+     "text": "Itu nama webnya, Pak. Yang baca sama ngecek sumbernya, saya.",
+     "emotion": "annoyed",
+     "camera": "two_nina_pak_darmo",
+     "stress": [
       "saya"
      ]
     },
     {
-     "tokoh": "pak_darmo",
-     "teks": "Oh ya? Coba, apa dampak media sosial?",
-     "emosi": "curiga",
-     "kamera": "sedang_pak_darmo",
-     "aksi": [
+     "character": "pak_darmo",
+     "text": "Oh ya? Coba, apa dampak media sosial?",
+     "emotion": "suspicious",
+     "camera": "medium_pak_darmo",
+     "actions": [
       {
-       "lakukan": "tangan_pinggang",
-       "pada_kata": "Coba"
+       "do": "hands_on_hips",
+       "on_word": "Coba"
       }
      ]
     },
     {
-     "tokoh": "nina",
-     "teks": "Satpam lupa jaga gerbang.",
-     "emosi": "sinis",
-     "kamera": "dekat_nina",
-     "gerak_kamera": "dorong",
-     "tekan": [
+     "character": "nina",
+     "text": "Satpam lupa jaga gerbang.",
+     "emotion": "sarcastic",
+     "camera": "close_nina",
+     "camera_move": "push_in",
+     "stress": [
       "Satpam"
      ]
     },
     {
-     "diam": 1.1,
-     "kamera": "sangat_dekat_pak_darmo",
-     "aksi": [
+     "pause": 1.1,
+     "camera": "extreme_close_pak_darmo",
+     "actions": [
       {
-       "siapa": "pak_darmo",
-       "lakukan": "emosi",
-       "jadi": "gugup",
-       "tunda": 0.25
+       "who": "pak_darmo",
+       "do": "emotion",
+       "become": "nervous",
+       "delay": 0.25
       },
       {
-       "siapa": "pak_darmo",
-       "lakukan": "lirik",
-       "ke": "kanan",
-       "tunda": 0.5
+       "who": "pak_darmo",
+       "do": "glance",
+       "to": "right",
+       "delay": 0.5
       }
      ]
     },
     {
-     "tokoh": "pak_darmo",
-     "teks": "Cuma lima menit, kok.",
-     "emosi": "gugup",
-     "kamera": "dua_nina_pak_darmo",
-     "jeda": 0.7,
-     "aksi": [
+     "character": "pak_darmo",
+     "text": "Cuma lima menit, kok.",
+     "emotion": "nervous",
+     "camera": "two_nina_pak_darmo",
+     "gap": 0.7,
+     "actions": [
       {
-       "lakukan": "garuk_kepala",
-       "pada_kata": "lima"
+       "do": "scratch_head",
+       "on_word": "lima"
       }
      ]
     }
    ]
   },
   {
-   "niat": "Kembali ke warkop: Raka menyombong, lalu kalimatnya sendiri dipakai Bu Sari untuk menagih utang",
+   "intent": "Kembali ke warkop: Raka menyombong, lalu kalimatnya sendiri dipakai Bu Sari untuk menagih utang",
    "set": "warkop@1",
-   "suasana": "sore",
-   "musik": "kucing_oren",
-   "posisi": {
-    "nina": "duduk_kiri",
-    "raka": "duduk_kanan",
-    "bu_sari": "kasir",
-    "pak_darmo": "luar"
+   "mood": "evening",
+   "music": "kucing_oren",
+   "positions": {
+    "nina": "seat_left",
+    "raka": "seat_right",
+    "bu_sari": "cashier",
+    "pak_darmo": "outside"
    },
-   "emosi": {
-    "nina": "senang",
-    "raka": "tenang",
-    "bu_sari": "datar"
+   "emotion": {
+    "nina": "happy",
+    "raka": "calm",
+    "bu_sari": "flat"
    },
-   "baris": [
+   "lines": [
     {
-     "tokoh": "nina",
-     "teks": "Kak, makalahku beres!",
-     "emosi": "senang",
-     "kamera": "lebar",
-     "aksi": [
+     "character": "nina",
+     "text": "Kak, makalahku beres!",
+     "emotion": "happy",
+     "camera": "wide",
+     "actions": [
       {
-       "lakukan": "angkat_tangan",
-       "pada_kata": "beres"
+       "do": "raise_hands",
+       "on_word": "beres"
       }
      ]
     },
     {
-     "tokoh": "raka",
-     "teks": "Kan. Apa kubilang. Pakai MALAS.",
-     "emosi": "bangga",
-     "kamera": "sedang_raka",
-     "ejaan": {
+     "character": "raka",
+     "text": "Kan. Apa kubilang. Pakai MALAS.",
+     "emotion": "proud",
+     "camera": "medium_raka",
+     "spelling": {
       "MALAS": "malas"
      }
     },
     {
-     "tokoh": "bu_sari",
-     "teks": "Raka. Utang kopimu, kapan dibayar?",
-     "emosi": "curiga",
-     "kepada": "raka",
-     "kamera": "dekat_bu_sari",
-     "aksi": [
+     "character": "bu_sari",
+     "text": "Raka. Utang kopimu, kapan dibayar?",
+     "emotion": "suspicious",
+     "addressee": "raka",
+     "camera": "close_bu_sari",
+     "actions": [
       {
-       "siapa": "raka",
-       "lakukan": "kaget",
-       "sesudah_kata": "Utang"
+       "who": "raka",
+       "do": "startle",
+       "after_word": "Utang"
       },
       {
-       "siapa": "raka",
-       "lakukan": "emosi",
-       "jadi": "gugup",
-       "sesudah_kata": "Utang"
+       "who": "raka",
+       "do": "emotion",
+       "become": "nervous",
+       "after_word": "Utang"
       }
      ]
     },
     {
-     "tokoh": "raka",
-     "teks": "Malas, Bu.",
-     "emosi": "gugup",
-     "kamera": "dekat_raka",
-     "musik": [
+     "character": "raka",
+     "text": "Malas, Bu.",
+     "emotion": "nervous",
+     "camera": "close_raka",
+     "music": [
       {
-       "lakukan": "henti",
-       "sebelum_kata": "Malas"
+       "do": "stop",
+       "before_word": "Malas"
       }
      ],
-     "aksi": [
+     "actions": [
       {
-       "lakukan": "garuk_kepala",
-       "pada_kata": "Malas"
+       "do": "scratch_head",
+       "on_word": "Malas"
       }
      ]
     },
     {
-     "diam": 1.1,
-     "kamera": "sangat_dekat_bu_sari",
-     "aksi": [
+     "pause": 1.1,
+     "camera": "extreme_close_bu_sari",
+     "actions": [
       {
-       "siapa": "bu_sari",
-       "lakukan": "emosi",
-       "jadi": "datar",
-       "tunda": 0.1
+       "who": "bu_sari",
+       "do": "emotion",
+       "become": "flat",
+       "delay": 0.1
       }
      ]
     },
     {
-     "tokoh": "bu_sari",
-     "teks": "Nah. Kalau itu, sifatnya.",
-     "emosi": "datar",
-     "kamera": "dekat_bu_sari",
-     "tekan": [
+     "character": "bu_sari",
+     "text": "Nah. Kalau itu, sifatnya.",
+     "emotion": "flat",
+     "camera": "close_bu_sari",
+     "stress": [
       "sifatnya"
      ],
-     "musik": [
+     "music": [
       {
-       "lakukan": "masuk",
-       "sesudah_kata": "sifatnya"
+       "do": "in",
+       "after_word": "sifatnya"
       }
      ]
     },
     {
-     "diam": 1.1,
-     "kamera": "dua_nina_raka",
-     "aksi": [
+     "pause": 1.1,
+     "camera": "two_nina_raka",
+     "actions": [
       {
-       "siapa": "raka",
-       "lakukan": "emosi",
-       "jadi": "malu",
-       "tunda": 0.1
+       "who": "raka",
+       "do": "emotion",
+       "become": "embarrassed",
+       "delay": 0.1
       },
       {
-       "siapa": "nina",
-       "lakukan": "emosi",
-       "jadi": "senang",
-       "tunda": 0.25
+       "who": "nina",
+       "do": "emotion",
+       "become": "happy",
+       "delay": 0.25
       },
       {
-       "siapa": "raka",
-       "lakukan": "tepuk_jidat",
-       "tunda": 0.35
+       "who": "raka",
+       "do": "facepalm",
+       "delay": 0.35
       }
      ]
     },
     {
-     "tokoh": "nina",
-     "teks": "Kamu mager, MALAS yang gerak.",
-     "emosi": "senang",
-     "kamera": "dua_nina_raka",
-     "ejaan": {
+     "character": "nina",
+     "text": "Kamu mager, MALAS yang gerak.",
+     "emotion": "happy",
+     "camera": "two_nina_raka",
+     "spelling": {
       "MALAS": "malas"
      },
-     "kartu": [
+     "card": [
       {
-       "jenis": "penutup",
-       "merek": "MALAS",
-       "oleh": "by studiocerdas",
+       "kind": "outro",
+       "brand": "MALAS",
+       "by": "by studiocerdas",
        "logo": "assets/brands/malas/logo.svg",
-       "gambar": "assets/brands/malas/mascot.svg",
-       "tidur": true,
-       "warna": "#2c3a9e",
-       "sorot": "#ffe55c",
-       "teks": [
+       "image": "assets/brands/malas/mascot.svg",
+       "asleep": true,
+       "color": "#2c3a9e",
+       "highlight": "#ffe55c",
+       "text": [
         "Kamu mager,",
         "*MALAS*",
         "yang gerak."
        ],
-       "alamat": "malas.alfthrpy.my.id",
-       "catatan": "Hasilnya draf. Kamu yang cek."
+       "address": "malas.alfthrpy.my.id",
+       "notes": "Hasilnya draf. Kamu yang cek."
       }
      ]
     },
     {
-     "diam": 2.2,
-     "kartu": [
+     "pause": 2.2,
+     "card": [
       {
-       "jenis": "penutup"
+       "kind": "outro"
       }
      ]
     }

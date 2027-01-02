@@ -1,18 +1,18 @@
 {
  "id": "kelas@1",
- "nama": "Ruang kelas",
- "jenis": "dalam",
- "guna": "guru dan murid, ujian, masa sekolah",
+ "name": "Ruang kelas",
+ "kind": "indoor",
+ "purpose": "guru dan murid, ujian, masa sekolah",
  "glb": "set.glb",
- "gaya": "utama@1",
- "batas": [
+ "style": "utama@1",
+ "bounds": [
   -3.15,
   3.15,
   -2.3,
   5.7,
   2.9
  ],
- "halang": [
+ "obstacles": [
   [
    2.913,
    -2.368,
@@ -122,22 +122,22 @@
    0.829
   ]
  ],
- "depan": 2.5,
- "matahari": [
+ "front": 2.5,
+ "sun": [
   -6.0,
   4.6,
   0.8
  ],
- "bayangan": 0.2,
- "kamera": {
-  "arah": 0,
-  "lebar": {
-   "dari": [
+ "shadow": 0.2,
+ "camera": {
+  "direction": 0,
+  "wide": {
+   "from": [
     0,
     1.6,
     5.5
    ],
-   "ke": [
+   "to": [
     0,
     1.15,
     -0.4
@@ -145,94 +145,94 @@
    "fov": 50
   }
  },
- "titik": {
-  "depan_papan": {
+ "points": {
+  "front_of_board": {
    "pos": [
     -0.295,
     0,
     -1.76
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "samping_meja_guru": {
+  "beside_teacher_desk": {
    "pos": [
     0.944,
     0,
     -1.1
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "tengah": {
+  "middle": {
    "pos": [
     -0.737,
     0,
     -0.44
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "pintu_masuk": {
+  "entrance": {
    "pos": [
     2.596,
     0,
     1.32
    ],
-   "jenis": "berdiri",
-   "hadap": -90
+   "kind": "stand",
+   "facing": -90
   },
-  "kursi_guru": {
+  "teacher_chair": {
    "pos": [
     1.802,
     0,
     -1.632
    ],
-   "jenis": "duduk",
-   "hadap": 0,
-   "tinggi": 0.45
+   "kind": "sit",
+   "facing": 0,
+   "height": 0.45
   },
-  "atas_meja_guru": {
+  "on_teacher_desk": {
    "pos": [
     1.716,
     0.74,
     -0.97
    ],
-   "jenis": "taruh"
+   "kind": "surface"
   },
-  "lihat_papan": {
+  "see_board": {
    "pos": [
     0.0,
     1.788,
     -2.462
    ],
-   "jenis": "pandang"
+   "kind": "look"
   },
-  "lihat_jam": {
+  "see_clock": {
    "pos": [
     2.189,
     2.41,
     -2.47
    ],
-   "jenis": "pandang"
+   "kind": "look"
   },
-  "lihat_jendela": {
+  "see_window": {
    "pos": [
     -3.23,
     1.775,
     -0.63
    ],
-   "jenis": "pandang"
+   "kind": "look"
   }
  },
- "skala_cahaya": {
-  "pagi": 1.7843,
-  "sore": 1.7927,
-  "tegang": 1.7458,
-  "malam": 1.7998
+ "light_scale": {
+  "morning": 1.7843,
+  "evening": 1.7927,
+  "tense": 1.7458,
+  "night": 1.7998
  },
- "kisi": {
-  "pagi": {
+ "light_grid": {
+  "morning": {
    "n": 12,
    "x": [
     -3.3,
@@ -242,7 +242,7 @@
     -2.499999999999999,
     6.7
    ],
-   "isi": [
+   "content": [
     0.639,
     0.638,
     0.593,
@@ -677,7 +677,7 @@
     1.202
    ]
   },
-  "sore": {
+  "evening": {
    "n": 12,
    "x": [
     -3.3,
@@ -687,7 +687,7 @@
     -2.499999999999999,
     6.7
    ],
-   "isi": [
+   "content": [
     0.675,
     0.63,
     0.567,
@@ -1122,7 +1122,7 @@
     1.188
    ]
   },
-  "tegang": {
+  "tense": {
    "n": 12,
    "x": [
     -3.3,
@@ -1132,7 +1132,7 @@
     -2.499999999999999,
     6.7
    ],
-   "isi": [
+   "content": [
     0.641,
     0.624,
     0.575,
@@ -1567,7 +1567,7 @@
     1.237
    ]
   },
-  "malam": {
+  "night": {
    "n": 12,
    "x": [
     -3.3,
@@ -1577,7 +1577,7 @@
     -2.499999999999999,
     6.7
    ],
-   "isi": [
+   "content": [
     1.0,
     0.831,
     0.651,

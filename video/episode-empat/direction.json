@@ -1,0 +1,387 @@
+{
+ "scenes": [
+  {
+   "lines": [
+    {
+     "actions": [
+      {
+       "to": "front_of_display_case",
+       "do": "walk",
+       "who": "raka",
+       "delay": 0
+      },
+      {
+       "to": "raka",
+       "do": "look",
+       "who": "bu_sari",
+       "delay": 0.6
+      }
+     ],
+     "pause": 1.5,
+     "camera": "wide"
+    },
+    {
+     "actions": [
+      {
+       "to": "raka",
+       "do": "point",
+       "on_word": "Kanan",
+       "who": "bu_sari"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "medium_bu_sari",
+     "character": "bu_sari",
+     "text": "Kanan ya, nak, seperti biasa, kopinya sudah saya siapkan."
+    },
+    {
+     "actions": [
+      {
+       "times": 1,
+       "do": "shake_head",
+       "on_word": "baru"
+      }
+     ],
+     "emotion": "surprised",
+     "camera": "medium_raka",
+     "character": "raka",
+     "text": "Lho, saya baru pertama datang, Bu, saya mau pesan gorengan kantor."
+    },
+    {
+     "actions": [
+      {
+       "times": 1,
+       "do": "nod",
+       "on_word": "hafal"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "medium_bu_sari",
+     "character": "bu_sari",
+     "text": "Nggak usah disebutkan, saya hafal semua pelanggan dari kursinya."
+    },
+    {
+     "actions": [
+      {
+       "do": "lean",
+       "on_word": "dua",
+       "distance": 0.5
+      }
+     ],
+     "emotion": "panicked",
+     "camera": "two_raka_bu_sari",
+     "text": "Saya harus pesan dua puluh gorengan sebelum makan siang kantor mulai.",
+     "character": "raka"
+    },
+    {
+     "actions": [
+      {
+       "to": "gelas",
+       "do": "walk",
+       "who": "bu_sari",
+       "delay": 0
+      },
+      {
+       "times": 1,
+       "do": "shake_head",
+       "on_word": "selalu"
+      }
+     ],
+     "emotion": "flat",
+     "camera": "medium_bu_sari",
+     "text": "Yang kanan selalu kopi satu, tidak pernah pesan gorengan kantor.",
+     "character": "bu_sari"
+    },
+    {
+     "actions": [
+      {
+       "prop": "gelas",
+       "do": "take",
+       "who": "bu_sari",
+       "delay": 0
+      },
+      {
+       "prop": "gorengan",
+       "do": "take",
+       "who": "bu_sari",
+       "delay": 0.2
+      },
+      {
+       "prop": "gelas",
+       "at": "on_table",
+       "do": "put",
+       "who": "bu_sari",
+       "delay": 0.4
+      },
+      {
+       "prop": "gorengan",
+       "at": "on_table",
+       "do": "put",
+       "who": "bu_sari",
+       "delay": 0.6
+      }
+     ],
+     "pause": 0.8,
+     "camera": "two_raka_bu_sari"
+    },
+    {
+     "actions": [
+      {
+       "to": "gelas",
+       "do": "point",
+       "on_word": "kopinya"
+      }
+     ],
+     "emotion": "confused",
+     "camera": "close_raka",
+     "character": "raka",
+     "text": "Lho, kopinya datang cepat padahal saya belum pesan apa-apa, Bu."
+    },
+    {
+     "actions": [
+      {
+       "do": "relax",
+       "on_word": "Santai"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "medium_raka",
+     "character": "raka",
+     "text": "Santai saja, saya pura-pura jadi pelanggan kanan supaya didengar."
+    },
+    {
+     "actions": [
+      {
+       "to": "seat_right",
+       "do": "walk",
+       "who": "raka",
+       "delay": 0
+      },
+      {
+       "at": "seat_right",
+       "do": "sit",
+       "who": "raka",
+       "delay": 0.8
+      }
+     ],
+     "pause": 1.0,
+     "camera": "two_raka_bu_sari"
+    },
+    {
+     "actions": [
+      {
+       "times": 1,
+       "do": "nod",
+       "on_word": "memang"
+      }
+     ],
+     "emotion": "happy",
+     "camera": "close_bu_sari",
+     "character": "bu_sari",
+     "text": "Nah, pelanggan kanan memang tidak pernah antre."
+    },
+    {
+     "actions": [
+      {
+       "do": "lean",
+       "on_word": "catat",
+       "distance": 0.4
+      }
+     ],
+     "emotion": "happy",
+     "camera": "medium_raka",
+     "character": "raka",
+     "text": "Kalau begitu catat dua puluh gorengan kantor saya ya, Bu."
+    },
+    {
+     "actions": [
+      {
+       "times": 1,
+       "do": "shake_head",
+       "on_word": "tidak"
+      }
+     ],
+     "emotion": "flat",
+     "camera": "medium_bu_sari",
+     "character": "bu_sari",
+     "text": "Kanan ya, seperti biasa, cuma kopi satu, tidak ada gorengan."
+    },
+    {
+     "actions": [
+      {
+       "prop": "gelas",
+       "at": "on_table",
+       "do": "put",
+       "who": "raka",
+       "delay": 0
+      },
+      {
+       "to": "bu_sari",
+       "do": "look",
+       "who": "raka",
+       "delay": 0.5
+      },
+      {
+       "become": "annoyed",
+       "do": "emotion",
+       "who": "raka",
+       "delay": 0.5
+      }
+     ],
+     "pause": 1.1,
+     "camera": "close_raka"
+    },
+    {
+     "actions": [
+      {
+       "times": 1,
+       "do": "shake_head",
+       "on_word": "bukan"
+      }
+     ],
+     "emotion": "annoyed",
+     "camera": "medium_raka",
+     "character": "raka",
+     "text": "Saya bukan pelanggan kanan, Bu, saya baru duduk di kanan."
+    },
+    {
+     "actions": [
+      {
+       "times": 1,
+       "do": "nod",
+       "on_word": "selalu"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "close_bu_sari",
+     "character": "bu_sari",
+     "text": "Tapi kursi kanan selalu kopi, jadi ini pesananmu sendiri."
+    },
+    {
+     "actions": [
+      {
+       "to": "seat_right",
+       "do": "point",
+       "who": "bu_sari",
+       "delay": 0.1
+      }
+     ],
+     "pause": 0.9,
+     "camera": "medium_bu_sari"
+    },
+    {
+     "actions": [
+      {
+       "times": 1,
+       "do": "shake_head",
+       "on_word": "bukan"
+      }
+     ],
+     "emotion": "nervous",
+     "camera": "two_raka_bu_sari",
+     "character": "raka",
+     "text": "Itu bukan pesanan saya, saya pura-pura supaya didengar, Bu."
+    },
+    {
+     "actions": [
+      {
+       "prop": "kertas",
+       "do": "take",
+       "on_word": "catat",
+       "who": "bu_sari"
+      },
+      {
+       "times": 1,
+       "do": "nod",
+       "on_word": "Baik"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "medium_bu_sari",
+     "character": "bu_sari",
+     "text": "Baik, dua puluh gorengan kantor saya catat sekarang."
+    },
+    {
+     "actions": [
+      {
+       "do": "type",
+       "duration": 1.0,
+       "who": "bu_sari",
+       "delay": 0
+      },
+      {
+       "to": "bu_sari",
+       "do": "look",
+       "who": "raka",
+       "delay": 0.1
+      },
+      {
+       "become": "happy",
+       "do": "emotion",
+       "who": "raka",
+       "delay": 0.6
+      }
+     ],
+     "pause": 1.2,
+     "camera": "two_raka_bu_sari"
+    },
+    {
+     "actions": [
+      {
+       "do": "startle",
+       "on_word": "Oh",
+       "who": "bu_sari"
+      },
+      {
+       "become": "happy",
+       "do": "emotion",
+       "after_word": "orangnya"
+      }
+     ],
+     "emotion": "surprised",
+     "camera": "close_bu_sari",
+     "music": [
+      {
+       "do": "stop",
+       "before_word": "Oh"
+      }
+     ],
+     "character": "bu_sari",
+     "text": "Oh gitu, nak... yang saya hafal kursinya, bukan orangnya."
+    }
+   ],
+   "props": {
+    "gelas": {
+     "at": "on_table",
+     "kind": "gelas"
+    },
+    "gorengan": {
+     "at": "on_table",
+     "kind": "gorengan"
+    },
+    "kertas": {
+     "at": "on_table",
+     "kind": "kertas"
+    }
+   },
+   "emotion": {
+    "bu_sari": "calm",
+    "raka": "confused"
+   },
+   "intent": "Raka mau pesan dua puluh gorengan kantor, Bu Sari hanya hafal kursi kanan yang selalu kopi satu",
+   "positions": {
+    "bu_sari": "cashier",
+    "raka": "entrance"
+   }
+  }
+ ],
+ "title": "Pelanggan Kanan",
+ "music": "funny",
+ "set": "warkop@1",
+ "mood": "morning",
+ "characters": [
+  "raka@1",
+  "bu_sari@1"
+ ],
+ "id": "episode-empat"
+}

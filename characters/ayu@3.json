@@ -1,41 +1,41 @@
 {
- "badan": {
-  "kaki": 0.62,
-  "tinggi": 0.46,
-  "lebar": 0.33,
-  "tebal": 0.76,
-  "bahu": 0.76,
-  "pinggul": 1.12,
-  "lengan": 0.255,
-  "tebalLengan": 0.056,
-  "tebalKaki": 0.066
+ "body": {
+  "legs": 0.62,
+  "height": 0.46,
+  "width": 0.33,
+  "thickness": 0.76,
+  "shoulder": 0.76,
+  "hips": 1.12,
+  "arm": 0.255,
+  "arm_thickness": 0.056,
+  "leg_thickness": 0.066
  },
- "cara_bicara": "pendek, datar, menagih dengan sopan",
- "gerak": {
-  "ancang": 0.2,
-  "berat": 0.3,
-  "bungkuk": 0.1,
-  "cepat": 0.6,
-  "gelisah": 0.1,
-  "lentur": 0.4
+ "speaking_style": "pendek, datar, menagih dengan sopan",
+ "motion": {
+  "windup": 0.2,
+  "weight": 0.3,
+  "stoop": 0.1,
+  "speed": 0.6,
+  "restless": 0.1,
+  "bounce": 0.4
  },
  "id": "ayu@3",
- "kata_khas": [
+ "catchphrases": [
   "belum lunas",
   "huruf kecil semua"
  ],
- "kepala": {
-  "jari": 0.285,
-  "lebar": 0.98,
-  "tinggi": 1.0,
-  "anting": {
-   "jenis": "butir",
-   "warna": "#f3d9a0",
-   "ukuran": 0.055
+ "head": {
+  "radius": 0.285,
+  "width": 0.98,
+  "height": 1.0,
+  "earrings": {
+   "kind": "butir",
+   "color": "#f3d9a0",
+   "size": 0.055
   },
-  "rambut": {
-   "tebal": 0.11,
-   "garis": [
+  "hair": {
+   "thickness": 0.11,
+   "line": [
     [
      -180,
      -40
@@ -93,7 +93,7 @@
      -36
     ]
    ],
-   "kilap": [
+   "shine": [
     [
      -26,
      0.05
@@ -103,79 +103,79 @@
      0.045
     ]
    ],
-   "panjang": {
-    "panjang": 1.55,
-    "lebar": 0.92
+   "length": {
+    "length": 1.55,
+    "width": 0.92
    },
-   "gumpal": [
+   "clumps": [
     {
-     "bentuk": "bulat",
-     "bujur": 180,
-     "lintang": 62,
-     "ukuran": 0.3,
+     "shape": "bulat",
+     "longitude": 180,
+     "latitude": 62,
+     "size": 0.3,
      "r": 1.12,
-     "warna": "#e8604c"
+     "color": "#e8604c"
     },
     {
-     "bentuk": "bulat",
-     "bujur": 180,
-     "lintang": 66,
-     "ukuran": 0.4,
+     "shape": "bulat",
+     "longitude": 180,
+     "latitude": 66,
+     "size": 0.4,
      "r": 1.42
     }
    ]
   }
  },
- "nama": "Ayu",
- "pakaian": {
-  "atas": {
-   "jenis": "kemeja",
-   "warna": "#f0a9a0",
-   "kerah": "#fff6ea",
-   "lengan": "pendek"
+ "name": "Ayu",
+ "clothes": {
+  "top": {
+   "kind": "kemeja",
+   "color": "#f0a9a0",
+   "collar": "#fff6ea",
+   "arm": "pendek"
   },
-  "bawah": {
-   "jenis": "rok",
-   "warna": "#7a3f5c",
-   "panjang": 0.24,
-   "mekar": 1.55
+  "bottom": {
+   "kind": "rok",
+   "color": "#7a3f5c",
+   "length": 0.24,
+   "flare": 1.55
   },
-  "sepatu": "#e8604c",
-  "sabuk": "#5d2d45"
+  "shoes": "#e8604c",
+  "belt": "#5d2d45"
  },
- "peran": "penjaga kantin kantor yang juga pemilik WiFi",
- "sifat": "datar, hitung-hitungan, tidak pernah buru-buru",
- "wajah": {
-  "mata": {
-   "jarak": 21,
-   "lintang": -3,
-   "ukuran": 0.105,
-   "bulu": 0.55
+ "role": "penjaga kantin kantor yang juga pemilik WiFi",
+ "traits": "datar, hitung-hitungan, tidak pernah buru-buru",
+ "face": {
+  "eyes": {
+   "distance_apart": 21,
+   "latitude": -3,
+   "size": 0.105,
+   "lashes": 0.55
   },
-  "rona": 0.22,
-  "alis": {
-   "tinggi": 18,
-   "panjang": 0.12,
-   "tebal": 0.032,
-   "lengkung": 0.055
+  "blush": 0.22,
+  "brows": {
+   "height": 18,
+   "length": 0.12,
+   "thickness": 0.032,
+   "curve": 0.055
   },
-  "hidung": {
-   "lintang": -11,
-   "maju": 0.035,
-   "lebar": 0.03
+  "nose": {
+   "latitude": -11,
+   "forward": 0.035,
+   "width": 0.03
   },
-  "mulut": {
-   "lintang": -29,
-   "lebar": 0.13,
-   "warna": "#d08a72"
+  "mouth": {
+   "latitude": -29,
+   "width": 0.13,
+   "color": "#d08a72"
   }
  },
- "warna": {
-  "kulit": "#e6b48c",
-  "garisKulit": "#a5694a",
-  "rambut": "#4a2c24"
+ "color": {
+  "skin": "#e6b48c",
+  "skin_line": "#a5694a",
+  "hair": "#4a2c24"
  },
- "suara": {
+ "voice": {
   "dalang": "F1"
  }
 }

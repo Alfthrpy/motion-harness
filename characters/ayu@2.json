@@ -1,34 +1,34 @@
 {
- "badan": {
-  "bahu": 0.8,
-  "kaki": 0.78,
-  "lebar": 0.32,
-  "lengan": 0.3,
-  "pinggul": 0.95,
-  "tebal": 0.7,
-  "tebalKaki": 0.11,
-  "tebalLengan": 0.09,
-  "tinggi": 0.6
+ "body": {
+  "shoulder": 0.8,
+  "legs": 0.78,
+  "width": 0.32,
+  "arm": 0.3,
+  "hips": 0.95,
+  "thickness": 0.7,
+  "leg_thickness": 0.11,
+  "arm_thickness": 0.09,
+  "height": 0.6
  },
- "cara_bicara": "pendek, datar, menagih dengan sopan",
- "gerak": {
-  "ancang": 0.2,
-  "berat": 0.3,
-  "bungkuk": 0.1,
-  "cepat": 0.6,
-  "gelisah": 0.1,
-  "lentur": 0.4
+ "speaking_style": "pendek, datar, menagih dengan sopan",
+ "motion": {
+  "windup": 0.2,
+  "weight": 0.3,
+  "stoop": 0.1,
+  "speed": 0.6,
+  "restless": 0.1,
+  "bounce": 0.4
  },
  "id": "ayu@2",
- "kata_khas": [
+ "catchphrases": [
   "belum lunas",
   "huruf kecil semua"
  ],
- "kepala": {
-  "jari": 0.28,
-  "lebar": 1.0,
-  "rambut": {
-   "garis": [
+ "head": {
+  "radius": 0.28,
+  "width": 1.0,
+  "hair": {
+   "line": [
     [
      0,
      34
@@ -54,47 +54,47 @@
      20
     ]
    ],
-   "tebal": 0.06
+   "thickness": 0.06
   },
-  "tinggi": 1.0
+  "height": 1.0
  },
- "nama": "Ayu",
- "pakaian": {
-  "atas": {
-   "jenis": "kaus",
-   "lengan": "pendek",
-   "warna": "#7fa8c9"
+ "name": "Ayu",
+ "clothes": {
+  "top": {
+   "kind": "kaus",
+   "arm": "pendek",
+   "color": "#7fa8c9"
   },
-  "bawah": {
-   "jenis": "rok",
-   "warna": "#4a4a55"
+  "bottom": {
+   "kind": "rok",
+   "color": "#4a4a55"
   }
  },
- "peran": "penjaga kantin kantor yang juga pemilik WiFi",
- "sifat": "datar, hitung-hitungan, tidak pernah buru-buru",
- "wajah": {
-  "alis": {
-   "lengkung": 0.03,
-   "panjang": 0.12,
-   "tebal": 0.04,
-   "tinggi": 16
+ "role": "penjaga kantin kantor yang juga pemilik WiFi",
+ "traits": "datar, hitung-hitungan, tidak pernah buru-buru",
+ "face": {
+  "brows": {
+   "curve": 0.03,
+   "length": 0.12,
+   "thickness": 0.04,
+   "height": 16
   },
-  "mata": {
-   "jarak": 20,
-   "lintang": 0.045,
-   "ukuran": 0.09
+  "eyes": {
+   "distance_apart": 20,
+   "latitude": 0.045,
+   "size": 0.09
   },
-  "mulut": {
-   "lebar": 0.1,
-   "lintang": -28
+  "mouth": {
+   "width": 0.1,
+   "latitude": -28
   }
  },
- "warna": {
-  "garisKulit": "#b0764f",
-  "kulit": "#e0b089",
-  "rambut": "#221a16"
+ "color": {
+  "skin_line": "#b0764f",
+  "skin": "#e0b089",
+  "hair": "#221a16"
  },
- "suara": {
+ "voice": {
   "dalang": "F1"
  }
 }

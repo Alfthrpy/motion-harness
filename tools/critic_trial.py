@@ -16,21 +16,21 @@ L = [json.loads(x) for x in (D / "direction-deepseek.jsonl").read_text("utf8").s
 repeat = int(sys.argv[3]) if len(sys.argv) > 3 else 1
 for i in map(int, sys.argv[1].split(",")):
     d, id_ = L[i], f"uji-kritik-{i}"
-    video.save_direction(id_, (d.get("revisi") or {}).get("hasil") or d["hasil"])
+    video.save_direction(id_, (d.get("revision") or {}).get("result") or d["result"])
     try:
         video.prepare(id_)
-        R = video.load(id_, "rencana.json")
+        R = video.load(id_, "plan.json")
         video.node(video.folder(id_), "--report")
-        T = quality.check_layout(R, video.load(id_, "laporan.json")) + quality.check_rhythm(R)
-        h = {"tugas": d["tugas"], "durasi": R["durasi"], "peringatan": R["peringatan"][:5], "temuan": [f"{x['jenis']} {x.get('t', '')} {x.get('di', '')}" for x in T]}
+        T = quality.check_layout(R, video.load(id_, "report.json")) + quality.check_rhythm(R)
+        h = {"task": d["task"], "total_duration": R["total_duration"], "warnings": R["warnings"][:5], "findings": [f"{x['kind']} {x.get('t', '')} {x.get('at', '')}" for x in T]}
         for _ in range(repeat):
             try:
                 P = watch(id_)
-                h.setdefault("penonton", []).append({k: P[k] for k in ("emosi_cocok", "aneh", "cerita", "rupiah")})
+                h.setdefault("viewer", []).append({k: P[k] for k in ("emotion_fits", "odd", "story", "rupiah")})
             except (ValueError, RuntimeError) as e:
-                h.setdefault("penonton", []).append({"galat": str(e)[:200]})
+                h.setdefault("viewer", []).append({"error": str(e)[:200]})
     except (ValueError, RuntimeError) as e:
-        h = {"tugas": d["tugas"], "galat": str(e)[:400]}
+        h = {"task": d["task"], "error": str(e)[:400]}
     with (D / "critic.jsonl").open("a", encoding="utf8") as f:
         f.write(json.dumps(h, ensure_ascii=False) + "\n")
     print(json.dumps(h, ensure_ascii=False)[:600], flush=True)

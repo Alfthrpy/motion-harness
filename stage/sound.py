@@ -185,13 +185,13 @@ def ambience(name: str, mood: str, d: float, r) -> np.ndarray:
         f = r.uniform(2600, 4200)
         return np.tile(np.sin(2 * np.pi * np.cumsum(f + 700 * np.sin(q * r.uniform(30, 70))) / SR) * np.sin(np.pi * q / q[-1]) ** 2, r.integers(1, 4))
     place = name.split("@")[0]
-    if mood == "malam" and place != "kapal":
+    if mood == "night" and place != "kapal":
         x += np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 27 * t) > 0.2) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.31 * t)) * 0.05  # crickets
     if place in ("warkop", "pasar"):
         murmur = sum(_noise(n, r, 180, 900) * np.clip(np.interp(t, np.arange(0, d + 1, 0.17), r.normal(0.1, 0.5, len(np.arange(0, d + 1, 0.17)))), 0, 1) for _ in range(3))
         x += murmur * (0.45 if place == "pasar" else 0.2)
         scatter(6 if place == "warkop" else 9, lambda: glass(r), 0.07)
-    if place in ("taman", "pasar") and mood != "malam":
+    if place in ("taman", "pasar") and mood != "night":
         scatter(1.8, bird, 0.09)
     if place == "taman":
         x += _noise(n, r, 300, 2200) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.13 * t + 1)) * 0.14
@@ -248,26 +248,26 @@ def _mix_music(m: np.ndarray, dialogue: np.ndarray, strength: float = 1.0) -> tu
 
 def mix(R: dict, voices: dict, events: list[dict], output: Path) -> dict:
     """Combine dialogue, effects, room, and music. Music drops during dialogue; final -14 LUFS."""
-    n = int(R["durasi"] * SR) + 1
+    n = int(R["total_duration"] * SR) + 1
     r = np.random.default_rng(int.from_bytes(R["id"].encode()[:8].ljust(8, b"0"), "big"))
     dialogue, effect, ambience_track = np.zeros(n), np.zeros(n), np.zeros(n)
-    for k in R["klip"]:
-        x, sr, *_ = voices[tuple(k["kunci"])]
+    for k in R["clips"]:
+        x, sr, *_ = voices[tuple(k["keys"])]
         y = resample(x, sr)
         a = int(k["t"] * SR)
         dialogue[a:a + len(y)] += y[:n - a]
     strength = {"langkah": 0.16, "duduk": 0.2, "taruh": 0.2, "ambil": 0.14}
-    for e in [*events, *R["bunyi"]]:
-        if e["nama"] not in SOUNDS:
+    for e in [*events, *R["sounds"]]:
+        if e["name"] not in SOUNDS:
             continue
-        y = SOUNDS[e["nama"]][0](r)
-        y = y / (np.abs(y).max() + 1e-9) * strength.get(e["nama"], 0.34) * e.get("kuat", 1.0)
+        y = SOUNDS[e["name"]][0](r)
+        y = y / (np.abs(y).max() + 1e-9) * strength.get(e["name"], 0.34) * e.get("strength", 1.0)
         a = int(e["t"] * SR)
         if 0 <= a < n:
             effect[a:a + len(y)] += y[:n - a]
-    for q in R["ruang"]:
-        a, b = int(q["mulai"] * SR), min(n, int(q["sampai"] * SR))
-        y = ambience(q["set"], q["suasana"], (b - a) / SR + 0.01, r)[:b - a]
+    for q in R["rooms"]:
+        a, b = int(q["start"] * SR), min(n, int(q["until"] * SR))
+        y = ambience(q["set"], q["mood"], (b - a) / SR + 0.01, r)[:b - a]
         u = np.minimum(1, np.minimum(np.arange(len(y)), np.arange(len(y))[::-1]) / (0.12 * SR))
         ambience_track[a:a + len(y)] += y * u * 0.02
     m, songs = build_music(R)
@@ -280,14 +280,14 @@ def mix(R: dict, voices: dict, events: list[dict], output: Path) -> dict:
     sf.write(raw, x.astype(np.float32), SR, subtype="FLOAT")
     result = normalise(raw, output)
     raw.unlink()
-    return {**result, "musik": [{"lagu": p["lagu"], "dari": round(p["dari"], 2), "sampai": round(p["sampai"], 2)} for p in songs], "musik_saat_dialog_db": gap_db, "efek": len(events) + len(R["bunyi"])}
+    return {**result, "music": [{"song": p["song"], "from": round(p["from"], 2), "until": round(p["until"], 2)} for p in songs], "music_under_dialogue_db": gap_db, "effects": len(events) + len(R["sounds"])}
 
 
 def measure(path: Path) -> dict:
     p = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True)
     e = p.stderr[p.stderr.rfind("Summary"):]
     pick = lambda a: float(e.split(a)[1].split()[0])
-    return {"lufs": pick("I:"), "puncak_db": pick("Peak:")}
+    return {"lufs": pick("I:"), "peak_db": pick("Peak:")}
 
 
 def normalise(source: Path, output: Path, target=-14.0, peak=-1.2) -> dict:

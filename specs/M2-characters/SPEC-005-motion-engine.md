@@ -16,12 +16,12 @@ Mengubah niat menjadi gerak yang punya berat. Agen menulis niat; mesin mengurus 
 - Tangan bebas ikut bicara di kata yang ditekan; tangan yang memegang benda atau sedang beraksi tidak diganggu.
 - Pendengar menanggapi kecil menurut emosinya (mengangguk, ragu, menolak, cemas), kecuali arahan sudah memberinya aksi di baris itu.
 - Jarak antartokoh dijaga sekitar 1 m saat berhenti berjalan.
-- Tokoh yang mulai di `luar` masuk lewat pintu saat aksi `jalan` pertamanya, dan hilang setelah `jalan` ke `luar`.
+- Tokoh yang mulai di `luar` masuk lewat pintu saat aksi `walk` pertamanya, dan hilang setelah `walk` ke `luar`.
 - Kaki menapak tanpa meluncur; tangan benar-benar menempel pada benda yang dipegang.
 
 ## Bahasa gerak
-- **Kata kerja siap pakai:** `nengok`, `jalan`, `duduk`, `ambil`, `taruh`, `tunjuk`, `kaget`, dan seterusnya.
-- **Rangkaian:** sasaran per bagian tubuh, urutan, dan kualitas (`berat`, `ragu`, `tersentak`). Mesin yang mengisi gerak antaranya.
+- **Kata kerja siap pakai:** `look`, `walk`, `sit`, `take`, `put`, `point`, `startle`, dan seterusnya.
+- **Rangkaian:** sasaran per bagian tubuh, urutan, dan kualitas (`weight`, `hesitant`, `jerky`). Mesin yang mengisi gerak antaranya.
 - Dua aksi yang memakai bagian tubuh sama: yang belakangan mengambil alih dengan halus, disertai peringatan.
 
 ## Pemeriksaan otomatis

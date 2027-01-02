@@ -1,0 +1,987 @@
+{
+ "scenes": [
+  {
+   "lines": [
+    {
+     "actions": [
+      {
+       "prop": "piring",
+       "do": "take",
+       "who": "bu_sari"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "medium_bu_sari",
+     "text": "Gorengan terakhir buat yang antar Mbah Tun.",
+     "character": "bu_sari"
+    },
+    {
+     "actions": [
+      {
+       "do": "type",
+       "duration": 2
+      }
+     ],
+     "emotion": "panicked",
+     "camera": "medium_raka",
+     "text": "Bu, WiFi dulu. File jam sembilan.",
+     "character": "raka"
+    },
+    {
+     "actions": [
+      {
+       "do": "fold_arms",
+       "who": "ayu"
+      }
+     ],
+     "emotion": "flat",
+     "camera": "close_ayu",
+     "text": "Password ganti. Yang lama belum lunas.",
+     "character": "ayu"
+    },
+    {
+     "actions": [
+      {
+       "do": "scratch_head"
+      }
+     ],
+     "emotion": "confused",
+     "camera": "medium_raka",
+     "text": "Lho, kemarin sudah transfer.",
+     "character": "raka"
+    },
+    {
+     "actions": [
+      {
+       "become": "nervous",
+       "do": "emotion",
+       "after_word": "sebelah",
+       "who": "raka"
+      }
+     ],
+     "emotion": "sarcastic",
+     "camera": "two_raka_ayu",
+     "text": "Masuk warung Bu Sari sebelah.",
+     "character": "ayu"
+    },
+    {
+     "actions": [
+      {
+       "prop": "piring",
+       "at": "on_display_case",
+       "do": "put",
+       "who": "bu_sari"
+      }
+     ],
+     "emotion": "confused",
+     "camera": "medium_bu_sari",
+     "text": "Sebelah mana? Namaku cuma satu, nak.",
+     "character": "bu_sari"
+    },
+    {
+     "actions": [
+      {
+       "become": "surprised",
+       "do": "emotion",
+       "after_word": "Sari",
+       "who": "bu_sari"
+      }
+     ],
+     "emotion": "flat",
+     "camera": "close_ayu",
+     "text": "Warung sebelah juga namanya Bu Sari.",
+     "character": "ayu"
+    },
+    {
+     "actions": [
+      {
+       "do": "think",
+       "who": "raka"
+      },
+      {
+       "times": 1,
+       "do": "shake_head",
+       "who": "mbah_tun"
+      }
+     ],
+     "pause": 1.0,
+     "camera": "two_raka_ayu"
+    },
+    {
+     "actions": [
+      {
+       "do": "type",
+       "duration": 2
+      }
+     ],
+     "emotion": "nervous",
+     "camera": "medium_raka",
+     "text": "Santai. Aku transfer ulang sekarang.",
+     "character": "raka"
+    },
+    {
+     "actions": [
+      {
+       "become": "panicked",
+       "do": "emotion",
+       "after_word": "dulu",
+       "who": "raka"
+      }
+     ],
+     "emotion": "flat",
+     "camera": "close_ayu",
+     "text": "Bukti masuk dulu. Password menyusul.",
+     "character": "ayu"
+    },
+    {
+     "actions": [
+      {
+       "to": "top",
+       "do": "point",
+       "who": "mbah_tun"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "medium_mbah_tun",
+     "text": "Walah, nduk, jam sepuluh aku periksa mata.",
+     "character": "mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "prop": "piring",
+       "do": "take",
+       "who": "bu_sari"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "two_bu_sari_mbah_tun",
+     "text": "Aku antar, Mbah. Warung biar Ayu jaga.",
+     "character": "bu_sari"
+    },
+    {
+     "actions": [
+      {
+       "become": "suspicious",
+       "do": "emotion",
+       "after_word": "usah",
+       "who": "bu_sari"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "close_mbah_tun",
+     "text": "Tidak usah. Aku bisa jalan sendiri.",
+     "character": "mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "become": "embarrassed",
+       "do": "emotion",
+       "after_word": "menang",
+       "who": "mbah_tun"
+      }
+     ],
+     "emotion": "sarcastic",
+     "camera": "two_bu_sari_mbah_tun",
+     "text": "Oh gitu. Kemarin tangga hampir menang.",
+     "character": "bu_sari"
+    },
+    {
+     "actions": [
+      {
+       "do": "shrug",
+       "who": "mbah_tun"
+      },
+      {
+       "prop": "gelas",
+       "do": "take",
+       "who": "ayu"
+      }
+     ],
+     "pause": 1.2,
+     "camera": "two_bu_sari_mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "to": "entrance",
+       "do": "point",
+       "who": "mbah_tun"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "medium_mbah_tun",
+     "text": "HP tua itu lowbat. Chargernya di dapur.",
+     "character": "mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "do": "lean",
+       "distance": 0.5
+      }
+     ],
+     "emotion": "panicked",
+     "camera": "medium_raka",
+     "text": "Transfer ulang sudah kusebut. Passwordnya, Yu?",
+     "character": "raka"
+    },
+    {
+     "actions": [
+      {
+       "prop": "gelas",
+       "to": "raka",
+       "do": "give",
+       "on_word": "pagimu",
+       "who": "ayu"
+      }
+     ],
+     "emotion": "sarcastic",
+     "camera": "close_ayu",
+     "text": "Minuman pagimu. Huruf kecil semua, jangan sok besar.",
+     "character": "ayu"
+    },
+    {
+     "actions": [
+      {
+       "do": "think",
+       "who": "raka"
+      }
+     ],
+     "pause": 0.8,
+     "camera": "medium_raka"
+    }
+   ],
+   "props": {
+    "gelas": {
+     "at": "on_display_case",
+     "kind": "gelas"
+    },
+    "piring": {
+     "at": "on_display_case",
+     "kind": "piring"
+    },
+    "ponsel": {
+     "held_by": "raka",
+     "kind": "ponsel"
+    }
+   },
+   "emotion": {
+    "ayu": "flat",
+    "bu_sari": "calm",
+    "mbah_tun": "calm",
+    "raka": "panicked"
+   },
+   "music": "cheerful",
+   "intent": "Raka minta WiFi untuk file kantor, Ayu menagih pembayaran yang salah warung, Bu Sari bersiap mengantar Mbah Tun",
+   "positions": {
+    "ayu": "front_of_display_case",
+    "bu_sari": "cashier",
+    "mbah_tun": "seat_right",
+    "raka": "middle"
+   },
+   "set": "warkop@1",
+   "mood": "morning"
+  },
+  {
+   "lines": [
+    {
+     "actions": [
+      {
+       "to": "top",
+       "do": "point",
+       "who": "dimas"
+      }
+     ],
+     "emotion": "angry",
+     "camera_move": "push_in",
+     "camera": "wide",
+     "text": "Jam sembilan deadline. Tanda tangan menyusul sinergi.",
+     "character": "dimas"
+    },
+    {
+     "actions": [
+      {
+       "do": "type",
+       "duration": 2
+      }
+     ],
+     "emotion": "nervous",
+     "camera": "medium_raka",
+     "text": "File di HP. Tinggal kirim lewat WiFi warkop.",
+     "character": "raka"
+    },
+    {
+     "actions": [
+      {
+       "become": "scared",
+       "do": "emotion",
+       "after_word": "seperempat",
+       "who": "raka"
+      }
+     ],
+     "emotion": "annoyed",
+     "camera": "two_dimas_raka",
+     "text": "Meja sebelah presentasi jam sembilan seperempat.",
+     "character": "dimas"
+    },
+    {
+     "actions": [
+      {
+       "do": "think"
+      }
+     ],
+     "emotion": "confused",
+     "camera": "medium_raka",
+     "text": "Kopi pagi, huruf kecil. Bisa jadi password.",
+     "character": "raka"
+    },
+    {
+     "actions": [
+      {
+       "do": "fold_arms",
+       "who": "dimas"
+      }
+     ],
+     "emotion": "suspicious",
+     "camera": "close_dimas",
+     "text": "Kau tebak password warung di kantorku?",
+     "character": "dimas"
+    },
+    {
+     "actions": [
+      {
+       "do": "type",
+       "duration": 2
+      }
+     ],
+     "emotion": "nervous",
+     "camera": "medium_raka",
+     "text": "Ayu yang kasih petunjuk, Pak. Bukan tebak liar.",
+     "character": "raka"
+    },
+    {
+     "actions": [
+      {
+       "prop": "kertas",
+       "do": "take",
+       "who": "dimas"
+      }
+     ],
+     "emotion": "angry",
+     "camera_move": "push_in",
+     "camera": "close_dimas",
+     "text": "Secepatnya kirim. Atau proyek pindah.",
+     "character": "dimas"
+    },
+    {
+     "actions": [
+      {
+       "do": "think",
+       "who": "raka"
+      },
+      {
+       "do": "type",
+       "duration": 1,
+       "who": "raka"
+      }
+     ],
+     "pause": 1.0,
+     "camera": "close_raka"
+    },
+    {
+     "actions": [
+      {
+       "do": "lean",
+       "distance": 0.5
+      }
+     ],
+     "emotion": "panicked",
+     "camera": "shoulder_dimas_raka",
+     "text": "Aku balik warkop. Jangan pindah dulu.",
+     "character": "raka"
+    },
+    {
+     "actions": [
+      {
+       "become": "panicked",
+       "do": "emotion",
+       "after_word": "menunggu",
+       "who": "raka"
+      }
+     ],
+     "emotion": "angry",
+     "camera": "close_dimas",
+     "text": "Proyek tidak bisa disuruh menunggu, Raka.",
+     "character": "dimas"
+    }
+   ],
+   "props": {
+    "kertas": {
+     "at": "on_table",
+     "kind": "kertas"
+    },
+    "ponsel": {
+     "held_by": "raka",
+     "kind": "ponsel"
+    }
+   },
+   "emotion": {
+    "dimas": "angry",
+    "raka": "panicked"
+   },
+   "music": "tense",
+   "intent": "Dimas menekan Raka soal deadline jam sembilan, Raka menebak petunjuk password dari Ayu",
+   "positions": {
+    "dimas": "behind_table",
+    "raka": "front_of_table"
+   },
+   "set": "kantor@1",
+   "mood": "tense"
+  },
+  {
+   "lines": [
+    {
+     "actions": [
+      {
+       "do": "raise_hands"
+      }
+     ],
+     "emotion": "happy",
+     "camera": "medium_raka",
+     "text": "Kopipagi. Tersambung!",
+     "character": "raka"
+    },
+    {
+     "actions": [
+      {
+       "become": "confused",
+       "do": "emotion",
+       "after_word": "semenit",
+       "who": "raka"
+      }
+     ],
+     "emotion": "flat",
+     "camera": "close_ayu",
+     "text": "Tunggu. Router restart sendiri semenit.",
+     "character": "ayu"
+    },
+    {
+     "actions": [
+      {
+       "do": "raise_hands"
+      }
+     ],
+     "emotion": "panicked",
+     "camera": "wide",
+     "text": "Semenit itu deadline, Yu. Aku restart manual.",
+     "character": "raka"
+    },
+    {
+     "actions": [
+      {
+       "do": "startle",
+       "who": "raka"
+      },
+      {
+       "do": "facepalm",
+       "delay": 1.5
+      }
+     ],
+     "emotion": "annoyed",
+     "camera": "two_raka_ayu",
+     "text": "Kabel listrik kau cabut. WiFi mati total.",
+     "character": "ayu"
+    },
+    {
+     "actions": [
+      {
+       "do": "hands_on_hips",
+       "who": "bu_sari"
+      }
+     ],
+     "emotion": "sarcastic",
+     "camera": "medium_bu_sari",
+     "text": "Nak, kau restart warung orang lain.",
+     "character": "bu_sari"
+    },
+    {
+     "actions": [
+      {
+       "do": "scratch_head",
+       "who": "raka"
+      },
+      {
+       "times": 1,
+       "do": "shake_head",
+       "who": "mbah_tun"
+      }
+     ],
+     "pause": 1.1,
+     "camera": "close_raka"
+    },
+    {
+     "actions": [
+      {
+       "do": "shrug"
+      }
+     ],
+     "sounds": [
+      {
+       "name": "plop"
+      }
+     ],
+     "emotion": "nervous",
+     "camera": "shoulder_ayu_raka",
+     "text": "Lho, kirain tombolnya yang itu.",
+     "character": "raka"
+    },
+    {
+     "actions": [
+      {
+       "to": "cashier",
+       "do": "point",
+       "who": "ayu"
+      }
+     ],
+     "emotion": "flat",
+     "camera": "medium_ayu",
+     "text": "Tombolnya di belakang. Kau cabut yang depan.",
+     "character": "ayu"
+    },
+    {
+     "actions": [
+      {
+       "to": "entrance",
+       "do": "point",
+       "who": "mbah_tun"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "medium_mbah_tun",
+     "text": "Di dapurku ada HP. Kuotanya... eh, lowbat.",
+     "character": "mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "to": "entrance",
+       "do": "point",
+       "who": "bu_sari"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "wide",
+     "text": "Ke dapur. Warung kubiarkan terbuka.",
+     "character": "bu_sari"
+    },
+    {
+     "actions": [
+      {
+       "do": "type",
+       "duration": 2
+      }
+     ],
+     "emotion": "panicked",
+     "camera": "shoulder_ayu_raka",
+     "text": "Fileku tiga menit lagi sembilan.",
+     "character": "raka"
+    }
+   ],
+   "props": {
+    "gelas": {
+     "at": "on_table",
+     "kind": "gelas"
+    },
+    "ponsel": {
+     "held_by": "raka",
+     "kind": "ponsel"
+    }
+   },
+   "emotion": {
+    "ayu": "flat",
+    "bu_sari": "annoyed",
+    "mbah_tun": "calm",
+    "raka": "happy"
+   },
+   "music": "tense",
+   "intent": "Password baru diterima, tetapi Raka mencabut kabel listrik router dan WiFi warkop mati total",
+   "positions": {
+    "ayu": "front_of_display_case",
+    "bu_sari": "cashier",
+    "mbah_tun": "seat_right",
+    "raka": "middle"
+   },
+   "set": "warkop@1",
+   "mood": "tense"
+  },
+  {
+   "lines": [
+    {
+     "actions": [
+      {
+       "prop": "kertas",
+       "do": "take",
+       "who": "mbah_tun"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "wide",
+     "text": "Kartu antrean jam sepuluh. Masih kupakai.",
+     "character": "mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "prop": "piring",
+       "do": "take",
+       "who": "bu_sari"
+      }
+     ],
+     "emotion": "calm",
+     "camera": "medium_bu_sari",
+     "text": "Duduk, Mbah. Aku antar tepat waktu.",
+     "character": "bu_sari"
+    },
+    {
+     "actions": [
+      {
+       "become": "happy",
+       "do": "emotion",
+       "after_word": "merepotkan",
+       "who": "bu_sari"
+      }
+     ],
+     "emotion": "embarrassed",
+     "camera": "close_mbah_tun",
+     "text": "Aku takut merepotkan. Kaki masih bisa.",
+     "character": "mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "to": "top",
+       "do": "point",
+       "who": "ayu"
+      }
+     ],
+     "emotion": "flat",
+     "camera": "medium_ayu",
+     "text": "Jam delapan lima puluh tujuh. Tiga menit.",
+     "character": "ayu"
+    },
+    {
+     "actions": [
+      {
+       "do": "lean",
+       "distance": 0.5
+      }
+     ],
+     "emotion": "panicked",
+     "camera": "medium_raka",
+     "text": "HP Mbah bisa kirim file, kan? Buat darurat.",
+     "character": "raka"
+    },
+    {
+     "actions": [
+      {
+       "become": "surprised",
+       "do": "emotion",
+       "after_word": "besar",
+       "who": "raka"
+      }
+     ],
+     "emotion": "embarrassed",
+     "camera": "close_mbah_tun",
+     "text": "Cucuku isi kuota besar kemarin. Malu bilang.",
+     "character": "mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "do": "type",
+       "duration": 2,
+       "who": "raka"
+      }
+     ],
+     "pause": 0.9,
+     "camera": "two_raka_mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "do": "raise_hands"
+      },
+      {
+       "do": "jump",
+       "height": 0.2,
+       "delay": 1.0
+      }
+     ],
+     "sounds": [
+      {
+       "name": "notif"
+      }
+     ],
+     "emotion": "happy",
+     "camera": "medium_raka",
+     "text": "Terkirim! Sebelum jam sembilan!",
+     "character": "raka"
+    },
+    {
+     "actions": [
+      {
+       "prop": "piring",
+       "do": "take",
+       "who": "bu_sari"
+      }
+     ],
+     "emotion": "happy",
+     "camera": "medium_bu_sari",
+     "text": "Gorengan terakhir buat yang antar Mbah.",
+     "character": "bu_sari"
+    },
+    {
+     "actions": [
+      {
+       "do": "raise_hands"
+      }
+     ],
+     "emotion": "happy",
+     "camera": "close_mbah_tun",
+     "text": "Berarti yang antar makan berdua yang diantar.",
+     "character": "mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "become": "laughing",
+       "do": "emotion",
+       "who": "bu_sari"
+      },
+      {
+       "become": "happy",
+       "do": "emotion",
+       "who": "ayu"
+      }
+     ],
+     "pause": 1.3,
+     "camera": "two_bu_sari_mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "to": "entrance",
+       "do": "point",
+       "who": "ayu"
+      }
+     ],
+     "emotion": "flat",
+     "camera": "medium_ayu",
+     "text": "Warung terbuka. Antrean sudah masuk dapur.",
+     "character": "ayu"
+    },
+    {
+     "actions": [
+      {
+       "become": "happy",
+       "do": "emotion",
+       "after_word": "Gantian",
+       "who": "mbah_tun"
+      }
+     ],
+     "emotion": "proud",
+     "camera": "medium_raka",
+     "music": [
+      {
+       "do": "stop",
+       "before_word": "antar"
+      }
+     ],
+     "text": "Aku antar Mbah jam sepuluh. Gantian.",
+     "character": "raka"
+    }
+   ],
+   "props": {
+    "kertas": {
+     "at": "on_table",
+     "kind": "kertas"
+    },
+    "piring": {
+     "at": "on_counter",
+     "kind": "piring"
+    },
+    "ponsel": {
+     "at": "on_table",
+     "kind": "ponsel"
+    }
+   },
+   "emotion": {
+    "ayu": "flat",
+    "bu_sari": "calm",
+    "mbah_tun": "calm",
+    "raka": "panicked"
+   },
+   "music": "touching",
+   "intent": "Di dapur Mbah Tun, HP tuanya yang sedang dicas mengirim file Raka tepat sebelum deadline",
+   "positions": {
+    "ayu": "entrance",
+    "bu_sari": "front_of_stove",
+    "mbah_tun": "chair_seat",
+    "raka": "middle"
+   },
+   "set": "dapur_nenek@1",
+   "mood": "morning"
+  },
+  {
+   "lines": [
+    {
+     "actions": [
+      {
+       "do": "raise_hands"
+      }
+     ],
+     "emotion": "happy",
+     "camera": "wide",
+     "text": "Proposalmu nomor satu. Meja sebelah batal.",
+     "character": "dimas"
+    },
+    {
+     "actions": [
+      {
+       "do": "raise_hands"
+      }
+     ],
+     "emotion": "proud",
+     "camera": "medium_raka",
+     "text": "Nomor satu? HP Mbah lebih cepat dari router.",
+     "character": "raka"
+    },
+    {
+     "actions": [
+      {
+       "do": "type",
+       "duration": 2,
+       "who": "ayu"
+      }
+     ],
+     "emotion": "flat",
+     "camera": "medium_ayu",
+     "text": "Transfer salah warung kembali. Utang lunas.",
+     "character": "ayu"
+    },
+    {
+     "actions": [
+      {
+       "prop": "piring",
+       "do": "take",
+       "who": "bu_sari"
+      }
+     ],
+     "emotion": "sarcastic",
+     "camera": "medium_bu_sari",
+     "text": "Pengantar Mbah mana gorengannya?",
+     "character": "bu_sari"
+    },
+    {
+     "actions": [
+      {
+       "times": 2,
+       "do": "nod",
+       "who": "mbah_tun"
+      }
+     ],
+     "emotion": "happy",
+     "camera": "medium_mbah_tun",
+     "text": "Sudah periksa. Mataku aman, nduk.",
+     "character": "mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "do": "think",
+       "who": "raka"
+      }
+     ],
+     "pause": 1.0,
+     "camera": "two_raka_mbah_tun"
+    },
+    {
+     "actions": [
+      {
+       "do": "raise_hands"
+      }
+     ],
+     "emotion": "proud",
+     "camera": "medium_raka",
+     "text": "Aku yang antar. Jadi gorengan buatku.",
+     "character": "raka"
+    },
+    {
+     "actions": [
+      {
+       "do": "raise_hands"
+      }
+     ],
+     "emotion": "happy",
+     "camera": "close_mbah_tun",
+     "text": "Gorengan terakhir buat yang antar Mbah. Buat berdua.",
+     "character": "mbah_tun"
+    }
+   ],
+   "props": {
+    "kertas": {
+     "at": "on_table",
+     "kind": "kertas"
+    },
+    "piring": {
+     "at": "on_display_case",
+     "kind": "piring"
+    },
+    "ponsel": {
+     "held_by": "ayu",
+     "kind": "ponsel"
+    }
+   },
+   "emotion": {
+    "ayu": "flat",
+    "bu_sari": "calm",
+    "dimas": "happy",
+    "mbah_tun": "happy",
+    "raka": "proud"
+   },
+   "music": "cheerful",
+   "intent": "Proposal Raka menang, Mbah Tun sudah periksa mata, gorengan terakhir dibagi sesuai janji pagi",
+   "positions": {
+    "ayu": "front_of_display_case",
+    "bu_sari": "cashier",
+    "dimas": "entrance",
+    "mbah_tun": "seat_right",
+    "raka": "middle"
+   },
+   "set": "warkop@1",
+   "mood": "evening"
+  }
+ ],
+ "story": {
+  "crossing": "HP Mbah Tun yang dicas di dapur mengirim file Raka tepat sebelum jam sembilan, lalu Raka menggantikan Bu Sari mengantar Mbah Tun.",
+  "hidden_fact": "Penonton tahu HP tua Mbah Tun lowbat dan sedang diisi daya di dapur, sementara Raka mengira kuotanya kosong; Ayu tahu password dari petunjuk minuman pagi.",
+  "thread_a": "Raka butuh WiFi warkop untuk kirim file kantor sebelum jam sembilan; taruhannya proyeknya pindah ke meja sebelah.",
+  "thread_b": "Ayu menagih utang transfer yang salah masuk ke warung Bu Sari sebelah, Bu Sari harus mengantar Mbah Tun periksa mata jam sepuluh, dan Mbah Tun bersikeras bisa jalan sendiri.",
+  "setups_payoffs": "Gorengan terakhir buat yang antar Mbah Tun di awal menjadi janji yang dipetik berdua di akhir; petunjuk huruf kecil kopi pagi menjadi password kopipagi.",
+  "turning_point": "Raka mencabut kabel listrik router saat restart manual, membuat WiFi mati total menjelang deadline."
+ },
+ "title": "Gorengan Terakhir",
+ "music": "cheerful",
+ "set": "warkop@1",
+ "mood": "morning",
+ "characters": [
+  "raka@1",
+  "ayu@2",
+  "bu_sari@1",
+  "mbah_tun@1",
+  "dimas@1"
+ ],
+ "id": "episode-ember"
+}

@@ -32,23 +32,23 @@ Syarat:
 {arah}
 {bahan}
 
-Jawab hanya JSON: {{"premis": [{{"judul": "...", "set": "id@versi", "tokoh": ["id@versi"], "awal": "8 detik pertama: siapa mau apa dan kenapa mendesak", "tanjakan": ["tiga langkah yang makin parah, masing-masing akibat langkah sebelumnya"], "petunjuk": "hal yang terdengar biasa di awal tetapi berarti lain di akhir", "akhir": "apa yang terungkap", "kalimat_akhir": "TOKOH: kalimat terakhir persis"}}]}}"""
-GUESSER = """Kamu penonton yang sudah bosan dengan video pendek. Untuk tiap premis (tanpa akhirnya) tebak akhirnya yang paling mungkin. Jawab hanya JSON: {"tebakan": [{"no": 0, "akhir": "..."}]}"""
+Jawab hanya JSON: {{"premise": [{{"title": "...", "set": "id@versi", "characters": ["id@versi"], "opening": "8 detik pertama: siapa mau apa dan kenapa mendesak", "escalation": ["tiga langkah yang makin parah, masing-masing akibat langkah sebelumnya"], "hint": "hal yang terdengar biasa di awal tetapi berarti lain di akhir", "finish": "apa yang terungkap", "last_line": "TOKOH: kalimat terakhir persis"}}]}}"""
+GUESSER = """Kamu penonton yang sudah bosan dengan video pendek. Untuk tiap premis (tanpa akhirnya) tebak akhirnya yang paling mungkin. Jawab hanya JSON: {"guesses": [{"no": 0, "finish": "..."}]}"""
 JUDGE = """Kamu produser komedi yang galak; kebanyakan premis nilainya 3 sampai 5. Untuk tiap premis, nilai 0 sampai 10:
-- "kejutan": seberapa jauh akhir sebenarnya dari tebakan penonton
-- "logis": akhirnya masuk akal, petunjuknya adil, dan perilaku tiap tokoh wajar sebagai manusia
-- "jelas": bisa dipahami sekali dengar tanpa penjelasan
-- "pukulan": kalimat terakhirnya sendiri lucu, bukan sekadar menjelaskan
-Jawab hanya JSON: {"nilai": [{"no": 0, "kejutan": 0, "logis": 0, "jelas": 0, "pukulan": 0, "cacat": "kelemahan terbesar dalam satu kalimat"}]}"""
+- "surprise": seberapa jauh akhir sebenarnya dari tebakan penonton
+- "logical": akhirnya masuk akal, petunjuknya adil, dan perilaku tiap tokoh wajar sebagai manusia
+- "clear": bisa dipahami sekali dengar tanpa penjelasan
+- "punch": kalimat terakhirnya sendiri lucu, bukan sekadar menjelaskan
+Jawab hanya JSON: {"value": [{"no": 0, "surprise": 0, "logical": 0, "clear": 0, "punch": 0, "defects": "kelemahan terbesar dalam satu kalimat"}]}"""
 
 
 def rank(P: list, scores: list) -> list:
     """The lowest score counts too: one broken leg ruins the whole story."""
     for x in scores:
         if isinstance(x.get("no"), int) and 0 <= x["no"] < len(P):
-            a = [float(x.get(k, 0)) for k in ("kejutan", "logis", "jelas", "pukulan")]
-            P[x["no"]].update(nilai=dict(zip(("kejutan", "logis", "jelas", "pukulan"), a)), cacat=x.get("cacat", ""), skor=round(sum(a) / 4 + min(a), 2))
-    return sorted(P, key=lambda p: -p.get("skor", 0))
+            a = [float(x.get(k, 0)) for k in ("surprise", "logical", "clear", "punch")]
+            P[x["no"]].update(value=dict(zip(("surprise", "logical", "clear", "punch"), a)), defects=x.get("defects", ""), score=round(sum(a) / 4 + min(a), 2))
+    return sorted(P, key=lambda p: -p.get("score", 0))
 
 
 def main():
@@ -66,19 +66,19 @@ def main():
         raise RuntimeError(f"model tiga kali gagal: {errors}")
 
     def brainstorm(m):
-        return [{"mesin": m, **p} for p in ask(PROPOSER.format(detik=a.seconds, mesin=f"{m}: {ENGINES[m]}", benda=", ".join(tools.search("benda")["benda"]), arah=f"- {a.theme}" if a.theme else "", bahan=materials("tokoh", "set")), "Buat lima premis.")["premis"]]
+        return [{"machine": m, **p} for p in ask(PROPOSER.format(detik=a.seconds, mesin=f"{m}: {ENGINES[m]}", benda=", ".join(tools.search("props")["props"]), arah=f"- {a.theme}" if a.theme else "", bahan=materials("characters", "set")), "Buat lima premis.")["premise"]]
 
     with ThreadPoolExecutor(4) as p:
         P = [x for d in p.map(brainstorm, ENGINES) for x in d]
-    blind = [{"no": i, **{k: x.get(k) for k in ("judul", "tokoh", "awal", "tanjakan")}} for i, x in enumerate(P)]
-    for t in ask(GUESSER, json.dumps(blind, ensure_ascii=False))["tebakan"]:
+    blind = [{"no": i, **{k: x.get(k) for k in ("title", "characters", "opening", "escalation")}} for i, x in enumerate(P)]
+    for t in ask(GUESSER, json.dumps(blind, ensure_ascii=False))["guesses"]:
         if isinstance(t.get("no"), int) and 0 <= t["no"] < len(P):
-            P[t["no"]]["tebakan"] = t.get("akhir")
-    P = rank(P, ask(JUDGE, json.dumps([{"no": i, **x} for i, x in enumerate(P)], ensure_ascii=False))["nilai"])
+            P[t["no"]]["guesses"] = t.get("finish")
+    P = rank(P, ask(JUDGE, json.dumps([{"no": i, **x} for i, x in enumerate(P)], ensure_ascii=False))["value"])
     f = D / f"premise-{a.id}.json"
     f.write_text(json.dumps(P, ensure_ascii=False, indent=1) + "\n", "utf8")
     for i, x in enumerate(P):
-        print(f"\n[{i}] {x.get('skor')} {x['judul']} ({x['mesin']}, {x.get('set')}) {x.get('nilai')}\n  awal: {x.get('awal')}\n  tanjakan: {x.get('tanjakan')}\n  petunjuk: {x.get('petunjuk')}\n  akhir: {x.get('akhir')}\n  >> {x.get('kalimat_akhir')}\n  tebakan: {x.get('tebakan')}\n  cacat: {x.get('cacat')}")
+        print(f"\n[{i}] {x.get('score')} {x['title']} ({x['machine']}, {x.get('set')}) {x.get('value')}\n  awal: {x.get('opening')}\n  tanjakan: {x.get('escalation')}\n  petunjuk: {x.get('hint')}\n  akhir: {x.get('finish')}\n  >> {x.get('last_line')}\n  tebakan: {x.get('guesses')}\n  cacat: {x.get('defects')}")
     print(f"\n-> {f}")
 
 

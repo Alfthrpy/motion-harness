@@ -20,22 +20,22 @@ SR = 44100
 SOURCES = {"vsco": ("https://github.com/sgossner/VSCO-2-CE.git", "52ceb8232052f43e60090dbdccc6eff7d0252ac2"), "vcsl": ("https://github.com/sgossner/VCSL.git", "7f9e4b50cf48d03092cbcb8091c77bc67cd81409")}
 # name: (source, path pattern with the pitch, maximum duration)
 PITCHES = {
-    "petik": ("vsco", r"Violin Section/Pizz/.*_(A|B|C|D|E|F#|G)(\d)_v2_rr[12]\.wav", 1.0), "petik_selo": ("vsco", r"Cello Section/pizzT/.*_([A-G]#?)(\d)_v2_RR1\.wav", 1.4),
-    "bas": ("vsco", r"Solo Contrabass/Pizz/.*_([A-G]#?)(\d)_v1_rr1\.wav", 1.8), "tuba": ("vsco", r"Tuba/stac/.*_([A-G]#?)(\d)_v2_rr[12]_Sum\.wav", 0.8),
-    "fagot": ("vsco", r"Bassoon/stac/.*_([A-G]#?)(\d)_v2_rr[12]\.wav", 0.7), "fagot_panjang": ("vsco", r"Bassoon/vib/.*_([A-G]#?)(\d)_v2_1\.wav", 3.2),
-    "klarinet": ("vsco", r"Clarinet/stac/.*_([A-G]#?)(\d)_v2_rr[12]_sum\.wav", 0.7), "klarinet_panjang": ("vsco", r"Clarinet/susLong/.*_([A-G]#?)(\d)_v2_rr1_sum\.wav", 3.6),
-    "suling": ("vsco", r"Flute/stac/.*_([A-G]#?)(\d)_v2_rr1\.wav", 0.7), "suling_panjang": ("vsco", r"Flute/susvib/.*_([A-G]#?)(\d)_v1_1\.wav", 3.2),
-    "gesek": ("vsco", r"Violin Section/susVib/.*_([A-G]#?)(\d)_v1\.wav", 4.5), "gesek_viola": ("vsco", r"Viola Section/susvib/.*_([A-G]#?)(\d)_v1_1\.wav", 4.5), "gesek_selo": ("vsco", r"Cello Section/susvib/.*_([A-G]#?)(\d)_v1_1\.wav", 4.5),
-    "getar": ("vsco", r"Viola Section/trem/.*_([A-G]#?)(\d)_v1_rr1\.wav", 4.0), "harpa": ("vsco", r"Strings/Harp/.*_([A-G]#?)([1-6])_mf\.wav", 2.6),
-    "lonceng": ("vcsl", r"/Glockenspiel/glock_medium_([A-G]#?)(\d)_\d+\.wav", 1.6), "marimba": ("vcsl", r"/Marimba/Marimba_hit_Outrigger_([A-G]#?)(\d)_med_01\.wav", 1.1),
-    "vibra": ("vcsl", r"Vibraphone/Soft Mallets/.*_([A-G]#?)(\d)_v2_rr1_Main\.wav", 2.8), "piano": ("vcsl", r"Upright Piano, Knight/Sustains/Player_vl2_rr1_(A|C#|F)([1-5])\.wav", 3.2),
-    "dawai": ("vcsl", r"Strumstick/Finger/Strumstick_Finger_Str\d_Main_([A-G]#?)(\d)_vl2_rr\d\.wav", 1.6)}
+    "guitar": ("vsco", r"Violin Section/Pizz/.*_(A|B|C|D|E|F#|G)(\d)_v2_rr[12]\.wav", 1.0), "cello_pluck": ("vsco", r"Cello Section/pizzT/.*_([A-G]#?)(\d)_v2_RR1\.wav", 1.4),
+    "bass": ("vsco", r"Solo Contrabass/Pizz/.*_([A-G]#?)(\d)_v1_rr1\.wav", 1.8), "tuba": ("vsco", r"Tuba/stac/.*_([A-G]#?)(\d)_v2_rr[12]_Sum\.wav", 0.8),
+    "bassoon": ("vsco", r"Bassoon/stac/.*_([A-G]#?)(\d)_v2_rr[12]\.wav", 0.7), "bassoon_long": ("vsco", r"Bassoon/vib/.*_([A-G]#?)(\d)_v2_1\.wav", 3.2),
+    "clarinet": ("vsco", r"Clarinet/stac/.*_([A-G]#?)(\d)_v2_rr[12]_sum\.wav", 0.7), "clarinet_long": ("vsco", r"Clarinet/susLong/.*_([A-G]#?)(\d)_v2_rr1_sum\.wav", 3.6),
+    "flute": ("vsco", r"Flute/stac/.*_([A-G]#?)(\d)_v2_rr1\.wav", 0.7), "flute_long": ("vsco", r"Flute/susvib/.*_([A-G]#?)(\d)_v1_1\.wav", 3.2),
+    "violin": ("vsco", r"Violin Section/susVib/.*_([A-G]#?)(\d)_v1\.wav", 4.5), "viola": ("vsco", r"Viola Section/susvib/.*_([A-G]#?)(\d)_v1_1\.wav", 4.5), "cello": ("vsco", r"Cello Section/susvib/.*_([A-G]#?)(\d)_v1_1\.wav", 4.5),
+    "tremolo": ("vsco", r"Viola Section/trem/.*_([A-G]#?)(\d)_v1_rr1\.wav", 4.0), "harp": ("vsco", r"Strings/Harp/.*_([A-G]#?)([1-6])_mf\.wav", 2.6),
+    "glockenspiel": ("vcsl", r"/Glockenspiel/glock_medium_([A-G]#?)(\d)_\d+\.wav", 1.6), "marimba": ("vcsl", r"/Marimba/Marimba_hit_Outrigger_([A-G]#?)(\d)_med_01\.wav", 1.1),
+    "vibraphone": ("vcsl", r"Vibraphone/Soft Mallets/.*_([A-G]#?)(\d)_v2_rr1_Main\.wav", 2.8), "piano": ("vcsl", r"Upright Piano, Knight/Sustains/Player_vl2_rr1_(A|C#|F)([1-5])\.wav", 3.2),
+    "strings": ("vcsl", r"Strumstick/Finger/Strumstick_Finger_Str\d_Main_([A-G]#?)(\d)_vl2_rr\d\.wav", 1.6)}
 HITS = {
-    "klaves": ("vcsl", r"/Claves/Claves1_Hit_v2_rr\d_Mid\.wav", 0.3), "goyang_turun": ("vcsl", r"Shaker, Small/Mid_ShakerLowFaster_Down_rr[12]\.wav", 0.25), "goyang_naik": ("vcsl", r"Shaker, Small/Mid_ShakerLowFaster_Up_rr[12]\.wav", 0.25),
-    "simbal_tutup": ("vcsl", r"Hi-Hat Cymbal/HiHat_HitC_v2_rr\d_Mid\.wav", 0.25), "segitiga": ("vcsl", r"Triangles/Triangle1_Hit_v1_rr1_Mid\.wav", 1.8), "kerincing": ("vcsl", r"Tambourine 1/Tamb1_Hit_v1_rr\d_Mid\.wav", 0.5),
-    "kajon_rendah": ("vcsl", r"Cajon/Cajon_hit1_(?:mp|f)_rr1\.wav", 0.5), "kajon_tinggi": ("vcsl", r"Cajon/Cajon_hit3_(?:mp|f)_rr1\.wav", 0.4), "snar": ("vsco", r"snare/OldSnare/snare_pp?2?\.wav", 0.4), "snar_pinggir": ("vsco", r"snare/OldSnare/snare_rim\.wav", 0.3),
-    "tepuk": ("vcsl", r"Claps/Clap_rr[1-3]\.wav", 0.4), "bedug": ("vsco", r"Percussion/BDrumNewhit_v3_rr[12]_Sum\.wav", 1.3), "timpani": ("vsco", r"Percussion/Timpani/[^/]*\.wav", 1.8), "ratchet": ("vcsl", r"Ratchet/Ratchet1_Crank_rr1_Mid\.wav", 0.9),
-    "kabasa": ("vcsl", r"Cabasa/Cabasa1_Hit_rr\d_Mid\.wav", 0.3)}
+    "claves": ("vcsl", r"/Claves/Claves1_Hit_v2_rr\d_Mid\.wav", 0.3), "shake_down": ("vcsl", r"Shaker, Small/Mid_ShakerLowFaster_Down_rr[12]\.wav", 0.25), "shake_up": ("vcsl", r"Shaker, Small/Mid_ShakerLowFaster_Up_rr[12]\.wav", 0.25),
+    "hihat_closed": ("vcsl", r"Hi-Hat Cymbal/HiHat_HitC_v2_rr\d_Mid\.wav", 0.25), "triangle": ("vcsl", r"Triangles/Triangle1_Hit_v1_rr1_Mid\.wav", 1.8), "tambourine": ("vcsl", r"Tambourine 1/Tamb1_Hit_v1_rr\d_Mid\.wav", 0.5),
+    "cajon_low": ("vcsl", r"Cajon/Cajon_hit1_(?:mp|f)_rr1\.wav", 0.5), "cajon_high": ("vcsl", r"Cajon/Cajon_hit3_(?:mp|f)_rr1\.wav", 0.4), "snare": ("vsco", r"snare/OldSnare/snare_pp?2?\.wav", 0.4), "snare_rim": ("vsco", r"snare/OldSnare/snare_rim\.wav", 0.3),
+    "clap": ("vcsl", r"Claps/Clap_rr[1-3]\.wav", 0.4), "bedug": ("vsco", r"Percussion/BDrumNewhit_v3_rr[12]_Sum\.wav", 1.3), "timpani": ("vsco", r"Percussion/Timpani/[^/]*\.wav", 1.8), "ratchet": ("vcsl", r"Ratchet/Ratchet1_Crank_rr1_Mid\.wav", 0.9),
+    "cabasa": ("vcsl", r"Cabasa/Cabasa1_Hit_rr\d_Mid\.wav", 0.3)}
 NAME = {n: i for i, n in enumerate("C C# D D# E F F# G G# A A# B".split())}
 
 

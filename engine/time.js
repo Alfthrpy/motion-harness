@@ -40,7 +40,7 @@ export const bump = (t, duration) => (t <= 0 || t >= duration ? 0 : Math.sin((Ma
  * keys: [{t, v, lama?, lentur?, ancang?}], in time order. v may be a number or a function(t), e.g. watching someone who is walking.
  * The first key is the initial value. Motion interrupted halfway stays smooth because all steps are summed.
  */
-export function channel(keys, t, { lama: duration = 0.5, lentur: bounce = 0.3, ancang: windup = 0, tunda: delay = 0, sudut: angular = false } = {}) {
+export function channel(keys, t, { duration: duration = 0.5, bounce: bounce = 0.3, windup: windup = 0, delay: delay = 0, angled: angular = false } = {}) {
   const read = (k) => (typeof k.v === 'function' ? k.v(t) : k.v);
   let before = read(keys[0]);
   let result = before;
@@ -49,8 +49,8 @@ export function channel(keys, t, { lama: duration = 0.5, lentur: bounce = 0.3, a
     const v = read(k);
     const diff = angular ? wrapAngle(v - before) : v - before;
     const start = k.t + delay;
-    result += diff * spring(t - start, k.lama ?? duration, k.lentur ?? bounce);
-    const a = k.ancang ?? windup;
+    result += diff * spring(t - start, k.duration ?? duration, k.bounce ?? bounce);
+    const a = k.windup ?? windup;
     if (a) result -= diff * a * bump(t - start + 0.16, 0.3);
     before = angular ? before + diff : v;
   }

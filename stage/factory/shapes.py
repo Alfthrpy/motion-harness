@@ -38,7 +38,7 @@ class Assembler:
         if material[0] != "!":
             kind, _ = parse(material)
             uv = uv / SCALE.get(kind, 1.0)
-        self.patches.append({"P": P, "N": N, "uv": uv, "bahan": material, "ukuran": (max(size[0] * self.scale, 1e-3), max(size[1] * self.scale, 1e-3)), "rapat": density, "buang": discard, "dua": double_sided, "nama": self.name})
+        self.patches.append({"P": P, "N": N, "uv": uv, "material": material, "size": (max(size[0] * self.scale, 1e-3), max(size[1] * self.scale, 1e-3)), "density": density, "discard": discard, "two": double_sided, "name": self.name})
 
     def _shift(self):
         return (self.r.random() * 3, self.r.random() * 3) if self.r else (0, 0)
@@ -196,7 +196,7 @@ class Assembler:
         self.add(P, np.broadcast_to(np.cross(u, v), P.shape), material, np.stack([U + shift[0], -V + shift[1]], -1), (width, height), density=density, discard=discard)
 
     def board(self, w, h, x, y, z, text, color, ink, decoration="", emissive=False):
-        content = {"w": round(w, 3), "h": round(h, 3), "teks": list(text), "warna": color, "tinta": ink, "hias": decoration}
+        content = {"w": round(w, 3), "h": round(h, 3), "text": list(text), "color": color, "ink": ink, "decor": decoration}
         name = board_name(content)
         self.boards[name] = content
         P = np.array([[[x - w / 2, y - h / 2, z], [x + w / 2, y - h / 2, z]], [[x - w / 2, y + h / 2, z], [x + w / 2, y + h / 2, z]]])
@@ -206,7 +206,7 @@ class Assembler:
         P = np.array([[[x - w / 2, y - h / 2, z], [x + w / 2, y - h / 2, z]], [[x - w / 2, y + h / 2, z], [x + w / 2, y + h / 2, z]]])
         self.add(P, np.broadcast_to([0, 0, 1], P.shape), "pancar:#22343c", P[..., :2], (w, h))
         c = (np.array([x, y, z + 0.004]) * self.scale) @ self.M.T + self.T
-        self.screens.append({"nama": self.name, "pos": [round(float(v), 4) for v in c], "ukuran": [round(w * self.scale, 4), round(h * self.scale, 4)]})
+        self.screens.append({"name": self.name, "pos": [round(float(v), 4) for v in c], "size": [round(w * self.scale, 4), round(h * self.scale, 4)]})
 
     def glass_pane(self, w, h, d, x, y, z):
         P = np.array([[[x - w / 2, y - h / 2, z], [x + w / 2, y - h / 2, z]], [[x - w / 2, y + h / 2, z], [x + w / 2, y + h / 2, z]]])
@@ -215,7 +215,7 @@ class Assembler:
     # --- result
     def mesh(self, atlas=2048, gap=2):
         """Merge all patches; pack their places in the light map with height-sorted shelves."""
-        lit = [p for p in self.patches if p["bahan"] != "!kaca"]
+        lit = [p for p in self.patches if p["material"] != "!kaca"]
         low, high = 8.0, 2000.0
 
         def pack(k):
@@ -223,7 +223,7 @@ class Assembler:
             result = {}
             items = []
             for p in lit:
-                w, h = (max(2, math.ceil(v * k * p["rapat"])) for v in p["ukuran"])
+                w, h = (max(2, math.ceil(v * k * p["density"])) for v in p["size"])
                 items.append((min(h, w), max(h, w), h > w, id(p)))
             for h, w, upright, i in sorted(items, key=lambda q: (-q[0], -q[1])):
                 w = min(w, atlas - 2 * gap)
@@ -258,9 +258,9 @@ class Assembler:
                 uc = np.stack([(x + 0.5 + A * (w - 1)) / atlas, (y + 0.5 + Bb * (h - 1)) / atlas], -1)
             else:
                 uc = np.zeros((nv, nu, 2))
-            if p["nama"] == "_lantai":
+            if p["name"] == "_lantai":
                 floor = uc.reshape(-1, 2), p["P"].reshape(-1, 3)
-            discard = p["buang"] or []
+            discard = p["discard"] or []
             for j in range(nv - 1):
                 if (j, None) in discard:
                     continue
@@ -269,8 +269,8 @@ class Assembler:
                         continue
                     a, b, c, d = (start + j * nu + i, start + j * nu + i + 1, start + (j + 1) * nu + i + 1, start + (j + 1) * nu + i)
                     F += [(a, b, c), (a, c, d)]
-                    B += [numbers.setdefault(p["bahan"], len(numbers))] * 2
-                    Dp += [p.get("depan", False)] * 2
+                    B += [numbers.setdefault(p["material"], len(numbers))] * 2
+                    Dp += [p.get("front", False)] * 2
             P.append(p["P"].reshape(-1, 3)); N.append(p["N"].reshape(-1, 3)); UV.append(p["uv"].reshape(-1, 2)); UC.append(uc.reshape(-1, 2))
             start += nv * nu
         P, N, F, B = np.concatenate(P), np.concatenate(N), np.array(F), np.array(B)
@@ -280,4 +280,4 @@ class Assembler:
         flipped = (g * N[F].mean(1)).sum(1) < 0
         F[flipped] = F[flipped][:, ::-1]
         valid = areas > 1e-10
-        return {"P": P, "N": N, "uv": np.concatenate(UV), "uc": np.concatenate(UC), "F": F[valid], "B": B[valid], "depan": np.array(Dp)[valid], "bahan": list(numbers), "atlas": atlas, "rapat": low, "lantai": floor}
+        return {"P": P, "N": N, "uv": np.concatenate(UV), "uc": np.concatenate(UC), "F": F[valid], "B": B[valid], "front": np.array(Dp)[valid], "material": list(numbers), "atlas": atlas, "density": low, "floor": floor}

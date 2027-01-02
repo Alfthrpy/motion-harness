@@ -1,18 +1,18 @@
 {
  "id": "ruang_tamu@1",
- "nama": "Ruang tamu",
- "jenis": "dalam",
- "guna": "keluarga, tamu, pertengkaran kecil, curhat",
+ "name": "Ruang tamu",
+ "kind": "indoor",
+ "purpose": "keluarga, tamu, pertengkaran kecil, curhat",
  "glb": "set.glb",
- "gaya": "utama@1",
- "batas": [
+ "style": "utama@1",
+ "bounds": [
   -2.75,
   2.75,
   -2.0,
   5.4,
   2.7
  ],
- "halang": [
+ "obstacles": [
   [
    2.49,
    -1.82,
@@ -104,22 +104,22 @@
    1.08
   ]
  ],
- "depan": 2.2,
- "matahari": [
+ "front": 2.2,
+ "sun": [
   -2.5,
   5.5,
   2.5
  ],
- "bayangan": 0.2,
- "kamera": {
-  "arah": 0,
-  "lebar": {
-   "dari": [
+ "shadow": 0.2,
+ "camera": {
+  "direction": 0,
+  "wide": {
+   "from": [
     0,
     1.6,
     5.2
    ],
-   "ke": [
+   "to": [
     0,
     1.15,
     -0.4
@@ -127,114 +127,114 @@
    "fov": 50
   }
  },
- "titik": {
-  "sofa_kiri": {
+ "points": {
+  "sofa_left": {
    "pos": [
     -0.625,
     0,
     -0.895
    ],
-   "jenis": "duduk",
-   "hadap": 0,
-   "tinggi": 0.42
+   "kind": "sit",
+   "facing": 0,
+   "height": 0.42
   },
-  "sofa_kanan": {
+  "sofa_right": {
    "pos": [
     0.235,
     0,
     -0.895
    ],
-   "jenis": "duduk",
-   "hadap": 0,
-   "tinggi": 0.42
+   "kind": "sit",
+   "facing": 0,
+   "height": 0.42
   },
-  "kursi": {
+  "chair": {
    "pos": [
     1.56,
     0,
     0.187
    ],
-   "jenis": "duduk",
-   "hadap": -90,
-   "tinggi": 0.45
+   "kind": "sit",
+   "facing": -90,
+   "height": 0.45
   },
-  "tengah": {
+  "middle": {
    "pos": [
     0.765,
     0,
     0.855
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "pintu_masuk": {
+  "entrance": {
    "pos": [
     -2.04,
     0,
     0.855
    ],
-   "jenis": "berdiri",
-   "hadap": 90
+   "kind": "stand",
+   "facing": 90
   },
-  "dekat_jendela": {
+  "near_window": {
    "pos": [
     1.403,
     0,
     -1.425
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "atas_meja": {
+  "on_table": {
    "pos": [
     -0.062,
     0.36,
     0.075
    ],
-   "jenis": "taruh"
+   "kind": "surface"
   },
-  "lihat_foto": {
+  "see_photo": {
    "pos": [
     -0.783,
     1.72,
     -2.188
    ],
-   "jenis": "pandang"
+   "kind": "look"
   },
-  "lihat_jendela": {
+  "see_window": {
    "pos": [
     1.496,
     1.625,
     -2.13
    ],
-   "jenis": "pandang"
+   "kind": "look"
   },
-  "lihat_pintu": {
+  "see_door": {
    "pos": [
     -2.82,
     1.05,
     0.419
    ],
-   "jenis": "pandang"
+   "kind": "look"
   },
-  "samping_meja": {
+  "beside_table": {
    "pos": [
     0.178,
     0,
     0.988
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   }
  },
- "skala_cahaya": {
-  "pagi": 1.8,
-  "sore": 1.8,
-  "tegang": 1.8,
-  "malam": 1.8
+ "light_scale": {
+  "morning": 1.8,
+  "evening": 1.8,
+  "tense": 1.8,
+  "night": 1.8
  },
- "kisi": {
-  "pagi": {
+ "light_grid": {
+  "morning": {
    "n": 12,
    "x": [
     -2.9,
@@ -244,7 +244,7 @@
     -2.200000000000001,
     6.4
    ],
-   "isi": [
+   "content": [
     0.676,
     0.615,
     0.589,
@@ -679,7 +679,7 @@
     1.163
    ]
   },
-  "sore": {
+  "evening": {
    "n": 12,
    "x": [
     -2.9,
@@ -689,7 +689,7 @@
     -2.200000000000001,
     6.4
    ],
-   "isi": [
+   "content": [
     0.725,
     0.609,
     0.564,
@@ -1124,7 +1124,7 @@
     1.037
    ]
   },
-  "tegang": {
+  "tense": {
    "n": 12,
    "x": [
     -2.9,
@@ -1134,7 +1134,7 @@
     -2.200000000000001,
     6.4
    ],
-   "isi": [
+   "content": [
     0.684,
     0.608,
     0.576,
@@ -1569,7 +1569,7 @@
     1.144
    ]
   },
-  "malam": {
+  "night": {
    "n": 12,
    "x": [
     -2.9,
@@ -1579,7 +1579,7 @@
     -2.200000000000001,
     6.4
    ],
-   "isi": [
+   "content": [
     1.016,
     0.731,
     0.624,

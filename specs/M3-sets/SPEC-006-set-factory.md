@@ -9,7 +9,7 @@ status: draf
 Set dibuat dengan menulis hubungan, bukan koordinat.
 
 ## Alur
-1. Agen menulis denah: fungsi ruang, zona, benda, dan hubungan (`di_atas`, `menghadap`, `menempel_dinding`, `dekat`, `jalur_bebas`).
+1. Agen menulis denah: fungsi ruang, zona, benda, dan hubungan (`on_top_of`, `look_at`, `menempel_dinding`, `near`, `jalur_bebas`).
 2. Kode mencari posisi yang memenuhi semuanya, lalu melaporkan hubungan yang mustahil beserta penyebabnya.
 3. Blender merakit, memberi bahan dari kitab gaya, memanggang cahaya, dan mengekspor GLB.
 4. Agen menerima foto dari titik kamera baku dan denah atas, lalu memperbaiki.

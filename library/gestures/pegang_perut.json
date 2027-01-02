@@ -1,49 +1,49 @@
 {
- "nama": "pegang_perut",
- "guna": "memegang perut sambil membungkuk kesal",
- "langkah": [
+ "name": "pegang_perut",
+ "purpose": "memegang perut sambil membungkuk kesal",
+ "steps": [
   {
-   "badan": {
-    "condong": 0.25
+   "body": {
+    "lean": 0.25
    },
-   "kepala": {
-    "angkat": -15
+   "head": {
+    "lift": -15
    },
-   "lama": 0.3,
-   "tangan_kanan": {
-    "atas": -0.2,
-    "depan": 0.5
+   "duration": 0.3,
+   "hand_right": {
+    "top": -0.2,
+    "front": 0.5
    },
-   "tangan_kiri": {
-    "atas": -0.2,
-    "depan": 0.5
+   "hand_left": {
+    "top": -0.2,
+    "front": 0.5
    }
   },
   {
-   "badan": {
-    "condong": 0.35
+   "body": {
+    "lean": 0.35
    },
-   "kepala": {
-    "angkat": -20
+   "head": {
+    "lift": -20
    },
-   "lama": 0.7,
-   "wajah": {
-    "alis_miring": -0.8,
-    "senyum": -0.5
+   "duration": 0.7,
+   "face": {
+    "brow_tilt": -0.8,
+    "smile": -0.5
    }
   },
   {
-   "badan": {
-    "condong": 0.1
+   "body": {
+    "lean": 0.1
    },
-   "lama": 0.4,
-   "tangan_kanan": {
-    "atas": 0,
-    "depan": 0.1
+   "duration": 0.4,
+   "hand_right": {
+    "top": 0,
+    "front": 0.1
    },
-   "tangan_kiri": {
-    "atas": 0,
-    "depan": 0.1
+   "hand_left": {
+    "top": 0,
+    "front": 0.1
    }
   }
  ],

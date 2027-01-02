@@ -5,11 +5,11 @@
 import { Scene } from '/engine/scene.js';
 const canvas = document.getElementById('layar'), rooms = new Map(); let R, O;
 /** plan may be one scene (has "tokoh") or one video with several "ruang". */
-window.prepare = async (plan, options) => { R = plan.ruang ? plan : { ruang: [{ mulai: 0, sampai: plan.durasi, ...plan }] }; O = options; const A = await openRoom(options.start ?? 0); window.A = A; return { galat: A.warnings }; };
-const roomAt = (t) => { const i = R.ruang.findIndex((r) => t < r.sampai - 1e-6); return i < 0 ? R.ruang.length - 1 : i; };
-async function openRoom(t) { const i = roomAt(t); if (!rooms.has(i)) { for (const [k, a] of rooms) { a.r.dispose(); a.r.forceContextLoss(); rooms.delete(k); } rooms.set(i, await Scene.create(R.ruang[i], { ...O, canvas })); } return (window.A = rooms.get(i)); }
+window.prepare = async (plan, options) => { R = plan.rooms ? plan : { rooms: [{ start: 0, until: plan.total_duration, ...plan }] }; O = options; const A = await openRoom(options.start ?? 0); window.A = A; return { error: A.warnings }; };
+const roomAt = (t) => { const i = R.rooms.findIndex((r) => t < r.until - 1e-6); return i < 0 ? R.rooms.length - 1 : i; };
+async function openRoom(t) { const i = roomAt(t); if (!rooms.has(i)) { for (const [k, a] of rooms) { a.r.dispose(); a.r.forceContextLoss(); rooms.delete(k); } rooms.set(i, await Scene.create(R.rooms[i], { ...O, canvas })); } return (window.A = rooms.get(i)); }
 window.captureFrame = async (t, type = 'image/png', quality = 0.95) => { const A = await openRoom(t); A.draw(t); return A.canvas.toDataURL(type, quality).split(',')[1]; };
-window.report = async (times) => { const result = []; for (const t of times) result.push({ ruang: roomAt(t), ...(await openRoom(t)).report(t) }); return result; };
-window.sounds = async () => { const B = [], errors = []; for (const r of R.ruang) { const A = await openRoom(r.mulai); B.push(...A.sounds()); errors.push(...A.warnings); } return { bunyi: B, galat: errors }; };
+window.report = async (times) => { const result = []; for (const t of times) result.push({ rooms: roomAt(t), ...(await openRoom(t)).report(t) }); return result; };
+window.sounds = async () => { const B = [], errors = []; for (const r of R.rooms) { const A = await openRoom(r.start); B.push(...A.sounds()); errors.push(...A.warnings); } return { sounds: B, error: errors }; };
 document.title = 'ok';
 </script>

@@ -1,18 +1,18 @@
 {
  "id": "kapal@1",
- "nama": "Anjungan kapal antariksa",
- "jenis": "dalam",
- "guna": "fiksi ilmiah: awak kapal, keadaan darurat",
+ "name": "Anjungan kapal antariksa",
+ "kind": "indoor",
+ "purpose": "fiksi ilmiah: awak kapal, keadaan darurat",
  "glb": "set.glb",
- "gaya": "utama@1",
- "batas": [
+ "style": "utama@1",
+ "bounds": [
   -2.85,
   2.85,
   -2.1,
   5.5,
   2.7
  ],
- "halang": [
+ "obstacles": [
   [
    -2.725,
    0.161,
@@ -68,22 +68,22 @@
    1.2
   ]
  ],
- "depan": 2.3,
- "matahari": [
+ "front": 2.3,
+ "sun": [
   -2.5,
   5.5,
   2.5
  ],
- "bayangan": 0.2,
- "kamera": {
-  "arah": 0,
-  "lebar": {
-   "dari": [
+ "shadow": 0.2,
+ "camera": {
+  "direction": 0,
+  "wide": {
+   "from": [
     0,
     1.6,
     5.3
    ],
-   "ke": [
+   "to": [
     0,
     1.15,
     -0.4
@@ -91,110 +91,110 @@
    "fov": 50
   }
  },
- "titik": {
-  "kursi_pilot": {
+ "points": {
+  "pilot_seat": {
    "pos": [
     -0.645,
     0,
     -1.675
    ],
-   "jenis": "duduk",
-   "hadap": 0,
-   "tinggi": 0.5
+   "kind": "sit",
+   "facing": 0,
+   "height": 0.5
   },
-  "tengah": {
+  "middle": {
    "pos": [
     0.795,
     0,
     0.2
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "dekat_tabung": {
+  "near_tube": {
    "pos": [
     2.392,
     0,
     -1.13
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "pintu_masuk": {
+  "entrance": {
    "pos": [
     -2.12,
     0,
     1.5
    ],
-   "jenis": "berdiri",
-   "hadap": 90
+   "kind": "stand",
+   "facing": 90
   },
-  "depan_konsol": {
+  "front_of_console": {
    "pos": [
     -0.645,
     0,
     -0.345
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "atas_konsol": {
+  "on_console": {
    "pos": [
     -0.141,
     0.86,
     -1.165
    ],
-   "jenis": "taruh"
+   "kind": "surface"
   },
-  "lihat_jendela": {
+  "see_window": {
    "pos": [
     0.232,
     1.78,
     -2.216
    ],
-   "jenis": "pandang"
+   "kind": "look"
   },
-  "lihat_layar": {
+  "see_screen": {
    "pos": [
     2.975,
     1.603,
     0.852
    ],
-   "jenis": "pandang"
+   "kind": "look"
   },
-  "layar:layar": {
+  "screen:layar": {
    "pos": [
     2.9538,
     1.6025,
     0.8525
    ],
-   "jenis": "pandang",
-   "ukuran": [
+   "kind": "look",
+   "size": [
     1.351,
     0.756
    ]
   },
-  "layar:layar2": {
+  "screen:layar2": {
    "pos": [
     1.5275,
     1.545,
     2.2604
    ],
-   "jenis": "pandang",
-   "ukuran": [
+   "kind": "look",
+   "size": [
     1.158,
     0.648
    ]
   }
  },
- "skala_cahaya": {
-  "pagi": 1.8,
-  "sore": 1.8,
-  "tegang": 1.8,
-  "malam": 1.8
+ "light_scale": {
+  "morning": 1.8,
+  "evening": 1.8,
+  "tense": 1.8,
+  "night": 1.8
  },
- "kisi": {
-  "pagi": {
+ "light_grid": {
+  "morning": {
    "n": 12,
    "x": [
     -3.0,
@@ -204,7 +204,7 @@
     -2.3000000000000007,
     6.5
    ],
-   "isi": [
+   "content": [
     0.653,
     0.639,
     0.606,
@@ -639,7 +639,7 @@
     1.18
    ]
   },
-  "sore": {
+  "evening": {
    "n": 12,
    "x": [
     -3.0,
@@ -649,7 +649,7 @@
     -2.3000000000000007,
     6.5
    ],
-   "isi": [
+   "content": [
     0.707,
     0.642,
     0.582,
@@ -1084,7 +1084,7 @@
     1.055
    ]
   },
-  "tegang": {
+  "tense": {
    "n": 12,
    "x": [
     -3.0,
@@ -1094,7 +1094,7 @@
     -2.3000000000000007,
     6.5
    ],
-   "isi": [
+   "content": [
     0.673,
     0.639,
     0.594,
@@ -1529,7 +1529,7 @@
     1.17
    ]
   },
-  "malam": {
+  "night": {
    "n": 12,
    "x": [
     -3.0,
@@ -1539,7 +1539,7 @@
     -2.3000000000000007,
     6.5
    ],
-   "isi": [
+   "content": [
     1.006,
     0.816,
     0.659,

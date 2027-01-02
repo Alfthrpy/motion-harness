@@ -12,7 +12,7 @@ Ingatan percakapan bisa hilang. File di repo ini yang benar.
 
 ## Alur kerja
 milestone -> spec -> tiket -> bukti -> log
-- Satu tiket `doing` dalam satu waktu. Kerjakan hanya bila semua `butuh` sudah `done` atau `tinjau`.
+- Satu tiket `doing` dalam satu waktu. Kerjakan hanya bila semua `needs` sudah `done` atau `tinjau`.
 - Pekerjaan tanpa tiket: buat tiketnya dulu. Perilaku baru: ubah spec dulu.
 - `done` berarti semua kriteria dicentang dan bagian Bukti berisi perintah, angka, atau file hasil.
 - Kriteria bertanda **[pemilik]** hanya boleh dicentang setelah pemilik menilai. Isi jawabannya di Bukti.

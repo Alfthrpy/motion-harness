@@ -37,7 +37,7 @@ def provider(name: str = "dalang"):
 
 
 def fingerprint(p, b: dict) -> str:
-    content = [p.name, p.version(), b["teks"], b["suara"], b.get("emosi", "netral"), b.get("tempo", "normal"), b.get("ejaan") or {}, b.get("tekan") or []]
+    content = [p.name, p.version(), b["text"], b["voice"], b.get("emotion", "neutral"), b.get("tempo", "normal"), b.get("spelling") or {}, b.get("stress") or []]
     return hashlib.sha256(json.dumps(content, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:24]
 
 
@@ -47,13 +47,13 @@ def _cached(s: str):
         return None
     x, sr = sf.read(w, dtype="float32")
     d = json.loads(j.read_text("utf8"))
-    return x, sr, d["kata"], d["peringatan"]
+    return x, sr, d["words"], d["warnings"]
 
 
 def cost_plan(p, lines: list[dict]) -> dict:
     """How many characters will really be sent; cached lines do not count."""
-    new = {fingerprint(p, b): len(b["teks"]) for b in lines if not _cached(fingerprint(p, b))}
-    return {"penyedia": p.name, "berbayar": p.paid, "baris": len(lines), "baris_baru": len(new), "karakter_baru": sum(new.values())}
+    new = {fingerprint(p, b): len(b["text"]) for b in lines if not _cached(fingerprint(p, b))}
+    return {"provider": p.name, "paid": p.paid, "lines": len(lines), "new_lines": len(new), "new_characters": sum(new.values())}
 
 
 def create(name: str, lines: list[dict], char_limit: int = 2000, report=print) -> list[tuple]:
@@ -61,9 +61,9 @@ def create(name: str, lines: list[dict], char_limit: int = 2000, report=print) -
     p = provider(name)
     cost = cost_plan(p, lines)
     if p.paid:
-        report(f"{p.name}: {cost['karakter_baru']} karakter baru akan dikirim (batas {char_limit})")
-        if cost["karakter_baru"] > char_limit:
-            raise VoiceError(f"{cost['karakter_baru']} karakter melebihi batas {char_limit} per video. Minta izin pemilik, lalu naikkan suara.batas_karakter di arahan")
+        report(f"{p.name}: {cost['new_characters']} karakter baru akan dikirim (batas {char_limit})")
+        if cost["new_characters"] > char_limit:
+            raise VoiceError(f"{cost['new_characters']} karakter melebihi batas {char_limit} per video. Minta izin pemilik, lalu naikkan suara.batas_karakter di arahan")
     CACHE.mkdir(parents=True, exist_ok=True)
     missing, seen = [], set()
     for b in lines:
@@ -72,10 +72,10 @@ def create(name: str, lines: list[dict], char_limit: int = 2000, report=print) -
             missing.append((s, b))
             seen.add(s)
     for (s, b), (x, sr, words, warnings) in zip(missing, p.create([b for _, b in missing])):
-        if [k["teks"] for k in words] != split(b["teks"])["tampil"]:
+        if [k["text"] for k in words] != split(b["text"])["shown"]:
             raise VoiceError(f"{p.name}: kata yang kembali tidak sama dengan naskah")
         sf.write(CACHE / f"{s}.wav", x, sr, subtype="PCM_16")
-        (CACHE / f"{s}.json").write_text(json.dumps({"kata": words, "peringatan": warnings}, ensure_ascii=False), "utf8")
+        (CACHE / f"{s}.json").write_text(json.dumps({"words": words, "warnings": warnings}, ensure_ascii=False), "utf8")
     return [_cached(fingerprint(p, b)) for b in lines]
 
 

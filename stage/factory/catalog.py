@@ -12,12 +12,12 @@ CATALOG: dict[str, dict] = {}
 
 def prop(name, size, **extra):
     def save(f):
-        CATALOG[name] = {"ukuran": size, "gambar": f, "guna": (f.__doc__ or name.replace("_", " ")).strip(), **extra}
+        CATALOG[name] = {"size": size, "image": f, "purpose": (f.__doc__ or name.replace("_", " ")).strip(), **extra}
         return f
     return save
 
 
-def _w(o, default, key="warna"):
+def _w(o, default, key="color"):
     return o.get(key, default)
 
 
@@ -47,8 +47,8 @@ def long_table(b, w, h, d, o, r):
     "meja warung panjang dengan taplak plastik"
     k = "kayu:" + _w(o, "#7a4630")
     b.box(w, 0.05, d, 0, h - 0.03, 0, k, 0.014)
-    b.box(w - 0.06, 0.012, d + 0.01, 0, h + 0.002 - 0.006, 0, "kotak:" + _w(o, "#d9503f", "taplak"), 0.004)
-    b.box(w - 0.06, 0.14, 0.008, 0, h - 0.07, d / 2 + 0.004, "kotak:" + _w(o, "#d9503f", "taplak"), 0.002)
+    b.box(w - 0.06, 0.012, d + 0.01, 0, h + 0.002 - 0.006, 0, "kotak:" + _w(o, "#d9503f", "tablecloth"), 0.004)
+    b.box(w - 0.06, 0.14, 0.008, 0, h - 0.07, d / 2 + 0.004, "kotak:" + _w(o, "#d9503f", "tablecloth"), 0.002)
     _legs(b, w, h - 0.05, d, 0.07, k)
 
 
@@ -82,7 +82,7 @@ def low_table(b, w, h, d, o, r):
     _legs(b, w, h - 0.04, d, 0.055, k)
 
 
-@prop("kursi", [0.44, 0.9, 0.46], dudukan=0.45)
+@prop("kursi", [0.44, 0.9, 0.46], seat=0.45)
 def chair(b, w, h, d, o, r):
     "kursi kayu bersandaran"
     k = "kayu:" + _w(o, "#9a5b34")
@@ -94,7 +94,7 @@ def chair(b, w, h, d, o, r):
         b.box(w - 0.07, 0.06, 0.022, 0, y, -d / 2 + 0.03, k, 0.008)
 
 
-@prop("kursi_plastik", [0.5, 0.82, 0.5], dudukan=0.44)
+@prop("kursi_plastik", [0.5, 0.82, 0.5], seat=0.44)
 def plastic_chair(b, w, h, d, o, r):
     "kursi plastik warung"
     k = "plastik:" + _w(o, "#d9503f")
@@ -110,7 +110,7 @@ def plastic_chair(b, w, h, d, o, r):
     b.box(w - 0.08, 0.05, 0.03, 0, h - 0.03, -0.24, k, 0.014)
 
 
-@prop("bangku", [1.3, 0.44, 0.3], dudukan=0.44)
+@prop("bangku", [1.3, 0.44, 0.3], seat=0.44)
 def bench(b, w, h, d, o, r):
     "bangku panjang tanpa sandaran"
     k = "kayu:" + _w(o, "#8a5230")
@@ -120,7 +120,7 @@ def bench(b, w, h, d, o, r):
     b.box(w - 0.3, 0.06, 0.03, 0, 0.18, 0, k, 0.006)
 
 
-@prop("kursi_kantor", [0.56, 1.0, 0.56], dudukan=0.48)
+@prop("kursi_kantor", [0.56, 1.0, 0.56], seat=0.48)
 def office_chair(b, w, h, d, o, r):
     "kursi kantor beroda"
     k = "kain:" + _w(o, "#d1642f")
@@ -133,7 +133,7 @@ def office_chair(b, w, h, d, o, r):
         b.ball(0.032, math.sin(a) * 0.25, 0.035, math.cos(a) * 0.25, "plastik:#1f1d22")
 
 
-@prop("sofa", [1.7, 0.8, 0.8], dudukan=0.42)
+@prop("sofa", [1.7, 0.8, 0.8], seat=0.42)
 def sofa(b, w, h, d, o, r):
     "sofa dua dudukan"
     k = "kain:" + _w(o, "#33658a")
@@ -146,7 +146,7 @@ def sofa(b, w, h, d, o, r):
     b.box(0.36, 0.34, 0.12, -w / 2 + 0.42, 0.6, -0.1, "kain:" + _w(o, "#f2a541", "bantal"), 0.05, rotate=(0.25, 0.2, 0.1))
 
 
-@prop("kasur", [1.1, 0.95, 2.0], dudukan=0.48)
+@prop("kasur", [1.1, 0.95, 2.0], seat=0.48)
 def mattress(b, w, h, d, o, r):
     "tempat tidur tunggal"
     b.box(w, 0.16, d, 0, 0.2, 0, "kayu:#8a5230", 0.014)
@@ -157,7 +157,7 @@ def mattress(b, w, h, d, o, r):
 
 
 # --- storage
-@prop("rak", [1.1, 1.7, 0.34], permukaan=1.7)
+@prop("rak", [1.1, 1.7, 0.34], surface=1.7)
 def shelf(b, w, h, d, o, r):
     "rak terbuka berisi barang warung"
     k = "kayu:" + _w(o, "#8a5230")
@@ -181,7 +181,7 @@ def shelf(b, w, h, d, o, r):
             x += lb + r.uniform(0.01, 0.07)
 
 
-@prop("rak_buku", [0.9, 1.8, 0.3], permukaan=1.8)
+@prop("rak_buku", [0.9, 1.8, 0.3], surface=1.8)
 def bookshelf(b, w, h, d, o, r):
     "rak penuh buku"
     k = "kayu:" + _w(o, "#6f4028")
@@ -206,7 +206,7 @@ def _books(b, x, until, y, height, r):
         x += lb + 0.003
 
 
-@prop("lemari", [1.0, 1.9, 0.5], permukaan=1.9)
+@prop("lemari", [1.0, 1.9, 0.5], surface=1.9)
 def cupboard(b, w, h, d, o, r):
     "lemari dua pintu"
     k = "kayu:" + _w(o, "#9a5b34")
@@ -219,7 +219,7 @@ def cupboard(b, w, h, d, o, r):
         b.ball(0.02, x * 0.05, h * 0.5, d / 2 + 0.035, "logam:#d8a94a")
 
 
-@prop("etalase", [1.3, 1.05, 0.5], permukaan=1.05)
+@prop("etalase", [1.3, 1.05, 0.5], surface=1.05)
 def showcase(b, w, h, d, o, r):
     "lemari kaca berisi makanan"
     c = "cat:" + _w(o, "#1f7a6b")
@@ -239,7 +239,7 @@ def showcase(b, w, h, d, o, r):
     b.glass_pane(w - 0.04, h - 0.5, 0.012, 0, 0.45 + (h - 0.48) / 2, d / 2 - 0.012)
 
 
-@prop("kulkas", [0.66, 1.7, 0.64], permukaan=1.7)
+@prop("kulkas", [0.66, 1.7, 0.64], surface=1.7)
 def fridge(b, w, h, d, o, r):
     "kulkas dua pintu dengan magnet"
     c = "cat:" + _w(o, "#e8e0cc")
@@ -252,7 +252,7 @@ def fridge(b, w, h, d, o, r):
         b.box(0.05, 0.05, 0.01, r.uniform(-0.1, 0.22), h * r.uniform(0.35, 0.6), d / 2 + 0.002, "plastik:" + r.choice(["#e4572e", "#f2a541", "#33658a"]), 0.004, rotate=(0, 0, r.uniform(-0.3, 0.3)))
 
 
-@prop("laci", [0.5, 0.6, 0.45], permukaan=0.6)
+@prop("laci", [0.5, 0.6, 0.45], surface=0.6)
 def drawer(b, w, h, d, o, r):
     "meja laci kecil"
     k = "kayu:" + _w(o, "#9a5b34")
@@ -264,7 +264,7 @@ def drawer(b, w, h, d, o, r):
 
 
 # --- kitchen and food stall
-@prop("kompor", [0.7, 0.22, 0.4], permukaan=0.2)
+@prop("kompor", [0.7, 0.22, 0.4], surface=0.2)
 def stove(b, w, h, d, o, r):
     "kompor gas dua tungku"
     b.box(w, 0.12, d, 0, 0.07, 0, "logam:#8f8a84", 0.014)
@@ -284,7 +284,7 @@ def pan(b, w, h, d, o, r):
     b.cylinder(0.16, 0.01, 0, 0.085, 0, "makanan:#d98a3d")
 
 
-@prop("panci", [0.36, 0.28, 0.3], permukaan=0.27)
+@prop("panci", [0.36, 0.28, 0.3], surface=0.27)
 def pot(b, w, h, d, o, r):
     "panci dengan tutup"
     c = "logam:" + _w(o, "#b9b3aa")
@@ -331,21 +331,21 @@ def glass_row(b, w, h, d, o, r):
         b.lathe([(0.022, 0.002), (0.03, 0.002), (0.037, 0.11), (0.032, 0.11), (0.024, 0.01), (0, 0.01)], -0.15 + (i % 4) * 0.1, 0, -0.05 + (i // 4) * 0.1, "keramik:#dfeee8")
 
 
-@prop("piring_tumpuk", [0.26, 0.14, 0.26], permukaan=0.13)
+@prop("piring_tumpuk", [0.26, 0.14, 0.26], surface=0.13)
 def plate_stack(b, w, h, d, o, r):
     "tumpukan piring"
     for i in range(7):
         b.lathe([(0.02, 0), (0.06, 0), (0.12, 0.018), (0.12, 0.022), (0.05, 0.008), (0, 0.008)], r.uniform(-0.006, 0.006), i * 0.014, r.uniform(-0.006, 0.006), "keramik:" + ("#fbf4e4" if i % 3 else "#9cc4bd"))
 
 
-@prop("galon", [0.3, 0.5, 0.3], permukaan=0.5)
+@prop("galon", [0.3, 0.5, 0.3], surface=0.5)
 def water_jug(b, w, h, d, o, r):
     "galon air"
     b.lathe([(0.02, 0.005), (0.13, 0.005), (0.138, 0.03), (0.138, 0.13), (0.128, 0.15), (0.138, 0.17), (0.138, 0.3), (0.12, 0.38), (0.04, 0.43), (0.04, 0.48), (0, 0.48)], 0, 0, 0, "plastik:#6fb3d2")
     b.cylinder(0.043, 0.03, 0, 0.485, 0, "plastik:#33658a", round=0.006)
 
 
-@prop("krat", [0.44, 0.3, 0.34], permukaan=0.24)
+@prop("krat", [0.44, 0.3, 0.34], surface=0.24)
 def crate(b, w, h, d, o, r):
     "krat minuman botol"
     c = "plastik:" + _w(o, "#d9503f")
@@ -361,7 +361,7 @@ def crate(b, w, h, d, o, r):
         b.lathe([(0.03, 0.01), (0.03, 0.15), (0.013, 0.2), (0.013, 0.27), (0, 0.27)], -0.15 + (i % 4) * 0.1, 0, -0.1 + (i // 4) * 0.1, "plastik:" + ["#3f7a4a", "#6b3a24"][i % 2], sides=10)
 
 
-@prop("kardus", [0.42, 0.34, 0.34], permukaan=0.34)
+@prop("kardus", [0.42, 0.34, 0.34], surface=0.34)
 def cardboard_box(b, w, h, d, o, r):
     "kardus berlakban"
     c = "kardus:" + _w(o, "#c4935a")
@@ -385,7 +385,7 @@ def trash_can(b, w, h, d, o, r):
     b.lathe([(0.165, 0.42), (0.165, 0.45), (0.1, 0.49), (0, 0.5)], 0, 0, 0, c)
 
 
-@prop("gerobak", [1.5, 2.1, 0.8], permukaan=0.95)
+@prop("gerobak", [1.5, 2.1, 0.8], surface=0.95)
 def cart(b, w, h, d, o, r):
     "gerobak makanan beratap"
     c = "cat:" + _w(o, "#d9503f")
@@ -403,7 +403,7 @@ def cart(b, w, h, d, o, r):
         b.box((w + 0.24) / n - 0.01, 0.16, 0.02, -(w + 0.24) / 2 + (i + 0.5) * (w + 0.24) / n, 1.84, d / 2 + 0.145, "kain:" + ("#f4ead6" if i % 2 else _w(o, "#d9503f")), 0.008)
 
 
-@prop("kotak_sayur", [0.6, 0.34, 0.42], permukaan=0.3)
+@prop("kotak_sayur", [0.6, 0.34, 0.42], surface=0.3)
 def vegetable_box(b, w, h, d, o, r):
     "peti kayu berisi sayur atau buah; isi: tomat, jeruk, kol, terong, cabai"
     k = "kayu:#b98250"
@@ -413,12 +413,12 @@ def vegetable_box(b, w, h, d, o, r):
         for x in (-1, 1):
             b.box(0.016, 0.07, d, x * (w / 2 - 0.01), y, 0, k, 0.004)
     b.box(w - 0.03, 0.1, d - 0.03, 0, 0.09, 0, "kayu:#6f4028", 0.003)
-    c, j = {"tomat": ("#dd4a33", 0.05), "jeruk": ("#f0973a", 0.05), "kol": ("#a9c76a", 0.085), "terong": ("#6a3a72", 0.05), "cabai": ("#d63a2a", 0.032)}.get(o.get("isi", "tomat"), ("#dd4a33", 0.05))
+    c, j = {"tomat": ("#dd4a33", 0.05), "jeruk": ("#f0973a", 0.05), "kol": ("#a9c76a", 0.085), "terong": ("#6a3a72", 0.05), "cabai": ("#d63a2a", 0.032)}.get(o.get("content", "tomat"), ("#dd4a33", 0.05))
     for i in range(int(0.13 / (j * j * 2.1))):
         b.ball(j * r.uniform(0.88, 1.1), r.uniform(-w / 2 + j + 0.02, w / 2 - j - 0.02), 0.16 + r.uniform(0, 0.055), r.uniform(-d / 2 + j + 0.02, d / 2 - j - 0.02), "makanan:" + c, flatness=r.uniform(0.82, 1.0))
 
 
-@prop("tenda", [2.4, 2.4, 1.6], tembus=True)
+@prop("tenda", [2.4, 2.4, 1.6], see_through=True)
 def tent(b, w, h, d, o, r):
     "atap tenda pasar bergaris dengan empat tiang"
     for x in (-1, 1):
@@ -437,7 +437,7 @@ def tent(b, w, h, d, o, r):
 @prop("jam", [0.42, 0.42, 0.06])
 def clock(b, w, h, d, o, r):
     "jam dinding; pukul: [jam, menit]"
-    j, m = o.get("pukul", [5, 0])
+    j, m = o.get("clock", [5, 0])
     b.cylinder(w / 2, 0.045, 0, h / 2, 0, "kayu:" + _w(o, "#5a3526"), rotate=(math.pi / 2, 0, 0), round=0.012)
     b.cylinder(w / 2 - 0.035, 0.05, 0, h / 2, 0.004, "kertas:#fbf4e4", rotate=(math.pi / 2, 0, 0))
     for i in range(12):
@@ -448,37 +448,37 @@ def clock(b, w, h, d, o, r):
     b.ball(0.014, 0, h / 2, 0.036, "plastik:#e4572e")
 
 
-@prop("gambar", [0.6, 0.8, 0.03], tembus=True)
+@prop("gambar", [0.6, 0.8, 0.03], see_through=True)
 def picture(b, w, h, d, o, r):
     "poster atau papan bertulisan; teks: [baris, ...]; bingkai: true"
-    if o.get("bingkai"):
+    if o.get("frame_style"):
         b.box(w, h, 0.025, 0, h / 2, 0, "kayu:#5a3526", 0.008)
-    b.board(w - (0.07 if o.get("bingkai") else 0), h - (0.07 if o.get("bingkai") else 0), 0, h / 2, 0.016, o.get("teks", []), _w(o, "#fbf4e4"), _w(o, "#2b1f22", "tinta"), o.get("hias", ""))
+    b.board(w - (0.07 if o.get("frame_style") else 0), h - (0.07 if o.get("frame_style") else 0), 0, h / 2, 0.016, o.get("text", []), _w(o, "#fbf4e4"), _w(o, "#2b1f22", "ink"), o.get("decor", ""))
 
 
-@prop("papan_nama", [1.6, 0.42, 0.06], tembus=True)
+@prop("papan_nama", [1.6, 0.42, 0.06], see_through=True)
 def name_board(b, w, h, d, o, r):
     "papan nama toko; teks: [baris]"
     b.box(w, h, 0.045, 0, h / 2, 0, "kayu:#5a3526", 0.014)
-    b.board(w - 0.07, h - 0.07, 0, h / 2, 0.026, o.get("teks", ["WARUNG"]), _w(o, "#d9503f"), _w(o, "#fff4d8", "tinta"), "papan")
+    b.board(w - 0.07, h - 0.07, 0, h / 2, 0.026, o.get("text", ["WARUNG"]), _w(o, "#d9503f"), _w(o, "#fff4d8", "ink"), "papan")
 
 
-@prop("papan_tulis", [1.8, 1.1, 0.06], tembus=True)
+@prop("papan_tulis", [1.8, 1.1, 0.06], see_through=True)
 def whiteboard(b, w, h, d, o, r):
     "papan tulis hijau atau putih; teks: [baris, ...]"
     b.box(w, h, 0.035, 0, h / 2, 0, "kayu:#8a5230", 0.01)
-    b.board(w - 0.08, h - 0.08, 0, h / 2, 0.02, o.get("teks", []), _w(o, "#2f5d4c"), _w(o, "#f4f0e0", "tinta"), "kapur")
+    b.board(w - 0.08, h - 0.08, 0, h / 2, 0.02, o.get("text", []), _w(o, "#2f5d4c"), _w(o, "#f4f0e0", "ink"), "kapur")
     b.box(w - 0.3, 0.025, 0.07, 0, 0.0, 0.03, "kayu:#8a5230", 0.006)
 
 
-@prop("layar", [2.0, 1.15, 0.07], tembus=True)
+@prop("layar", [2.0, 1.15, 0.07], see_through=True)
 def screen(b, w, h, d, o, r):
     "televisi atau layar besar; isinya bisa dianimasikan modul kode"
     b.box(w, h, 0.05, 0, h / 2, 0, "plastik:#1f1d22", 0.014)
     b.screen(w - 0.07, h - 0.07, 0, h / 2, 0.027)
 
 
-@prop("jendela", [1.3, 1.25, 0.14], tembus=True)
+@prop("jendela", [1.3, 1.25, 0.14], see_through=True)
 def window(b, w, h, d, o, r):
     "jendela kayu; dinding di belakangnya berlubang sehingga cahaya masuk"
     k = "kayu:" + _w(o, "#f0dfb8")
@@ -492,7 +492,7 @@ def window(b, w, h, d, o, r):
     b.box(w + 0.1, 0.035, d + 0.08, 0, -0.005, 0.04, k, 0.01)
 
 
-@prop("pintu", [0.95, 2.1, 0.12], tembus=True)
+@prop("pintu", [0.95, 2.1, 0.12], see_through=True)
 def door(b, w, h, d, o, r):
     "pintu kayu"
     k, c = "kayu:#7a4630", "kayu:" + _w(o, "#b06a3a")
@@ -505,7 +505,7 @@ def door(b, w, h, d, o, r):
     b.ball(0.03, w / 2 - 0.16, 0.98, 0.06, "logam:#d8a94a")
 
 
-@prop("tirai", [1.5, 1.45, 0.1], tembus=True)
+@prop("tirai", [1.5, 1.45, 0.1], see_through=True)
 def curtain(b, w, h, d, o, r):
     "tirai terbuka di dua sisi"
     c = "kain:" + _w(o, "#e0913c")
@@ -515,7 +515,7 @@ def curtain(b, w, h, d, o, r):
             b.box(0.055, h - 0.06, 0.05, s * (w / 2 - 0.05 - i * 0.05), (h - 0.06) / 2, 0.012 * (-1) ** i, c, 0.024)
 
 
-@prop("rak_dinding", [0.9, 0.28, 0.22], permukaan=0.03)
+@prop("rak_dinding", [0.9, 0.28, 0.22], surface=0.03)
 def wall_shelf(b, w, h, d, o, r):
     "papan rak kecil di dinding"
     k = "kayu:" + _w(o, "#8a5230")
@@ -524,7 +524,7 @@ def wall_shelf(b, w, h, d, o, r):
         b.box(0.03, 0.12, d - 0.05, x * (w / 2 - 0.1), -0.05, -0.02, k, 0.006)
 
 
-@prop("lampu_gantung", [0.36, 0.9, 0.36], tembus=True, lampu=(0.05, 1.0))
+@prop("lampu_gantung", [0.36, 0.9, 0.36], see_through=True, lamps=(0.05, 1.0))
 def hanging_lamp(b, w, h, d, o, r):
     "lampu gantung, menyala pada suasana malam"
     b.rod((0, 0.2, 0), (0, h, 0), 0.007, "plastik:#1f1d22")
@@ -532,14 +532,14 @@ def hanging_lamp(b, w, h, d, o, r):
     b.ball(0.045, 0, 0.08, 0, "pancar:#ffe2a0")
 
 
-@prop("lampu_neon", [1.2, 0.08, 0.14], tembus=True, lampu=(-0.05, 0.9))
+@prop("lampu_neon", [1.2, 0.08, 0.14], see_through=True, lamps=(-0.05, 0.9))
 def neon_lamp(b, w, h, d, o, r):
     "lampu neon panjang di langit-langit"
     b.box(w, 0.04, d, 0, 0.06, 0, "cat:#f4ead6", 0.008)
     b.box(w - 0.06, 0.035, 0.08, 0, 0.025, 0, "pancar:#fff6df", 0.014)
 
 
-@prop("lampu_meja", [0.24, 0.42, 0.24], lampu=(0.24, 0.5))
+@prop("lampu_meja", [0.24, 0.42, 0.24], lamps=(0.24, 0.5))
 def table_lamp(b, w, h, d, o, r):
     "lampu meja"
     b.cylinder(0.08, 0.02, 0, 0.01, 0, "logam:#d8a94a", round=0.006)
@@ -574,7 +574,7 @@ def monitor(b, w, h, d, o, r):
     b.box(w, 0.33, 0.035, 0, 0.27, 0, "plastik:#2b2930", 0.012)
     b.box(0.05, 0.12, 0.03, 0, 0.07, -0.03, "plastik:#2b2930", 0.006)
     b.box(0.2, 0.015, 0.16, 0, 0.008, -0.01, "plastik:#2b2930", 0.005)
-    b.board(w - 0.035, 0.295, 0, 0.27, 0.0185, o.get("teks", []), _w(o, "#e9f1ea"), _w(o, "#33658a", "tinta"), "aplikasi", emissive=True)
+    b.board(w - 0.035, 0.295, 0, 0.27, 0.0185, o.get("text", []), _w(o, "#e9f1ea"), _w(o, "#33658a", "ink"), "aplikasi", emissive=True)
 
 
 @prop("laptop", [0.38, 0.27, 0.3])
@@ -593,7 +593,7 @@ def keyboard(b, w, h, d, o, r):
         b.box(w - 0.03, 0.01, 0.024, 0, 0.021, -0.05 + z * 0.033, "plastik:#e8e0cc", 0.004)
 
 
-@prop("buku_tumpuk", [0.26, 0.2, 0.2], permukaan=0.19)
+@prop("buku_tumpuk", [0.26, 0.2, 0.2], surface=0.19)
 def book_stack(b, w, h, d, o, r):
     "tumpukan buku"
     y = 0
@@ -603,7 +603,7 @@ def book_stack(b, w, h, d, o, r):
         y += t
 
 
-@prop("kertas_tumpuk", [0.24, 0.07, 0.3], permukaan=0.06)
+@prop("kertas_tumpuk", [0.24, 0.07, 0.3], surface=0.06)
 def paper_stack(b, w, h, d, o, r):
     "tumpukan berkas"
     for i in range(5):
@@ -655,7 +655,7 @@ def tall_plant(b, w, h, d, o, r):
             b.leaf((x, y, z), j * 0.9 + i, r.uniform(0.3, 1.1), h * r.uniform(0.28, 0.4), 0.075, "daun:" + r.choice(["#3f8a55", "#2f7048", "#5ba363"]))
 
 
-@prop("pohon", [2.2, 3.6, 2.2], alas=[0.4, 0.4])
+@prop("pohon", [2.2, 3.6, 2.2], footprint=[0.4, 0.4])
 def tree(b, w, h, d, o, r):
     "pohon rindang"
     b.lathe([(0.17, 0), (0.12, 0.15), (0.095, h * 0.35), (0.06, h * 0.62), (0, h * 0.62)], 0, 0, 0, "kulit:#7a5138", sides=12)
@@ -672,7 +672,7 @@ def bush(b, w, h, d, o, r):
         b.ball(h * r.uniform(0.34, 0.48), r.uniform(-w / 3, w / 3), h * r.uniform(0.3, 0.5), r.uniform(-d / 5, d / 5), "semak:" + r.choice(["#5d9a4c", "#4c8a46", "#77ab55"]), flatness=0.9)
 
 
-@prop("lampu_jalan", [0.5, 3.2, 0.4], lampu=(2.6, 1.2))
+@prop("lampu_jalan", [0.5, 3.2, 0.4], lamps=(2.6, 1.2))
 def street_lamp(b, w, h, d, o, r):
     "tiang lampu jalan"
     c = "logam:" + _w(o, "#3f5d57")
@@ -692,7 +692,7 @@ def fence(b, w, h, d, o, r):
         b.box(0.1, h * r.uniform(0.94, 1.0), 0.025, -w / 2 + (i + 0.5) * w / n, h / 2, 0.01, c, 0.01)
 
 
-@prop("bangku_taman", [1.4, 0.85, 0.5], dudukan=0.45)
+@prop("bangku_taman", [1.4, 0.85, 0.5], seat=0.45)
 def park_bench(b, w, h, d, o, r):
     "bangku taman bersandaran"
     c = "kayu:" + _w(o, "#a8683c")
@@ -711,32 +711,32 @@ def house(b, w, h, d, o, r):
     c = "plester:" + _w(o, "#e8b27a")
     t = h * 0.68
     b.box(w, t, d, 0, t / 2, 0, c, 0.014)
-    b.roof(w + 0.4, h - t, d + 0.5, 0, t, 0, "genteng:" + _w(o, "#b5503a", "atap"))
-    b.box(0.8, 1.65, 0.05, -w * 0.22, 0.83, d / 2 + 0.01, "kayu:" + _w(o, "#1f7a6b", "pintu"), 0.01)
+    b.roof(w + 0.4, h - t, d + 0.5, 0, t, 0, "genteng:" + _w(o, "#b5503a", "roof"))
+    b.box(0.8, 1.65, 0.05, -w * 0.22, 0.83, d / 2 + 0.01, "kayu:" + _w(o, "#1f7a6b", "door"), 0.01)
     b.box(0.92, 1.75, 0.03, -w * 0.22, 0.87, d / 2 + 0.002, "kayu:#f0dfb8", 0.008)
     b.box(0.92, 0.9, 0.06, w * 0.22, 1.35, d / 2 + 0.01, "kayu:#f0dfb8", 0.01)
     b.box(0.78, 0.76, 0.03, w * 0.22, 1.35, d / 2 + 0.032, "pancar_malam:#8fb7c2", 0.004)
     for s in ("x", "y"):
         b.box(*((0.035, 0.78, 0.04) if s == "x" else (0.8, 0.035, 0.04)), w * 0.22, 1.35, d / 2 + 0.04, "kayu:#f0dfb8", 0.004)
-    b.box(w + 0.04, 0.3, 0.05, 0, 0.15, d / 2 + 0.012, "plester:" + _w(o, "#a8683c", "bawah"), 0.008)
+    b.box(w + 0.04, 0.3, 0.05, 0, 0.15, d / 2 + 0.012, "plester:" + _w(o, "#a8683c", "bottom"), 0.008)
 
 
-@prop("batu", [0.6, 0.4, 0.5], permukaan=0.34)
+@prop("batu", [0.6, 0.4, 0.5], surface=0.34)
 def stone(b, w, h, d, o, r):
     "batu besar"
     for i in range(4):
         b.ball(w * r.uniform(0.24, 0.36), r.uniform(-w / 6, w / 6), h * 0.36, r.uniform(-d / 7, d / 7), "batu:" + _w(o, "#9a9088"), flatness=h / w * r.uniform(0.95, 1.2), roughness=0.12)
 
 
-@prop("karpet", [1.8, 0.015, 1.2], tembus=True)
+@prop("karpet", [1.8, 0.015, 1.2], see_through=True)
 def carpet(b, w, h, d, o, r):
     "karpet"
     b.box(w, 0.012, d, 0, 0.007, 0, "kain:" + _w(o, "#7a3b5e"), 0.004)
-    b.box(w - 0.2, 0.004, d - 0.2, 0, 0.0145, 0, "kotak:" + _w(o, "#d08a4a", "pola"), 0.001)
+    b.box(w - 0.2, 0.004, d - 0.2, 0, 0.0145, 0, "kotak:" + _w(o, "#d08a4a", "pattern"), 0.001)
 
 
 # --- science fiction
-@prop("konsol", [1.5, 1.0, 0.6], permukaan=0.86)
+@prop("konsol", [1.5, 1.0, 0.6], surface=0.86)
 def console(b, w, h, d, o, r):
     "meja kendali penuh tombol"
     c = "cat:" + _w(o, "#d8cdb6")
@@ -749,7 +749,7 @@ def console(b, w, h, d, o, r):
     b.ball(0.035, 0.03, 1.0, 0.0, "plastik:#e4572e")
 
 
-@prop("kursi_pilot", [0.62, 1.2, 0.64], dudukan=0.5)
+@prop("kursi_pilot", [0.62, 1.2, 0.64], seat=0.5)
 def pilot_chair(b, w, h, d, o, r):
     "kursi pilot"
     k = "kain:" + _w(o, "#e4572e")
@@ -762,7 +762,7 @@ def pilot_chair(b, w, h, d, o, r):
         b.box(0.08, 0.06, 0.4, x * 0.3, 0.64, 0, "cat:#d8cdb6", 0.022)
 
 
-@prop("jendela_bulat", [1.2, 1.2, 0.16], tembus=True)
+@prop("jendela_bulat", [1.2, 1.2, 0.16], see_through=True)
 def round_window(b, w, h, d, o, r):
     "jendela bundar kapal, dinding di belakangnya berlubang"
     b.ring(w / 2 - 0.06, 0.07, 0, h / 2, 0.02, "logam:" + _w(o, "#c9b88f"))
@@ -771,7 +771,7 @@ def round_window(b, w, h, d, o, r):
         b.ball(0.022, math.cos(a) * (w / 2 - 0.05), h / 2 + math.sin(a) * (w / 2 - 0.05), 0.09, "logam:#8b7f68")
 
 
-@prop("pipa", [0.3, 2.6, 0.2], tembus=True)
+@prop("pipa", [0.3, 2.6, 0.2], see_through=True)
 def pipe(b, w, h, d, o, r):
     "pipa di dinding"
     c = "logam:" + _w(o, "#b5765a")

@@ -1,18 +1,18 @@
 {
  "id": "pasar@1",
- "nama": "Pasar pagi",
- "jenis": "luar",
- "guna": "tawar-menawar, pedagang, keramaian",
+ "name": "Pasar pagi",
+ "kind": "outdoor",
+ "purpose": "tawar-menawar, pedagang, keramaian",
  "glb": "set.glb",
- "gaya": "utama@1",
- "batas": [
+ "style": "utama@1",
+ "bounds": [
   -7.25,
   7.25,
   -2.75,
   7.75,
   9
  ],
- "halang": [
+ "obstacles": [
   [
    -2.517,
    -2.05,
@@ -140,22 +140,22 @@
    0.34
   ]
  ],
- "depan": 99,
- "matahari": [
+ "front": 99,
+ "sun": [
   -4.0,
   6.0,
   3.5
  ],
- "bayangan": 0.34,
- "kamera": {
-  "arah": 0,
-  "lebar": {
-   "dari": [
+ "shadow": 0.34,
+ "camera": {
+  "direction": 0,
+  "wide": {
+   "from": [
     0,
     1.6,
     5.75
    ],
-   "ke": [
+   "to": [
     0,
     1.15,
     -0.4
@@ -163,102 +163,102 @@
    "fov": 50
   }
  },
- "titik": {
-  "pedagang": {
+ "points": {
+  "vendor": {
    "pos": [
     -1.677,
     0,
     -1.11
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "pembeli": {
+  "buyer": {
    "pos": [
     -1.422,
     0,
     0.34
    ],
-   "jenis": "berdiri",
-   "hadap": -180
+   "kind": "stand",
+   "facing": -180
   },
-  "tukang_sate": {
+  "satay_vendor": {
    "pos": [
     2.108,
     0,
     -1.15
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "tengah": {
+  "middle": {
    "pos": [
     0.195,
     0,
     0.735
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "kiri_jauh": {
+  "far_left": {
    "pos": [
     -3.705,
     0,
     1.47
    ],
-   "jenis": "berdiri",
-   "hadap": 90
+   "kind": "stand",
+   "facing": 90
   },
-  "kanan_jauh": {
+  "far_right": {
    "pos": [
     3.705,
     0,
     1.47
    ],
-   "jenis": "berdiri",
-   "hadap": -90
+   "kind": "stand",
+   "facing": -90
   },
-  "atas_lapak": {
+  "on_stall": {
    "pos": [
     -1.236,
     0.76,
     -0.235
    ],
-   "jenis": "taruh"
+   "kind": "surface"
   },
-  "atas_gerobak": {
+  "on_cart": {
    "pos": [
     1.919,
     0.95,
     -0.24
    ],
-   "jenis": "taruh"
+   "kind": "surface"
   },
-  "lihat_lampu": {
+  "see_lamp": {
    "pos": [
     0.468,
     1.6,
     -1.228
    ],
-   "jenis": "pandang"
+   "kind": "look"
   },
-  "lihat_rumah": {
+  "see_house": {
    "pos": [
     0.48,
     1.7,
     -2.05
    ],
-   "jenis": "pandang"
+   "kind": "look"
   }
  },
- "skala_cahaya": {
-  "pagi": 1.6617,
-  "sore": 1.7811,
-  "tegang": 1.7825,
-  "malam": 1.8
+ "light_scale": {
+  "morning": 1.6617,
+  "evening": 1.7811,
+  "tense": 1.7825,
+  "night": 1.8
  },
- "kisi": {
-  "pagi": {
+ "light_grid": {
+  "morning": {
    "n": 12,
    "x": [
     -4.75,
@@ -268,7 +268,7 @@
     -3.75,
     3.75
    ],
-   "isi": [
+   "content": [
     1.171,
     1.162,
     1.129,
@@ -703,7 +703,7 @@
     1.157
    ]
   },
-  "sore": {
+  "evening": {
    "n": 12,
    "x": [
     -4.75,
@@ -713,7 +713,7 @@
     -3.75,
     3.75
    ],
-   "isi": [
+   "content": [
     1.298,
     1.165,
     0.998,
@@ -1148,7 +1148,7 @@
     1.03
    ]
   },
-  "tegang": {
+  "tense": {
    "n": 12,
    "x": [
     -4.75,
@@ -1158,7 +1158,7 @@
     -3.75,
     3.75
    ],
-   "isi": [
+   "content": [
     1.225,
     1.159,
     1.064,
@@ -1593,7 +1593,7 @@
     1.109
    ]
   },
-  "malam": {
+  "night": {
    "n": 12,
    "x": [
     -4.75,
@@ -1603,7 +1603,7 @@
     -3.75,
     3.75
    ],
-   "isi": [
+   "content": [
     0.655,
     0.687,
     0.864,

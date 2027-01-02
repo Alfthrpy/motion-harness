@@ -27,28 +27,28 @@ def test_kurung_di_dialog_tidak_ikut_diucapkan():
 def test_juri_menolak_satu_kaki_patah_dan_yang_jauh_dari_patokan():
     s = dict.fromkeys(crew.SCORES, 8.0)
     assert crew.passes({"scores": s, "mean": 8, "reference": 8})
-    assert not crew.passes({"scores": {**s, "maju": 4.0}, "mean": 7.2, "reference": 7})
+    assert not crew.passes({"scores": {**s, "forward": 4.0}, "mean": 7.2, "reference": 7})
     assert not crew.passes({"scores": s, "mean": 7, "reference": 8})
 
 
 def test_peran_tidak_bisa_mengubah_bagian_lain(tmp_path):
     S = crew.parse_script(GOOD, 40)
     rows = crew.rows_of(S["script"])
-    parts = {"staging": {"niat": "x", "posisi": {"raka": "luar", "bu_sari": "kasir"}, "baris": {"0": {"diam": 2, "kamera": "lebar", "aksi": [{"siapa": "raka", "lakukan": "jalan", "ke": "depan_etalase"}, {"siapa": "raka", "lakukan": "kaget"}]}}},
-             "acting": {"emosi": {"raka": "senang"}, "baris": {"1": {"emosi": "senang", "kamera": "lebar", "aksi": [{"lakukan": "jalan", "ke": "tengah"}, {"siapa": "bu_sari", "lakukan": "lirik", "ke": "raka"}]}}},
-             "camera": {"baris": {"1": {"kamera": "sedang_raka", "emosi": "marah"}}}}
+    parts = {"staging": {"intent": "x", "positions": {"raka": "outside", "bu_sari": "cashier"}, "lines": {"0": {"pause": 2, "camera": "wide", "actions": [{"who": "raka", "do": "walk", "to": "front_of_display_case"}, {"who": "raka", "do": "startle"}]}}},
+             "acting": {"emotion": {"raka": "happy"}, "lines": {"1": {"emotion": "happy", "camera": "wide", "actions": [{"do": "walk", "to": "middle"}, {"who": "bu_sari", "do": "glance", "to": "raka"}]}}},
+             "camera": {"lines": {"1": {"camera": "medium_raka", "emotion": "angry"}}}}
     A = crew.assemble(S, rows, parts)
-    B = A["adegan"][0]["baris"]
-    assert [x["lakukan"] for x in B[0]["aksi"]] == ["jalan"] and "kamera" not in B[0]
-    assert [x["lakukan"] for x in B[1]["aksi"]] == ["lirik"] and B[1]["kamera"] == "sedang_raka" and B[1]["emosi"] == "senang"
-    A = json.loads(json.dumps({**A, "id": "uji", "naskah": S["script"]}))
+    B = A["scenes"][0]["lines"]
+    assert [x["do"] for x in B[0]["actions"]] == ["walk"] and "camera" not in B[0]
+    assert [x["do"] for x in B[1]["actions"]] == ["glance"] and B[1]["camera"] == "medium_raka" and B[1]["emotion"] == "happy"
+    A = json.loads(json.dumps({**A, "id": "uji", "script": S["script"]}))
     assert (direction.fill_from_script(A) or direction.check(A)) == []
 
 
 def test_akting_tanpa_reaksi_pendengar_ditolak():
     rows = crew.rows_of(crew.parse_script(GOOD, 40)["script"])
-    assert any("pendengar" in x for x in crew.check_acting(rows, {"baris": {}}))
-    assert any("tanpa kamera" in x for x in crew.check_camera(rows, {"baris": {}}))
+    assert any("pendengar" in x for x in crew.check_acting(rows, {"lines": {}}))
+    assert any("tanpa kamera" in x for x in crew.check_camera(rows, {"lines": {}}))
 
 
 def test_satu_kartu_per_orang():
@@ -57,9 +57,9 @@ def test_satu_kartu_per_orang():
 
 
 def test_aksi_beruntun_tidak_serempak():
-    m, end = crew.in_sequence([{"siapa": "nina", "lakukan": "jalan", "ke": "x"}, {"siapa": "nina", "lakukan": "ambil", "benda": "b"}, {"siapa": "raka", "lakukan": "duduk"}, {"siapa": "nina", "lakukan": "taruh", "benda": "b"}])
-    assert [x.get("tunda", 0) for x in m] == [0, 1.5, 0, 2.3] and end == 3.0
+    m, end = crew.in_sequence([{"who": "nina", "do": "walk", "to": "x"}, {"who": "nina", "do": "take", "prop": "b"}, {"who": "raka", "do": "sit"}, {"who": "nina", "do": "put", "prop": "b"}])
+    assert [x.get("delay", 0) for x in m] == [0, 1.5, 0, 2.3] and end == 3.0
 
 
 def test_benda_melayang_lebih_berat_dari_bidikan():
-    assert crew.weight([{"jenis": "benda_terlalu_jauh"}]) > crew.weight([{"jenis": "wajah_kecil"}, {"jenis": "depan_penuh"}])
+    assert crew.weight([{"kind": "benda_terlalu_jauh"}]) > crew.weight([{"kind": "wajah_kecil"}, {"kind": "depan_penuh"}])

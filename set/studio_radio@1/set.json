@@ -1,18 +1,18 @@
 {
  "id": "studio_radio@1",
- "nama": "Studio Siaran Radio",
- "jenis": "dalam",
- "guna": "siaran radio malam: siaran langsung, obrolan, request lagu",
+ "name": "Studio Siaran Radio",
+ "kind": "indoor",
+ "purpose": "siaran radio malam: siaran langsung, obrolan, request lagu",
  "glb": "set.glb",
- "gaya": "utama@1",
- "batas": [
+ "style": "utama@1",
+ "bounds": [
   -2.65,
   2.65,
   -2.0,
   5.4,
   2.7
  ],
- "halang": [
+ "obstacles": [
   [
    -2.53,
    -0.908,
@@ -140,22 +140,22 @@
    0.94
   ]
  ],
- "depan": 2.2,
- "matahari": [
+ "front": 2.2,
+ "sun": [
   -2.5,
   5.5,
   2.5
  ],
- "bayangan": 0.2,
- "kamera": {
-  "arah": 0,
-  "lebar": {
-   "dari": [
+ "shadow": 0.2,
+ "camera": {
+  "direction": 0,
+  "wide": {
+   "from": [
     0,
     1.6,
     5.2
    ],
-   "ke": [
+   "to": [
     0,
     1.15,
     -0.4
@@ -163,94 +163,94 @@
    "fov": 50
   }
  },
- "titik": {
-  "tamu": {
+ "points": {
+  "guest": {
    "pos": [
     -0.2,
     0,
     0.738
    ],
-   "jenis": "berdiri",
-   "hadap": 180
+   "kind": "stand",
+   "facing": 180
   },
-  "samping_kanan": {
+  "right_side": {
    "pos": [
     1.1,
     0,
     -0.263
    ],
-   "jenis": "berdiri",
-   "hadap": -90
+   "kind": "stand",
+   "facing": -90
   },
-  "pintu_masuk": {
+  "entrance": {
    "pos": [
     -2.082,
     0,
     1.52
    ],
-   "jenis": "berdiri",
-   "hadap": 90
+   "kind": "stand",
+   "facing": 90
   },
-  "tengah": {
+  "middle": {
    "pos": [
     0.122,
     0,
     0.665
    ],
-   "jenis": "berdiri",
-   "hadap": 0
+   "kind": "stand",
+   "facing": 0
   },
-  "operator_duduk": {
+  "operator_seat": {
    "pos": [
     -0.2,
     0,
     -0.932
    ],
-   "jenis": "duduk",
-   "hadap": 0,
-   "tinggi": 0.48
+   "kind": "sit",
+   "facing": 0,
+   "height": 0.48
   },
-  "atas_meja": {
+  "on_table": {
    "pos": [
     -0.026,
     0.74,
     -0.193
    ],
-   "jenis": "taruh"
+   "kind": "surface"
   },
-  "atas_meja_rendah": {
+  "on_low_table": {
    "pos": [
     1.21,
     0.36,
     0.944
    ],
-   "jenis": "taruh"
+   "kind": "surface"
   },
-  "lihat_jam": {
+  "see_clock": {
    "pos": [
     1.397,
     1.91,
     -2.17
    ],
-   "jenis": "pandang"
+   "kind": "look"
   },
-  "lihat_onair": {
+  "see_onair": {
    "pos": [
     0.195,
     2.61,
     -2.17
    ],
-   "jenis": "pandang"
+   "kind": "look"
   }
  },
- "skala_cahaya": {
-  "pagi": 1.8,
-  "sore": 1.8,
-  "tegang": 1.8,
-  "malam": 1.8
+ "light_scale": {
+  "morning": 1.8,
+  "evening": 1.8,
+  "tense": 1.8,
+  "night": 1.8
  },
- "kisi": {
-  "pagi": {
+ "light_grid": {
+  "morning": {
    "n": 12,
    "x": [
     -2.8,
@@ -260,7 +260,7 @@
     -2.200000000000001,
     6.4
    ],
-   "isi": [
+   "content": [
     0.56,
     0.558,
     0.555,
@@ -695,7 +695,7 @@
     1.218
    ]
   },
-  "sore": {
+  "evening": {
    "n": 12,
    "x": [
     -2.8,
@@ -705,7 +705,7 @@
     -2.200000000000001,
     6.4
    ],
-   "isi": [
+   "content": [
     0.575,
     0.557,
     0.55,
@@ -1140,7 +1140,7 @@
     1.142
    ]
   },
-  "tegang": {
+  "tense": {
    "n": 12,
    "x": [
     -2.8,
@@ -1150,7 +1150,7 @@
     -2.200000000000001,
     6.4
    ],
-   "isi": [
+   "content": [
     0.556,
     0.554,
     0.55,
@@ -1585,7 +1585,7 @@
     1.241
    ]
   },
-  "malam": {
+  "night": {
    "n": 12,
    "x": [
     -2.8,
@@ -1595,7 +1595,7 @@
     -2.200000000000001,
     6.4
    ],
-   "isi": [
+   "content": [
     0.757,
     0.666,
     0.588,

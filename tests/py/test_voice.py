@@ -35,7 +35,7 @@ class Fake(BaseHTTPRequestHandler):
         if self._reject():
             return
         if self.path.endswith("subscription"):
-            self._respond(200, {"character_limit": 1000, "character_count": 1000 if type(self).mode == "habis" else 10, "tier": "starter"})
+            self._respond(200, {"character_limit": 1000, "character_count": 1000 if type(self).mode == "finished" else 10, "tier": "starter"})
         else:
             self._respond(200, {"voices": [{"voice_id": "v1", "name": "Ani", "labels": {"gender": "female"}}]})
 
@@ -65,14 +65,14 @@ def fake(monkeypatch, tmp_path):
     s.shutdown()
 
 
-B = [{"teks": "Harganya Rp5.000, kata PLN.", "suara": "v1"}, {"teks": "WiFi mati lagi?", "suara": "v1", "ejaan": {"WiFi": "wai fai"}}]
+B = [{"text": "Harganya Rp5.000, kata PLN.", "voice": "v1"}, {"text": "WiFi mati lagi?", "voice": "v1", "spelling": {"WiFi": "wai fai"}}]
 
 
 def test_words_from_characters(fake):
     a, b = S.create("elevenlabs", B, report=lambda *_: None)
-    assert [k["teks"] for k in a[2]] == ["Harganya", "Rp5.000,", "kata", "PLN."]
-    assert all(k["mulai"] < k["selesai"] for k in a[2]) and all(p["selesai"] <= q["mulai"] + 1e-6 for p, q in zip(a[2], a[2][1:]))
-    assert [k["teks"] for k in b[2]] == ["WiFi", "mati", "lagi?"]
+    assert [k["text"] for k in a[2]] == ["Harganya", "Rp5.000,", "kata", "PLN."]
+    assert all(k["start"] < k["end"] for k in a[2]) and all(p["end"] <= q["start"] + 1e-6 for p, q in zip(a[2], a[2][1:]))
+    assert [k["text"] for k in b[2]] == ["WiFi", "mati", "lagi?"]
     assert "wai fai" in fake.calls[1]
 
 
@@ -99,22 +99,22 @@ def test_midway_failure_keeps_finished_lines_and_provider(fake):
 
 
 def test_check_tells_apart(fake, monkeypatch):
-    assert S.provider("elevenlabs").check()["siap"]
-    fake.mode = "habis"
-    assert "kuota habis" in S.provider("elevenlabs").check()["pesan"]
+    assert S.provider("elevenlabs").check()["ready"]
+    fake.mode = "finished"
+    assert "kuota habis" in S.provider("elevenlabs").check()["message"]
     fake.mode = "salah"
-    assert "kunci salah" in S.provider("elevenlabs").check()["pesan"]
+    assert "kunci salah" in S.provider("elevenlabs").check()["message"]
     monkeypatch.setattr("stage.voice.elevenlabs.env_key", lambda _: "")
-    assert "kunci kosong" in S.provider("elevenlabs").check()["pesan"]
+    assert "kunci kosong" in S.provider("elevenlabs").check()["message"]
 
 
 def test_key_is_not_leaked(fake, tmp_path, capfd):
     output = []
-    for m in ("baik", "salah", "putus", "habis"):
+    for m in ("baik", "salah", "putus", "finished"):
         fake.mode, fake.calls = m, []
         output.append(str(S.provider("elevenlabs").check()))
         try:
-            S.create("elevenlabs", [{**B[0], "teks": f"Baris {m} satu."}, {**B[0], "teks": f"Baris {m} dua."}], report=output.append)
+            S.create("elevenlabs", [{**B[0], "text": f"Baris {m} satu."}, {**B[0], "text": f"Baris {m} dua."}], report=output.append)
         except S.VoiceError as e:
             output.append(repr(e) + str(e.__context__) + str(e.__cause__))
     everything = "".join(map(str, output)) + "".join(capfd.readouterr()) + "".join(f.read_bytes().decode("latin1") for f in tmp_path.iterdir())

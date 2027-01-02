@@ -5,9 +5,9 @@ import { createHash } from 'node:crypto';
 import { serve, OFFLINE } from './serve.mjs';
 const [path, content = '{}', set = 'uji@1', where = ''] = process.argv.slice(2), TIME_LIMIT = 20000;
 const s = await serve(), b = await chromium.launch({ args: OFFLINE }), errors = [];
-const R = (modules) => ({ id: 'uji', seed: 'uji', gaya: 'utama@1', set, suasana: 'sore', fps: 30, durasi: 6, ukuran: [360, 640], tokoh: [], benda: [], kamera: [{ t: 0, bidik: 'lebar' }], subtitle: [], modul: modules });
+const R = (modules) => ({ id: 'uji', seed: 'uji', style: 'utama@1', set, mood: 'evening', fps: 30, total_duration: 6, size: [360, 640], characters: [], props: [], camera: [{ t: 0, shot: 'wide' }], subtitle: [], modules: modules });
 const finish = (h) => process.stdout.write(JSON.stringify(h) + '\n', () => process.exit(0)); // wait for the pipe to finish; the image can exceed 64 KB
-const timer = setTimeout(() => finish({ lolos: false, galat: [`lebih dari ${TIME_LIMIT / 1000} detik; kemungkinan perulangan tanpa akhir`] }), TIME_LIMIT);
+const timer = setTimeout(() => finish({ passed: false, error: [`lebih dari ${TIME_LIMIT / 1000} detik; kemungkinan perulangan tanpa akhir`] }), TIME_LIMIT);
 async function capture(modules, times) {
   const p = await b.newPage(); let e = ''; p.on('pageerror', (x) => { e ||= x.message; });
   await p.goto(`${s.url}/engine/stage.html`); await p.waitForFunction(() => document.title === 'ok');
@@ -17,7 +17,7 @@ async function capture(modules, times) {
   if (e) throw new Error(e); await p.close(); return H;
 }
 try {
-  const m = [{ nama: 'uji', jalur: '/' + path, isi: JSON.parse(content), ...(where ? { di: where } : {}) }], T = [0.3, 1.1, 2.4, 4.7];
+  const m = [{ name: 'uji', path: '/' + path, content: JSON.parse(content), ...(where ? { at: where } : {}) }], T = [0.3, 1.1, 2.4, 4.7];
   const [forward, backward, empty] = [await capture(m, T), await capture(m, [...T].reverse()), await capture([], T)];
   const changed = T.filter((t) => forward[t].s !== backward[t].s); if (changed.length) errors.push(`gambar pada ${changed.join(', ')} detik berubah bila urutannya dibalik. Hitung semuanya dari t di draw(t); jangan menambah nilai sedikit demi sedikit, dan pakai api.random(seed, i)`);
   if (T.every((t) => forward[t].s === empty[t].s)) errors.push('modul tidak terlihat. Tambahkan objek ke api.group, dan pastikan letaknya di depan kamera (y 0 sampai 2)');
@@ -28,5 +28,5 @@ try {
   }
   const ms = Math.max(...T.slice(1).map((t) => forward[t].ms)), baseline = Math.max(...T.slice(1).map((t) => empty[t].ms)); if (ms > baseline + 700) errors.push(`satu frame ${ms.toFixed(0)} ms, terlalu lambat. Pakai InstancedMesh atau kurangi jumlah objek`);
   const still = new Set(T.map((t) => forward[t].s)).size === 1;
-  clearTimeout(timer); finish({ lolos: !errors.length, galat: errors, diam: still, ms: Math.round(ms - baseline), gambar: forward[2.4].g });
-} catch (e) { finish({ lolos: false, galat: [e.message.replace(/^page\.evaluate: (Error: )?/, '').split('\n')[0]] }); }
+  clearTimeout(timer); finish({ passed: !errors.length, error: errors, pause: still, ms: Math.round(ms - baseline), image: forward[2.4].g });
+} catch (e) { finish({ passed: false, error: [e.message.replace(/^page\.evaluate: (Error: )?/, '').split('\n')[0]] }); }

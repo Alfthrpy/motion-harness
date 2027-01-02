@@ -13,7 +13,7 @@ Tokoh adalah file terkunci, bukan deskripsi di prompt. Inilah penjaga konsistens
 - **Bentuk:** kepala, rambut, tubuh, pakaian, aksesori, dalam vektor berlapis.
 - **Sudut:** depan, tiga perempat, samping, belakang; peralihannya dihitung, bukan ditukar.
 - **Wajah:** rentang alis, kelopak, pupil, dan mulut yang masih terlihat sebagai tokoh ini.
-- **Ciri pilihan:** `wajah.mata.bulu` (bulu mata), `wajah.mulut.warna` (bibir), `wajah.rona` (pipi), `kepala.anting` (`butir` atau `cincin`). Tokoh yang harus terbaca perempuan tidak cukup hanya diberi rambut panjang.
+- **Ciri pilihan:** `wajah.mata.bulu` (bulu mata), `wajah.mulut.warna` (bibir), `wajah.rona` (pipi), `kepala.anting` (`speckle` atau `cincin`). Tokoh yang harus terbaca perempuan tidak cukup hanya diberi rambut panjang.
 - **Gerak:** berat, kecepatan, kelenturan, postur, kebiasaan kecil.
 - **Suara:** pasangan untuk tiap penyedia, misalnya `{"dalang": "M2", "elevenlabs": "<voice_id>"}`.
 - **Versi:** kartu yang disetujui tidak diubah; perubahan membuat versi baru.

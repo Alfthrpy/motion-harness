@@ -1,0 +1,218 @@
+{
+ "scenes": [
+  {
+   "lines": [
+    {
+     "actions": [
+      {
+       "to": "front_of_table",
+       "do": "walk",
+       "who": "ayu"
+      }
+     ],
+     "pause": 1.2,
+     "camera": "wide"
+    },
+    {
+     "actions": [
+      {
+       "to": "camera",
+       "do": "point",
+       "on_word": "password"
+      },
+      {
+       "do": "raise_hands",
+       "on_word": "tiga"
+      }
+     ],
+     "emotion": "annoyed",
+     "camera": "medium_dimas",
+     "stress": [
+      "password"
+     ],
+     "text": "Siapa yang ganti password WiFi kantor jam sembilan pagi, pas saya lagi presentasi di depan klien dari Surabaya yang sudah nunggu tiga minggu?",
+     "character": "dimas"
+    },
+    {
+     "actions": [
+      {
+       "do": "fold_arms",
+       "before_word": "Saya"
+      }
+     ],
+     "emotion": "flat",
+     "camera": "medium_ayu",
+     "stress": [
+      "lunas"
+     ],
+     "text": "Saya. Hutangmu di kantin belum lunas.",
+     "character": "ayu"
+    },
+    {
+     "pause": 0.8,
+     "camera": "close_dimas"
+    },
+    {
+     "actions": [
+      {
+       "do": "shrug",
+       "on_word": "kantin"
+      }
+     ],
+     "emotion": "confused",
+     "camera": "medium_dimas",
+     "stress": [
+      "kantin"
+     ],
+     "text": "Apa hubungannya WiFi sama kantin?!",
+     "character": "dimas"
+    },
+    {
+     "actions": [
+      {
+       "do": "shrug",
+       "on_word": "juga"
+      }
+     ],
+     "emotion": "flat",
+     "camera": "medium_ayu",
+     "stress": [
+      "saya"
+     ],
+     "text": "Kantinnya punya saya. WiFi-nya juga.",
+     "character": "ayu"
+    },
+    {
+     "actions": [
+      {
+       "become": "surprised",
+       "do": "emotion",
+       "who": "dimas",
+       "delay": 0.2
+      }
+     ],
+     "pause": 0.9,
+     "camera": "close_dimas"
+    },
+    {
+     "actions": [
+      {
+       "do": "scratch_head",
+       "before_word": "Berapa"
+      }
+     ],
+     "emotion": "nervous",
+     "camera": "medium_dimas",
+     "stress": [
+      "totalnya"
+     ],
+     "text": "Berapa totalnya?",
+     "character": "dimas"
+    },
+    {
+     "actions": [
+      {
+       "do": "lean",
+       "on_word": "nyicip",
+       "distance": 0.3
+      }
+     ],
+     "emotion": "flat",
+     "camera_move": "push_in",
+     "camera": "medium_ayu",
+     "stress": [
+      "nyicip"
+     ],
+     "text": "Rp47.500. Lima ribunya buat gorengan yang kamu bilang \"nyicip\".",
+     "character": "ayu"
+    },
+    {
+     "actions": [
+      {
+       "become": "embarrassed",
+       "do": "emotion",
+       "who": "dimas",
+       "delay": 0.2
+      }
+     ],
+     "pause": 0.7,
+     "camera": "close_dimas"
+    },
+    {
+     "actions": [
+      {
+       "prop": "ponsel",
+       "do": "take",
+       "before_word": "Oke"
+      },
+      {
+       "do": "type",
+       "duration": 1.4,
+       "on_word": "transfer"
+      }
+     ],
+     "sounds": [
+      {
+       "name": "notif",
+       "delay": 1.7
+      }
+     ],
+     "emotion": "embarrassed",
+     "camera": "medium_dimas",
+     "stress": [
+      "apa"
+     ],
+     "text": "Oke, saya transfer. Password-nya apa?",
+     "character": "dimas"
+    },
+    {
+     "emotion": "flat",
+     "camera_move": "push_in",
+     "gap": 0.4,
+     "camera": "close_ayu",
+     "stress": [
+      "bayardulu"
+     ],
+     "text": "bayardulu. Huruf kecil semua.",
+     "character": "ayu"
+    },
+    {
+     "actions": [
+      {
+       "become": "flat",
+       "do": "emotion",
+       "who": "dimas",
+       "delay": 0.3
+      }
+     ],
+     "pause": 1.2,
+     "camera": "two_dimas_ayu"
+    }
+   ],
+   "props": {
+    "ponsel": {
+     "at": "on_table",
+     "kind": "ponsel"
+    }
+   },
+   "emotion": {
+    "ayu": "flat",
+    "dimas": "annoyed"
+   },
+   "intent": "Dimas mau presentasi ke klien tapi WiFi kantor mati; Ayu menagih utang kantin dengan wajah datar.",
+   "positions": {
+    "ayu": "entrance",
+    "dimas": "behind_table"
+   }
+  }
+ ],
+ "title": "Password Baru",
+ "music": "funny",
+ "set": "kantor@1",
+ "mood": "morning",
+ "characters": [
+  "dimas@1",
+  "ayu@2"
+ ],
+ "id": "wifi-kantin"
+}

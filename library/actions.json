@@ -1,30 +1,201 @@
 {
-  "nengok":          { "guna": "memutar kepala; badan ikut bila jauh", "isi": { "ke": "nama tokoh, titik set, benda, kiri, kanan, atas, bawah, kamera, atau depan" }, "wajib": ["ke"] },
-  "lirik":           { "guna": "hanya mata yang bergerak", "isi": { "ke": "sama seperti nengok" }, "wajib": ["ke"] },
-  "hadap":           { "guna": "memutar seluruh badan", "isi": { "ke": "sama seperti nengok" }, "wajib": ["ke"] },
-  "jalan":           { "guna": "berjalan ke titik set atau ke dekat tokoh", "isi": { "ke": "titik set, tokoh, atau benda dan meja yang mau diraih (mesin mencari tempat berdirinya); luar = keluar lewat pintu", "cepat": "1 = biasa, 1.6 = tergesa" }, "wajib": ["ke"] },
-  "duduk":           { "guna": "duduk di titik duduk", "isi": { "di": "titik set berjenis duduk" }, "wajib": [] },
-  "berdiri":         { "guna": "bangkit dari duduk", "isi": {}, "wajib": [] },
-  "ambil":           { "guna": "mengambil benda di dekatnya", "isi": { "benda": "nama benda", "tangan": "kiri atau kanan" }, "wajib": ["benda"] },
-  "taruh":           { "guna": "menaruh benda yang dipegang", "isi": { "benda": "nama benda", "di": "titik set; kosong = kembali ke tempat asal" }, "wajib": ["benda"] },
-  "makan":           { "guna": "memakan benda yang dipegang: tiga gigitan selama 2 detik, lalu habis. ambil dulu", "isi": { "benda": "nama benda, misalnya gorengan" }, "wajib": ["benda"] },
-  "beri":            { "guna": "menyerahkan benda yang dipegang", "isi": { "benda": "nama benda", "ke": "tokoh" }, "wajib": ["benda", "ke"] },
-  "tunjuk":          { "guna": "menunjuk sesuatu", "isi": { "ke": "sama seperti nengok" }, "wajib": ["ke"] },
-  "lambai":          { "guna": "melambaikan tangan", "isi": {}, "wajib": [] },
-  "angguk":          { "guna": "mengangguk", "isi": { "kali": "1 sampai 4" }, "wajib": [] },
-  "geleng":          { "guna": "menggeleng", "isi": { "kali": "1 sampai 4" }, "wajib": [] },
-  "kaget":           { "guna": "tersentak ke belakang, badan terangkat", "isi": {}, "wajib": [] },
-  "lompat":          { "guna": "melompat di tempat", "isi": { "tinggi": "meter, biasanya 0.15 sampai 0.5" }, "wajib": [] },
-  "angkat_bahu":     { "guna": "mengangkat bahu dan membuka tangan", "isi": {}, "wajib": [] },
-  "lipat_tangan":    { "guna": "melipat tangan di dada sampai ada aksi tangan lain", "isi": {}, "wajib": [] },
-  "tangan_pinggang": { "guna": "berkacak pinggang", "isi": {}, "wajib": [] },
-  "pikir":           { "guna": "memegang dagu", "isi": {}, "wajib": [] },
-  "tepuk_jidat":     { "guna": "menepuk dahi", "isi": {}, "wajib": [] },
-  "garuk_kepala":    { "guna": "menggaruk kepala", "isi": {}, "wajib": [] },
-  "angkat_tangan":   { "guna": "kedua tangan naik, menyerah atau bersorak", "isi": {}, "wajib": [] },
-  "condong":         { "guna": "mencondongkan badan ke lawan bicara", "isi": { "sejauh": "-1 mundur sampai 1 maju" }, "wajib": [] },
-  "ketik":           { "guna": "mengetik selama beberapa saat", "isi": { "lama": "detik" }, "wajib": [] },
-  "gemetar":         { "guna": "badan bergetar", "isi": { "lama": "detik" }, "wajib": [] },
-  "santai":          { "guna": "tangan dan badan kembali ke posisi biasa", "isi": {}, "wajib": [] },
-  "emosi":           { "guna": "mengganti ekspresi di tengah baris", "isi": { "jadi": "nama emosi" }, "wajib": ["jadi"] }
+ "look": {
+  "purpose": "memutar kepala; badan ikut bila jauh",
+  "content": {
+   "to": "nama tokoh, titik set, benda, kiri, kanan, atas, bawah, kamera, atau depan"
+  },
+  "required": [
+   "to"
+  ]
+ },
+ "glance": {
+  "purpose": "hanya mata yang bergerak",
+  "content": {
+   "to": "sama seperti nengok"
+  },
+  "required": [
+   "to"
+  ]
+ },
+ "face": {
+  "purpose": "memutar seluruh badan",
+  "content": {
+   "to": "sama seperti nengok"
+  },
+  "required": [
+   "to"
+  ]
+ },
+ "walk": {
+  "purpose": "berjalan ke titik set atau ke dekat tokoh",
+  "content": {
+   "to": "titik set, tokoh, atau benda dan meja yang mau diraih (mesin mencari tempat berdirinya); luar = keluar lewat pintu",
+   "speed": "1 = biasa, 1.6 = tergesa"
+  },
+  "required": [
+   "to"
+  ]
+ },
+ "sit": {
+  "purpose": "duduk di titik duduk",
+  "content": {
+   "at": "titik set berjenis duduk"
+  },
+  "required": []
+ },
+ "stand": {
+  "purpose": "bangkit dari duduk",
+  "content": {},
+  "required": []
+ },
+ "take": {
+  "purpose": "mengambil benda di dekatnya",
+  "content": {
+   "prop": "nama benda",
+   "hand": "kiri atau kanan"
+  },
+  "required": [
+   "prop"
+  ]
+ },
+ "put": {
+  "purpose": "menaruh benda yang dipegang",
+  "content": {
+   "prop": "nama benda",
+   "at": "titik set; kosong = kembali ke tempat asal"
+  },
+  "required": [
+   "prop"
+  ]
+ },
+ "eat": {
+  "purpose": "memakan benda yang dipegang: tiga gigitan selama 2 detik, lalu habis. ambil dulu",
+  "content": {
+   "prop": "nama benda, misalnya gorengan"
+  },
+  "required": [
+   "prop"
+  ]
+ },
+ "give": {
+  "purpose": "menyerahkan benda yang dipegang",
+  "content": {
+   "prop": "nama benda",
+   "to": "tokoh"
+  },
+  "required": [
+   "prop",
+   "to"
+  ]
+ },
+ "point": {
+  "purpose": "menunjuk sesuatu",
+  "content": {
+   "to": "sama seperti nengok"
+  },
+  "required": [
+   "to"
+  ]
+ },
+ "wave": {
+  "purpose": "melambaikan tangan",
+  "content": {},
+  "required": []
+ },
+ "nod": {
+  "purpose": "mengangguk",
+  "content": {
+   "times": "1 sampai 4"
+  },
+  "required": []
+ },
+ "shake_head": {
+  "purpose": "menggeleng",
+  "content": {
+   "times": "1 sampai 4"
+  },
+  "required": []
+ },
+ "startle": {
+  "purpose": "tersentak ke belakang, badan terangkat",
+  "content": {},
+  "required": []
+ },
+ "jump": {
+  "purpose": "melompat di tempat",
+  "content": {
+   "height": "meter, biasanya 0.15 sampai 0.5"
+  },
+  "required": []
+ },
+ "shrug": {
+  "purpose": "mengangkat bahu dan membuka tangan",
+  "content": {},
+  "required": []
+ },
+ "fold_arms": {
+  "purpose": "melipat tangan di dada sampai ada aksi tangan lain",
+  "content": {},
+  "required": []
+ },
+ "hands_on_hips": {
+  "purpose": "berkacak pinggang",
+  "content": {},
+  "required": []
+ },
+ "think": {
+  "purpose": "memegang dagu",
+  "content": {},
+  "required": []
+ },
+ "facepalm": {
+  "purpose": "menepuk dahi",
+  "content": {},
+  "required": []
+ },
+ "scratch_head": {
+  "purpose": "menggaruk kepala",
+  "content": {},
+  "required": []
+ },
+ "raise_hands": {
+  "purpose": "kedua tangan naik, menyerah atau bersorak",
+  "content": {},
+  "required": []
+ },
+ "lean": {
+  "purpose": "mencondongkan badan ke lawan bicara",
+  "content": {
+   "distance": "-1 mundur sampai 1 maju"
+  },
+  "required": []
+ },
+ "type": {
+  "purpose": "mengetik selama beberapa saat",
+  "content": {
+   "duration": "detik"
+  },
+  "required": []
+ },
+ "tremble": {
+  "purpose": "badan bergetar",
+  "content": {
+   "duration": "detik"
+  },
+  "required": []
+ },
+ "relax": {
+  "purpose": "tangan dan badan kembali ke posisi biasa",
+  "content": {},
+  "required": []
+ },
+ "emotion": {
+  "purpose": "mengganti ekspresi di tengah baris",
+  "content": {
+   "become": "nama emosi"
+  },
+  "required": [
+   "become"
+  ]
+ }
 }

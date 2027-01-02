@@ -40,7 +40,7 @@ def check() -> list[dict]:
     result = []
 
     def add(name, info, required, how):
-        result.append({"nama": name, "ada": bool(info), "info": info or "", "wajib": required, "cara": how})
+        result.append({"name": name, "has": bool(info), "info": info or "", "required": required, "how": how})
 
     node = _run("node", "--version")
     add("Node.js 22+", node if node and int(node.lstrip("v").split(".")[0]) >= 22 else "", True, "https://nodejs.org")

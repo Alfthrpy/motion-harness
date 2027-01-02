@@ -24,7 +24,7 @@ Agen murah tidak boleh mengakali cacat mesin dengan mengubah cerita.
 | 2. Papan cerita | Satu gambar per baris, dengan suara | Kamera, emosi, dan musik sudah terasa tanpa render penuh |
 | 3. Draf | Video utuh | Gerak dan irama baru bisa dinilai saat diputar |
 
-Mode per video: `penuh` (tiga tahap), `ringkas` (cerita dan draf, bawaan), `bebas` (tanpa berhenti, hasilnya ditandai belum ditinjau).
+Mode per video: `full` (tiga tahap), `brief` (cerita dan draf, bawaan), `free` (tanpa berhenti, hasilnya ditandai belum ditinjau).
 
 ## Cara kerja
 1. Agen memanggil `submit(id, stage)`. Alat menyimpan versinya, lalu agen berhenti.
@@ -34,7 +34,7 @@ Mode per video: `penuh` (tiga tahap), `ringkas` (cerita dan draf, bawaan), `beba
 
 ## Aturan
 - Persetujuan terikat pada sidik arahan, suara, tokoh, set, dan versi mesin. Bila salah satunya berubah, persetujuan gugur.
-- Kecuali pada mode `bebas`, `render(final)` ditolak tanpa persetujuan draf yang masih berlaku. Suara dan render draf ditolak bila cerita belum pernah disetujui.
+- Kecuali pada mode `free`, `render(final)` ditolak tanpa persetujuan draf yang masih berlaku. Suara dan render draf ditolak bila cerita belum pernah disetujui.
 - Kunci ini berlaku untuk agen lewat MCP dan agen di dalam aplikasi. Terminal dianggap tangan pemilik, jadi agen yang punya akses terminal bisa melewatinya.
 - Menyetujui dan mengganti mode hanya bisa dari aplikasi, tidak tersedia di MCP.
 - Setelah tiga putaran pada catatan yang sama, agen berhenti dan melapor.

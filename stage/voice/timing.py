@@ -13,7 +13,7 @@ def split(text: str) -> dict:
             shown.append(k)
         else:
             shown[-1] += " " + k
-    return {"tampil": shown}
+    return {"shown": shown}
 
 
 def plain(word: str) -> str:
@@ -31,7 +31,7 @@ def align(text: str, heard: list[tuple[str, float, float]], x: np.ndarray, sr: i
     """Match the letters of the script with the letters heard, then fill the gaps evenly.
 
     Returns the words and the matched share of letters (0-1). A Whisper mishearing only shifts times, it does not change words."""
-    shown = split(text)["tampil"]
+    shown = split(text)["shown"]
     spoken = [_spoken(k, spelling or {}) or "a" for k in shown]
     chars = "".join(spoken)
     hd, char_times = "", []
@@ -61,7 +61,7 @@ def align(text: str, heard: list[tuple[str, float, float]], x: np.ndarray, sr: i
         j = i + len(u)
         if j - 1 in anchors and j > i + 1:
             b = min(b, float(where[j - 1]) + max(0.05, (float(where[j - 1]) - a) / max(1, len(u) - 1) * 1.6))
-        result.append({"teks": t, "mulai": round(a, 3), "selesai": round(max(b, a + 0.04), 3)})
+        result.append({"text": t, "start": round(a, 3), "end": round(max(b, a + 0.04), 3)})
         i = j
     return tidy(result, x, sr), matched / max(1, len(chars))
 
@@ -78,17 +78,17 @@ def tidy(words: list[dict], x: np.ndarray, sr: int) -> list[dict]:
     # the boundary between words moves to the nearest energy valley
     smooth = np.convolve(e, np.ones(3) / 3, "same")
     for p, q in zip(words, words[1:]):
-        j = int(q["mulai"] * 100)
-        a, b = max(int(p["mulai"] * 100) + 4, j - 9), min(n - 1, j + 9, int(q["selesai"] * 100) - 4)
+        j = int(q["start"] * 100)
+        a, b = max(int(p["start"] * 100) + 4, j - 9), min(n - 1, j + 9, int(q["end"] * 100) - 4)
         if b > a + 2:
             m = a + int(np.argmin(smooth[a:b] + 0.02 * np.abs(np.arange(a, b) - j) / 9 * smooth.max()))
             if smooth[m] < smooth[min(j, n - 1)] * 0.6:
-                if p["selesai"] > m / 100 - 0.06:
-                    p["selesai"] = round(m / 100, 3)
-                q["mulai"] = round(m / 100, 3)
+                if p["end"] > m / 100 - 0.06:
+                    p["end"] = round(m / 100, 3)
+                q["start"] = round(m / 100, 3)
     for k in words:
         # a long silence inside one word means the pause was counted too: pick the longer side
-        a, b = int(k["mulai"] * 100), min(n, int(k["selesai"] * 100))
+        a, b = int(k["start"] * 100), min(n, int(k["end"] * 100))
         j = a
         while j < b:
             if not quiet[j]:
@@ -99,13 +99,13 @@ def tidy(words: list[dict], x: np.ndarray, sr: int) -> list[dict]:
                 m += 1
             if m - j >= (8 if j - a > 3 else 2):
                 if b - m >= j - a and b - m >= 3:
-                    k["mulai"] = round(m / 100, 3)
+                    k["start"] = round(m / 100, 3)
                 elif j - a >= 3:
-                    k["selesai"] = round(j / 100, 3)
+                    k["end"] = round(j / 100, 3)
                     break
             j = m
     for a, b in zip(words, words[1:]):
-        a["selesai"] = round(min(a["selesai"], max(b["mulai"], a["mulai"] + 0.02)), 3)
+        a["end"] = round(min(a["end"], max(b["start"], a["start"] + 0.02)), 3)
     return words
 
 
@@ -117,13 +117,13 @@ def from_characters(text: str, chars: list[str], starts: list[float], ends: list
     else:
         index_map = {i: i for i in range(len(text))}
     result, i = [], 0
-    for k in split(text)["tampil"]:
+    for k in split(text)["shown"]:
         a = re.compile(r"\s+".join(map(re.escape, k.split()))).search(text, i)
         i = a.end()
         indexes = [index_map[j] for j in range(a.start(), a.end()) if j in index_map and text[j].isalnum()] or [index_map[j] for j in range(a.start(), a.end()) if j in index_map]
         if not indexes:
-            t = result[-1]["selesai"] if result else 0.0
-            result.append({"teks": k, "mulai": t, "selesai": t + 0.05})
+            t = result[-1]["end"] if result else 0.0
+            result.append({"text": k, "start": t, "end": t + 0.05})
             continue
-        result.append({"teks": k, "mulai": round(starts[indexes[0]], 3), "selesai": round(max(ends[indexes[-1]], starts[indexes[0]] + 0.04), 3)})
+        result.append({"text": k, "start": round(starts[indexes[0]], 3), "end": round(max(ends[indexes[-1]], starts[indexes[0]] + 0.04), 3)})
     return result

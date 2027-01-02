@@ -199,10 +199,10 @@ def board(p: dict) -> Image.Image:
     if H > 1024:
         W, H = round(W * 1024 / H), 1024
     r = _random(repr(p))
-    background = paint(p["warna"], noise(r, 3, 3) * 0.16 + noise(r, 3, 16) * 0.12)
+    background = paint(p["color"], noise(r, 3, 3) * 0.16 + noise(r, 3, 16) * 0.12)
     im = _to_image(np.asarray(Image.fromarray((np.clip(background, 0, 1) * 255).astype(np.uint8)).resize((W, H))) / 255)
     g = ImageDraw.Draw(im)
-    decoration, ink = p.get("hias", ""), p["tinta"]
+    decoration, ink = p.get("decor", ""), p["ink"]
     edge = round(min(W, H) * 0.05)
     top = 0
     if decoration == "papan":
@@ -212,14 +212,14 @@ def board(p: dict) -> Image.Image:
         for i in range(3):
             g.ellipse([20 + i * 30, H * 0.035, 38 + i * 30, H * 0.035 + 18], fill=["#e4572e", "#f2a541", "#7ac08a"][i])
         g.rectangle([0, H * 0.11, W * 0.24, H], fill="#c9dad0")
-        if not p["teks"]:
+        if not p["text"]:
             for i in range(6):
                 g.rounded_rectangle([W * 0.3, H * (0.2 + i * 0.125), W * (0.3 + r.uniform(0.25, 0.62)), H * (0.255 + i * 0.125)], 8, fill=["#8fb0a8", "#f2a541"][i == 2])
         top = H * 0.13
     elif decoration in ("kopi", "ikan", "hati", "bintang", "buah", "matahari"):
         _draw_decoration(g, decoration, W / 2, H * 0.34, min(W, H) * 0.24, ink)
         top = H * 0.58
-    line = [str(b) for b in p["teks"]]
+    line = [str(b) for b in p["text"]]
     if line:
         space = (H - top - edge * 2.4) / len(line)
         left = W * 0.27 if decoration == "aplikasi" else edge * 2

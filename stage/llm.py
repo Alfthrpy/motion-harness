@@ -46,4 +46,4 @@ def call(messages: list, tools: list | None = None, max: int = 30000) -> tuple[d
         time.sleep(3 * (attempt + 1))
     u, h = d.get("usage") or {}, PRICES.get(name)
     a, c = u.get("prompt_tokens", 0), u.get("completion_tokens", 0)
-    return d["choices"][0]["message"], {"masuk": a, "keluar": c, "rupiah": round((a * h[0] + c * h[1]) / 1e6, 2) if h else None, "henti": d["choices"][0].get("finish_reason")}
+    return d["choices"][0]["message"], {"tokens_in": a, "exit": c, "rupiah": round((a * h[0] + c * h[1]) / 1e6, 2) if h else None, "stop_reason": d["choices"][0].get("finish_reason")}

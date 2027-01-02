@@ -1,25 +1,25 @@
 {
  "id": "dimas@1",
- "nama": "Dimas",
- "peran": "manajer kantor",
- "sifat": "gila kerja, tersinggung bila dikoreksi",
- "cara_bicara": "rapi, penuh istilah",
- "kata_khas": [
+ "name": "Dimas",
+ "role": "manajer kantor",
+ "traits": "gila kerja, tersinggung bila dikoreksi",
+ "speaking_style": "rapi, penuh istilah",
+ "catchphrases": [
   "sinergi",
   "secepatnya"
  ],
- "warna": {
-  "kulit": "#d9a077",
-  "garisKulit": "#8a5138",
-  "rambut": "#26222b"
+ "color": {
+  "skin": "#d9a077",
+  "skin_line": "#8a5138",
+  "hair": "#26222b"
  },
- "kepala": {
-  "jari": 0.27,
-  "lebar": 0.86,
-  "tinggi": 1.14,
-  "rambut": {
-   "tebal": 0.1,
-   "garis": [
+ "head": {
+  "radius": 0.27,
+  "width": 0.86,
+  "height": 1.14,
+  "hair": {
+   "thickness": 0.1,
+   "line": [
     [
      -180,
      -34
@@ -69,7 +69,7 @@
      -30
     ]
    ],
-   "kilap": [
+   "shine": [
     [
      10,
      0.09
@@ -79,79 +79,79 @@
      0.04
     ]
    ],
-   "gumpal": [
+   "clumps": [
     {
-     "bentuk": "bulat",
-     "bujur": -14,
-     "lintang": 62,
-     "ukuran": 0.36,
-     "gepeng": 0.55
+     "shape": "bulat",
+     "longitude": -14,
+     "latitude": 62,
+     "size": 0.36,
+     "squash": 0.55
     }
    ]
   }
  },
- "wajah": {
-  "mata": {
-   "jarak": 19,
-   "lintang": 4,
-   "ukuran": 0.075
+ "face": {
+  "eyes": {
+   "distance_apart": 19,
+   "latitude": 4,
+   "size": 0.075
   },
-  "alis": {
-   "tinggi": 14,
-   "panjang": 0.15,
-   "tebal": 0.05,
-   "lengkung": -0.01
+  "brows": {
+   "height": 14,
+   "length": 0.15,
+   "thickness": 0.05,
+   "curve": -0.01
   },
-  "hidung": {
-   "lintang": -10,
-   "maju": 0.18,
-   "lebar": 0.05
+  "nose": {
+   "latitude": -10,
+   "forward": 0.18,
+   "width": 0.05
   },
-  "mulut": {
-   "lintang": -31,
-   "lebar": 0.15
+  "mouth": {
+   "latitude": -31,
+   "width": 0.15
   }
  },
- "badan": {
-  "kaki": 0.78,
-  "tinggi": 0.56,
-  "lebar": 0.4,
-  "tebal": 0.72,
-  "bahu": 0.98,
-  "pinggul": 0.84,
-  "lengan": 0.33,
-  "tebalLengan": 0.066,
-  "tebalKaki": 0.072
+ "body": {
+  "legs": 0.78,
+  "height": 0.56,
+  "width": 0.4,
+  "thickness": 0.72,
+  "shoulder": 0.98,
+  "hips": 0.84,
+  "arm": 0.33,
+  "arm_thickness": 0.066,
+  "leg_thickness": 0.072
  },
- "pakaian": {
-  "atas": {
-   "jenis": "jas",
-   "warna": "#4b4a63",
-   "dalam": "#fbf6ea",
-   "lengan": "panjang"
+ "clothes": {
+  "top": {
+   "kind": "jas",
+   "color": "#4b4a63",
+   "inner": "#fbf6ea",
+   "arm": "panjang"
   },
-  "bawah": {
-   "jenis": "celana",
-   "warna": "#3c3b52"
+  "bottom": {
+   "kind": "celana",
+   "color": "#3c3b52"
   },
-  "sepatu": "#5a3526",
-  "hiasan": [
+  "shoes": "#5a3526",
+  "decorations": [
    {
-    "jenis": "kartu",
-    "warna": "#e4572e"
+    "kind": "kartu",
+    "color": "#e4572e"
    }
   ]
  },
- "gerak": {
-  "cepat": 1.05,
-  "lentur": 0.12,
-  "ancang": 0.05,
-  "berat": 0.45,
-  "gelisah": 0.4,
-  "bungkuk": -0.02
+ "motion": {
+  "speed": 1.05,
+  "bounce": 0.12,
+  "windup": 0.05,
+  "weight": 0.45,
+  "restless": 0.4,
+  "stoop": -0.02
  },
- "suara": {
+ "voice": {
   "dalang": "M1"
  },
- "bawaan": true
+ "accessories": true
 }

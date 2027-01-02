@@ -11,10 +11,11 @@ Harness pembuat video motion: tokoh 2D hidup di ruang 3D, dijalankan agen bermod
 | [M2](milestones/M2-characters.md) | Tokoh dan akting | [SPEC-004](specs/M2-characters/SPEC-004-character-cards.md), [SPEC-005](specs/M2-characters/SPEC-005-motion-engine.md) | 0/6 | 6 |
 | [M3](milestones/M3-sets.md) | Pabrik set | [SPEC-006](specs/M3-sets/SPEC-006-set-factory.md) | 0/4 | 4 |
 | [M4](milestones/M4-voice.md) | Suara dan waktu | [SPEC-007](specs/M4-voice/SPEC-007-voice-and-timing.md), [SPEC-015](specs/M4-voice/SPEC-015-music.md) | 0/8 | 5 |
-| [M5](milestones/M5-director.md) | Sutradara | [SPEC-008](specs/M5-director/SPEC-008-direction.md), [SPEC-009](specs/M5-director/SPEC-009-story-and-camera.md), [SPEC-010](specs/M5-director/SPEC-010-agent-tools.md), [SPEC-014](specs/M5-director/SPEC-014-owner-review.md), [SPEC-016](specs/M5-director/SPEC-016-local-app.md), [SPEC-017](specs/M5-director/SPEC-017-cards.md) | 0/13 | 12 |
+| [M5](milestones/M5-director.md) | Sutradara | [SPEC-008](specs/M5-director/SPEC-008-direction.md), [SPEC-009](specs/M5-director/SPEC-009-story-and-camera.md), [SPEC-010](specs/M5-director/SPEC-010-agent-tools.md), [SPEC-014](specs/M5-director/SPEC-014-owner-review.md), [SPEC-016](specs/M5-director/SPEC-016-local-app.md), [SPEC-017](specs/M5-director/SPEC-017-cards.md) | 0/14 | 13 |
 | [M6](milestones/M6-freedom.md) | Kebebasan dan pustaka | [SPEC-011](specs/M6-freedom/SPEC-011-freedom-and-library.md) | 0/2 | 2 |
 | [M7](milestones/M7-quality.md) | Juri dan mutu | [SPEC-012](specs/M7-quality/SPEC-012-quality-checks.md) | 0/4 | 3 |
 | [M8](milestones/M8-release.md) | Uji matang dan rilis | [SPEC-013](specs/M8-release/SPEC-013-release-test.md) | 0/2 | 0 |
+| [M9](milestones/M9-studio.md) | Studio aset dan studio seri | [SPEC-018](specs/M9-studio/SPEC-018-asset-studio.md), [SPEC-019](specs/M9-studio/SPEC-019-series-studio.md) | 0/2 | 0 |
 
 Log terakhir: [2027-01-01-10-crew](logs/2027-01-01-10-crew.md)
 <!-- otomatis: akhir -->
