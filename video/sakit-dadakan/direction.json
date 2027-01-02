@@ -1,0 +1,395 @@
+{
+ "title": "Sup untuk Orang Sakit",
+ "set": "ruang_tamu@1",
+ "mood": "morning",
+ "music": "funny",
+ "characters": [
+  "bu_sari@1",
+  "raka@1"
+ ],
+ "scenes": [
+  {
+   "intent": "Raka pura-pura sakit perut untuk bolos kerja bakti, tetapi Bu Sari memaksanya menghabiskan sup sampai kekenyangan hingga ia mengaku mau ikut kerja bakti.",
+   "positions": {
+    "bu_sari": "sofa_left",
+    "raka": "sofa_right"
+   },
+   "emotion": {
+    "bu_sari": "calm",
+    "raka": "nervous"
+   },
+   "props": {
+    "piring": {
+     "kind": "piring",
+     "held_by": "bu_sari"
+    }
+   },
+   "lines": [
+    {
+     "character": "bu_sari",
+     "text": "Raka, Bu bawakan sup ayam. Katanya perutmu sakit, ya?",
+     "emotion": "calm",
+     "stress": [
+      "sakit"
+     ],
+     "actions": [
+      {
+       "who": "bu_sari",
+       "do": {
+        "name": "show_prop",
+        "steps": [
+         {
+          "duration": 0.4,
+          "hand_right": {
+           "side": 0.4,
+           "top": -0.12,
+           "front": 0.7
+          },
+          "body": {
+           "lean": 0.1
+          }
+         },
+         {
+          "duration": 1.9,
+          "hand_right": {
+           "side": 0.4,
+           "top": -0.1,
+           "front": 0.72
+          }
+         }
+        ]
+       },
+       "prop": "piring"
+      },
+      {
+       "who": "raka",
+       "do": "emotion",
+       "become": "nervous",
+       "after_word": "sakit"
+      }
+     ],
+     "gap": 0.08,
+     "camera": "two_bu_sari_raka"
+    },
+    {
+     "character": "raka",
+     "text": "Iya Bu, perut saya bunyi terus, nggak kuat buat kerja bakti.",
+     "emotion": "nervous",
+     "stress": [
+      "perut"
+     ],
+     "actions": [
+      {
+       "who": "bu_sari",
+       "do": "emotion",
+       "become": "suspicious",
+       "after_word": "bakti"
+      }
+     ],
+     "gap": 0.08,
+     "camera": "medium_raka"
+    },
+    {
+     "character": "bu_sari",
+     "text": "Di warkop tadi kamu bilang mau bolos kerja bakti, kan?",
+     "emotion": "suspicious",
+     "stress": [
+      "bolos"
+     ],
+     "actions": [
+      {
+       "who": "bu_sari",
+       "do": "point",
+       "to": "raka",
+       "on_word": "bolos"
+      },
+      {
+       "who": "raka",
+       "do": "emotion",
+       "become": "panicked",
+       "after_word": "bolos"
+      }
+     ],
+     "gap": 0.55,
+     "camera": "close_raka"
+    },
+    {
+     "character": "raka",
+     "text": "Lho, itu kemarin Bu. Hari ini saya beneran sakit perut.",
+     "emotion": "nervous",
+     "stress": [
+      "beneran"
+     ],
+     "actions": [
+      {
+       "who": "raka",
+       "do": "shake_head",
+       "on_word": "kemarin"
+      },
+      {
+       "who": "bu_sari",
+       "do": "emotion",
+       "become": "suspicious",
+       "after_word": "beneran"
+      }
+     ],
+     "gap": 0.08,
+     "camera": "two_raka_bu_sari"
+    },
+    {
+     "character": "bu_sari",
+     "text": "Oh gitu. Orang pura-pura sakit harus habiskan supnya, nak.",
+     "emotion": "sarcastic",
+     "stress": [
+      "pura-pura"
+     ],
+     "actions": [
+      {
+       "who": "bu_sari",
+       "do": "give",
+       "prop": "piring",
+       "to": "raka"
+      },
+      {
+       "who": "raka",
+       "do": "emotion",
+       "become": "scared",
+       "after_word": "pura-pura"
+      }
+     ],
+     "gap": 0.55,
+     "camera": "two_bu_sari_raka"
+    },
+    {
+     "character": "raka",
+     "text": "Bu, pelan-pelan saja, perut saya belum kuat makan banyak.",
+     "emotion": "nervous",
+     "stress": [
+      "pelan-pelan"
+     ],
+     "actions": [
+      {
+       "who": "bu_sari",
+       "do": "emotion",
+       "become": "flat",
+       "after_word": "banyak"
+      }
+     ],
+     "gap": 0.08,
+     "camera": "medium_raka"
+    },
+    {
+     "character": "bu_sari",
+     "text": "Justru itu. Buka mulut, Bu suapi sampai piringnya kosong.",
+     "emotion": "calm",
+     "stress": [
+      "kosong"
+     ],
+     "actions": [
+      {
+       "who": "raka",
+       "do": "eat",
+       "prop": "piring"
+      },
+      {
+       "who": "bu_sari",
+       "do": "lean",
+       "on_word": "Buka"
+      },
+      {
+       "who": "raka",
+       "do": "emotion",
+       "become": "panicked",
+       "after_word": "kosong"
+      }
+     ],
+     "gap": 0.08,
+     "camera": "full_raka"
+    },
+    {
+     "character": "raka",
+     "text": "Santai Bu, saya sudah kenyang, serius tidak bisa masuk lagi.",
+     "emotion": "panicked",
+     "stress": [
+      "kenyang"
+     ],
+     "actions": [
+      {
+       "who": "bu_sari",
+       "do": "emotion",
+       "become": "flat",
+       "after_word": "kenyang"
+      }
+     ],
+     "gap": 0.08,
+     "camera": "close_bu_sari"
+    },
+    {
+     "character": "bu_sari",
+     "text": "Baru setengah, Raka. Kamu sehat, jadi makan terus saja.",
+     "emotion": "sarcastic",
+     "stress": [
+      "setengah"
+     ],
+     "actions": [
+      {
+       "who": "raka",
+       "do": "emotion",
+       "become": "scared",
+       "after_word": "sehat"
+      }
+     ],
+     "gap": 0.08,
+     "camera": "two_bu_sari_raka"
+    },
+    {
+     "character": "raka",
+     "text": "Lho Bu, bukannya orang sakit tidak boleh dipaksa makan?",
+     "emotion": "nervous",
+     "stress": [
+      "dipaksa"
+     ],
+     "actions": [
+      {
+       "who": "raka",
+       "do": "shrug",
+       "on_word": "dipaksa"
+      },
+      {
+       "who": "bu_sari",
+       "do": "emotion",
+       "become": "confused",
+       "after_word": "dipaksa"
+      }
+     ],
+     "gap": 0.55,
+     "camera": "medium_raka"
+    },
+    {
+     "character": "bu_sari",
+     "text": "Betul, nak. Makanya Bu paksa kamu karena kamu tidak sakit.",
+     "emotion": "proud",
+     "stress": [
+      "sakit"
+     ],
+     "actions": [
+      {
+       "who": "raka",
+       "do": "emotion",
+       "become": "panicked",
+       "after_word": "sakit"
+      }
+     ],
+     "gap": 0.15,
+     "camera": "close_bu_sari",
+     "camera_move": "push_in"
+    },
+    {
+     "pause": 1.3,
+     "actions": [
+      {
+       "who": "raka",
+       "do": "emotion",
+       "become": "panicked",
+       "delay": 0.15
+      }
+     ],
+     "camera": "extreme_close_raka"
+    },
+    {
+     "character": "raka",
+     "text": "Bu, tolong berhenti, perut saya sekarang penuh sekali.",
+     "emotion": "panicked",
+     "stress": [
+      "penuh"
+     ],
+     "actions": [
+      {
+       "who": "raka",
+       "do": "hold",
+       "part": "belly",
+       "on_word": "penuh"
+      },
+      {
+       "who": "bu_sari",
+       "do": "emotion",
+       "become": "calm",
+       "after_word": "berhenti"
+      }
+     ],
+     "gap": 0.08,
+     "camera": "close_raka"
+    },
+    {
+     "character": "bu_sari",
+     "text": "Satu suapan terakhir. Habis ini kamu jujur mau kerja bakti.",
+     "emotion": "calm",
+     "stress": [
+      "terakhir"
+     ],
+     "actions": [
+      {
+       "who": "raka",
+       "do": "emotion",
+       "become": "scared",
+       "after_word": "terakhir"
+      }
+     ],
+     "gap": 0.55,
+     "camera": "medium_bu_sari"
+    },
+    {
+     "character": "raka",
+     "text": "Saya mau, Bu, tapi sekarang nggak bisa bangun karena kekenyangan.",
+     "emotion": "tired",
+     "stress": [
+      "kekenyangan"
+     ],
+     "actions": [
+      {
+       "who": "bu_sari",
+       "do": "emotion",
+       "become": "laughing",
+       "after_word": "kekenyangan"
+      }
+     ],
+     "gap": 0.15,
+     "music": [
+      {
+       "do": "stop"
+      }
+     ],
+     "camera": "two_raka_bu_sari"
+    },
+    {
+     "pause": 1.9,
+     "actions": [
+      {
+       "who": "bu_sari",
+       "do": "emotion",
+       "become": "laughing",
+       "delay": 0.15
+      },
+      {
+       "who": "bu_sari",
+       "do": "look",
+       "to": "camera",
+       "delay": 0.8
+      }
+     ],
+     "music": [
+      {
+       "do": "in"
+      }
+     ],
+     "camera": "close_bu_sari",
+     "camera_move": "push_in"
+    }
+   ],
+   "set": "ruang_tamu@1",
+   "mood": "morning",
+   "music": "funny"
+  }
+ ],
+ "id": "sakit-dadakan"
+}

@@ -42,6 +42,8 @@ function drawShape(c, s, g) {
 }
 /** Small props sit inside the fist, this far above their bottom edge; the others stand on the hand. */
 export const GRIP = { kunci: 0.08 };
+/** Eaten or drunk from: one helping does not make the dish disappear. The same names as DISHES in stage/direction.py. */
+export const DISHES = new Set(['piring', 'gelas', 'cangkir']);
 export const FLAT_PROPS = new Set(['kertas', 'amplop', 'uang', 'buku', 'ponsel', 'kunci', 'kabel']);
 
 const ONE_HANDED = new Set(['wave', 'think', 'hold', 'facepalm', 'scratch_head']), otherHand = (s) => (s === 'left' ? 'right' : 'left');
@@ -64,11 +66,11 @@ export function assignHands(R) {
   for (const b of R.props ?? []) if (b.held_by && held[b.held_by]) { const s = freeHand(b.held_by); if (!s) { handsFull(b.held_by, b.name, 0); continue; } held[b.held_by][s] = b.name; b.side_of = s; }
   for (const { n, e } of R.characters.flatMap((t) => (t.events ?? []).map((e) => ({ n: t.name, e }))).sort((a, b) => a.e.t - b.e.t)) {
     const k = e.do, H = held[n];
-    if (k?.steps) e.do = switchHand(k, H, e.hand);
+    if (k?.steps) e.do = switchHand(k, H, (e.prop && holdingHand(n, e.prop)) || e.hand); // a motion about a held prop is made by the hand that holds it
     else if (k === 'take') {
       const giver = Object.keys(held).find((o) => holdingHand(o, e.prop)), s = holdingHand(n, e.prop) ?? freeHand(n, e.hand); if (giver && giver !== n) held[giver][holdingHand(giver, e.prop)] = null;
       if (!s) handsFull(n, e.prop, e.t); e.hand = s ?? 'right'; H[e.hand] = e.prop;
-    } else if (k === 'eat') { e.hand = holdingHand(n, e.prop) ?? freeHand(n, e.hand) ?? 'right'; if (H[e.hand] === e.prop) H[e.hand] = null;
+    } else if (k === 'eat') { e.hand = holdingHand(n, e.prop) ?? freeHand(n, e.hand) ?? 'right'; if (DISHES.has(kinds[e.prop])) H[e.hand] = e.prop; else if (H[e.hand] === e.prop) H[e.hand] = null;
     } else if (k === 'put') { e.hand = holdingHand(n, e.prop) ?? e.hand ?? 'right'; if (H[e.hand] === e.prop) H[e.hand] = null; }
     else if (k === 'give') {
       e.hand = holdingHand(n, e.prop) ?? e.hand ?? 'right'; if (H[e.hand] === e.prop) H[e.hand] = null; if (!held[e.to]) continue;

@@ -10,6 +10,7 @@ from .environment import env_key
 from .suggest import choices
 
 EYES = {"none": "Tidak ada", "model": "Model AI", "owner": "Pemilik"}
+MAX_HOLDS = 3  # how often a draft is held back between two turns of the owner
 MAX_LOOKS = 8  # between two turns of the owner
 WIDTH, PER_SHEET = 360, 6
 
@@ -131,7 +132,7 @@ def look(id: str, question: str = "", line: str = "", times: list[float] | None 
 def before_render(id_: str) -> None:
     """Hold a draft back once when the last look still had problems, or nobody saw the changes. The agent may insist: eyes can be wrong."""
     T = review.read(id_)
-    if T.get("eyes") != "model" or T.get("looks", 0) >= MAX_LOOKS:
+    if T.get("eyes") != "model" or T.get("looks", 0) >= MAX_LOOKS or T.get("holds", 0) >= MAX_HOLDS:
         return
     now = review.fingerprint(id_, "board")
     if T.get("held") == now:
@@ -144,5 +145,5 @@ def before_render(id_: str) -> None:
     else:
         return
     with review._edit(id_) as T:
-        T["held"] = now
+        T["held"], T["holds"] = now, T.get("holds", 0) + 1  # every edit gives a new picture, so the count is what ends this
     raise ValueError(f"{message}. Bila memang disengaja, panggil render('draft') sekali lagi")

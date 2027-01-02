@@ -331,3 +331,8 @@ def test_pace_shortens_the_recording_and_its_words_together():
     R = at_pace(A, {(0, 0): x, (0, 1): x})
     assert abs(len(R[0, 0][0]) / 24000 - 0.8) < 0.05 and R[0, 0][2][0]["end"] == 0.8
     assert R[0, 1] is x
+
+
+def test_notes_for_the_actor_are_not_spoken():
+    from stage.direction import spoken_words
+    assert spoken_words("Mbah, (panik) ini gosong!") == "Mbah, ini gosong!"

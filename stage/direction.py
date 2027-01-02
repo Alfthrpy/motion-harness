@@ -360,6 +360,7 @@ def _check_line(where, b, P, names, present, points, kinds, props, unknown, st):
     return g
 
 
+DISHES = {"piring", "gelas", "cangkir"}  # eaten or drunk from, so they stay; as in engine/props.js
 REACHING = ("take", "put", "give", "eat")
 MOVING = (*REACHING, "walk", "sit", "stand", "lie")
 
@@ -466,9 +467,14 @@ def _canonical(t: str) -> list[str]:
     return [k for k in t.translate(_EQUIVALENTS).replace("…", "...").split() if k != "-"]
 
 
+def spoken_words(t: str) -> str:
+    """What is said aloud: a note in parentheses is for the actor, not for the voice."""
+    return " ".join(re.sub(r"\([^)]*\)", " ", t).split())
+
+
 def _dialogue(script: str) -> list[tuple[str, str]]:
     """Owner script: "NAME: sentence" per line. Other lines count as notes."""
-    return [(m[1].strip().lower().replace(" ", "_"), " ".join(m[2].split())) for m in re.finditer(r"^\s*([\w .]{1,30}?)\s*(?:\([^)]*\))?\s*:\s*(\S.*)$", script, re.M)]
+    return [(m[1].strip().lower().replace(" ", "_"), spoken) for m in _DIALOGUE_LINE.finditer(script) if (spoken := spoken_words(m[2]))]
 
 
 _DIALOGUE_LINE = re.compile(r"^\s*([\w .]{1,30}?)\s*(?:\([^)]*\))?\s*:\s*(\S.*)$", re.M)
@@ -477,7 +483,7 @@ _DIALOGUE_LINE = re.compile(r"^\s*([\w .]{1,30}?)\s*(?:\([^)]*\))?\s*:\s*(\S.*)$
 def number_script(script: str) -> str:
     """Script for the agent: every dialogue line gets a number, so the agent points to a line and does not copy the sentence."""
     n = iter(range(1, 10 ** 6))
-    return _DIALOGUE_LINE.sub(lambda m: f"[{next(n)}] {m[0].strip()}", script)
+    return _DIALOGUE_LINE.sub(lambda m: f"[{next(n)}] {m[0].strip()}" if spoken_words(m[2]) else m[0], script)
 
 
 def fill_from_script(A: dict) -> list[str]:
@@ -680,7 +686,7 @@ def compile_plan(A: dict, voices: dict, P: dict | None = None) -> dict:
         continues = bool(rooms) and not entering and new_set == rooms[-1]["set"] and new_mood == rooms[-1]["mood"] and not s.get("positions") and not s.get("props") and not s.get("modules") and not s.get("facing") and not s.get("time") and not s.get("backdrop") and not rooms[-1]["modules"]
         emotion = {**emotion, **(s.get("emotion") or {})}
         props = {**{n: b for n, b in props.items() if n not in eaten}, **(s.get("props") or {})}  # what was eaten does not reappear
-        eaten = {x["prop"] for b in s["lines"] for x in b.get("actions") or [] if x.get("do") == "eat" and x.get("prop")}
+        eaten = {x["prop"] for b in s["lines"] for x in b.get("actions") or [] if x.get("do") == "eat" and x.get("prop") and (props.get(x["prop"]) or {}).get("kind") not in DISHES}
         if not continues:
             if rooms:
                 rooms[-1]["until"] = round(t, 3)

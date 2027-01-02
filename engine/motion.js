@@ -43,7 +43,14 @@ export class Actor {
     this.beds = data.lie ? [{ t: -99, ...data.lie }] : [];
     this.seated = !!data.sit; this.chairHeading = radians(data.facing ?? 0);
     if (data.emotion) this.setEmotion(data.emotion, -5);
+    this.data = data; if (data.together) return; // the scene applies everyone's events in one time order, then calls settle()
     for (const e of [...(data.events ?? [])].sort((a, b) => a.t - b.t)) this.apply(e);
+    this.settle();
+  }
+
+  /** After the last event: keys in order, then what follows from the speech. */
+  settle() {
+    const data = this.data;
     for (const k of Object.values(this.keys)) k.sort((a, b) => a.t - b.t);
     this.speech = data.speech ?? []; // [{t, buka, bulat}]
     this.stresses = data.stresses ?? []; // times of the stressed syllables
@@ -249,8 +256,9 @@ const ACTIONS = {
     let p = this.locate(t); const q = this.world.locate(e.to, t, this.name); if (!q) return this.warnings.push(`${this.name}: tujuan jalan "${e.to}" tidak ada`);
     if (this.valueAt('lie', t) > 0.5) { ACTIONS.stand.call(this, e, t); t += 0.75; p = this.locate(t); } else if (this.valueAt('sit', t) > 0.5) { ACTIONS.stand.call(this, e, t); t += 0.45; }
     let dx = q.x - p.x, dz = q.z - p.z, j = Math.hypot(dx, dz);
-    if (q.character) { const rest = Math.max(0, j - 1); dx *= rest / (j || 1); dz *= rest / (j || 1); j = rest; } // stop in front of the person
-    if (q.character && this.world.inFurniture?.(p.x + dx, p.z + dz)) { const others = (this.world.peopleAt?.(this.name, t) ?? []).filter((o) => Math.hypot(o[0] - q.x, o[1] - q.z) > 0.3), s = this.world.foothold([p.x, p.z], [q.x, q.z], 1.1, [...others, [q.x, q.z]]); if (s) { dx = s[0] - p.x; dz = s[1] - p.z; j = Math.hypot(dx, dz); } } // a desk is in between: go around it
+    if (q.character) { const rest = Math.max(0, j - Math.min(1, this.L + 0.5)); dx *= rest / (j || 1); dz *= rest / (j || 1); j = rest; } // stop in front of the person; short arms stop closer, or nothing can be handed over
+    const others = q.character ? (this.world.peopleAt?.(this.name, t) ?? []).filter((o) => Math.hypot(o[0] - q.x, o[1] - q.z) > 0.3) : [];
+    if (q.character && (this.world.inFurniture?.(p.x + dx, p.z + dz) || others.some((o) => Math.hypot(o[0] - p.x - dx, o[1] - p.z - dz) < 0.85))) { const s = this.world.foothold([p.x, p.z], [q.x, q.z], 1.1, [...others, [q.x, q.z]]); if (s) { dx = s[0] - p.x; dz = s[1] - p.z; j = Math.hypot(dx, dz); } } // a desk or a third person is in the way: stand on another side
     const people = this.world.peopleAt?.(this.name, t) ?? [], crowded = !q.character && e.to !== 'outside' && people.some((o) => Math.hypot(o[0] - q.x, o[1] - q.z) < 0.85); // someone is already near the point: stand beside it
     if (crowded && !this.world.isTarget?.(e.to) && this.world.points?.[e.to]?.kind === 'stand') { const s = this.world.foothold([p.x, p.z], [q.x, q.z], 1.1, people); if (s) { dx = s[0] - p.x; dz = s[1] - p.z; j = Math.hypot(dx, dz); } }
     const reaching = !q.character && this.world.isTarget?.(e.to); // table or prop: stop at a place that can reach it

@@ -23,7 +23,7 @@ def run_cli(arguments=None) -> int:
     q = b("app", "buka aplikasi di peramban (localhost)")
     q.add_argument("--port", type=int, default=4173), q.add_argument("--no-open", action="store_true")
     q = b("agent", "jalankan agen bawaan untuk satu video; butuh kunci LLM")
-    q.add_argument("id"), q.add_argument("--steps", type=int, default=40)
+    q.add_argument("id"), q.add_argument("--steps", type=int, default=40), q.add_argument("--free", action="store_true", help="lewati sutradara bertahap")
     q = b("start", "mulai atau lanjutkan video")
     q.add_argument("id"), q.add_argument("--request", default=""), q.add_argument("--script", help="file naskah pemilik")
     q = b("guide", "panduan per topik")
@@ -75,7 +75,7 @@ def run_cli(arguments=None) -> int:
         return 0
     if c == "agent":
         from .agent import run_agent
-        _print(run_agent(a.id, a.steps))
+        _print(run_agent(a.id, a.steps, a.free))
         return 0
     from . import tools
     if c == "start":

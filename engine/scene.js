@@ -6,7 +6,7 @@ import { drawCharacter, skeleton, palmAt } from './body.js';
 import { Actor, bedAt, headOnPillow, onSheet } from './motion.js';
 import { topOf } from './parts.js';
 import { Camera, hitsBox, holds } from './camera.js';
-import { PROPS, spreadProps, propOf, BITES, FLAT_PROPS, PropHistory, assignHands } from './props.js';
+import { PROPS, spreadProps, propOf, BITES, DISHES, FLAT_PROPS, PropHistory, assignHands } from './props.js';
 import { PostProcess, whiten } from './post.js';
 import { createFoothold, createRoute, hitsFurniture } from './route.js';
 import { drawCards, loadCards } from './cards.js';
@@ -46,7 +46,10 @@ export class Scene {
     for (const d of R.characters) { const q = this.placeOf(d.at); this.actors.set(d.name, { initial: q, card: cards[d.card], appearsAt: d.appears }); }
     for (const d of R.characters) { const q = this.actors.get(d.name).initial;
       const seat = d.sit ?? (q.kind === 'sit' ? { height: q.height } : null);
-      const P = new Actor(cards[d.card], { ...d, position: [q.x, q.floor ?? 0, q.z], facing: d.facing ?? q.facing ?? 0, sit: seat, lie: q.kind === 'lie' ? bedAt(q) : null }, world); this.actors.set(d.name, P); this.recordProps(P, d); }
+      const P = new Actor(cards[d.card], { ...d, position: [q.x, q.floor ?? 0, q.z], facing: d.facing ?? q.facing ?? 0, sit: seat, lie: q.kind === 'lie' ? bedAt(q) : null, together: true }, world); this.actors.set(d.name, P); }
+    // one clock for everyone: whoever walks to a person must find them where they are by then, not where they started
+    for (const [d, e] of R.characters.flatMap((d) => (d.events ?? []).map((e) => [d, e])).sort((a, b) => a[1].t - b[1].t)) { const P = this.actors.get(d.name); P.apply(e); this.recordProp(P, e); }
+    for (const P of this.actors.values()) P.settle();
     for (const P of this.actors.values()) this.warnings.push(...P.warnings);
     for (const P of this.actors.values()) this.createSheet(P, density ?? Math.round(this.h * 0.55));
     this.prepareProps(density ?? Math.round(this.h * 0.55));
@@ -147,7 +150,7 @@ export class Scene {
     const q = this.set.points[n]; if (!q) throw new Error(`Titik "${n}" tidak ada di set ${this.R.set}. Pilih: ${Object.keys(this.set.points).join(', ')}`);
     return { x: q.pos[0], y: q.pos[1], z: q.pos[2], floor: q.floor ?? (q.kind === 'surface' || q.kind === 'look' ? undefined : 0), facing: q.facing, kind: q.kind, height: q.height, ...(q.kind === 'lie' ? { head: q.head, length: q.length, cover: q.cover, beside: q.beside } : {}) };
   }
-  locate(n, t) {
+  locate(n, t, from) {
     if (n === 'camera') return { x: this.previewCam.x, y: 1.5, z: this.previewCam.z };
     if (n === 'outside') return { ...this.placeOf(this.R.door), facing: undefined };
     if (Array.isArray(n)) return this.placeOf(n);
@@ -156,7 +159,7 @@ export class Scene {
       if (lie > 0) { const H = headOnPillow(P.beds.findLast((o) => o.t <= t) ?? P.beds[0]), up = (q.y ?? 0) + b.legs + b.height + P.card.head.radius; return { x: mix(q.x, H[0], lie), y: mix(up, H[1], lie), z: mix(q.z, H[2], lie), floor: q.y ?? 0, character: true }; }
       return { x: q.x, y: (q.floor ?? q.y ?? 0) + mix(b.legs, 0.46, d) + b.height + P.card.head.radius, z: q.z, floor: q.y ?? 0, character: true }; }
     const b = this.props?.get(n); // a held prop is represented by its holder's body; its exact place depends on the pose, which may be looking at this very prop
-    if (b) { const h = b.stages.filter((x) => x.t <= t).at(-1) ?? b.stages[0]; if (!h.hold) return b.resting(h.points, t); const q = this.locate(h.hold, t); return q && { x: q.x, y: q.floor + 1.0, z: q.z + 0.15 }; }
+    if (b) { const h = b.stages.filter((x) => x.t <= t).at(-1) ?? b.stages[0]; if (!h.hold) return b.resting(h.points, t); const q = this.locate(h.hold, t); return q && { x: q.x, y: q.floor + 1.0, z: q.z + (from && from !== h.hold ? 0 : 0.15) }; } // the holder sees it in front; to anyone else it is where the holder is
     return this.set.points[n] ? this.placeOf(n) : null;
   }
   quickPose(P, t) { const q = P.locate(t), k = this.camAt?.(t) ?? this.previewCam; return { p: P.pose(t, k, this.style.camera.cheat), q, k }; }
@@ -168,12 +171,13 @@ export class Scene {
     const P = this.actors.get(n); if (!P) return null; const k = this.currentCam ?? this.previewCam, p = P.pose(t, k, this.style.camera.cheat), R = skeleton(P.card, p), i = s === 'left' ? 0 : 1, r = grip ? palmAt(P.card, R, i, p.body_turn) : R.hands[i], a = p.cameraHeading, q = onSheet(p, r.x, r.y);
     return { x: q.x + Math.sin(a) * 0.04, y: q.y - (grip ?? 0.03), z: q.z + Math.cos(a) * 0.04, hold: true };
   }
-  recordProps(P, d) {
-    for (const e of d.events ?? []) { const b = this.props.get(e.prop); if (!b) { if (['take', 'put', 'give', 'eat'].includes(e.do)) this.warnings.push(`${d.name}: benda "${e.prop}" tidak ada`); continue; }
-      const side = e.hand ?? 'right';
-      if (e.do === 'take') b.moveTo(e.t, { hold: d.name, side_of: side }); if (e.do === 'put') b.moveTo(e.t, { points: e.at ?? b.origin });
-      if (e.do === 'eat') { b.moveTo(e.t, { hold: d.name, side_of: side }); b.bites = BITES.slice(0, 2).map((x) => e.t + x); b.moveTo(e.t + BITES[2], { finished: true }); }
-      if (e.do === 'give') b.moveTo(e.t + 0.45, { hold: e.to, side_of: e.receive ?? 'right' }); }
+  recordProp(P, e) {
+    const b = this.props.get(e.prop); if (!b) { if (['take', 'put', 'give', 'eat'].includes(e.do)) this.warnings.push(`${P.name}: benda "${e.prop}" tidak ada`); return; }
+    const side = e.hand ?? 'right';
+    if (e.do === 'take') b.moveTo(e.t, { hold: P.name, side_of: side }); if (e.do === 'put') b.moveTo(e.t, { points: e.at ?? b.origin });
+    if (e.do === 'eat') b.moveTo(e.t, { hold: P.name, side_of: side });
+    if (e.do === 'eat' && !DISHES.has(b.data.kind)) { b.bites = BITES.slice(0, 2).map((x) => e.t + x); b.moveTo(e.t + BITES[2], { finished: true }); }
+    if (e.do === 'give') b.moveTo(e.t + 0.45, { hold: e.to, side_of: e.receive ?? 'right' });
   }
 
   createSheet(P, density) {

@@ -211,3 +211,16 @@ def test_module_of_another_video_is_not_overwritten(tmp_path, monkeypatch):
     video.write(video.folder("dua") / "direction.json", {"scenes": []})
     with pytest.raises(modules.ModuleError, match="sampai di uji"):
         send()
+
+
+def test_holding_back_has_an_end(monkeypatch):
+    """Every edit gives a new picture, and each one used to hold the draft again: 40 steps and no video."""
+    _ready("model")
+    monkeypatch.setattr(server.tools, "render", lambda *a: {"ok": True})
+    d = video.folder(ID)
+    for i in range(eyes.MAX_HOLDS):
+        video.write(d / "plan.json", {**video.load(ID, "plan.json"), "x": i})
+        with pytest.raises(ValueError):
+            server.render(ID)
+    video.write(d / "plan.json", {**video.load(ID, "plan.json"), "x": "lagi"})
+    assert server.render(ID) == {"ok": True}

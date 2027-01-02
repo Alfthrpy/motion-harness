@@ -20,6 +20,7 @@ Video rapi tetapi membosankan. Ditangani SPEC-009 dan patokan selera di M7.
 - [SPEC-014 Tinjauan pemilik di tengah pengerjaan](../specs/M5-director/SPEC-014-owner-review.md)
 - [SPEC-016 Aplikasi lokal](../specs/M5-director/SPEC-016-local-app.md)
 - [SPEC-017 Kartu produk dan penutup](../specs/M5-director/SPEC-017-cards.md)
+- [SPEC-025 Sutradara bertahap](../specs/M5-director/SPEC-025-director.md)
 
 ## Tiket
 Lihat [papan tiket](../tickets/README.md).

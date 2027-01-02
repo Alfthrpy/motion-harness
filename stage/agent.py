@@ -38,7 +38,13 @@ def lighten(messages: list, keep: int = 6) -> None:
             m["content"] = m["content"][:160] + " ... (jawaban lama dipotong; keadaan sekarang ada di start(id))"
 
 
-def run_agent(id_: str, steps: int = 60) -> dict:
+def run_agent(id_: str, steps: int = 60, free: bool = False) -> dict:
+    """A new drama goes to the staged director (SPEC-025). Everything else, and whatever the director hands back, is done by the free agent below."""
+    if not free:
+        from . import director
+        review.ensure(id_)
+        if director.takes(id_) and (h := director.direct(id_)) is not None:
+            return h
     from .server import TOOLS, server
     modules.WORKING_ON = id_
     d = folder(id_)
@@ -96,9 +102,16 @@ def run_agent(id_: str, steps: int = 60) -> dict:
                     messages.append({"role": "tool", "tool_call_id": c["id"], "content": h if isinstance(h, str) else json.dumps(h, ensure_ascii=False)})
         except RuntimeError as e:
             result = str(e)
+        if result == "langkah habis" and (d / "direction.json").is_file():  # a direction that exists always becomes a video
+            from . import director
+            try:
+                h = director.finish(id_, write)
+                result = "submitted" if h.get("submitted") else "selesai"
+            except (director.Stop, RuntimeError, ValueError) as e:
+                result = f"langkah habis: {e}"
         rupiah = spending(id_) - spent_before
         h = {"id": id_, "steps": n, "rupiah": round(rupiah, 2), "result": result}
-        write(kind="end", activity="Agen berhenti" if result != "submitted" else "Diserahkan kepadamu", **{k: v for k, v in h.items() if k != "id"})
+        write(kind="end", activity={"submitted": "Diserahkan kepadamu", "selesai": "Videonya selesai"}.get(result, "Agen berhenti"), **{k: v for k, v in h.items() if k != "id"})
     return h
 
 

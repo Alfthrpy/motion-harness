@@ -215,13 +215,13 @@ def test_builtin_agent_stops_at_review_point(monkeypatch):
     G = iter([f("start", id=ID), f("render", id=ID), f("start", id="video-lain"), f("write_direction", id=ID, direction=A), {"content": "sudah"}, f("submit", id=ID, stage="story"), {"content": "Silakan dibaca."}])
     P = []
     monkeypatch.setattr(llm, "call", lambda p, d: (P.append(list(p)), (next(G), {"tokens_in": 1, "exit": 1, "rupiah": 10.0, "stop_reason": "stop"}))[1])
-    h = agent.run_agent(ID)
+    h = agent.run_agent(ID, free=True)
     assert h["result"] == "submitted" and h["rupiah"] == 70 == agent.spending(ID)
     answer = [m["content"] for m in P[-1] if m["role"] == "tool"]
     assert "cerita belum disetujui" in answer[1] and "hanya boleh mengerjakan" in answer[2]
     d = video.folder(ID)
     video.write(d / "notes.json", {**json.loads((d / "notes.json").read_text("utf8")), "rupiah_limit": 60})
-    assert "batas biaya" in agent.run_agent(ID)["result"]
+    assert "batas biaya" in agent.run_agent(ID, free=True)["result"]
 
 
 @pytest.mark.skipif(os.name == "nt", reason="memakai grup proses POSIX")
@@ -293,7 +293,7 @@ def test_first_draft_gets_everything_at_once(monkeypatch):
     monkeypatch.setitem(server.TOOLS, "voice", lambda **k: {"duration": 9, "next_step": "check()"})
     monkeypatch.setitem(server.TOOLS, "check", lambda id: {"count": 0, "findings": [], "next_step": "render('draft')"})
     (video.folder(ID) / "direction.json").unlink()
-    agent.run_agent(ID, steps=2)
+    agent.run_agent(ID, steps=2, free=True)
     first, reply = sent[0][0]["content"], json.loads(sent[1][-1]["content"])
     assert "# Menulis arahan" in first and "tidak terasa buatan mesin" in first and "warkop@1" in first and "bu_sari@1" in first
     assert sent[1][0]["content"] in first and len(sent[1][0]["content"]) < len(first) / 3  # not resent once the draft has a voice
@@ -321,3 +321,10 @@ def test_dead_job_of_an_older_plan_is_not_reported(tmp_path, monkeypatch):
         (jobs / "x.json").write_text(json.dumps({"pid": 999999992, "start": begun, "cached": False}), "utf8")
         (jobs / "x.log").write_text("180/945 frame", "utf8")
         assert tools._run_in_background("render", "x", ["render"], 1, 100)["status"] == ("selesai" if runs else "gagal") and len(started) == runs
+
+
+def test_running_out_of_steps_still_gives_a_video(monkeypatch):
+    from stage import agent, director
+    monkeypatch.setattr(llm, "call", lambda *a, **k: ({"content": "masih berpikir"}, {"rupiah": 1, "stop_reason": "stop"}))
+    monkeypatch.setattr(director, "finish", lambda id_, log=None: {"submitted": "draft"})
+    assert agent.run_agent(ID, steps=2, free=True)["result"] == "submitted"

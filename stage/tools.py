@@ -78,8 +78,13 @@ def search(kind: str, word: str = "") -> dict:
     if kind == "characters":
         D = {i: {k: v for k, v in read(ROOT / "characters" / f"{i}.json").items() if k in ("name", "role", "traits", "speaking_style", "catchphrases")} for i in P["characters"]}
     elif kind == "set":
-        D = {}
+        D, newest = {}, {}
         for i in P["set"]:
+            n, _, v = i.partition("@")
+            newest[n] = max(newest.get(n, 0), int(v or 1))
+        for i in P["set"]:
+            if int(i.partition("@")[2] or 1) < newest[i.partition("@")[0]]:
+                continue  # older versions stay for the videos that use them
             s = read(ROOT / "set" / i / "set.json")
             t = {}
             for n, v in s["points"].items():

@@ -30,3 +30,5 @@ Dibuat oleh `python3 tools/project.py board`. Jangan disunting.
 | [K-021](K-021-steps-all-at-once.md) | gerak yang lolos pemeriksaan belum tentu terlihat | steps, after, gerak bebas, bersamaan | dicegah |
 | [K-022](K-022-canvas-width-in-draft.md) | agen membaca ukuran nyata, bukan ukuran yang dijanjikan | canvas.width, modul layar, draf | dicegah |
 | [K-023](K-023-eye-ignored-and-module-overwritten.md) | laporan mata diabaikan, dan modul milik video lain tertimpa | look, before_render, replace_it, modul | dicegah |
+| [K-024](K-024-people-built-one-by-one.md) | tokoh berjalan ke tempat awal lawan, bukan ke tempatnya sekarang | walk, terlalu rapat, kepala bertabrakan, urutan tokoh, actors, peopleAt | dicegah |
+| [K-025](K-025-world-state-left-to-the-model.md) | agen murah habis langkah sebelum video jadi | langkah habis, director, skema, pegangan, posisi, render tertahan | dicegah |

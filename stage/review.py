@@ -312,6 +312,7 @@ def decide(id_: str, approve: bool) -> dict:
         if not m:
             raise ValueError("tidak ada yang menunggu keputusan")
         T["looks"] = 0
+        T.pop("holds", None)
         if approve:
             if fingerprint(id_, m) != T["stages"][m]["fingerprint"]:
                 raise ValueError("isi video berubah setelah diserahkan. Minta agen menyerahkan ulang, supaya yang disetujui sama dengan yang ditonton")

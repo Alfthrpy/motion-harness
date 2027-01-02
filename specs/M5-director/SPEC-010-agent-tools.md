@@ -8,6 +8,8 @@ status: draf
 
 Antarmuka yang membuat model murah terasa pintar: sedikit alat, umpan balik jelas, konteks kecil. Tersedia lewat MCP dan CLI dengan perilaku sama.
 
+Drama baru dikerjakan [sutradara bertahap](SPEC-025-director.md) lebih dulu. Alat di bawah ini untuk agen bebas: bentuk lain, bahan baru, dan catatan pemilik. `stage agent <id> --free` melewati sutradara.
+
 ## Alat
 | Alat | Guna |
 |---|---|

@@ -32,3 +32,14 @@ test('two props held from the start sit in different hands', async () => {
   const q = await p.evaluate(() => { window.A.setTime(0.3); return ['kertas', 'kabel'].map((n) => { const { x, y, z } = window.A.props.get(n).locate(0.3); return [x, y, z]; }); });
   assert.ok(Math.hypot(...q[0].map((v, i) => v - q[1][i])) > 0.2, JSON.stringify(q));
 });
+test('whoever walks to a person finds them where they are by then', async () => {
+  // raka is listed first and used to be finished before sari had moved, so he stopped in front of her starting point
+  const C = [{ name: 'raka', card: 'raka@1', at: 'middle', events: [{ t: 6, do: 'walk', to: 'sari' }] }, { name: 'sari', card: 'bu_sari@1', at: 'near_table', events: [{ t: 0.5, do: 'walk', to: 'outside' }] }];
+  const apart = async (characters) => { const { p } = await openPage({ ...R, characters, props: [], camera: [{ t: 0, shot: 'wide' }], total_duration: 12, door: [2.4, 0.6] }); return p.evaluate(() => { const [a, b] = ['raka', 'sari'].map((n) => window.A.actors.get(n).locate(11)); return { j: Math.hypot(a.x - b.x, a.z - b.z), a: [a.x, a.z], b: [b.x, b.z] }; }); };
+  const one = await apart(C), two = await apart([...C].reverse());
+  assert.ok(one.j > 0.8 && one.j < 1.12, JSON.stringify(one)); assert.ok(Math.abs(one.j - two.j) < 1e-9, 'the order of the list must not matter');
+});
+test('eating from a plate leaves the plate, eating a cake does not leave the cake', async () => {
+  const eat = async (kind) => { const { p } = await openPage({ ...R, characters: [{ name: 'raka', card: 'raka@1', at: 'middle', events: [{ t: 1, do: 'eat', prop: 'x' }] }], props: [{ name: 'x', kind, held_by: 'raka' }], camera: [{ t: 0, shot: 'wide' }] }); return p.evaluate(() => !!window.A.props.get('x').locate(5)); };
+  assert.equal(await eat('piring'), true); assert.equal(await eat('kue'), false);
+});
