@@ -110,7 +110,7 @@ Dibuat oleh `python3 tools/project.py board`. Jangan disunting; ubah status di f
 |---|---|---|---|---|
 | [T-038](M8-release/T-038-thirty-stories.md) | Jalankan 30 cerita uji | SPEC-013 | T-034, T-035, T-037 | todo |
 | [T-039](M8-release/T-039-release.md) | Siap dipasang orang lain | SPEC-013 | T-038 | todo |
-| [T-063](M8-release/T-063-windows-installer.md) | Pemasang Windows dan rilis pertama | SPEC-026 | T-062 | todo |
+| [T-063](M8-release/T-063-windows-installer.md) | Pemasang Windows dan rilis pertama | SPEC-026 | T-062 | tinjau |
 
 ## M9: Studio aset dan studio seri
 

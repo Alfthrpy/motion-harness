@@ -2,8 +2,8 @@
 
 ## Posisi sekarang
 - Tiket: T-063
-- Terakhir berhasil: pemasang 252 MB dibangun dan dicoba di Windows; semua tes lolos di sana
-- Sedang dicoba: rilis `v0.1.0`; sesi cloud tidak boleh memasang tag (403), jadi pemilik menerbitkannya dari halaman rilis GitHub
+- Terakhir berhasil: rilis `v0.1.0` terbit, 252 MB, dibangun dan dicoba di Windows
+- Sedang dicoba: tidak ada. Sesi cloud tidak boleh memasang tag (403), jadi pemilik yang menerbitkan dari halaman rilis GitHub
 - Langkah berikutnya: pemilik memasangnya di PC sendiri; pilih lisensi repo
 
 ## Catatan
