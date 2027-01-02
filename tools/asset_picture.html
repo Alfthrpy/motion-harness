@@ -6,12 +6,12 @@ import { Actor } from '/engine/motion.js'; import { drawCharacter } from '/engin
 const json = async (j) => { const r = await fetch(j); if (!r.ok) throw new Error(`Aset tidak ditemukan: ${j}`); return r.json(); };
 const E = await json('/library/emotions.json'), G = await json('/styles/utama@1.json'), g = { thickness: G.line.thickness, thin: G.line.thin, line: G.line.color, feature: G.line.color, ...G.characters };
 await document.fonts.load('600 20px "Baloo 2"').catch(() => {}); const f = new FontFace('Baloo 2', 'url(/assets/fonts/baloo-2-latin-600-normal.woff2)', { weight: '600' }); document.fonts.add(await f.load());
-const INK = '#2a1c2b', WALL = '#f6a860', PANEL = '#14614b', TRIM = '#5b2a1c', PAPER = '#ffe3b8';
+const INK = '#2a1c2b', WALL = '#e3e9eb', PANEL = '#c6d1d5', TRIM = '#8b989e', PAPER = '#eef1f2';
 const canvas = (w, h) => { const k = Object.assign(document.createElement('canvas'), { width: w, height: h }); return [k, k.getContext('2d')]; };
 const output = (k) => k.toDataURL('image/webp', 0.9).split(',')[1];
-/** The warkop wall: orange paint above, bottle-green panelling below. */
+/** A plain grey wall with panelling below: the colour comes from the character. */
 function wall(c, w, h, line) {
-  c.fillStyle = WALL; c.fillRect(0, 0, w, h); c.fillStyle = PANEL; c.fillRect(0, line, w, h - line); c.fillStyle = '#0f4f3d';
+  c.fillStyle = WALL; c.fillRect(0, 0, w, h); c.fillStyle = PANEL; c.fillRect(0, line, w, h - line); c.fillStyle = '#b3c0c5';
   for (let x = w * 0.5 % (w / 5); x < w; x += w / 5) c.fillRect(x - w * 0.003, line, w * 0.006, h - line);
   c.fillStyle = TRIM; c.fillRect(0, line - h * 0.014, w, h * 0.028);
 }

@@ -22,7 +22,26 @@ Pemilik merasa antarmuka pertama sulit dan tampilannya generik (2027-01-01).
 - Hal yang menentukan hasil tidak boleh hilang di mode mudah: baris yang berubah tanpa diminta, biaya, dan galat tetap tampil.
 
 ## Tampilan
-Warna, garis, dan gambarnya dari warkop buatan mesin ini: dinding oranye, lambris hijau botol, papan nama merah, garis tinta tebal. Balon ucapan dipakai saat bertanya dan saat agen melapor.
+Pemilik merasa tampilan oranye dan krem terlalu kekuningan (2027-01-02). Sejak itu gambar yang membawa warna, antarmukanya tenang.
+- **Warna:** kertas abu sejuk, tulisan tinta, satu hijau untuk pilihan dan tautan. Merah hanya untuk satu tindakan utama tiap layar (dan pesan galat). Kuning hanya berarti "giliranmu".
+- **Ciri:** papan nama, judul Baloo, garis tinta di sekeliling gambar, dan balon ucapan saat bertanya atau saat agen melapor.
+- **Satu bingkai:** semua halaman memakai lebar, tepi, ukuran huruf, dan jarak yang sama. Variabelnya di awal `app/app.css`.
+- **Tidak dipakai:** emoji, gradasi, cahaya, kaca, kartu angka, lencana hiasan. Belum ada mode gelap.
+- **Kehilangan:** yang bisa dikembalikan diberi tombol "Batalkan"; yang tidak bisa ditanyakan dulu. Ide dan catatan yang belum disimpan bertahan saat pindah halaman, tetapi hilang bila halaman dimuat ulang.
+- **Akses:** kontras WCAG AA, fokus papan ketik terlihat, sasaran sentuh 44px, tanpa geser samping dari 320px, dan gerak dimatikan bila peramban meminta.
+
+Komponen bersama di `app/app.css`. Pakai ini dulu sebelum membuat yang baru; `studio.css`, `series.css`, dan `style.css` hanya berisi yang khas halamannya.
+
+| Kelas | Guna |
+|---|---|
+| `.lebar`, `.sempit`, `.judul-baris`, `.kembali` | Bingkai halaman, kolom baca, judul dengan tombol, jalan kembali |
+| `.tombol`, `.utama`, `.tanda`, `.kecil`, `.tautan` | Tombol biasa, utama, giliranmu, kecil, dan yang tenang |
+| `.stiker`, `.keping`, `.usul` | Tanda di gambar, pilihan tampilan, usulan isi |
+| `.isian`, `.pilihan`, `.gaya` | Kolom formulir, susunannya, pilihan gaya bergambar |
+| `.balon`, `.ajak` | Balon ucapan, dan balon di samping gambar |
+| `.kisi`, `.kartu`, `.gambar`, `.daftar` | Kisi kartu bergambar, dan baris untuk yang belum bergambar |
+| `.tinjau`, `.putus` | Halaman dua sisi, dan bilah keputusan yang selalu terlihat |
+| `.pesan`, `.kosong`, `#kabar`, `dialog` | Galat, keadaan kosong, kabar singkat, jendela tanya |
 
 ## Agen
 - Agen bawaan memakai LLM dari `.env` dan alat yang sama dengan MCP. Ia berhenti setelah `submit`, saat biaya per video habis, atau saat dihentikan.

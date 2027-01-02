@@ -10,24 +10,15 @@ const assetPicture = (kind, id, view, version) => assetAddress('picture', kind, 
 const duration = (s) => (s < 60 ? `${Math.max(1, Math.round(s))} detik` : `${Math.round(s / 60)} menit`);
 const versionWord = (x) => (x.version ? `versi ${x.version}` : '');
 
-/** Replaces the content; like h(), it skips false and null. */
-const fillWith = (e, ...children) => e.replaceChildren(...children.flat(9).filter((x) => x !== null && x !== undefined && x !== false));
-
 function star(on) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', `bintang${on ? ' isi' : ''}`);
   p.setAttribute('d', 'M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z'); s.append(p); return s;
 }
 
-/** A small window that asks one thing. `onYes` may throw; the window then stays open. */
-function askAsset(title, content, yes, onYes, kind = 'utama') {
-  const d = h('dialog', { class: 'tanya-aset', 'aria-label': title, onclose: () => d.remove() }, h('h2', {}, title), content,
-    h('form', { class: 'baris-form', onsubmit: guarded(async () => { await onYes(); d.close(); }) }, h('button', { class: `tombol ${kind}` }, yes), h('button', { type: 'button', class: 'tautan', onclick: () => d.close() }, 'Batal')));
-  document.body.append(d); d.showModal(); return d;
-}
 function askCategoryName(title, value, yes, onYes) {
   const a = h('input', { type: 'text', maxlength: '60', 'aria-label': 'Nama kategori', placeholder: 'Misalnya: Keluarga Raka' }); a.value = value;
-  const d = askAsset(title, a, yes, () => onYes(a.value)); a.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); d.querySelector('form').requestSubmit(); } }); a.focus(); a.select();
+  const d = askFirst(title, a, yes, () => onYes(a.value)); a.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); d.querySelector('form').requestSubmit(); } }); a.focus(); a.select();
 }
 
 /** Plays one piece of music at a time. */
@@ -45,7 +36,7 @@ function musicPlayer() {
 async function showAssets() {
   const g = turn, player = musicPlayer(), chosen = new Set(); let D, mark = '', picking = false, target = '', all = false;
   const side = h('nav', { class: 'aset-sisi', 'aria-label': 'Pilah aset' }), tabs = h('div', { class: 'aset-jenis', role: 'group', 'aria-label': 'Jenis aset' }), work = h('div'), shelf = h('div', { class: 'aset-rak' }), bar = h('div', { class: 'aset-pilih', hidden: true });
-  const search = h('input', { type: 'search', 'aria-label': 'Cari aset', placeholder: 'Cari nama atau gunanya', oninput: () => { assetFilter.word = search.value; drawShelf(); } }); search.value = assetFilter.word;
+  const search = h('input', { type: 'search', 'aria-label': 'Cari aset', placeholder: 'Cari aset', oninput: () => { assetFilter.word = search.value; drawShelf(); } }); search.value = assetFilter.word;
   const sideSelect = h('select', { class: 'aset-sisi-kecil', 'aria-label': 'Pilah aset', onchange: () => { const v = sideSelect.value; if (v === '+') { sideSelect.value = assetFilter.view; newCategory(); } else if (v === 'trash') location.hash = '#/aset/sampah'; else choose(v); } });
   const pick = h('button', { class: 'tautan', onclick: () => setPicking(!picking) }, 'Pilih beberapa');
   fillWith(main, h('p', { class: 'muat' }, 'Memuat aset…'));
@@ -79,10 +70,10 @@ async function showAssets() {
     fillWith(side, h('div', {}, V.filter(([v]) => v !== 'waiting' || n(v) || assetFilter.view === v).map(item)), h('h2', {}, 'Kategori'), h('div', {}, D.categories.map((k) => item([k.id, k.name])), h('button', { class: 'baru', onclick: newCategory }, 'Kategori baru')),
       h('div', { class: 'akhir' }, (n('hidden') > 0 || assetFilter.view === 'hidden') && item(['hidden', 'Disembunyikan']), D.trash > 0 && h('a', { href: '#/aset/sampah' }, h('span', {}, 'Tempat sampah'), h('i', {}, D.trash))));
     fillWith(sideSelect, ...[...V, ...D.categories.map((k) => [k.id, k.name]), ['hidden', 'Disembunyikan']].map(([v, name]) => h('option', { value: v }, `${name} (${n(v)})`)), h('option', { value: '+' }, 'Kategori baru…'), ...(D.trash ? [h('option', { value: 'trash' }, `Tempat sampah (${D.trash})`)] : [])); sideSelect.value = assetFilter.view;
-    fillWith(tabs, ...ASSET_TABS.map(([k, name]) => h('button', { 'aria-pressed': String(assetFilter.kind === k), 'data-key': `jenis-${k}`, onclick: () => { assetFilter.kind = k; all = false; draw(); } }, name)));
+    fillWith(tabs, ...ASSET_TABS.map(([k, name]) => h('button', { 'aria-pressed': String(assetFilter.kind === k), 'data-key': `jenis-${k}`, onclick: () => { assetFilter.kind = k; all = false; draw(); } }, name)), h('a', { href: '#/gaya', 'data-key': 'jenis-gaya' }, 'Gaya'));
   }
   function empty(category) {
-    if (assetFilter.word) return h('div', { class: 'kosong' }, h('h2', {}, 'Tidak ketemu'), h('p', {}, `Tidak ada aset yang cocok dengan "${assetFilter.word.trim()}".`), h('div', { class: 'baris-form' }, h('button', { class: 'tombol', onclick: () => { assetFilter.word = search.value = ''; assetFilter.kind = ''; assetFilter.view = 'all'; draw(); } }, 'Hapus pencarian'), h('a', { class: 'tombol utama', href: '#/aset/buat' }, 'Buat aset baru')));
+    if (assetFilter.word) return h('div', { class: 'kosong' }, h('h2', {}, 'Tidak ketemu'), h('p', {}, `Tidak ada aset yang cocok dengan "${assetFilter.word.trim()}".`), h('div', { class: 'baris-form' }, h('button', { class: 'tombol utama', onclick: () => { assetFilter.word = search.value = ''; assetFilter.kind = ''; assetFilter.view = 'all'; draw(); } }, 'Hapus pencarian'), h('a', { class: 'tombol', href: '#/aset/buat' }, 'Buat aset baru')));
     if (category) return h('div', { class: 'kosong' }, h('h2', {}, assetFilter.kind ? 'Belum ada di sini' : 'Kategori ini masih kosong'), h('p', {}, 'Pilih aset yang mau dimasukkan. Satu aset boleh ada di beberapa kategori.'), h('button', { class: 'tombol utama', onclick: () => { assetFilter.view = 'all'; setPicking(true, category.id); } }, 'Isi kategori ini'));
     if (assetFilter.kind === 'module') return h('div', { class: 'kosong' }, h('h2', {}, 'Belum ada efek'), h('p', {}, 'Efek adalah hal yang bergerak sendiri di ruangan: hujan, asap kopi, kertas beterbangan.'), h('a', { class: 'tombol utama', href: '#/aset/buat/module' }, 'Buat efek pertama'));
     return h('div', { class: 'kosong' }, h('h2', {}, { favorite: 'Belum ada favorit', waiting: 'Semua sudah kamu nilai', hidden: 'Tidak ada yang disembunyikan' }[assetFilter.view] ?? 'Belum ada di sini'), h('p', {}, { favorite: 'Tekan bintang di gambar aset yang sering kamu pakai.', waiting: 'Aset baru akan muncul di sini sampai kamu menyetujuinya.', hidden: 'Aset yang disembunyikan tidak ditawarkan ke agen, tetapi video lama tetap memakainya.' }[assetFilter.view] ?? 'Coba jenis lain.'));
@@ -91,7 +82,7 @@ async function showAssets() {
     const focused = document.activeElement?.dataset?.key, category = D.categories.find((k) => k.id === assetFilter.view), L = D.assets.filter((x) => inView(x, assetFilter.view) && inKind(x, assetFilter.kind) && matches(x)).sort(order), brief = assetFilter.view === 'all' && !assetFilter.kind && !assetFilter.word.trim() && !picking && !all, B = [];
     player.stop();
     if (category) B.push(h('div', { class: 'aset-judul' }, h('h2', {}, category.name), h('button', { class: 'tautan', onclick: () => askCategoryName('Ganti nama kategori', category.name, 'Simpan nama', async (name) => { await request('/api/assets/category', { action: 'rename', id: category.id, name }); await load(); }) }, 'Ganti nama'),
-      h('button', { class: 'tautan', onclick: () => askAsset(`Hapus kategori ${category.name}?`, h('p', {}, 'Asetnya tidak ikut terhapus, hanya kategorinya.'), 'Hapus kategori', async () => { await request('/api/assets/category', { action: 'delete', id: category.id }); assetFilter.view = 'all'; await load(); }, 'kuat') }, 'Hapus')));
+      h('button', { class: 'tautan', onclick: () => askFirst(`Hapus kategori ${category.name}?`, h('p', {}, 'Asetnya tidak ikut terhapus, hanya kategorinya.'), 'Hapus kategori', async () => { await request('/api/assets/category', { action: 'delete', id: category.id }); assetFilter.view = 'all'; await load(); }) }, 'Hapus')));
     else if (assetFilter.view === 'hidden' && L.length) B.push(h('p', { class: 'redup' }, 'Tidak ditawarkan ke agen. Video lama yang memakainya tetap jalan.'));
     for (const [kind, name] of Object.entries(ASSET_KINDS)) {
       const K = L.filter((x) => x.kind === kind); if (!K.length) continue; const few = brief ? K.slice(0, ASSET_FEW[kind]) : K;
@@ -118,7 +109,7 @@ async function showAssets() {
   }
   refreshMode = () => draw(); cleanup = () => player.stop(); document.title = 'Aset · panggung';
   D = await request('/api/assets'); if (g !== turn) return; mark = JSON.stringify(D);
-  fillWith(main, h('div', { class: 'lebar aset' }, h('div', { class: 'aset-kepala' }, h('h1', {}, 'Aset'), h('a', { class: 'tombol utama', href: '#/aset/buat' }, 'Buat aset baru')), work,
+  fillWith(main, h('div', { class: 'lebar' }, h('div', { class: 'judul-baris' }, h('h1', {}, 'Aset'), h('a', { class: 'tombol utama', href: '#/aset/buat' }, 'Buat aset baru')), work,
     h('div', { class: 'aset-tata' }, side, h('div', {}, h('div', { class: 'aset-alat' }, tabs, sideSelect, search, pick), shelf))), bar); draw();
   const again = async () => { try { await load(); } catch { /* the next round tries again */ } if (g === turn) timer = setTimeout(again, D.drawing || D.jobs.length ? 2500 : 9000); };
   timer = setTimeout(again, 2500);
@@ -135,7 +126,7 @@ async function showAsset(kind, encoded) {
     view ||= first(); const p = D.pictures.find((x) => x.view === view), choices = D.pictures.filter((x) => !(kind === 'set' && x.view === 'card' && D.pictures.length > 2)), moves = kind === 'gesture' || kind === 'module';
     const words = moves ? { card: 'Diam', motion: 'Gerakkan' } : kind === 'character' ? { card: 'Berdiri', sheet: 'Semua sisi dan wajah' } : {};
     fillWith(left, h('div', { class: `bingkai-aset ${kind} ${view}` }, p?.version ? h('img', { src: assetPicture(kind, id, view, p.version), alt: `${D.name}${view === 'layout' ? ', denah dilihat dari atas' : p.name ? `, ${p.name.toLowerCase()}` : ''}` }) : h('p', { class: 'muat' }, D.drawing ? 'Gambarnya sedang dibuat…' : 'Gambar ini gagal dibuat.', !D.drawing && h('button', { class: 'tombol kecil', onclick: guarded(async () => { await request('/api/assets/pictures', {}); await load(true); }) }, 'Gambar lagi'))),
-      choices.length > 1 ? h('div', { class: 'aset-suasana', role: 'group', 'aria-label': kind === 'set' ? 'Suasana' : 'Tampilan' }, choices.map((x) => h('button', { 'aria-pressed': String(x.view === view), onclick: () => { view = x.view; drawPicture(); } }, words[x.view] ?? x.name))) : null, view === 'layout' ? h('p', { class: 'kecil redup' }, 'Dilihat dari atas, kamera di bawah. Hijau: tempat berdiri. Biru: tempat duduk. Merah: tempat menaruh benda.') : null);
+      choices.length > 1 ? h('div', { class: 'keping', role: 'group', 'aria-label': kind === 'set' ? 'Suasana' : 'Tampilan' }, choices.map((x) => h('button', { 'aria-pressed': String(x.view === view), onclick: () => { view = x.view; drawPicture(); } }, words[x.view] ?? x.name))) : null, view === 'layout' ? h('p', { class: 'kecil redup' }, 'Dilihat dari atas, kamera di bawah. Hijau: tempat berdiri. Biru: tempat duduk. Merah: tempat menaruh benda.') : null);
   }
   function draw() {
     const waiting = D.status === 'waiting', made = ['character', 'set', 'gesture', 'module'].includes(kind), word = { character: 'tokoh', set: 'tempat', gesture: 'gerak', module: 'efek', music: 'musik' }[kind] ?? 'benda'; document.title = `${D.name} · panggung`; drawPicture();
@@ -146,7 +137,7 @@ async function showAsset(kind, encoded) {
       h('div', { class: 'aset-nama' }, h('h1', {}, D.name, D.version ? h('small', {}, ` ${versionWord(D)}`) : null), h('button', { class: `aset-suka tetap${D.favorite ? ' ada' : ''}`, 'aria-pressed': String(D.favorite), 'aria-label': 'Favorit', title: D.favorite ? 'Lepas dari favorit' : 'Jadikan favorit', onclick: guarded(() => organise({ favorite: !D.favorite })) }, star(D.favorite))),
       D.about && h('p', { class: 'aset-guna' }, D.about), D.note && !editing && h('p', { class: 'nota' }, D.note),
       waiting && h('div', { class: 'aset-giliran' }, h('p', {}, D.origin?.summary || (D.videos.length ? `Sudah dipakai di video, tetapi belum kamu setujui.` : `Lihat dulu gambarnya. Agen baru memakai ${word} ini setelah kamu setujui.`)), h('button', { class: 'tombol utama', onclick: guarded(async () => { await request(assetAddress('approve', kind, id), {}); toast(`Disetujui. ${capitalize(word)} ini siap dipakai di video`); await load(true); }) }, `Setujui ${word} ini`)),
-      h('div', { class: 'baris-form' }, kind === 'music' && player.button(id, D.name), made && !(kind === 'set' && !D.moods?.length) && h('a', { class: 'tombol', href: `#/aset/buat/${kind}/${encodeURIComponent(id)}` }, 'Buat variasi'), !D.locked && h('button', { class: 'tautan', onclick: () => askAsset(`Buang ${D.name}?`, h('p', {}, 'Dipindah ke tempat sampah dan masih bisa dikembalikan.'), 'Buang', async () => { await request(assetAddress('delete', kind, id), {}); toast(`${D.name} dipindah ke tempat sampah`); location.hash = '#/aset'; }, 'kuat') }, 'Buang')),
+      h('div', { class: 'baris-form' }, kind === 'music' && player.button(id, D.name), made && !(kind === 'set' && !D.moods?.length) && h('a', { class: 'tombol', href: `#/aset/buat/${kind}/${encodeURIComponent(id)}` }, 'Buat variasi'), !D.locked && h('button', { class: 'tautan', onclick: () => askFirst(`Buang ${D.name}?`, h('p', {}, 'Dipindah ke tempat sampah dan masih bisa dikembalikan.'), 'Buang', async () => { await request(assetAddress('delete', kind, id), {}); toast(`${D.name} dipindah ke tempat sampah`); location.hash = '#/aset'; }) }, 'Buang')),
       D.hidden && h('p', { class: 'pesan' }, 'Disembunyikan. Agen tidak akan memilihnya lagi; video lama tetap memakainya. ', h('button', { class: 'tautan', onclick: guarded(() => organise({ hidden: false })) }, 'Tampilkan lagi')),
       D.facts.length > 0 && facts(D.facts),
       D.variants.length > 0 && h('div', {}, h('h2', {}, 'Versi lain'), h('ul', { class: 'aset-video' }, D.variants.map((v) => h('li', {}, h('a', { href: assetLink(kind, v) }, `Versi ${v.split('@')[1]}`))))),
@@ -173,7 +164,7 @@ async function showMakeAsset(kind0, encoded) {
   const g = turn; fillWith(main, h('p', { class: 'muat' }, 'Memuat…')); const M = await request('/api/assets/new'); if (g !== turn) return;
   let kind = MAKE[kind0] ? kind0 : 'character', base = encoded ? M.assets.find((x) => x.kind === kind && x.id === decodeURIComponent(encoded)) : null; document.title = 'Buat aset · panggung';
   if (encoded && !base) toast('Aset asalnya sudah tidak ada', true);
-  const text = h('textarea', { id: 'asetKalimat', rows: 2, maxlength: '600', oninput: () => { makeDraft.sentence = text.value; grow(); updateMessage(); } }), label = h('label', { for: 'asetKalimat', class: 'aset-tanya' }), examples = h('div', { class: 'contoh' }), from = h('div', { class: 'aset-asal' }), extra = h('p'), more = h('div', { class: 'pilihan' }), end = h('div'); text.value = makeDraft.sentence;
+  const text = h('textarea', { id: 'asetKalimat', rows: 2, maxlength: '600', oninput: () => { makeDraft.sentence = text.value; grow(); updateMessage(); } }), label = h('label', { for: 'asetKalimat', class: 'aset-tanya' }), examples = h('div', { class: 'usul' }), from = h('div', { class: 'aset-asal' }), extra = h('p'), more = h('div', { class: 'pilihan' }), end = h('div'); text.value = makeDraft.sentence;
   const grow = () => { text.style.height = 'auto'; text.style.height = `${Math.min(text.scrollHeight + 4, 260)}px`; };
   const limit = h('select', { id: 'asetBatas' }, M.limits.map((v) => h('option', { value: String(v), selected: v === M.limit }, rupiah(v)))); limit.addEventListener('change', () => refresh());
   const submit = h('button', { class: 'tombol utama', type: 'submit' });
@@ -193,16 +184,16 @@ async function showMakeAsset(kind0, encoded) {
       : [h('div', { class: 'salin' }, h('p', {}, 'Kunci LLM belum diisi. Agenmu sendiri bisa membuatnya lewat MCP dengan pesan ini:'), code, h('div', { class: 'baris-form' }, h('button', { type: 'button', class: 'tombol', onclick: guarded(async () => { if (text.value.trim().length < 4) { text.focus(); throw new Error('Tulis dulu maunya seperti apa'); } await navigator.clipboard.writeText(code.textContent); toast('Pesan disalin. Tempel ke agenmu'); }) }, 'Salin pesannya'), h('a', { class: 'tautan', href: '#/pengaturan' }, 'Isi kunci LLM')))]));
     form.querySelectorAll('[name=kind]').forEach((r) => { r.checked = r.value === kind; }); grow(); updateMessage();
   }
-  const form = h('form', { class: 'balon', onsubmit: async (e) => { e.preventDefault(); if (!M.llm && kind !== 'extra') return; submit.disabled = true; try { const r = await request('/api/assets/generate', { kind, sentence: text.value, base: base?.id ?? '', limit: +limit.value }); makeDraft.sentence = ''; location.hash = `#/aset/kerja/${r.id}`; } catch (x) { toast(x.message, true); submit.disabled = false; } } },
-    h('h1', { class: 'tanya' }, 'Mau bikin apa?'), h('fieldset', { class: 'aset-pilihan' }, h('legend', { class: 'baca' }, 'Jenis aset'), Object.entries(MAKE).map(([v, k]) => h('label', {}, h('input', { type: 'radio', name: 'kind', value: v, onchange: () => { kind = v; base = null; refresh(); } }), h('img', { src: `/gambar/kind-${v}.jpg`, alt: '' }), k.name))), label, text, examples, from, extra, more, end);
-  fillWith(main, h('section', { class: 'sampul aset-buat' }, h('picture', {}, h('source', { media: '(max-width:820px)', srcset: '/gambar/cover-small.jpg' }), h('img', { src: '/gambar/cover.jpg', alt: '' })), form));
+  const form = h('form', { class: 'balon ke-kanan', onsubmit: async (e) => { e.preventDefault(); if (!M.llm && kind !== 'extra') return; submit.disabled = true; try { const r = await request('/api/assets/generate', { kind, sentence: text.value, base: base?.id ?? '', limit: +limit.value }); makeDraft.sentence = ''; location.hash = `#/aset/kerja/${r.id}`; } catch (x) { toast(x.message, true); submit.disabled = false; } } },
+    h('a', { class: 'kembali', href: '#/aset', style: { marginBlock: '-14px -16px' } }, 'Semua aset'), h('h1', { class: 'tanya' }, 'Mau bikin apa?'), h('fieldset', { class: 'aset-pilihan' }, h('legend', { class: 'baca' }, 'Jenis aset'), Object.entries(MAKE).map(([v, k]) => h('label', {}, h('input', { type: 'radio', name: 'kind', value: v, onchange: () => { kind = v; base = null; refresh(); } }), h('img', { src: `/gambar/kind-${v}.jpg`, alt: '' }), k.name))), label, text, examples, from, extra, more, end);
+  fillWith(main, h('section', { class: 'ajak aset-buat' }, form, h('picture', {}, h('img', { src: '/gambar/cover-small.jpg', alt: '' }))));
   refreshMode = refresh; refresh(); if (matchMedia('(min-width:821px)').matches) text.focus({ preventScroll: true });
 }
 
 // ---------------------------------------------------------------- watching it being made
 async function showAssetJob(id) {
   const g = turn, P = `/api/assets/job/${id}`; let K, mark = ''; fillWith(main, h('p', { class: 'muat' }, 'Memuat…')); document.title = 'Membuat aset · panggung';
-  const title = h('h2'), stageList = h('ol', { class: 'tahap' }), fill = h('i'), meter = h('div', { class: 'batang', role: 'progressbar', 'aria-label': 'Kemajuan' }, fill), time = h('p', { class: 'redup kecil' }), technical = h('pre', { class: 'aset-teknis', hidden: true }), buttons = h('div', { class: 'baris-form' }), bubble = h('div', { class: 'balon' }, title, stageList, meter, time, technical, buttons);
+  const title = h('h2'), stageList = h('ol', { class: 'tahap' }), fill = h('i'), meter = h('div', { class: 'batang', role: 'progressbar', 'aria-label': 'Kemajuan' }, fill), time = h('p', { class: 'redup kecil' }), technical = h('pre', { class: 'aset-teknis', hidden: true }), buttons = h('div', { class: 'baris-form' }), bubble = h('div', { class: 'balon ke-kiri' }, title, stageList, meter, time, technical, buttons);
   const act = (action) => request(P, { action }); let at = performance.now();
   const clockTick = () => { if (!K || K.status !== 'running') return; const s = K.stage_seconds + (performance.now() - at) / 1000, u = K.usual_seconds; // the estimate comes from earlier jobs on this computer
     meter.className = 'batang' + (u ? '' : ' cari'); fill.style.width = u ? `${Math.min(96, (1 - Math.exp((-1.6 * s) / u)) * 100 / (1 - Math.exp(-1.6)) * 0.94)}%` : ''; time.textContent = [u ? (s < u ? `kira-kira ${duration(u - s)} lagi untuk tahap ini` : 'sedikit lebih lama dari biasanya') : `sudah ${duration(s)}`, K.kind !== 'extra' && (K.cost_known ? `biaya ${rupiah(K.cost)} dari batas ${rupiah(K.limit)}` : 'biaya model ini tidak diketahui'), K.round > 1 && K.stage === 'design' && `perbaikan ke-${K.round - 1}`].filter(Boolean).map((x, i) => (i ? x : capitalize(x))).join(', '); };
@@ -214,12 +205,12 @@ async function showAssetJob(id) {
     if (failed) time.textContent = K.error; if (done) time.textContent = K.cost ? `Biaya yang terpakai ${rupiah(K.cost)}.` : 'Belum ada biaya yang terpakai.'; time.className = failed ? '' : 'redup kecil';
     technical.hidden = !isFull() || !K.technical; technical.textContent = K.technical;
     fillWith(buttons, ...(failed || done ? [h('button', { class: 'tombol utama', onclick: guarded(async () => { const r = await act('retry'); location.replace(`#/aset/kerja/${r.id}`); }) }, 'Coba lagi'), K.kind !== 'extra' && h('button', { class: 'tombol', onclick: guarded(async () => { makeDraft.sentence = K.sentence; const to = `#/aset/buat/${K.kind}${K.base ? `/${encodeURIComponent(K.base)}` : ''}`; await act('dismiss'); location.hash = to; }) }, 'Ubah kalimatnya'), h('button', { class: 'tautan', onclick: guarded(async () => { await act('dismiss'); location.hash = '#/aset'; }) }, 'Buang')].filter(Boolean)
-      : [h('button', { class: 'tombol', disabled: K.stopping, onclick: guarded(async () => { title.textContent = 'Menghentikan…'; K = await act('cancel'); mark = ''; show(K); }) }, 'Hentikan'), h('a', { class: 'tautan', href: '#/aset' }, 'Tinggalkan, ini jalan terus')]));
+      : [h('button', { class: 'tombol', disabled: K.stopping, onclick: guarded(async () => { title.textContent = 'Menghentikan…'; K = await act('cancel'); mark = ''; show(K); }) }, 'Hentikan'), h('span', { class: 'kecil redup' }, 'Boleh ditinggal, ini jalan terus')]));
     clockTick();
   }
   const show = (k) => { K = k; at = performance.now(); if (K.status === 'done') { toast(`${capitalize(K.kind_name)} jadi. Lihat dulu sebelum disetujui`); const [kind, ...rest] = K.result.split('/'); return location.replace(assetLink(kind, rest.join('/'))); } const s = JSON.stringify([K.status, K.stage, K.round, K.cost, K.stopping, K.technical, isFull()]); if (s !== mark) { mark = s; draw(); } };
   K = await request(P); if (g !== turn) return;
-  fillWith(main, h('div', { class: 'sibuk aset-proses' }, h('section', { class: 'layar' }, h('h1', {}, K.base ? `Variasi ${K.base_name}` : `${capitalize(K.kind_name)} baru`), K.sentence && h('p', { class: 'aset-kutip' }, `“${K.sentence}”`), h('div', { class: 'bekerja' }, h('img', { src: '/gambar/working.jpg', alt: '' }), bubble))));
+  fillWith(main, h('div', { class: 'sibuk aset-proses' }, h('div', { class: 'tinjau' }, h('section', { class: 'kepala' }, h('a', { class: 'kembali', href: '#/aset' }, 'Semua aset'), h('h1', {}, K.base ? `Variasi ${K.base_name}` : `${capitalize(K.kind_name)} baru`), K.sentence && h('p', { class: 'aset-kutip' }, `“${K.sentence}”`), bubble), h('div', { class: 'layar' }, h('img', { class: 'lukis', src: '/gambar/working.jpg', alt: '' })))));
   refreshMode = () => { mark = ''; show(K); }; show(K); const ticker = setInterval(clockTick, 1000); cleanup = () => clearInterval(ticker);
   timer = setInterval(() => request(P).then((k) => g === turn && show(k)).catch((e) => { if (!toastEl.className) toast(e.message, true); }), 1500);
 }
@@ -227,7 +218,7 @@ async function showAssetJob(id) {
 // ---------------------------------------------------------------- trash
 async function showAssetTrash() {
   const g = turn, d = await request('/api/assets/trash'); if (g !== turn) return; document.title = 'Tempat sampah · panggung';
-  fillWith(main, h('div', { class: 'lebar sempit' }, h('a', { class: 'kembali', href: '#/aset' }, 'Semua aset'), h('h1', {}, 'Tempat sampah'), d.trash.length ? h('p', { class: 'redup', style: { marginTop: '10px' } }, 'Yang kamu buang disimpan di sini dan bisa dikembalikan.') : h('p', { class: 'redup', style: { marginTop: '10px' } }, 'Kosong.'),
+  fillWith(main, h('div', { class: 'lebar sempit' }, h('a', { class: 'kembali', href: '#/aset' }, 'Semua aset'), h('h1', {}, 'Tempat sampah'), d.trash.length ? h('p', { class: 'redup', style: { marginTop: '8px' } }, 'Yang kamu buang disimpan di sini dan bisa dikembalikan.') : h('p', { class: 'redup', style: { marginTop: '8px' } }, 'Kosong.'),
     h('ul', { class: 'aset-sampah' }, d.trash.map((x) => h('li', {}, h('div', {}, h('b', {}, x.name), h('p', { class: 'redup kecil' }, `${ASSET_KINDS[x.kind]}, dibuang ${new Date(x.at * 1000).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })}${isFull() ? `. ${x.key}` : ''}`)), h('button', { class: 'tombol kecil', onclick: guarded(async () => { const r = await request('/api/assets/restore', { id: x.id }); toast(`${x.name} dikembalikan`); const [k, ...i] = r.key.split('/'); location.hash = assetLink(k, i.join('/')); }) }, 'Kembalikan'))))));
 }
 
