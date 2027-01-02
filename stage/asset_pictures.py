@@ -18,7 +18,7 @@ from . import assets
 from .environment import ROOT, require
 from .labels import EMOTIONS, show
 
-LOOK = 2  # raise when the drawing of the pictures themselves changes
+LOOK = 3  # raise when the drawing of the pictures themselves changes
 SETS = ("morning", "evening", "tense", "night")
 MODEL_CHARACTER = "raka@1"  # shows the gestures
 GESTURE_FPS, STALE = 15, 30
@@ -102,7 +102,7 @@ def _song(id_: str):
     from .songs import SONGS
     w, h, ink = 640, 480, "#2a1c2b"
     L = SONGS.get(id_)
-    colour = {"funny": "#ffbe3d", "relaxed": "#8cc7a1", "cheerful": "#f6a860", "tense": "#d2302a", "sad": "#6f93b5", "touching": "#e79a93", "mystery": "#7d6a9c"}.get(L["mood"] if L else "", "#ffe3b8")
+    colour = {"funny": "#ffbe3d", "relaxed": "#8cc7a1", "cheerful": "#f2a19a", "tense": "#d2302a", "sad": "#6f93b5", "touching": "#e79a93", "mystery": "#7d6a9c"}.get(L["mood"] if L else "", "#e3e9eb")
     im = Image.new("RGB", (w * 2, h * 2), colour)
     d = ImageDraw.Draw(im)
     left, right, top, bottom = 70, w * 2 - 70, 190, h * 2 - 190
