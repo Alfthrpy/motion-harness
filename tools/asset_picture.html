@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><title>muat</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Pictures of single assets for the library page. picture(task) returns base64 WebP, or a list of them for a moving gesture.
+import { Actor } from '/engine/motion.js'; import { drawCharacter } from '/engine/body.js'; import { PROPS } from '/engine/props.js'; import { radians } from '/engine/time.js';
+const json = async (j) => { const r = await fetch(j); if (!r.ok) throw new Error(`Aset tidak ditemukan: ${j}`); return r.json(); };
+const E = await json('/library/emotions.json'), G = await json('/styles/utama@1.json'), g = { thickness: G.line.thickness, thin: G.line.thin, line: G.line.color, feature: G.line.color, ...G.characters };
+await document.fonts.load('600 20px "Baloo 2"').catch(() => {}); const f = new FontFace('Baloo 2', 'url(/assets/fonts/baloo-2-latin-600-normal.woff2)', { weight: '600' }); document.fonts.add(await f.load());
+const INK = '#2a1c2b', WALL = '#f6a860', PANEL = '#14614b', TRIM = '#5b2a1c', PAPER = '#ffe3b8';
+const canvas = (w, h) => { const k = Object.assign(document.createElement('canvas'), { width: w, height: h }); return [k, k.getContext('2d')]; };
+const output = (k) => k.toDataURL('image/webp', 0.9).split(',')[1];
+/** The warkop wall: orange paint above, bottle-green panelling below. */
+function wall(c, w, h, line) {
+  c.fillStyle = WALL; c.fillRect(0, 0, w, h); c.fillStyle = PANEL; c.fillRect(0, line, w, h - line); c.fillStyle = '#0f4f3d';
+  for (let x = w * 0.5 % (w / 5); x < w; x += w / 5) c.fillRect(x - w * 0.003, line, w * 0.006, h - line);
+  c.fillStyle = TRIM; c.fillRect(0, line - h * 0.014, w, h * 0.028);
+}
+const height = (k) => k.body.legs + k.body.height + k.head.radius * 2.1 * (k.head.height ?? 1);
+const actor = (card, facing, emotion, events) => new Actor(card, { name: card.id, position: [0, 0, 0], facing, emotion, events }, { seed: 'picture', emotions: E, points: {}, locate: (n) => (n === 'camera' ? { x: 0, y: 1.4, z: 6 } : null) });
+function put(c, P, t, x, y, s) { const p = P.pose(t, { x: 0, y: 1.4, z: 6 }, 0); p.blink = 0; c.save(); c.translate(x, y); c.scale(s, -s); drawCharacter(c, P.card, p, g); c.restore(); }
+function floorShadow(c, x, y, s) { c.fillStyle = 'rgba(20,10,25,.28)'; c.beginPath(); c.ellipse(x, y, s * 0.34, s * 0.06, 0, 0, 7); c.fill(); }
+
+const VIEWS = {
+  async character({ id, width: w, height: h, view, words }) {
+    const card = await json(`/characters/${id}.json`), [k, c] = canvas(w, h), H = height(card);
+    if (view !== 'sheet') { wall(c, w, h, h * 0.66); const s = Math.min((h * 0.8) / H, w * 0.52 / card.body.width / 1.1, h / 1.7); floorShadow(c, w / 2, h * 0.94, s); put(c, actor(card, 24, 'neutral'), 0.9, w / 2, h * 0.94, s); return output(k); }
+    const top = h * 0.5; wall(c, w, top, top * 0.66); const s = (top * 0.8) / H; [0, 40, 90, 140, 180].forEach((a, i) => { const x = (w / 5) * (i + 0.5); floorShadow(c, x, top * 0.93, s); put(c, actor(card, a, 'neutral'), 0.9, x, top * 0.93, s); });
+    c.fillStyle = '#fff'; c.fillRect(0, top, w, h - top); c.fillStyle = INK; c.fillRect(0, top, w, 5); c.textAlign = 'center'; c.font = `600 ${Math.round(h * 0.021)}px "Baloo 2"`;
+    const names = Object.keys(E).filter((e) => words[e]).slice(0, 16), cw = w / 8, ch = (h - top) / 2, r = card.head.radius;
+    names.forEach((e, i) => { const x = cw * (i % 8 + 0.5), y = top + ch * Math.floor(i / 8), q = (ch * 0.62) / (r * 2.5); c.save(); c.beginPath(); c.rect(x - cw / 2, y + 6, cw, ch * 0.8 - 6); c.clip(); put(c, actor(card, [0, 24, -24][i % 3], e), 0.9, x, y + ch * 0.46 + q * (card.body.legs + card.body.height + r * 0.9), q); c.restore(); c.fillStyle = INK; c.fillText(words[e], x, y + ch * 0.93); });
+    return output(k);
+  },
+  async gesture({ id, width: w, height: h, frames, seconds, card: name }) {
+    const card = await json(`/characters/${name}.json`), r = await json(`/library/gestures/${id}.json`), s = (h * 0.72) / height(card), P = actor(card, 18, 'neutral', [{ t: 0.3, do: { name: id, steps: r.steps } }]), L = [];
+    for (let i = 0; i < frames; i++) { const [k, c] = canvas(w, h); wall(c, w, h, h * 0.66); floorShadow(c, w / 2, h * 0.94, s); put(c, P, (i / frames) * seconds, w / 2, h * 0.94, s); L.push(output(k)); }
+    return L;
+  },
+  async prop({ id, width: w, height: h }) {
+    const [pw, ph, draw] = PROPS[id], [k, c] = canvas(w, h), s = Math.min((w * 0.66) / pw, (h * 0.66) / ph); c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
+    c.translate(w / 2, h / 2 + (ph * s) / 2); c.scale(s, -s); draw(c, g, {}); return output(k);
+  },
+  /** Furniture from the set catalogue, lit simply; the glb comes from the same factory that builds the sets. */
+  async furniture({ glb, width: w, height: h }) {
+    const THREE = await import('three'), { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'), { scene: o } = await new GLTFLoader().loadAsync(glb);
+    const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), S = new THREE.Scene(); r.setSize(w, h, false); S.background = new THREE.Color(PAPER);
+    o.traverse((m) => { if (!m.isMesh) return; const glass = m.material.name === 'kaca'; m.material = new THREE.MeshLambertMaterial({ map: m.material.map ?? null, side: THREE.DoubleSide, ...(glass ? { color: '#cfe6ea', transparent: true, opacity: 0.35 } : {}) }); });
+    S.add(o, new THREE.HemisphereLight('#fff6e4', '#c79a6c', 2.1)); const sun = new THREE.DirectionalLight('#fff1d6', 2.2); sun.position.set(-2, 4, 3); S.add(sun);
+    const b = new THREE.Box3().setFromObject(o), q = b.getCenter(new THREE.Vector3()), cam = new THREE.PerspectiveCamera(24, w / h, 0.05, 200), d = new THREE.Vector3(0.55, 0.42, 1).normalize(), R = b.getBoundingSphere(new THREE.Sphere()).radius;
+    cam.position.copy(q).addScaledVector(d, (R * 1.06) / Math.sin(radians(12)) / Math.min(1, w / h)); cam.lookAt(q); r.render(S, cam); return output(r.domElement);
+  },
+};
+window.picture = (x) => VIEWS[x.page](x);
+document.title = 'ok';
+</script>

@@ -5,7 +5,7 @@ import subprocess
 import sys
 import time
 
-from . import modules, quality, review, characters, video
+from . import assets, modules, quality, review, characters, video
 from .direction import CAMERA_MOVES, number_script, library
 from .environment import ROOT
 from .music import owned
@@ -95,6 +95,7 @@ def search(kind: str, word: str = "") -> dict:
         D |= {n: "musik milik pemilik" for n in owned()}
     else:
         raise ValueError(f'jenis "{kind}" tidak ada. {choices(kind, ["characters", "set", "actions", "emotion", "props", "sounds", "modules", "gestures", "camera", "music", "furniture"])}')
+    D = assets.offered(kind, D)  # the owner can hide assets; videos that use them stay valid
     if word:
         D = {k: v for k, v in D.items() if all(w in (k + json.dumps(v, ensure_ascii=False)).lower() for w in word.lower().split())}
     return _reply({kind: D}, "Nama di atas dipakai persis di arahan" if D else "Tidak ada yang cocok. Buat sendiri lewat create(); baca guide('create')")

@@ -21,7 +21,7 @@ def top_view(S: dict, width=900) -> Image.Image:
         if v["kind"] not in ("stand", "sit", "surface"):
             continue
         x, y = project(v["pos"][0], v["pos"][2])
-        d.ellipse([x - 7, y - 7, x + 7, y + 7], fill={"stand": "#1f7a6b", "sit": "#33658a", "put": "#e4572e"}[v["kind"]])
+        d.ellipse([x - 7, y - 7, x + 7, y + 7], fill={"stand": "#1f7a6b", "sit": "#33658a", "surface": "#e4572e"}[v["kind"]])
         if "facing" in v:
             a = math.radians(v["facing"])
             d.line([x, y, x + math.sin(a) * 24, y + math.cos(a) * 24], fill="#2b1f22", width=3)

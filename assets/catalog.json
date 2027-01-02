@@ -1,0 +1,39 @@
+{
+ "categories": [],
+ "assets": {
+  "set/dapur_nenek@1": {
+   "approved": true
+  },
+  "set/kantor@1": {
+   "approved": true
+  },
+  "set/kapal@1": {
+   "approved": true
+  },
+  "set/kelas@1": {
+   "approved": true
+  },
+  "set/pasar@1": {
+   "approved": true
+  },
+  "set/pos_ronda@1": {
+   "approved": true
+  },
+  "set/ruang_tamu@1": {
+   "approved": true
+  },
+  "set/studio_radio@1": {
+   "approved": true
+  },
+  "set/taman@1": {
+   "approved": true
+  },
+  "set/uji@1": {
+   "approved": true,
+   "hidden": true
+  },
+  "set/warkop@1": {
+   "approved": true
+  }
+ }
+}

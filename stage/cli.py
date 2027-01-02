@@ -48,7 +48,7 @@ def run_cli(arguments=None) -> int:
     q.add_argument("set")
     q = b("sheet", "lembar tokoh; beberapa id = perbandingan siluet")
     q.add_argument("characters", nargs="+")
-    q = b("approve", "pemilik menyetujui tokoh, gerak, atau modul (tidak tersedia untuk agen di MCP)")
+    q = b("approve", "pemilik menyetujui tokoh, set, gerak, atau modul (tidak tersedia untuk agen di MCP)")
     q.add_argument("name")
     a = p.parse_args(arguments)
     from . import environment
@@ -113,8 +113,8 @@ def run_cli(arguments=None) -> int:
         from . import characters
         _print(characters.sheet(*a.characters))
     elif c == "approve":
-        from . import modules, characters
-        _print(characters.approve(a.name) if "@" in a.name else modules.approve(a.name))
+        from . import assets
+        _print(assets.approve_by_name(a.name))
     return 0
 
 
