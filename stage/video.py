@@ -5,6 +5,8 @@ import re
 import subprocess
 import sys
 import threading
+
+import numpy as np
 from pathlib import Path
 
 from .direction import NARRATOR, DirectionError, fill_from_script, character_name, check, summarise, compile_plan
@@ -109,6 +111,20 @@ def node(*arg, on_line=None) -> dict:
     return json.loads(output.strip().splitlines()[-1])
 
 
+def at_pace(A: dict, result: dict) -> dict:
+    """voice.pace {"pak_darmo": 1.15}: speaks faster or slower without changing pitch. Done here, so it costs no quota and the cached recording stays as it was."""
+    v = A.get("voice")
+    pace = {n: min(1.35, max(0.8, float(k))) for n, k in ((v.get("pace") if isinstance(v, dict) else None) or {}).items()}
+    def change(key, x):
+        k = pace.get(A["scenes"][key[0]]["lines"][key[1]]["character"], 1.0)
+        if k == 1.0:
+            return x
+        audio, sr, words, *rest = x
+        p = subprocess.run([require("ffmpeg"), "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", f"atempo={k}", "-f", "f32le", "-"], input=np.asarray(audio, "<f4").tobytes(), capture_output=True, check=True)
+        return (np.frombuffer(p.stdout, "<f4").copy(), sr, [{**w, "start": round(w["start"] / k, 3), "end": round(w["end"] / k, 3)} for w in words], *rest)
+    return {key: change(key, x) for key, x in result.items()}
+
+
 def prepare(id_: str) -> dict:
     """Voice, plan, sounds from movement, and the mix. Safe to repeat; unchanged parts come from the cache."""
     from .sound import mix
@@ -120,6 +136,7 @@ def prepare(id_: str) -> dict:
     d = folder(id_)
     name, limit, lines = voice_lines(A)
     result = dict(zip([k for k, _ in lines], create(name, [b for _, b in lines], limit))) if lines else {}
+    result = at_pace(A, result)
     R = compile_plan(A, result)
     write(d / "plan.json", R)
     report = node(d, "--report")

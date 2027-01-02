@@ -85,6 +85,7 @@ Dibuat oleh `python3 tools/project.py board`. Jangan disunting; ubah status di f
 | [T-050](M5-director/T-050-cheap-model-crew.md) | Kru model murah dengan peran terpisah | SPEC-009 | T-048 | tinjau |
 | [T-053](M5-director/T-053-english-keys.md) | Kunci JSON dan nama berkas berbahasa Inggris | SPEC-008 | T-027 | tinjau |
 | [T-060](M5-director/T-060-writing-skill.md) | Keterampilan menulis untuk agen naskah | SPEC-009 | T-059 | tinjau |
+| [T-061](M5-director/T-061-first-guided-episode.md) | Episode komedi pertama dengan panduan menulis | SPEC-009 | T-060 | tinjau |
 
 ## M6: Kebebasan dan pustaka
 

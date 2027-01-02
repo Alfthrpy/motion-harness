@@ -321,3 +321,13 @@ def test_spoken_lesson_at_the_end_is_noted():
     direction_ = lambda L: {"id": "uji-pelajaran", "characters": ["raka@1", "dimas@1"], "set": "kantor@1", "scenes": [{"lines": L}]}
     assert any("mengucapkan pelajaran" in c for c in notes(direction_(lines)))
     assert not any("mengucapkan pelajaran" in c for c in notes(direction_(lines[:3] + [{"character": "raka", "text": "Kue penggantinya saya yang bayar, tapi potong dari gaji Bapak."}])))
+
+
+def test_pace_shortens_the_recording_and_its_words_together():
+    import numpy as np
+    from stage.video import at_pace
+    A = {"voice": {"pace": {"raka": 1.25}}, "scenes": [{"lines": [{"character": "raka"}, {"character": "ayu"}]}]}
+    x = (np.sin(np.arange(24000) * 0.05).astype("float32"), 24000, [{"text": "Halo", "start": 0.5, "end": 1.0}], [])
+    R = at_pace(A, {(0, 0): x, (0, 1): x})
+    assert abs(len(R[0, 0][0]) / 24000 - 0.8) < 0.05 and R[0, 0][2][0]["end"] == 0.8
+    assert R[0, 1] is x

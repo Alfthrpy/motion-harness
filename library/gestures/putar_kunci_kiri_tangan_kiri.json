@@ -1,0 +1,68 @@
+{
+ "name": "putar_kunci_kiri_tangan_kiri",
+ "purpose": "Raka mengayunkan tangan kiri besar memutar kunci berulang ke kiri sambil menatap gembok pintu, gerakan panik asal-asalan",
+ "steps": [
+  {
+   "duration": 0.4,
+   "hand_left": {
+    "front": 1.0,
+    "side": 0.6,
+    "top": 0.4
+   },
+   "head": {
+    "lift": -0.4,
+    "turn": 0.3
+   },
+   "quality": "plain"
+  },
+  {
+   "body": {
+    "lean": 0.2,
+    "turn": -0.3
+   },
+   "duration": 0.5,
+   "hand_left": {
+    "front": 1.0,
+    "side": -0.8,
+    "top": -0.5
+   },
+   "quality": "jerky"
+  },
+  {
+   "body": {
+    "lean": 0.1,
+    "turn": 0.2
+   },
+   "duration": 0.5,
+   "hand_left": {
+    "front": 1.0,
+    "side": 0.7,
+    "top": 0.4
+   },
+   "quality": "jerky"
+  },
+  {
+   "body": {
+    "lean": 0.2,
+    "turn": -0.3
+   },
+   "duration": 0.5,
+   "hand_left": {
+    "front": 1.0,
+    "side": -0.8,
+    "top": -0.5
+   },
+   "quality": "jerky"
+  },
+  {
+   "duration": 0.4,
+   "hand_left": {
+    "front": 0.8,
+    "side": 0,
+    "top": 0
+   },
+   "quality": "soft"
+  }
+ ],
+ "status": "karantina"
+}

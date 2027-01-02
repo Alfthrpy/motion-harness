@@ -114,7 +114,7 @@ def main():
 
     def log_version(H):
         trace.write(json.dumps({k: v for k, v in H.items() if k != "answer"}, ensure_ascii=False) + "\n"), trace.flush()
-        print(f"versi {H['versions']} putaran {H['round_no']}: {len(_dialogue(H['script']))} baris, {sum(len(t.split()) for _, t in _dialogue(H['script']))} kata, {len(H['reader'].get('holes', []))} lubang, {len(H['reader'].get('unclear', []))} tidak jelas, tertangkap {H['reader']['match'].get('score')}/10, {H['reader']['spoken']['mean_words']} kata/kalimat, nilai {H['value']:.1f} (kecil lebih baik), Rp{H['rupiah']:.0f}", flush=True)
+        print(f"versi {H['version']} putaran {H['round_no']}: {len(_dialogue(H['script']))} baris, {sum(len(t.split()) for _, t in _dialogue(H['script']))} kata, {len(H['reader'].get('holes', []))} lubang, {len(H['reader'].get('unclear', []))} tidak jelas, tertangkap {H['reader']['match'].get('score')}/10, {H['reader']['spoken']['mean_words']} kata/kalimat, nilai {H['value']:.1f} (kecil lebih baik), Rp{H['rupiah']:.0f}", flush=True)
 
     V = [{**H, "answer": f"RENCANA\n{H['plan']}\nNASKAH\n{H['script']}"} for H in old]
     if not V:
@@ -129,7 +129,7 @@ def main():
         request_text = "Penonton yang tidak tahu rencanamu melaporkan ini:\n" + json.dumps(best["reader"], ensure_ascii=False, indent=1) + "\n\nPerbaiki sebabnya, bukan hanya kalimatnya. Jangan menambal dengan kalimat penjelasan. Ganti kalimat datar dengan yang mengubah keadaan, pertahankan yang terbaik. Tulis ulang RENCANA dan NASKAH lengkap dengan bentuk yang sama."
         s, (plan, script), r1 = attempt([*first, {"role": "assistant", "content": best["answer"]}, {"role": "user", "content": request_text}], split_answer)
         _, K, r2 = read_draft(plan, script)
-        H = {"version": best["versions"], "round_no": k, "answer": s, "plan": plan, "script": script, "reader": K, "value": score(K), "rupiah": r1 + r2}
+        H = {"version": best["version"], "round_no": k, "answer": s, "plan": plan, "script": script, "reader": K, "value": score(K), "rupiah": r1 + r2}
         log_version(H)
         if H["value"] < best["value"]:
             best = H
@@ -148,7 +148,7 @@ def main():
     f = folder(a.id) / "script.txt"
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(best["script"] + "\n", "utf8")
-    print(f"dipakai: versi {best['versions']} putaran {best['round_no']} -> {f}")
+    print(f"dipakai: versi {best['version']} putaran {best['round_no']} -> {f}")
 
 
 if __name__ == "__main__":

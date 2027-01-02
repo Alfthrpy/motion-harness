@@ -1,0 +1,273 @@
+{
+  "id": "pos_ronda@2",
+  "name": "Pos Ronda Malam, Pintu Belakang",
+  "kind": "indoor",
+  "purpose": "ronda malam: obrolan, jagongan, istirahat",
+  "size": [
+    5,
+    4,
+    2.8
+  ],
+  "floor": "semen:#b8ab98",
+  "walls": {
+    "top": "cat:#d9c08a",
+    "bottom": "panel:#5f7488",
+    "trim": "#6f4028"
+  },
+  "props": [
+    {
+      "name": "meja",
+      "kind": "meja_panjang",
+      "position": {
+        "relation": "area",
+        "x": -0.5,
+        "z": -0.12
+      }
+    },
+    {
+      "name": "bangku",
+      "kind": "bangku",
+      "position": {
+        "relation": "behind",
+        "to": "meja"
+      }
+    },
+    {
+      "name": "kursi_kiri",
+      "kind": "kursi_plastik",
+      "position": {
+        "relation": "left_of",
+        "to": "meja"
+      },
+      "look_at": "meja"
+    },
+    {
+      "name": "jam",
+      "kind": "jam",
+      "position": {
+        "relation": "on_wall",
+        "to": "back_wall",
+        "shift": -0.05,
+        "height": 1.95
+      },
+      "clock": [
+        22,
+        30
+      ]
+    },
+    {
+      "name": "jadwal",
+      "kind": "gambar",
+      "position": {
+        "relation": "on_wall",
+        "to": "left_wall",
+        "shift": -0.15,
+        "height": 1.45
+      },
+      "text": [
+        "JADWAL RONDA",
+        "Senin: Budi",
+        "Selasa: Andi",
+        "Rabu: Slamet"
+      ],
+      "color": "#f6f0d8",
+      "ink": "#2f3b2f"
+    },
+    {
+      "name": "lampu1",
+      "kind": "lampu_gantung",
+      "position": {
+        "relation": "hanging",
+        "shift": [
+          -0.55,
+          -0.15
+        ]
+      }
+    },
+    {
+      "name": "lampu2",
+      "kind": "lampu_gantung",
+      "position": {
+        "relation": "hanging",
+        "shift": [
+          0.65,
+          -0.1
+        ]
+      }
+    },
+    {
+      "name": "termos",
+      "kind": "termos",
+      "position": {
+        "relation": "on_top_of",
+        "to": "meja",
+        "shift": [
+          -0.75,
+          0
+        ]
+      },
+      "scale": 0.9
+    },
+    {
+      "name": "gelas",
+      "kind": "gelas_deret",
+      "position": {
+        "relation": "on_top_of",
+        "to": "meja",
+        "shift": [
+          0.55,
+          0.05
+        ]
+      },
+      "scale": 0.85
+    },
+    {
+      "name": "teko",
+      "kind": "teko",
+      "position": {
+        "relation": "on_top_of",
+        "to": "meja",
+        "shift": [
+          -0.25,
+          0.12
+        ]
+      }
+    },
+    {
+      "name": "galon",
+      "kind": "galon",
+      "position": {
+        "relation": "against",
+        "to": "right_wall",
+        "shift": -0.8
+      }
+    },
+    {
+      "name": "krat",
+      "kind": "krat",
+      "position": {
+        "relation": "against",
+        "to": "left_wall",
+        "shift": 0.85
+      }
+    },
+    {
+      "name": "papan",
+      "kind": "papan_nama",
+      "position": {
+        "relation": "on_wall",
+        "to": "back_wall",
+        "shift": -0.62,
+        "height": 2.3
+      },
+      "text": [
+        "POS RONDA"
+      ],
+      "color": "#2f5d4c",
+      "ink": "#fff4d8"
+    },
+    {
+      "name": "pintu",
+      "kind": "pintu",
+      "position": {
+        "relation": "against",
+        "to": "back_wall",
+        "shift": 0.5
+      },
+      "color": "#3f8f7a"
+    }
+  ],
+  "points": [
+    {
+      "name": "front_of_table",
+      "position": {
+        "relation": "in_front_of",
+        "to": "meja",
+        "distance_apart": 0.35
+      },
+      "look_at": "meja"
+    },
+    {
+      "name": "entrance",
+      "position": {
+        "relation": "area",
+        "x": 0.5,
+        "z": -0.62
+      },
+      "look_at": "pintu"
+    },
+    {
+      "name": "middle",
+      "position": {
+        "relation": "area",
+        "x": 0.15,
+        "z": 0.3
+      }
+    },
+    {
+      "name": "bench_seat",
+      "kind": "sit",
+      "of": "bangku",
+      "shift": 0.35
+    },
+    {
+      "name": "on_table_right",
+      "kind": "surface",
+      "of": "meja",
+      "shift": [
+        0.55,
+        0.1
+      ]
+    },
+    {
+      "name": "on_table_left",
+      "kind": "surface",
+      "of": "meja",
+      "shift": [
+        -0.75,
+        0.05
+      ]
+    },
+    {
+      "name": "see_clock",
+      "kind": "look",
+      "of": "jam"
+    },
+    {
+      "name": "see_schedule",
+      "kind": "look",
+      "of": "jadwal"
+    },
+    {
+      "name": "see_door",
+      "kind": "look",
+      "of": "pintu"
+    },
+    {
+      "name": "beside_door",
+      "position": {
+        "relation": "area",
+        "x": 0.27,
+        "z": -0.47
+      },
+      "look_at": "right"
+    },
+    {
+      "name": "right_of_door",
+      "position": {
+        "relation": "area",
+        "x": 0.86,
+        "z": -0.5
+      },
+      "look_at": "left"
+    },
+    {
+      "name": "to_street",
+      "position": {
+        "relation": "area",
+        "x": -0.95,
+        "z": 1.25
+      }
+    }
+  ]
+}

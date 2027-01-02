@@ -1,0 +1,37 @@
+{
+ "name": "ulurkan_kunci",
+ "purpose": "mengulurkan tangan memegang kunci kepada lawan bicara, berharap diambil",
+ "steps": [
+  {
+   "duration": 0.5,
+   "hand_right": {
+    "front": 0.8,
+    "side": 0.1,
+    "top": 0
+   },
+   "quality": "plain"
+  },
+  {
+   "body": {
+    "lean": 0.15
+   },
+   "duration": 0.8,
+   "hand_right": {
+    "front": 0.9,
+    "side": 0.1,
+    "top": -0.1
+   },
+   "quality": "soft"
+  },
+  {
+   "duration": 0.6,
+   "hand_right": {
+    "front": 0.85,
+    "side": 0.1,
+    "top": 0
+   },
+   "quality": "soft"
+  }
+ ],
+ "status": "karantina"
+}

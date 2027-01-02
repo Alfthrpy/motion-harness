@@ -24,7 +24,7 @@ export const PROPS = {
   uang: [0.26, 0.16, (c, g, i) => { c.save(); c.rotate(-0.08); box(c, -0.1, 0.015, 0.2, 0.1, 0.006); outline(c, g, i.color ?? '#e07a8b'); c.beginPath(); c.arc(0, 0.065, 0.026, 0, 7); c.fillStyle = '#fbe9dc'; c.fill(); c.restore(); }],
   bola: [0.3, 0.3, (c, g, i) => { c.beginPath(); c.arc(0, 0.12, 0.11, 0, 7); outline(c, g, i.color ?? '#f2a541'); c.beginPath(); c.arc(0.05, 0.12, 0.11, 2.2, 4.1); outline(c, g); }],
   bunga: [0.24, 0.42, (c, g, i) => { c.beginPath(); c.moveTo(0, 0.01); c.quadraticCurveTo(0.02, 0.15, 0, 0.27); c.lineWidth = 0.02; c.strokeStyle = '#3d7a4a'; c.stroke(); for (let k = 0; k < 5; k++) { const a = k * 1.257; c.beginPath(); c.arc(Math.cos(a) * 0.045, 0.3 + Math.sin(a) * 0.045, 0.035, 0, 7); outline(c, g, i.color ?? '#e4572e'); } c.beginPath(); c.arc(0, 0.3, 0.028, 0, 7); c.fillStyle = '#f6d365'; c.fill(); }],
-  kunci: [0.2, 0.12, (c, g, i) => { c.beginPath(); c.arc(-0.05, 0.05, 0.03, 0, 7); c.moveTo(-0.02, 0.05); c.lineTo(0.07, 0.05); c.lineTo(0.07, 0.025); c.lineWidth = 0.032; c.strokeStyle = g.line; c.stroke(); c.lineWidth = 0.014; c.strokeStyle = i.color ?? '#e0b04a'; c.stroke(); }],
+  kunci: [0.3, 0.18, (c, g, i) => { c.beginPath(); c.arc(-0.06, 0.08, 0.042, 0, 7); c.moveTo(-0.018, 0.08); c.lineTo(0.11, 0.08); c.lineTo(0.11, 0.04); c.moveTo(0.072, 0.08); c.lineTo(0.072, 0.048); c.lineJoin = c.lineCap = 'round'; c.lineWidth = 0.044; c.strokeStyle = g.line; c.stroke(); c.lineWidth = 0.02; c.strokeStyle = i.color ?? '#e0b04a'; c.stroke(); }],
   router: [0.34, 0.3, (c, g, i) => { for (const x of [-0.1, 0.1]) { c.beginPath(); c.moveTo(x, 0.08); c.lineTo(x * 1.25, 0.26); c.lineWidth = 0.034; c.strokeStyle = g.line; c.stroke(); c.lineWidth = 0.014; c.strokeStyle = '#3a4350'; c.stroke(); } box(c, -0.14, 0.01, 0.28, 0.09, 0.02); outline(c, g, i.color ?? '#f3efe4'); [0, 1, 2].forEach((k) => { c.beginPath(); c.arc(-0.07 + k * 0.045, 0.055, 0.011, 0, 7); c.fillStyle = i.off ? '#8c8f93' : ['#39b36b', '#39b36b', '#f0a63a'][k]; c.fill(); }); }],
   kabel: [0.26, 0.34, (c, g, i) => { c.beginPath(); c.moveTo(0, 0.2); c.bezierCurveTo(0.1, 0.14, -0.12, 0.1, 0.02, 0.02); c.lineWidth = 0.038; c.strokeStyle = g.line; c.stroke(); c.lineWidth = 0.018; c.strokeStyle = i.color ?? '#4a5566'; c.stroke(); for (const x of [-0.025, 0.025]) { c.beginPath(); c.moveTo(x, 0.27); c.lineTo(x, 0.315); c.lineWidth = 0.022; c.strokeStyle = g.line; c.stroke(); c.lineWidth = 0.01; c.strokeStyle = '#d9d4c6'; c.stroke(); } box(c, -0.05, 0.19, 0.1, 0.085, 0.02); outline(c, g, i.color ?? '#4a5566'); }],
   kotak: [0.44, 0.38, (c, g, i) => { box(c, -0.17, 0.01, 0.34, 0.27, 0.01); outline(c, g, i.color ?? '#c99a62'); c.fillStyle = i.ribbon ?? '#e8d6ae'; c.fillRect(-0.03, 0.015, 0.06, 0.26); }],
@@ -40,6 +40,8 @@ function drawShape(c, s, g) {
   if (s.line !== false) { c.lineWidth = s.open ? w + 0.014 : 0.014; c.strokeStyle = g.line; c.stroke(); }
   if (s.open) { c.lineWidth = w; c.strokeStyle = s.color; c.stroke(); } else { c.fillStyle = s.color; c.fill(); }
 }
+/** Small props sit inside the fist, this far above their bottom edge; the others stand on the hand. */
+export const GRIP = { kunci: 0.08 };
 export const FLAT_PROPS = new Set(['kertas', 'amplop', 'uang', 'buku', 'ponsel', 'kunci', 'kabel']);
 
 const ONE_HANDED = new Set(['wave', 'think', 'hold', 'facepalm', 'scratch_head']), otherHand = (s) => (s === 'left' ? 'right' : 'left');
@@ -101,7 +103,7 @@ export class PropHistory {
   moveTo(t, destination) { this.stages.push({ t, ...destination }); this.stages.sort((a, b) => a.t - b.t); }
   /** Size of the remaining food: shrinks with each bite. */
   remaining(t) { return Math.max(0.3, 1 - 0.27 * (this.bites ?? []).filter((x) => x <= t).length); }
-  atStage(h, t) { return h.finished ? null : h.hold ? this.world.handAt(h.hold, h.side_of ?? 'right', t) : this.resting(h.points, t); }
+  atStage(h, t) { return h.finished ? null : h.hold ? this.world.handAt(h.hold, h.side_of ?? 'right', t, GRIP[this.data.kind]) : this.resting(h.points, t); }
   /** Where it stands on a point that it may share with other props. */
   resting(points, t) { const q = this.world.locate(points, t), s = q && typeof points === 'string' ? this.spread?.[points] : null; return s ? { ...q, x: q.x + s[0], z: q.z + s[1] } : q; }
   locate(t) {

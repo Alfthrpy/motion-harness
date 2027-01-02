@@ -1,0 +1,43 @@
+{
+ "name": "putar_kunci_kanan_besar",
+ "purpose": "memutar kunci pelan ke kanan sampai terkunci benar di dekat pintu, tangan kiri mantap memutar sekali besar",
+ "steps": [
+  {
+   "duration": 0.5,
+   "hand_left": {
+    "front": 0.9,
+    "side": 0.3,
+    "top": 0.2
+   },
+   "head": {
+    "lift": -0.3
+   },
+   "quality": "plain"
+  },
+  {
+   "body": {
+    "lean": 0.12
+   },
+   "duration": 0.9,
+   "hand_left": {
+    "front": 0.9,
+    "side": -0.5,
+    "top": -0.3
+   },
+   "quality": "soft"
+  },
+  {
+   "body": {
+    "lean": 0
+   },
+   "duration": 0.5,
+   "hand_left": {
+    "front": 0.7,
+    "side": 0,
+    "top": 0
+   },
+   "quality": "soft"
+  }
+ ],
+ "status": "karantina"
+}

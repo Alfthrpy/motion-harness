@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { random, mix, radians, clamp } from './time.js';
-import { drawCharacter, skeleton } from './body.js';
+import { drawCharacter, skeleton, palmAt } from './body.js';
 import { Actor, bedAt, headOnPillow, onSheet } from './motion.js';
 import { topOf } from './parts.js';
 import { Camera, hitsBox, holds } from './camera.js';
@@ -32,7 +32,7 @@ export class Scene {
     this.cam = new THREE.PerspectiveCamera(32, this.w / this.h, 0.1, 60); this.post = new PostProcess(this.w, this.h, style, this.mood, disabled);
     await this.loadSet(R); this.post.restyle(style, this.mood, disabled, this.set.plain);
 
-    const world = (this.world = { start: R.start ?? 0, seed: R.seed ?? R.id ?? 'panggung', points: this.set.points, emotions, route: createRoute(this.set.obstacles, this.set.bounds), inFurniture: (x, z) => hitsFurniture(this.set.obstacles ?? [], x, z, 0.12), foothold: createFoothold(this.set.obstacles, this.set.bounds), isTarget: (n) => this.set.points[n]?.kind === 'surface' || this.props.has(n), peopleAt: (n, t) => [...this.actors].filter(([m, P]) => m !== n && (P.isPresent ? P.isPresent(t) : P.appearsAt === undefined || t >= P.appearsAt)).map(([, P]) => { const q = P.locate ? P.locate(t) : P.initial; return [q.x, q.z]; }), locate: (n, t, from) => this.locate(n, t, from), headAt: (n, t) => this.headAt(n, t), presentBetween: (a = -1e9, b = 1e9) => [...this.actors].filter(([, P]) => b > P.appearsAt && a < P.leavesAt).map(([n]) => n), headHeading: (n, t) => this.actors.get(n)?.valueAt('head', t), bedOf: (n, t) => { const P = this.actors.get(n); return P?.valueAt?.('lie', t) > 0.5 ? P.beds.findLast((b) => b.t <= t) : null; }, handAt: (n, s, t) => this.handAt(n, s, t),
+    const world = (this.world = { start: R.start ?? 0, seed: R.seed ?? R.id ?? 'panggung', points: this.set.points, emotions, route: createRoute(this.set.obstacles, this.set.bounds), inFurniture: (x, z) => hitsFurniture(this.set.obstacles ?? [], x, z, 0.12), foothold: createFoothold(this.set.obstacles, this.set.bounds), isTarget: (n) => this.set.points[n]?.kind === 'surface' || this.props.has(n), peopleAt: (n, t) => [...this.actors].filter(([m, P]) => m !== n && (P.isPresent ? P.isPresent(t) : P.appearsAt === undefined || t >= P.appearsAt)).map(([, P]) => { const q = P.locate ? P.locate(t) : P.initial; return [q.x, q.z]; }), locate: (n, t, from) => this.locate(n, t, from), headAt: (n, t) => this.headAt(n, t), presentBetween: (a = -1e9, b = 1e9) => [...this.actors].filter(([, P]) => b > P.appearsAt && a < P.leavesAt).map(([n]) => n), headHeading: (n, t) => this.actors.get(n)?.valueAt('head', t), bedOf: (n, t) => { const P = this.actors.get(n); return P?.valueAt?.('lie', t) > 0.5 ? P.beds.findLast((b) => b.t <= t) : null; }, handAt: (n, s, t, grip) => this.handAt(n, s, t, grip),
       lyingProps: (t) => [...this.props.values()].flatMap((b) => { const h = b.stages.filter((x) => x.t <= t).at(-1) ?? b.stages[0]; if (h.hold || h.finished || FLAT_PROPS.has(b.data.kind)) return []; const q = b.resting(h.points, t), [w, l] = propOf(b.data), s = b.data.scale ?? 1; return q ? [{ x: q.x, y: q.y + (l * s) / 2, z: q.z, r: (Math.max(w, l) * s) / 2 }] : []; }) });
     this.actors = new Map(); this.props = new Map(); this.previewCam = { x: 0, z: 5 };
     for (const d of R.props ?? []) { if (!PROPS[d.kind] && !d.modules && !d.shapes) throw new Error(`Benda "${d.kind}" tidak ada. Pilih: ${Object.keys(PROPS).join(', ')}`); this.props.set(d.name, new PropHistory(d, world)); }
@@ -164,9 +164,9 @@ export class Scene {
   topOf(n) { const P = this.actors.get(n); return P ? topOf(P.card) : 0; }
   headAt(n, t) { const P = this.actors.get(n); if (!P?.locate) return null; const q = this.locate(n, t); return { x: q.x, y: q.y, z: q.z }; }
   /** Hand position in the world, on the character's drawing plane. */
-  handAt(n, s, t) {
-    const P = this.actors.get(n); if (!P) return null; const k = this.currentCam ?? this.previewCam, p = P.pose(t, k, this.style.camera.cheat), r = skeleton(P.card, p).hands[s === 'left' ? 0 : 1], a = p.cameraHeading, q = onSheet(p, r.x, r.y);
-    return { x: q.x + Math.sin(a) * 0.04, y: q.y - 0.03, z: q.z + Math.cos(a) * 0.04, hold: true };
+  handAt(n, s, t, grip) {
+    const P = this.actors.get(n); if (!P) return null; const k = this.currentCam ?? this.previewCam, p = P.pose(t, k, this.style.camera.cheat), R = skeleton(P.card, p), i = s === 'left' ? 0 : 1, r = grip ? palmAt(P.card, R, i, p.body_turn) : R.hands[i], a = p.cameraHeading, q = onSheet(p, r.x, r.y);
+    return { x: q.x + Math.sin(a) * 0.04, y: q.y - (grip ?? 0.03), z: q.z + Math.cos(a) * 0.04, hold: true };
   }
   recordProps(P, d) {
     for (const e of d.events ?? []) { const b = this.props.get(e.prop); if (!b) { if (['take', 'put', 'give', 'eat'].includes(e.do)) this.warnings.push(`${d.name}: benda "${e.prop}" tidak ada`); continue; }

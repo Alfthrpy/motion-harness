@@ -56,6 +56,8 @@ function elbow(a, b, L, turn, s) {
   return { x: (a.x + b.x) / 2 + nx * h * k, y: (a.y + b.y) / 2 + ny * h * k };
 }
 export const elbowForTest = elbow;
+/** Middle of the fist: the hand point is the wrist, and the palm continues along the forearm. */
+export function palmAt(card, r, i, turn) { const a = r.shoulders[i], h = r.hands[i], e = elbow(a, h, card.body.arm, turn, i ? 1 : -1), d = Math.hypot(h.x - e.x, h.y - e.y) || 1, k = (card.body.arm_thickness * 0.6) / d; return { x: h.x + (h.x - e.x) * k, y: h.y + (h.y - e.y) * k }; }
 const between = (a, b, u) => ({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u });
 
 /** Palm with four fingers and a thumb. open: 0 hanging, 1 spread wide. The wrist ends at (h), the heading follows the forearm. */

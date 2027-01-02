@@ -1,0 +1,322 @@
+{
+ "characters": [
+  "raka@1",
+  "pak_darmo@1"
+ ],
+ "mood": "night",
+ "music": "funny",
+ "scenes": [
+  {
+   "emotion": {
+    "pak_darmo": "proud",
+    "raka": "surprised"
+   },
+   "intent": "Pak Darmo mengarang aturan pegang kunci, lalu terjebak oleh kunci yang ia rebut sendiri",
+   "lines": [
+    {
+     "emotion": "surprised",
+     "character": "raka",
+     "text": "Lho, Pak, kok Bapak sudah bawa tas mau pulang?",
+     "camera": "wide",
+     "actions": [
+      {
+       "do": "point",
+       "to": "pak_darmo",
+       "on_word": "tas"
+      }
+     ]
+    },
+    {
+     "emotion": "proud",
+     "character": "pak_darmo",
+     "text": "Saya sudah amankan pos dari magrib, sekarang giliranmu jaga.",
+     "camera": "medium_pak_darmo"
+    },
+    {
+     "emotion": "suspicious",
+     "character": "raka",
+     "text": "Jaga malam ini cukup satu orang kan, Pak?",
+     "camera": "medium_raka"
+    },
+    {
+     "emotion": "proud",
+     "character": "pak_darmo",
+     "text": "Aturannya, yang pegang kunci wajib jaga sampai pagi.",
+     "camera": "two_pak_darmo_raka",
+     "actions": [
+      {
+       "do": "give",
+       "prop": "kunci",
+       "to": "raka",
+       "on_word": "wajib"
+      }
+     ]
+    },
+    {
+     "emotion": "happy",
+     "character": "raka",
+     "text": "Santai, Pak, kuncinya saya pegang, Bapak pulang saja.",
+     "camera": "medium_raka",
+     "actions": [
+      {
+       "do": "wave",
+       "on_word": "Bapak"
+      }
+     ]
+    },
+    {
+     "pause": 1.8,
+     "camera": "two_pak_darmo_raka",
+     "actions": [
+      {
+       "do": "putar_kunci_kiri_tangan_kiri",
+       "who": "raka",
+       "hand": "right"
+      },
+      {
+       "do": "look",
+       "to": "see_door",
+       "who": "raka"
+      }
+     ]
+    },
+    {
+     "emotion": "panicked",
+     "character": "pak_darmo",
+     "text": "Waduh, diputar ke kiri terus, pintunya tidak akan terkunci!",
+     "camera": "medium_pak_darmo",
+     "actions": [
+      {
+       "do": "raise_hands",
+       "on_word": "Waduh"
+      }
+     ]
+    },
+    {
+     "emotion": "happy",
+     "character": "raka",
+     "text": "Sudah bunyi klik kan, Pak, berarti sudah terkunci dong?",
+     "camera": "medium_raka",
+     "actions": [
+      {
+       "do": "shrug",
+       "on_word": "berarti"
+      }
+     ]
+    },
+    {
+     "pause": 1.8,
+     "camera": "two_pak_darmo_raka",
+     "actions": [
+      {
+       "do": "putar_kunci_kiri_tangan_kiri",
+       "who": "raka",
+       "hand": "right"
+      },
+      {
+       "do": "emotion",
+       "who": "pak_darmo",
+       "become": "angry"
+      }
+     ]
+    },
+    {
+     "character": "pak_darmo",
+     "text": "Itu bunyinya mau lepas, bukan terkunci, kamu ngawur sekali!",
+     "camera": "close_pak_darmo",
+     "emotion": "angry",
+     "tempo": "fast"
+    },
+    {
+     "emotion": "confused",
+     "character": "raka",
+     "text": "Terus putarannya bagaimana, Pak, saya tidak paham?",
+     "camera": "medium_raka",
+     "actions": [
+      {
+       "do": "scratch_head",
+       "on_word": "Terus"
+      }
+     ]
+    },
+    {
+     "pause": 1.8,
+     "camera": "two_pak_darmo_raka",
+     "actions": [
+      {
+       "do": "take",
+       "prop": "kunci",
+       "who": "pak_darmo"
+      },
+      {
+       "do": "emotion",
+       "who": "pak_darmo",
+       "become": "proud",
+       "delay": 0.6
+      }
+     ]
+    },
+    {
+     "emotion": "proud",
+     "character": "pak_darmo",
+     "text": "Sini, lihat yang ahli, putar pelan ke kanan sampai masuk.",
+     "camera": "medium_pak_darmo",
+     "actions": [
+      {
+       "do": "putar_kunci_kanan_besar",
+       "on_word": "putar",
+       "hand": "left"
+      }
+     ]
+    },
+    {
+     "emotion": "proud",
+     "character": "pak_darmo",
+     "text": "Nah, begitu cara resmi mengunci pos, sekarang aman terkunci.",
+     "camera": "two_pak_darmo_raka",
+     "actions": [
+      {
+       "do": "hands_on_hips",
+       "on_word": "resmi"
+      },
+      {
+       "do": "nod",
+       "who": "raka",
+       "on_word": "aman"
+      }
+     ]
+    },
+    {
+     "pause": 2.4,
+     "camera": "close_pak_darmo",
+     "actions": [
+      {
+       "do": "look",
+       "to": "kunci",
+       "who": "pak_darmo"
+      },
+      {
+       "do": "emotion",
+       "who": "pak_darmo",
+       "become": "surprised",
+       "delay": 1.1
+      },
+      {
+       "do": "look",
+       "to": "camera",
+       "who": "pak_darmo",
+       "delay": 1.5
+      }
+     ]
+    },
+    {
+     "emotion": "sarcastic",
+     "character": "raka",
+     "text": "Nah, Bapak pegang kuncinya.",
+     "camera": "medium_raka",
+     "actions": [
+      {
+       "do": "point",
+       "to": "kunci",
+       "on_word": "Bapak"
+      }
+     ]
+    },
+    {
+     "emotion": "panicked",
+     "character": "pak_darmo",
+     "text": "Ambil lagi, Rak, aturan saya revisi, yang pegang kunci boleh pulang.",
+     "camera": "medium_pak_darmo",
+     "actions": [
+      {
+       "do": "ulurkan_kunci",
+       "on_word": "Ambil",
+       "hand": "left"
+      }
+     ]
+    },
+    {
+     "pause": 1.4,
+     "camera": "two_pak_darmo_raka",
+     "actions": [
+      {
+       "do": "shake_head",
+       "who": "raka"
+      }
+     ]
+    },
+    {
+     "character": "raka",
+     "text": "Lapor, Pak, pos sudah Bapak amankan, saya pamit pulang dulu.",
+     "camera": "wide",
+     "emotion": "happy",
+     "actions": [
+      {
+       "do": "wave",
+       "on_word": "Lapor"
+      },
+      {
+       "do": "walk",
+       "to": "to_street",
+       "on_word": "saya"
+      }
+     ]
+    },
+    {
+     "pause": 3.4,
+     "camera": "medium_pak_darmo",
+     "actions": [
+      {
+       "do": "look",
+       "to": "kunci",
+       "who": "pak_darmo",
+       "delay": 0.5
+      },
+      {
+       "do": "emotion",
+       "who": "pak_darmo",
+       "become": "sad",
+       "delay": 0.9
+      },
+      {
+       "do": "look",
+       "to": "camera",
+       "who": "pak_darmo",
+       "delay": 1.9
+      }
+     ]
+    }
+   ],
+   "positions": {
+    "pak_darmo": "right_of_door",
+    "raka": "beside_door"
+   },
+   "props": {
+    "kunci": {
+     "held_by": "pak_darmo",
+     "kind": "kunci"
+    },
+    "tas": {
+     "held_by": "pak_darmo",
+     "kind": "tas"
+    }
+   }
+  }
+ ],
+ "set": "pos_ronda@2",
+ "style": "jernih@1",
+ "title": "Yang Pegang Kunci",
+ "id": "yang-pegang-kunci",
+ "voice": {
+  "provider": "elevenlabs",
+  "character_limit": 900,
+  "character": {
+   "raka": "TX3LPaxmHKxFdv7VOQHJ",
+   "pak_darmo": "pqHfZKP75CvOlQylNhV4"
+  },
+  "pace": {
+   "pak_darmo": 1.25,
+   "raka": 1.08
+  }
+ }
+}

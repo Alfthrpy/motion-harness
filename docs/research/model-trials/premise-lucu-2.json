@@ -1,0 +1,543 @@
+[
+ {
+  "machine": "gengsi",
+  "title": "Hafal Tanpa Catatan",
+  "set": "kantor@1",
+  "characters": [
+   "dimas@1",
+   "raka@1"
+  ],
+  "opening": "Dimas harus menjelaskan laporan ke Raka sekarang untuk diteruskan ke bos, kertas laporannya ketinggalan, tapi Dimas pamer hafal semua angka tanpa catatan.",
+  "escalation": [
+   "Raka tanya angka penjualan, Dimas jawab cepat pakai istilah kantor dan makin pamer tidak butuh kertas.",
+   "Dimas melarang Raka mencatat dan menyuruh kertas laporan dibuang ke tas, supaya terlihat benar-benar hafal.",
+   "Dimas terus menyebut angka dengan percaya diri sampai Raka menunjukkan angka itu adalah angka lama yang kemarin sudah dikoreksi."
+  ],
+  "hint": "Di awal Raka bertanya, 'Angka yang kemarin Bapak koreksi terus itu, Pak?' Dimas mengira Raka meragukan hafalannya, padahal Raka mengingatkan angka terlarang itu.",
+  "finish": "Angka yang Dimas banggakan dari hafalannya ternyata angka lama yang sudah dilarang dipakai, bukan angka laporan terbaru.",
+  "last_line": "Raka: Pak, angka yang Bapak hafal itu yang kemarin Bapak bilang jangan dipakai lagi.",
+  "guesses": "Raka menunjukkan angka baru yang sudah dikoreksi kemarin, Dimas malu karena yang ia hafal ternyata angka lama.",
+  "value": {
+   "surprise": 4.0,
+   "logical": 5.0,
+   "clear": 6.0,
+   "punch": 4.0
+  },
+  "defects": "Baris terakhir Raka menjelaskan kesalahan Dimas secara langsung, bukan memelintirnya menjadi punchline yang mengagetkan.",
+  "score": 8.75
+ },
+ {
+  "machine": "gengsi",
+  "title": "Pegangan Jadi Belanjaan",
+  "set": "pasar@1",
+  "characters": [
+   "pak_darmo@1",
+   "bu_sari@1"
+  ],
+  "opening": "Pak Darmo hanya membawa uang untuk satu kotak, tetapi di pasar pagi ini ia pamer kepada tetangga bahwa ia jago menawar sampai dapat harga setengah.",
+  "escalation": [
+   "Pak Darmo pegang tiga kotak satu per satu sambil menawar harga setengah dan pamer ke mana-mana.",
+   "Bu Sari menyetujui harga setengah untuk semua kotak yang dipegang, Pak Darmo gengsi tidak mau melepaskan pegangannya.",
+   "Pak Darmo membuka uangnya dari kantong dan sadar setengah harga tiga kotak tetap jauh lebih besar dari uang untuk satu kotak."
+  ],
+  "hint": "Bu Sari di awal berkata, 'Oh gitu, Pak, di sini yang dipegang itu dibeli semua.' Pak Darmo mengira itu hanya bercanda pedagang.",
+  "finish": "Harga nawar Pak Darmo dikabulkan persis, tetapi untuk tiga kotak yang ia pegang sambil pamer, bukan satu kotak yang ia rencanakan.",
+  "last_line": "Bu Sari: Oh gitu, Pak, setengah dari tiga kotak tetap bukan harga satu kotak.",
+  "guesses": "Pak Darmo terpaksa melepas dua kotak di depan tetangga karena uangnya hanya cukup untuk satu kotak setengah harga.",
+  "value": {
+   "surprise": 5.0,
+   "logical": 4.0,
+   "clear": 6.0,
+   "punch": 4.0
+  },
+  "defects": "Pak Darmo memegang tiga kotak tanpa alasan manusiawi yang kuat, dan aturan Bu Sari terasa dibuat-buat untuk jebakan.",
+  "score": 8.75
+ },
+ {
+  "machine": "bohong membesar",
+  "title": "Striker atau Kiper",
+  "set": "taman@1",
+  "characters": [
+   "gilang@1",
+   "pak_darmo@1"
+  ],
+  "opening": "Pak Darmo menantang Gilang menendang bola ke gawang sekarang sebelum teman-temannya pulang, dan Gilang ingin terlihat hebat sebagai striker.",
+  "escalation": [
+   "Gilang bohong dia striker yang bisa menendang bola jauh ke gawang.",
+   "Saat disuruh menendang, Gilang bohong bolanya terlalu berat dan minta bola yang lebih ringan.",
+   "Gilang bohong kakinya sakit, lalu bohong gawangnya terlalu jauh, sampai Pak Darmo memindahkan posisi tendangan makin dekat dan Gilang tidak bisa menghindar."
+  ],
+  "hint": "Gilang berkata dia akan jaga di sini saja, terdengar seperti menjaga posisi striker, padahal maksudnya dia kiper yang memang menjaga gawang dan bukan penendang.",
+  "finish": "Gilang akhirnya mengaku dia kiper, bukan striker, lalu kembali ke gawang dan membiarkan Pak Darmo yang menendang bola kepadanya.",
+  "last_line": "GILANG: Serius, Pak? Saya kiper, Bapak yang tendang, saya jaga di sini!",
+  "guesses": "Gilang tetap menendang meleset jauh dari gawang yang sudah didekatkan, semua teman tahu ia bukan striker.",
+  "value": {
+   "surprise": 4.0,
+   "logical": 4.0,
+   "clear": 6.0,
+   "punch": 4.0
+  },
+  "defects": "Alasan bola berat dan gawang jauh terlalu bertele-tele untuk satu pengakuan kiper yang sebenarnya sudah terbaca.",
+  "score": 8.5
+ },
+ {
+  "machine": "senjata makan tuan",
+  "title": "Yang Tanda Tangan Paling Atas",
+  "set": "kantor@1",
+  "characters": [
+   "dimas@1",
+   "raka@1"
+  ],
+  "opening": "Raka mau pulang jam lima untuk jemput adiknya, tapi Dimas menahan dia dengan daftar lembur malam ini. Kalau tidak lembur, Raka yang disalahkan.",
+  "escalation": [
+   "Dimas menunjukkan kertas daftar lembur dan nama Raka sudah ditulis paling bawah.",
+   "Dimas bilang daftar itu tidak bisa dicoret karena dia yang tanda tangan paling atas.",
+   "Raka menurut dan menulis namanya di bawah tanda tangan Dimas, lalu pamit pulang duluan sesuai urutan daftar."
+  ],
+  "hint": "Dimas bilang yang tanda tangan paling atas tanggung jawab paling dulu, terdengar seperti bos yang bertanggung jawab.",
+  "finish": "Dimas terjebak oleh daftar buatannya sendiri dan harus lembur pertama sendirian, sementara Raka pulang karena urutannya memang setelah Dimas.",
+  "last_line": "RAKA: Lho Pak, yang tanda tangan paling atas itu tanggung jawab paling dulu, kata Bapak.",
+  "guesses": "Raka pulang duluan karena namanya di bawah tanda tangan Dimas, Dimas terpaksa lembur sendiri malam itu.",
+  "value": {
+   "surprise": 5.0,
+   "logical": 4.0,
+   "clear": 5.0,
+   "punch": 4.0
+  },
+  "defects": "Aturan tanda tangan paling atas paling bertanggung jawab itu absurd dan tidak menjelaskan mengapa Raka otomatis boleh pulang.",
+  "score": 8.5
+ },
+ {
+  "machine": "senjata makan tuan",
+  "title": "Yang Pegang Kunci Yang Jaga",
+  "set": "pos_ronda@1",
+  "characters": [
+   "pak_darmo@1",
+   "raka@1"
+  ],
+  "opening": "Raka baru datang untuk ganti jaga di pos ronda, tapi Pak Darmo mau pulang cepat dan memaksa Raka yang jaga semalaman.",
+  "escalation": [
+   "Pak Darmo membuat aturan baru bahwa yang memegang kunci pos harus jaga sampai pagi.",
+   "Pak Darmo menyerahkan kunci itu ke Raka supaya Raka yang terikat aturan.",
+   "Pak Darmo mengambil kunci itu lagi untuk mengunci pos dengan sok resmi, lalu Raka memakai aturan Pak Darmo dan pulang."
+  ],
+  "hint": "Pak Darmo bilang dia yang pegang kunci berarti paling aman, terdengar seperti tanggung jawab, padahal menurut aturannya sendiri dialah yang harus jaga.",
+  "finish": "Pak Darmo harus jaga semalaman di pos ronda karena dia sendiri yang memegang kunci setelah membuat aturan itu.",
+  "last_line": "RAKA: Lapor Pak, yang pegang kunci yang jaga sampai pagi, kata Bapak.",
+  "guesses": "Pak Darmo akhirnya jaga semalaman karena ia sendiri yang memegang kunci pos, Raka pulang sesuai aturan buatannya.",
+  "value": {
+   "surprise": 4.0,
+   "logical": 4.0,
+   "clear": 6.0,
+   "punch": 4.0
+  },
+  "defects": "Pak Darmo mengambil kunci lagi tanpa alasan masuk akal selain agar jebakannya sendiri kena, dan mekanismenya terasa dipaksakan.",
+  "score": 8.5
+ },
+ {
+  "machine": "salah paham",
+  "title": "Yang Nggak Boleh Masuk",
+  "set": "dapur_nenek@1",
+  "characters": [
+   "mbah_tun@1",
+   "nina@1"
+  ],
+  "opening": "Di dapur nenek saat hujan, Nina basah kuyup dan mendesak mau masuk ke dalam untuk menghangatkan badan. Mbah Tun menahannya di pintu sambil khawatir Nina masuk angin dan harus segera dihangatkan.",
+  "escalation": [
+   "Nina bilang ia harus masuk sekarang karena kedinginan. Mbah Tun mengira Nina setuju tidak boleh masuk angin, jadi ia menyuruh Nina menutup badan dan duduk jauh dari pintu.",
+   "Nina menutup pintu dapur rapat-rapat agar bisa masuk dan kering. Mbah Tun justru makin panik karena badan Nina dingin dan hidungnya meler, lalu memberinya gelas berisi minuman hangat.",
+   "Nina merasa sudah aman dan mau membuka pintu untuk masuk sepenuhnya. Mbah Tun menahannya lagi sambil bilang jangan sampai masuk, membuat Nina mengira neneknya melarang ia masuk dapur."
+  ],
+  "hint": "Mbah Tun terus bilang badan Nina dingin, hidungnya meler, dan harus dihangatkan, yang terdengar seperti alasan melarang Nina masuk rumah.",
+  "finish": "Terungkap Nina bicara masuk ke dalam rumah lewat pintu, sedangkan Mbah Tun bicara masuk angin pada badan Nina. Mbah Tun yang usil menahan Nina di dapur untuk menghangatkannya, bukan untuk mengusirnya keluar.",
+  "last_line": "Mbah Tun: Walah nduk, yang nggak boleh masuk itu anginnya, bukan kamu",
+  "guesses": "Nina akhirnya duduk di dapur dengan selimut dan minuman hangat, sadar yang dilarang Mbah Tun adalah masuk angin bukan masuk dapur.",
+  "value": {
+   "surprise": 4.0,
+   "logical": 4.0,
+   "clear": 5.0,
+   "punch": 4.0
+  },
+  "defects": "Perilaku Nina menutup pintu dan Mbah Tun menahan di pintu tidak masuk akal, meski permainan kata masuk angin cukup jelas.",
+  "score": 8.25
+ },
+ {
+  "machine": "gengsi",
+  "title": "Berani Naik, Takut Turun",
+  "set": "taman@1",
+  "characters": [
+   "raka@1",
+   "nina@1"
+  ],
+  "opening": "Bola nyangkut di pohon dan permainan sore di taman kampung berhenti, Raka pamer berani manjat mengambilnya sendiri sekarang.",
+  "escalation": [
+   "Raka manjat cepat sampai ke atas sambil pura-pura santai, Nina menyuruhnya hati-hati.",
+   "Bola berhasil diambil, tetapi Raka diam di dahan dan gengsi tidak mau mengaku takut turun.",
+   "Permainan tetap berhenti karena Raka masih di atas memegang bola, menunggu sampai ia berani turun."
+  ],
+  "hint": "Nina di awal berkata, 'Logikanya, Kak, kemarin yang turun duluan juga Kakak.' Raka mengira Nina meledeknya takut tinggi, padahal yang selalu ia takuti adalah turunnya.",
+  "finish": "Raka bukan takut naik atau takut tinggi, ia takut turun; keberaniannya berhenti persis setelah pamerannya selesai.",
+  "last_line": "Nina: Jujur ya, Kak, yang Kakak takutin dari kemarin itu turunnya, bukan naiknya.",
+  "guesses": "Raka akhirnya turun dibantu tangga dan Nina setelah mengaku takut, permainan sore baru bisa lanjut.",
+  "value": {
+   "surprise": 4.0,
+   "logical": 6.0,
+   "clear": 7.0,
+   "punch": 3.0
+  },
+  "defects": "Premisnya masuk akal tapi terlalu jelas sejak Raka diam di atas, dan baris terakhir Nina cuma memberi label rasa takutnya.",
+  "score": 8.0
+ },
+ {
+  "machine": "gengsi",
+  "title": "Iuran Nenek Sendiri",
+  "set": "ruang_tamu@1",
+  "characters": [
+   "mbah_tun@1",
+   "ayu@2"
+  ],
+  "opening": "Uang arisan di dalam amplop harus pas dibagikan sore ini sebelum ibu-ibu pulang, Mbah Tun pamer hafal semua iuran tanpa kertas catatan.",
+  "escalation": [
+   "Ayu menyingkirkan kertas catatan, Mbah Tun menyebut satu per satu nama dan iuran dengan cepat.",
+   "Mbah Tun makin pamer dan menuduh satu nama belum lunas, gengsi tidak mau mengecek ulang.",
+   "Total uang di amplop kurang satu iuran, Mbah Tun menombok memakai uangnya supaya hafalannya terlihat benar."
+  ],
+  "hint": "Di awal Mbah Tun berkata yang pindah rumah itu terakhir bayar bulan lalu; semua orang mengira ia membicarakan tetangga itu, padahal ia sendiri lupa menyebutkan iurannya bulan ini.",
+  "finish": "Yang kurang di amplop persis iuran Mbah Tun sendiri yang tidak ia sebut saat menghitung dari hafalannya.",
+  "last_line": "Ayu: Belum lunas, Bu, yang kurang itu iuran Ibu sendiri.",
+  "guesses": "Ayu menghitung ulang dan sadar Mbah Tun menombok satu iuran dari uangnya sendiri agar hafalannya terlihat benar.",
+  "value": {
+   "surprise": 5.0,
+   "logical": 5.0,
+   "clear": 6.0,
+   "punch": 3.0
+  },
+  "defects": "Baris terakhir Ayu hanya mengumumkan iuran yang kurang, sehingga momen gengsi Mbah Tun tidak meledak menjadi komedi.",
+  "score": 7.75
+ },
+ {
+  "machine": "salah paham",
+  "title": "Naiknya Lewat Tangga",
+  "set": "kelas@1",
+  "characters": [
+   "nina@1",
+   "gilang@1"
+  ],
+  "opening": "Sore hari di ruang kelas, Gilang cemas karena tahun depan ia harus naik dan tidak mau tetap di bawah terus. Nina, kakaknya yang SMA, mengira Gilang takut tidak naik kelas dan langsung memberi tips belajar.",
+  "escalation": [
+   "Nina menyuruh Gilang belajar supaya bisa naik tahun depan. Gilang bertanya apakah naiknya lewat tangga yang tinggi dan licin itu, yang Nina kira hanya kiasan soal belajar keras.",
+   "Gilang bilang ia capek disuruh naik turun dan takut jatuh. Nina mengira Gilang takut gagal dan tinggal di kelas bawah, lalu makin semangat memberi nasihat soal buku dan kertas.",
+   "Gilang menunjuk tangga menuju kelas barunya di lantai atas dan bilang tangganya yang membuat ia takut. Nina baru sadar Gilang tidak pernah bicara soal nilai, hanya soal naik secara fisik ke kelas di atas."
+  ],
+  "hint": "Gilang berulang kali bilang tangganya tinggi, licin, dan ia bisa jatuh, yang terdengar seperti ketakutan gagal naik kelas.",
+  "finish": "Terungkap Nina bicara naik kelas secara akademik, sedangkan Gilang bicara naik ke ruang kelas di lantai atas lewat tangga. Kepolosan Gilang yang terus bertanya membuat penonton lebih dulu tahu dari Nina bahwa masalahnya adalah tangga, bukan rapor.",
+  "last_line": "Gilang: Serius kak, yang kutakuti itu tangganya, bukan nggak naik kelas",
+  "guesses": "Nina menemani Gilang naik tangga ke kelas barunya di lantai atas, sadar Gilang takut tangganya bukan nilainya.",
+  "value": {
+   "surprise": 4.0,
+   "logical": 5.0,
+   "clear": 6.0,
+   "punch": 3.0
+  },
+  "defects": "Gilang seharusnya menyebut tangga secara eksplisit lebih awal sebagai anak normal, dan baris terakhirnya terdengar seperti klarifikasi bukan lelucon.",
+  "score": 7.5
+ },
+ {
+  "machine": "gengsi",
+  "title": "Yang Masak Ditinggal Ngobrol",
+  "set": "dapur_nenek@1",
+  "characters": [
+   "mbah_tun@1",
+   "gilang@1"
+  ],
+  "opening": "Tamu datang tiga puluh menit lagi dan kue belum jadi, Gilang pamer berani masak sendiri menggantikan Mbah Tun.",
+  "escalation": [
+   "Gilang masak kue sendirian dan menolak dibantu, lalu pamer cerita kepada tamu yang datang lebih awal.",
+   "Kue ditinggal terlalu lama sampai gosong, Gilang gengsi mengaku dan tetap menghidangkan piringnya.",
+   "Mbah Tun membuka piring itu di depan tamu, kue gosong semua dan tidak ada kue pengganti."
+  ],
+  "hint": "Mbah Tun di awal berkata, 'Walah, Nduk, kalau yang masak ninggal ngobrol, yang gosong orangnya.' Gilang mengira itu sindiran biasa, padahal itulah yang kemudian terjadi.",
+  "finish": "Kue gosong karena Gilang meninggalkan masakannya untuk pamer cerita, bukan karena resep atau takaran yang salah.",
+  "last_line": "Mbah Tun: Walah, Nduk, yang gosong itu bukan kuenya, orangnya yang ninggalin adonan ngobrol.",
+  "guesses": "Di depan tamu Mbah Tun membuka piringnya dan semua kue gosong, Gilang malu karena tidak ada kue pengganti.",
+  "value": {
+   "surprise": 3.0,
+   "logical": 5.0,
+   "clear": 6.0,
+   "punch": 4.0
+  },
+  "defects": "Kue gosong adalah akibat paling mudah ditebak dari ditinggal ngobrol, dan tidak ada belokan kedua sebelum akhir.",
+  "score": 7.5
+ },
+ {
+  "machine": "senjata makan tuan",
+  "title": "Amplop Paling Ringan",
+  "set": "ruang_tamu@1",
+  "characters": [
+   "mbah_tun@1",
+   "nina@1",
+   "bu_sari@1"
+  ],
+  "opening": "Mbah Tun harus datang ke kondangan di rumah Bu Sari sekarang juga. Dia mau terlihat ikhlas memberi amplop, tapi uangnya mau disimpan sendiri.",
+  "escalation": [
+   "Mbah Tun memasukkan kertas kosong ke amplop besar dan menyembunyikan uangnya di kantong, lalu menyuruh Nina mengantar amplop itu.",
+   "Nina menyampaikan pesan Mbah Tun bahwa isinya yang paling ringan dan yang penting ikhlas.",
+   "Bu Sari membuka amplop di depan Nina, menemukan isinya kosong, dan mengembalikan amplopnya untuk diisi ulang di situ juga."
+  ],
+  "hint": "Pesan Mbah Tun paling ringan terdengar seperti merendah dan ikhlas, padahal maksudnya amplopnya memang ringan karena kosong.",
+  "finish": "Mbah Tun harus mengeluarkan uang dari kantongnya sendiri di depan Bu Sari karena akalnya sendiri yang membuat amplop kosong itu ketahuan.",
+  "last_line": "BU SARI: Oh gitu, amplop paling ringan ini suruh Mbah isi ulang di sini ya, nak.",
+  "guesses": "Mbah Tun terpaksa mengisi amplop kosong itu dengan uangnya sendiri di depan Bu Sari dan Nina.",
+  "value": {
+   "surprise": 4.0,
+   "logical": 5.0,
+   "clear": 6.0,
+   "punch": 3.0
+  },
+  "defects": "Amplop kosong sudah ketebak dari kata paling ringan, dan baris terakhir Bu Sari hanya perintah mengisi ulang.",
+  "score": 7.5
+ },
+ {
+  "machine": "senjata makan tuan",
+  "title": "Bola Terakhir Dipegang Siapa",
+  "set": "taman@1",
+  "characters": [
+   "gilang@1",
+   "pak_darmo@1"
+  ],
+  "opening": "Gilang mau main bola di taman sebelum magrib, tapi Pak Darmo mau taman sepi untuk tidur di bangku dan menyita bola Gilang.",
+  "escalation": [
+   "Pak Darmo menyembunyikan bola itu di balik bangkunya sendiri dan mengumumkan bola hilang.",
+   "Pak Darmo menyuruh Gilang mencari ke mana-mana dan pura-pura ikut membantu mencari jauh dari bangkunya.",
+   "Gilang melihat Pak Darmo diam-diam mengambil bola dari balik bangkunya sendiri untuk dipindah."
+  ],
+  "hint": "Pak Darmo bilang yang terakhir pegang bola pasti dekat dengan bolanya, terdengar untuk menuduh Gilang, padahal yang terakhir pegang adalah Pak Darmo sendiri.",
+  "finish": "Pak Darmo ketahuan menyembunyikan bola itu di tempatnya sendiri dan harus mengembalikan bola itu ke Gilang.",
+  "last_line": "GILANG: Serius Pak, yang terakhir pegang bolanya Bapak, kok nyarinya jauh dari bangku Bapak?",
+  "guesses": "Gilang mengambil bolanya dari balik bangku Pak Darmo dan bermain lagi, Pak Darmo ketahuan menyembunyikannya untuk tidur.",
+  "value": {
+   "surprise": 3.0,
+   "logical": 4.0,
+   "clear": 6.0,
+   "punch": 4.0
+  },
+  "defects": "Akhirnya hanya mengungkap pencuri bola yang sudah jelas pelakunya, tanpa senjata makan tuan yang benar-benar membalik keadaan.",
+  "score": 7.25
+ },
+ {
+  "machine": "salah paham",
+  "title": "Yang Naik Itu Darahku",
+  "set": "pasar@1",
+  "characters": [
+   "bu_sari@1",
+   "mbah_tun@1"
+  ],
+  "opening": "Di pasar pagi, Bu Sari panik karena harga dagangannya naik terus hari ini dan harus segera diturunkan agar tidak rugi. Mbah Tun datang sambil memegang kepala, pusing dan hampir jatuh, butuh tempat duduk sekarang juga.",
+  "escalation": [
+   "Bu Sari bilang dagangannya naik terus dan harus diturunkan sekarang. Mbah Tun mengira Bu Sari mau membantunya duduk dan menurunkan darahnya yang naik, jadi ia setuju sambil memegangi kepala.",
+   "Bu Sari menurunkan harga sambil terus bicara soal naik dan turun. Mbah Tun makin pusing karena kerumunan, lalu Bu Sari memberinya gelas air dan mengira itu membuat Mbah Tun lega soal harga.",
+   "Bu Sari bertanya apakah sudah lega setelah harganya diturunkan. Mbah Tun menjawab kepalanya masih berat dan ia masih harus turun duduk, membuat Bu Sari mengira Mbah Tun masih menawar harga."
+  ],
+  "hint": "Mbah Tun berulang kali bilang kepalanya berat dan harus turun duduk, yang terdengar seperti keluhan soal harga dan beban dagangan.",
+  "finish": "Terungkap Bu Sari dari tadi bicara harga dagangan yang naik, sedangkan Mbah Tun bicara darahnya yang naik dan butuh duduk. Penonton sudah melihat Mbah Tun memegangi kepala sejak awal, sementara Bu Sari hanya melihat tas uang dagangannya.",
+  "last_line": "Bu Sari: Jadi yang mau diturunin itu darah Mbah, bukan harga dagangan saya?",
+  "guesses": "Bu Sari akhirnya mendudukkan Mbah Tun dan memanggil bantuan, sadar yang naik itu darah Mbah Tun bukan harga dagangannya.",
+  "value": {
+   "surprise": 3.0,
+   "logical": 4.0,
+   "clear": 6.0,
+   "punch": 3.0
+  },
+  "defects": "Akhirnya persis tebakan penonton sejak Mbah Tun memegangi kepala, dan baris terakhir hanya merangkum salah paham bukan punchline.",
+  "score": 7.0
+ },
+ {
+  "machine": "salah paham",
+  "title": "Bunga yang Mana?",
+  "set": "kantor@1",
+  "characters": [
+   "dimas@1",
+   "raka@1"
+  ],
+  "opening": "Di kantor kecil, Dimas panik karena bunga di laporan keuangan naik bulan ini dan laporan harus selesai sebelum rapat dimulai. Raka masuk sambil membawa bunga hiasan untuk meja bos dan berjanji akan membereskannya secepatnya.",
+  "escalation": [
+   "Dimas menyuruh Raka menurunkan bunga sekarang juga. Raka mengira Dimas bicara bunga hiasan yang kepanasan, jadi ia memindahkan bunga itu ke tempat teduh agar tidak layu.",
+   "Dimas makin kesal karena bunga justru dipindah-pindah, bukan diturunkan di laporan. Raka tetap santai dan bilang bunga itu sudah diamankan di atas lemari, jauh dari panas.",
+   "Dimas menuntut bunga diturunkan saat itu juga sebelum rapat. Raka menurunkan pot bunga dari atas lemari dengan hati-hati, membuat Dimas baru sadar Raka tidak pernah menyentuh kertas laporan."
+  ],
+  "hint": "Raka bilang bunganya wangi, layu kalau kena panas, dan harus ditaruh di tempat teduh, yang didengar Dimas sebagai alasan menunda laporan.",
+  "finish": "Terungkap Dimas bicara bunga pinjaman di kertas laporan, sedangkan Raka bicara bunga hiasan fisik untuk bos. Sifat Raka yang pura-pura santai dan Dimas yang tersinggung bila dikoreksi membuat salah paham itu bertahan sampai pot bunga diturunkan.",
+  "last_line": "Raka: Lho, yang saya turunin itu bunga di pot, bukan bunga di kertas laporan Pak Dimas",
+  "guesses": "Raka menurunkan pot bunga di depan Dimas saat rapat dimulai, dan Dimas baru sadar bunga di laporan keuangan tidak pernah disentuh.",
+  "value": {
+   "surprise": 3.0,
+   "logical": 4.0,
+   "clear": 6.0,
+   "punch": 3.0
+  },
+  "defects": "Raka terlalu bodoh untuk tidak sadar konteks laporan, dan kalimat terakhirnya cuma menjelaskan perbedaan bunga.",
+  "score": 7.0
+ },
+ {
+  "machine": "senjata makan tuan",
+  "title": "Yang Ditunjuk Yang Dibayar",
+  "set": "pasar@1",
+  "characters": [
+   "bu_sari@1",
+   "mbah_tun@1"
+  ],
+  "opening": "Mbah Tun mau beli bunga besar untuk arisan hari ini, tapi dia hanya mau menunjukkan uang kecil dan menyembunyikan uang besarnya di kantong.",
+  "escalation": [
+   "Mbah Tun pura-pura uangnya hanya pas untuk bunga kecil, padahal dia mengincar bunga besar dengan harga kecil.",
+   "Bu Sari mengambilkan bunga paling kecil sesuai uang yang ditunjukkan Mbah Tun.",
+   "Mbah Tun protes mau bunga besar, dan Bu Sari bertanya di depan pembeli lain di mana uang besarnya."
+  ],
+  "hint": "Bu Sari bilang yang ditunjuk itu yang dibayar, terdengar seperti aturan jualan biasa, padahal itu membuat Mbah Tun hanya mendapat bunga kecil.",
+  "finish": "Mbah Tun harus membayar penuh untuk bunga besar di depan orang atau pulang membawa bunga kecil yang sesuai dengan uang yang dia tunjukkan.",
+  "last_line": "BU SARI: Oh gitu, yang ditunjuk cuma yang kecil, jadi yang dibayar juga yang kecil, Mbah.",
+  "guesses": "Mbah Tun malu di depan pembeli lain dan akhirnya mengeluarkan uang besarnya untuk membeli bunga besar yang ia mau.",
+  "value": {
+   "surprise": 3.0,
+   "logical": 4.0,
+   "clear": 6.0,
+   "punch": 3.0
+  },
+  "defects": "Konsekuensi bunga kecil sudah terbaca sejak Bu Sari mengambilkan bunga kecil, dan baris terakhirnya hanya mengulang aturan jualan.",
+  "score": 7.0
+ },
+ {
+  "machine": "salah paham",
+  "title": "Atasan atau Genteng?",
+  "set": "pos_ronda@1",
+  "characters": [
+   "pak_darmo@1",
+   "raka@1"
+  ],
+  "opening": "Di pos ronda malam, Pak Darmo panik karena atasan akan datang memeriksa dan pos harus aman secepatnya. Raka masuk sambil menunjuk ke atas dan bilang bagian atas pos sedang bocor dan airnya netes terus.",
+  "escalation": [
+   "Pak Darmo menyuruh semua aman karena yang di atas akan datang. Raka mengira Pak Darmo bicara genteng bocor di atas, jadi ia menyiapkan kotak di bawah tetesan air.",
+   "Pak Darmo makin resmi dan menyuruh Raka menyambut yang di atas dengan tertib. Raka menenangkan Pak Darmo dan bilang yang di atas sudah diturunkan, maksudnya air bocor sudah diarahkan ke kotak.",
+   "Pak Darmo mengira atasan sudah turun dan siap memberi hormat. Raka menunjuk genteng yang masih netes, membuat Pak Darmo baru sadar tidak ada atasan yang datang malam itu."
+  ],
+  "hint": "Raka terus bilang yang di atas netes, harus diturunkan, dan kalau dibiarkan semua basah, yang terdengar seperti laporan kedatangan atasan.",
+  "finish": "Terungkap Pak Darmo bicara atasan yang akan memeriksa pos, sedangkan Raka bicara genteng bocor di atas pos. Sifat Pak Darmo yang sok resmi dan merasa paling tahu membuatnya menafsirkan semua laporan Raka sebagai urusan atasan.",
+  "last_line": "Pak Darmo: Lapor! Jadi yang di atas itu genteng bocor, bukan atasan saya yang datang?",
+  "guesses": "Pak Darmo tertawa malu saat tidak ada atasan yang datang, hanya genteng pos ronda yang bocor dan harus diperbaiki.",
+  "value": {
+   "surprise": 3.0,
+   "logical": 3.0,
+   "clear": 5.0,
+   "punch": 3.0
+  },
+  "defects": "Persamaan atasan dengan bagian atas genteng terlalu dipaksakan dan Pak Darmo mengabaikan semua petunjuk bocor yang jelas.",
+  "score": 6.5
+ },
+ {
+  "machine": "bohong membesar",
+  "title": "Pidato yang Dititipkan",
+  "set": "ruang_tamu@1",
+  "characters": [
+   "nina@1",
+   "gilang@1"
+  ],
+  "opening": "Nina harus latihan pidato terakhir di depan Gilang sekarang karena besok dia tampil upacara dan guru akan menggantinya kalau belum hafal.",
+  "escalation": [
+   "Nina bohong sudah hafal seluruh pidato dan menyuruh Gilang duduk mendengarkan.",
+   "Saat Gilang minta teks untuk mengecek, Nina bohong teksnya ketinggalan di dalam buku di kelas.",
+   "Nina bohong buku itu dititipkan ke teman sekelasnya, lalu mulai mengarang isi pidato setiap Gilang bertanya."
+  ],
+  "hint": "Di awal Nina memberikan buku kepada Gilang dan berkata pegang dulu, terdengar seperti buku latihan biasa, padahal buku itu berisi teks pidato yang dititipkan Nina pagi tadi.",
+  "finish": "Gilang membuka buku titipan itu dan menemukan teks pidato di halaman pertama, membuktikan Nina membawa teksnya sejak awal tetapi terlalu malu mengaku belum hafal.",
+  "last_line": "GILANG: Serius, Kak? Ini teks pidato Kakak yang dititip pagi tadi, kenapa ngarang terus?",
+  "guesses": "Gilang bertanya ke teman sekelas Nina dan ternyata bukunya tidak pernah dititipkan, Nina ketahuan belum hafal pidato sama sekali.",
+  "value": {
+   "surprise": 3.0,
+   "logical": 3.0,
+   "clear": 5.0,
+   "punch": 3.0
+  },
+  "defects": "Petunjuk buku titipan bertabrakan dengan eskalasi Nina yang mengaku buku dititipkan ke teman, sehingga logikanya berantakan.",
+  "score": 6.5
+ },
+ {
+  "machine": "bohong membesar",
+  "title": "Kertas Laporan Palsu",
+  "set": "kantor@1",
+  "characters": [
+   "raka@1",
+   "dimas@1"
+  ],
+  "opening": "Dimas menuntut laporan kertas dari Raka sekarang juga karena klien datang lima menit lagi, padahal laporan itu belum dibuat Raka.",
+  "escalation": [
+   "Raka bohong laporannya sudah selesai dan kertas yang dipegangnya adalah laporan asli.",
+   "Saat Dimas minta dibacakan halaman pertama, Raka bohong halaman itu ketinggalan di dalam tas di meja depan.",
+   "Raka bohong kunci tasnya hilang, lalu menuduh Dimas yang tadi memegang kunci itu saat rapat."
+  ],
+  "hint": "Raka berkata kertasnya aman di tangannya, terdengar seperti laporan yang sudah jadi, padahal itu kertas kosong yang diambilnya asal saat dipanggil.",
+  "finish": "Dimas membalik kertas yang dari tadi dipegang Raka dan ternyata kosong, sehingga Raka terjebak harus menulis laporan di depan Dimas sekarang juga.",
+  "last_line": "DIMAS: Sinergi apa, Raka? Kertas kosong ini yang kamu bilang laporan asli?",
+  "guesses": "Dimas membuka tas Raka di depan klien dan ternyata tidak ada laporan sama sekali, Raka ketahuan berbohong.",
+  "value": {
+   "surprise": 2.0,
+   "logical": 4.0,
+   "clear": 6.0,
+   "punch": 3.0
+  },
+  "defects": "Eskalasinya hanya kebohongan kecil yang datar tanpa taruhan membesar, dan akhir kertas kosong sudah ketebak dari awal.",
+  "score": 5.75
+ },
+ {
+  "machine": "bohong membesar",
+  "title": "Patroli yang Belum Jalan",
+  "set": "pos_ronda@1",
+  "characters": [
+   "pak_darmo@1",
+   "raka@1"
+  ],
+  "opening": "Pak Darmo harus patroli ke ujung gang jam sembilan malam sekarang juga, karena Raka menunggu di pos dan akan melapor kalau patroli tidak dilakukan.",
+  "escalation": [
+   "Pak Darmo bohong sudah patroli sampai ujung gang dan gang itu aman.",
+   "Saat Raka bertanya tentang suara langkah tadi, Pak Darmo bohong itu maling yang kabur setelah melihatnya.",
+   "Saat Raka minta patroli bareng untuk membuktikan, Pak Darmo bohong dia harus menjaga kunci pos dan tidak bisa pergi."
+  ],
+  "hint": "Pak Darmo berkata gang ujung aman dan lapor beres, terdengar seperti hasil patroli, padahal dia belum pernah keluar pos dan gang ujung itu lampunya mati sejak sore.",
+  "finish": "Raka menunjukkan Pak Darmo memang belum keluar pos karena takut gelap, sehingga Pak Darmo terjebak harus patroli ditemani Raka atau mengaku berbohong.",
+  "last_line": "RAKA: Santai, Pak, dari tadi Bapak memang belum keluar pos.",
+  "guesses": "Raka mengecek warga ujung gang dan ternyata Pak Darmo tidak pernah patroli, ia ketahuan tidur di pos ronda.",
+  "value": {
+   "surprise": 2.0,
+   "logical": 4.0,
+   "clear": 6.0,
+   "punch": 2.0
+  },
+  "defects": "Akhirnya sangat mudah ditebak dan baris terakhir Raka hanya melaporkan fakta tanpa kejutan atau kelucuan.",
+  "score": 5.5
+ },
+ {
+  "machine": "bohong membesar",
+  "title": "Piring Kosong Mbah Tun",
+  "set": "dapur_nenek@1",
+  "characters": [
+   "mbah_tun@1",
+   "ayu@2"
+  ],
+  "opening": "Mbah Tun harus menyajikan gorengan untuk Ayu sekarang juga sebelum waktu makan siang Ayu habis, tetapi Mbah Tun bersikeras tidak mau dibantu.",
+  "escalation": [
+   "Mbah Tun bohong gorengan sudah selesai digoreng dan tinggal diambil.",
+   "Saat Ayu meminta gorengan itu, Mbah Tun bohong piringnya masih dipakai mencuci dan belum kembali.",
+   "Mbah Tun bohong gorengan harus menunggu sebentar agar enak, padahal dia belum mulai menggoreng sama sekali."
+  ],
+  "hint": "Mbah Tun terus memegang pergelangan tangannya dan bilang cuma pegal biasa, terdengar seperti pegal ringan, padahal tangannya sakit sehingga dia belum bisa menggoreng.",
+  "finish": "Ayu melihat piring yang dibawa Mbah Tun masih kosong, lalu Mbah Tun akhirnya mengaku dan meminta Ayu membantunya menggoreng bersama sekarang juga.",
+  "last_line": "MBAH TUN: Walah nduk, piringnya masih kosong, bantu nenek menggoreng sekarang ya.",
+  "guesses": "Ayu membuka piringnya dan ternyata kosong, Mbah Tun ketahuan belum mulai menggoreng sama sekali.",
+  "value": {
+   "surprise": 2.0,
+   "logical": 3.0,
+   "clear": 6.0,
+   "punch": 2.0
+  },
+  "defects": "Petunjuk tangan pegal tidak terhubung ke kebohongan piring, dan baris terakhir Mbah Tun hanya meminta bantuan secara polos.",
+  "score": 5.25
+ }
+]
