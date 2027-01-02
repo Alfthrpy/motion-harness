@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlsplit
 
-from . import agent, tools, environment, llm, music, review, series, series_work, studio, video
+from . import agent, tools, environment, llm, look, music, review, series, series_work, studio, video
 from .labels import show
 from .songs import SONGS, MOODS
 from .environment import ROOT
@@ -25,7 +25,7 @@ FONTS = {"body": "atkinson-hyperlegible-next-latin-wght-normal.woff2", "600": "b
 ALLOWED = re.compile(r"(draft|final)\.mp4|audio\.wav|poster\.jpg|versions/\d+\.mp4|versions/\d+-board/\d+\.jpg")
 KEYS = ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "ELEVENLABS_API_KEY")
 SECRETS = ("LLM_API_KEY", "ELEVENLABS_API_KEY")
-STUDIOS = {"assets": studio, "series": series}
+STUDIOS = {"assets": studio, "series": series, "styles": look}
 _requirements: list = []
 _lock_file = threading.Lock()
 
@@ -161,6 +161,12 @@ def _music(id_: str) -> str:
     return ", ".join("tanpa musik" if x == "none" else show(x.split("/", 1)[-1]) for x in L if x != "none" or len(L) == 1)
 
 
+def _style(id_: str) -> dict:
+    f = video.folder(id_) / "direction.json"
+    k = json.loads(f.read_text("utf8")).get("style", "utama@1") if f.is_file() else ""
+    return {"id": k, "name": look.title(k)} if k else {"id": "", "name": ""}
+
+
 def details(id_: str) -> dict:
     if not video.folder(id_).is_dir():
         raise LookupError(f'video "{id_}" tidak ada')
@@ -182,7 +188,7 @@ def details(id_: str) -> dict:
             error = content.split("GALAT:")[-1].strip()[:400]
     m = review.waiting_stage(T)
     return {**summary(id_), "request": C.get("request", ""), "owns_script": (d / "script.txt").is_file(), "stage": m, "order": [{"id": n, "name": review.STAGES[n], "status": T["stages"].get(n, {}).get("status", "")} for n in review.MODE.get(T["mode"], [])],
-            "notes": T["notes"], "versions": T["versions"], "script": _script(id_), "music": _music(id_), "has": {n: int((d / n).stat().st_mtime) if (d / n).is_file() else 0 for n in ("draft.mp4", "final.mp4", "audio.wav")},
+            "notes": T["notes"], "versions": T["versions"], "script": _script(id_), "music": _music(id_), "style": _style(id_), "has": {n: int((d / n).stat().st_mtime) if (d / n).is_file() else 0 for n in ("draft.mp4", "final.mp4", "audio.wav")},
             "working": K.get("what", ""), "progress": progress, "remaining": remaining, "error": error, "steps": [{k: x.get(k) for k in ("at", "kind", "activity", "content", "result")} for x in L[latest_run:] if x["kind"] in ("start", "tool", "error", "end")][-40:], "activity": next((x["activity"] for x in reversed(L) if x.get("activity")), ""), "cost": round(agent.spending(id_)), "limit": C.get("rupiah_limit", 3000), "llm": llm.is_ready(), "series": series.of_video(id_)}
 
 
@@ -409,7 +415,7 @@ class Handler(BaseHTTPRequestHandler):
     def _get(self):
         u = urlsplit(self.path)
         j = unquote(u.path)
-        if j == "/" or re.fullmatch(r"/(app|studio|series|start)\.(js|css)", j) and (PAGES_DIR / j[1:]).is_file():
+        if j == "/" or re.fullmatch(r"/(app|studio|series|style|start)\.(js|css)", j) and (PAGES_DIR / j[1:]).is_file():
             f = PAGES_DIR / (j[1:] or "index.html")
             return self._send(200, f.read_bytes(), {".html": "text/html", ".js": "text/javascript", ".css": "text/css"}[f.suffix] + "; charset=utf-8")
         if m := re.fullmatch(r"/huruf/(600|800|body)", j):
@@ -431,7 +437,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise LookupError("berkas tidak tersedia")
             f = poster(m[1]) if m[2] == "poster.jpg" else video.folder(m[1]) / m[2]
             return self._file(f, f"{m[1]}.mp4" if "unduh" in u.query else "")
-        if (m := re.fullmatch(r"/api/(assets|series)(/.*)?", j)) and (r := STUDIOS[m[1]].get(m[2] or "", dict(parse_qsl(u.query)))) is not None:
+        if (m := re.fullmatch(r"/api/(assets|series|styles)(/.*)?", j)) and (r := STUDIOS[m[1]].get(m[2] or "", dict(parse_qsl(u.query)))) is not None:
             return self._file(r) if isinstance(r, Path) else self._json(r)
         raise LookupError("halaman tidak ada")
 
@@ -450,7 +456,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(create_video(j))
         if self.path == "/api/key":
             return self._json(save_key(j))
-        if (m := re.fullmatch(r"/api/(assets|series)(/.*)?", unquote(self.path))) and (r := STUDIOS[m[1]].post(m[2] or "", j)) is not None:
+        if (m := re.fullmatch(r"/api/(assets|series|styles)(/.*)?", unquote(self.path))) and (r := STUDIOS[m[1]].post(m[2] or "", j)) is not None:
             return self._json(r)
         m = re.fullmatch(r"/api/video/([^/]+)/(notes|delete|reopen|decide|agent|music)", self.path)
         if not m:
