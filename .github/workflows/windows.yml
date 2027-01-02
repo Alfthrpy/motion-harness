@@ -1,0 +1,47 @@
+name: Windows
+# A tag v* makes a release; the same build can be started by hand without releasing.
+on:
+  push:
+    tags: ["v*"]
+    branches: ["release/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: astral-sh/setup-uv@v6
+      - id: v
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path pyproject.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne "v$v") { throw "tag $env:GITHUB_REF_NAME, tetapi pyproject.toml berisi $v" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+      - name: Build
+        shell: pwsh
+        run: ./packaging/windows/build.ps1 -Version ${{ steps.v.outputs.version }}
+      - name: Install and try it
+        shell: pwsh
+        run: ./packaging/windows/smoke.ps1 -Version ${{ steps.v.outputs.version }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: proof, path: dist/proof, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: setup, path: "dist/Panggung-Setup-*.exe\ndist/SHA256SUMS.txt", compression-level: 0, retention-days: 7 }
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: setup, path: dist }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Panggung ${GITHUB_REF_NAME#v}" --notes-file "packaging/notes/$GITHUB_REF_NAME.md" --prerelease

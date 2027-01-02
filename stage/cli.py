@@ -18,7 +18,8 @@ def run_cli(arguments=None) -> int:
     s = p.add_subparsers(dest="command", required=True)
     b = lambda n, h: s.add_parser(n, help=h)
     b("doctor", "periksa kelengkapan PC dan cara memasang yang kurang")
-    b("download-models", "unduh model suara (sekitar 0,9 GB)")
+    q = b("download-models", "unduh model suara (sekitar 0,9 GB)")
+    q.add_argument("--needed", action="store_true", help="hanya yang wajib, sekitar 0,54 GB")
     b("mcp", "jalankan server MCP lewat stdio")
     q = b("app", "buka aplikasi di peramban (localhost)")
     q.add_argument("--port", type=int, default=4173), q.add_argument("--no-open", action="store_true")
@@ -63,7 +64,7 @@ def run_cli(arguments=None) -> int:
             print(f"{'ada   ' if k['has'] else 'KURANG' if k['required'] else 'tidak '} {k['name']}: {k['info'] if k['has'] else k['how']}")
         return 1 if missing else 0
     if c == "download-models":
-        environment.download_models()
+        environment.download_models(a.needed)
         return 0
     if c == "mcp":
         from .server import server
