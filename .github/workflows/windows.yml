@@ -65,4 +65,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: setup, path: dist }
       - env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Panggung ${GITHUB_REF_NAME#v}" --notes-file "packaging/notes/$GITHUB_REF_NAME.md" --prerelease
+        run: | # the release may already exist when the owner made the tag on GitHub's release page
+          title="Panggung ${GITHUB_REF_NAME#v}"; notes="packaging/notes/$GITHUB_REF_NAME.md"
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$title" --notes-file "$notes" --prerelease
+          gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          gh release edit "$GITHUB_REF_NAME" --title "$title" --notes-file "$notes" --prerelease
