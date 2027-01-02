@@ -191,6 +191,18 @@
      "jeda": 0.8,
      "aksi": [
       {
+       "siapa": "nina",
+       "lakukan": "nengok",
+       "ke": "dimas",
+       "sesudah_kata": "Jadi"
+      },
+      {
+       "siapa": "nina",
+       "lakukan": "emosi",
+       "jadi": "sinis",
+       "sesudah_kata": "mau"
+      },
+      {
        "siapa": "dimas",
        "lakukan": "kaget",
        "sesudah_kata": "tanpa"
@@ -525,7 +537,7 @@
        "lakukan": "masuk"
       }
      ],
-     "kamera": "bahu_dimas_nina",
+     "kamera": "sedang_nina",
      "tokoh": "nina",
      "teks": "Tulis sekarang di kertas itu, Kapten. Saya jaga gorengan saya sampai tintanya kering."
     }

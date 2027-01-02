@@ -39,6 +39,7 @@ export class Adegan {
     // dua tahap: letak awal dulu, supaya tokoh bisa saling menatap sejak kejadian pertama
     for (const d of R.tokoh) for (const e of d.kejadian ?? []) if (e.lakukan === 'beri') { const x = R.tokoh.find((o) => o.nama === e.ke); if (x && !(x.kejadian ?? []).some((o) => o.lakukan === '_terima' && o.t === e.t + 0.15)) (x.kejadian ??= []).push({ t: e.t + 0.15, lakukan: '_terima', dari: d.nama }); }
     this.galat.push(...tetapkanTangan(R));
+    for (const d of R.benda ?? []) this.benda.get(d.nama).tahap[0].sisi = d.sisi;
     for (const d of R.tokoh) { const q = this.tempat(d.di); this.pelaku.set(d.nama, { awal: q, kartu: kartu[d.kartu], muncul: d.muncul }); }
     for (const d of R.tokoh) { const q = this.pelaku.get(d.nama).awal;
       const duduk = d.duduk ?? (q.jenis === 'duduk' ? { tinggi: q.tinggi } : null);
