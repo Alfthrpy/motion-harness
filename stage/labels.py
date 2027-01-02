@@ -5,7 +5,7 @@ EMOTIONS = {"neutral": "netral", "calm": "tenang", "happy": "senang", "laughing"
 ACTIONS = {"look": "nengok", "glance": "lirik", "face": "hadap", "walk": "jalan", "sit": "duduk", "lie": "berbaring", "stand": "berdiri", "take": "ambil", "put": "taruh", "eat": "makan", "give": "beri",
     "point": "tunjuk", "wave": "lambai", "nod": "angguk", "shake_head": "geleng", "startle": "kaget", "jump": "lompat", "shrug": "angkat bahu", "fold_arms": "lipat tangan", "hands_on_hips":
     "tangan pinggang", "think": "pikir", "hold": "pegang bagian badan", "facepalm": "tepuk jidat", "scratch_head": "garuk kepala", "raise_hands": "angkat tangan", "lean": "condong", "type": "ketik", "tremble": "gemetar",
-    "relax": "santai", "emotion": "emosi"}
+    "relax": "santai", "emotion": "emosi", "show_prop": "tunjukkan", "use_prop": "pakai", "hide_prop": "sembunyikan"}
 POINTS = {"on_rock": "atas batu", "on_display_case": "atas etalase", "on_cart": "atas gerobak", "on_console": "atas konsol", "on_stall": "atas lapak", "on_table": "atas meja",
     "on_teacher_desk": "atas meja guru", "on_table_right": "atas meja kanan", "on_desk": "atas meja kerja", "on_table_left": "atas meja kiri", "on_counter": "atas meja masak",
     "on_low_table": "atas meja rendah", "bench_right": "bangku kanan", "bench_left": "bangku kiri", "under_tree": "bawah pohon", "behind_table": "belakang meja", "near_rock": "dekat batu",

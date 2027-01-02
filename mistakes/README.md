@@ -33,3 +33,4 @@ Dibuat oleh `python3 tools/project.py board`. Jangan disunting.
 | [K-024](K-024-people-built-one-by-one.md) | tokoh berjalan ke tempat awal lawan, bukan ke tempatnya sekarang | walk, terlalu rapat, kepala bertabrakan, urutan tokoh, actors, peopleAt | dicegah |
 | [K-025](K-025-world-state-left-to-the-model.md) | agen murah habis langkah sebelum video jadi | langkah habis, director, skema, pegangan, posisi, render tertahan | dicegah |
 | [K-026](K-026-resumed-render-differs-on-gpu.md) | render yang dilanjutkan sedikit berbeda di Windows | Windows, GPU, tekstur, mipmap, frame tidak identik, lanjut render, d3d11 | dicegah |
+| [K-027](K-027-page-broke-on-invented-move.md) | halaman video rusak karena gerak karangan | unhashable, dict, 400, halaman video, gerak bebas, do, show_prop | dicegah |

@@ -133,7 +133,9 @@ def list_videos() -> list[dict]:
 
 def _describe_action(a: dict, b: dict, card: dict) -> str:
     """One action in plain words: "Raka jalan ke depan etalase"."""
-    tidy = lambda x: card.get(x) or show(str(x or "").split("@")[0])
+    def tidy(x) -> str:
+        x = str((x.get("name") or "gerak sendiri") if isinstance(x, dict) else x or "")  # an invented move or prop is an object with a name
+        return card.get(x) or show(x.split("@")[0])
     who, action = tidy(a.get("who") or b.get("character")), a.get("do", "")
     if action == "emotion":
         return f"{who} jadi {tidy(a.get('become'))}"

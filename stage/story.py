@@ -28,7 +28,7 @@ LESSON = re.compile(r"\byang penting (?:kita|itu|jujur|ikhlas|rukun)|\bsama-sama
 def acting(A: dict, B: list) -> list[str]:
     """People who only stand and talk, or who feel one thing from beginning to end."""
     c, spoken = [], [(w, b) for w, b in B if b.get("text")]
-    deeds = sum(a.get("do") in DEEDS or isinstance(a.get("do"), dict) for _, b in B for a in b.get("actions") or [])
+    deeds = sum(isinstance(a.get("do"), dict) or a.get("do") in DEEDS for _, b in B for a in b.get("actions") or [])
     if len(spoken) >= 6 and deeds < len(spoken) / 3:
         c.append(f"hanya {deeds} perbuatan untuk {len(spoken)} kalimat: tokohnya lebih banyak berdiri dan bicara. Ubah sebagian kalimat jadi perbuatan dengan benda atau tempat (mengambil, menyembunyikan, mendekat, berpaling, duduk)")
     for name in dict.fromkeys(b.get("character") for _, b in spoken):
@@ -41,7 +41,7 @@ def acting(A: dict, B: list) -> list[str]:
             c.append(f"{name} melakukan {deed} {n} kali. Ganti sebagian dengan gerak lain supaya tidak terasa diulang")
     for i, (where, b) in enumerate(B):
         m = PROMISED.search(b.get("text") or "")
-        if m and not any(a.get("who", x.get("character")) == b.get("character") and a.get("do") in DEEDS for _, x in B[i:i + 2] for a in x.get("actions") or []):
+        if m and not any(a.get("who", x.get("character")) == b.get("character") and (isinstance(a.get("do"), dict) or a.get("do") in DEEDS) for _, x in B[i:i + 2] for a in x.get("actions") or []):
             c.append(f'{where}: {b.get("character")} berkata "{m[0]}" tetapi tidak melakukannya. Beri aksinya di baris ini atau sesudahnya')
     return c[:5]
 
