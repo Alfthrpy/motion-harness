@@ -72,12 +72,13 @@ def _stop(id_: str) -> None:
         os.killpg(K["pid"], signal.SIGTERM)  # its own group: the agent, node, and its render browser
     if p:
         p.wait(20)
-    r = tools.ROOT / "out/jobs" / f"render-{id_}-draft.json"  # the agent's render runs in a separate group
-    if r.is_file():
-        q = json.loads(r.read_text("utf8"))
-        if os.name != "nt" and tools._alive(q["pid"]) and id_ in _command_line(q["pid"]):
-            os.killpg(q["pid"], signal.SIGTERM)
-        r.unlink(missing_ok=True)
+    for mode in ("draft", "final"):  # the agent's render runs in a separate group
+        r = tools.ROOT / "out/jobs" / f"render-{id_}-{mode}.json"
+        if r.is_file():
+            q = json.loads(r.read_text("utf8"))
+            if os.name != "nt" and tools._alive(q["pid"]) and id_ in _command_line(q["pid"]):
+                os.killpg(q["pid"], signal.SIGTERM)
+            r.unlink(missing_ok=True)
 
 
 def _command_line(pid: int) -> str:
@@ -148,7 +149,7 @@ def _script(id_: str) -> list[dict]:
     A = video.load(id_)
     R = video.load(id_, "plan.json") if (d / "plan.json").is_file() and (d / "plan.json").stat().st_mtime >= (d / "direction.json").stat().st_mtime else None
     w = {x["at"]: x for x in R["lines"]} if R and "lines" in R else {}
-    card = {}
+    card = {"narrator": "Narator"}
     for t in A.get("characters") or []:
         n, k = video.character_name(t)
         f = ROOT / "characters" / f"{k}.json"

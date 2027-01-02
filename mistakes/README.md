@@ -27,3 +27,5 @@ Dibuat oleh `python3 tools/project.py board`. Jangan disunting.
 | [K-018](K-018-truncated-script.md) | naskah panjang dipotong diam-diam sebelum sampai ke agen | naskah, agen, batas, mulai | dicegah |
 | [K-019](K-019-lesson-not-used.md) | pelajaran sudah tertulis, tetapi kode tetap melanggarnya | dalang, emosi, vocoder, intonasi, telegram, subtitle | dicegah |
 | [K-020](K-020-invisible-character-passed.md) | tokoh tidak terlihat, pemeriksa tetap menyatakan bersih | masuk, luar, muncul, pemeriksa, kosong, pintu | dicegah |
+| [K-021](K-021-steps-all-at-once.md) | gerak yang lolos pemeriksaan belum tentu terlihat | steps, after, gerak bebas, bersamaan | dicegah |
+| [K-022](K-022-canvas-width-in-draft.md) | agen membaca ukuran nyata, bukan ukuran yang dijanjikan | canvas.width, modul layar, draf | dicegah |

@@ -133,3 +133,15 @@ def test_drawn_parts_move_by_name():
     step = lambda d: _check_sequence("g", {"steps": [{"duration": 0.2, "drawn": d}]})  # noqa: E731
     assert step({"sayap": {"angle": 45, "grow": 0.5}}) == []
     assert all(step(d) for d in ({"sayap": {"angle": 999}}, {"sayap": {"putar": 1}}, {"sayap": 3}, 3, {"sayap": {}}))
+
+
+def test_painted_words_are_checked():
+    from stage.quality import check_painted
+    R = {"size": [1080, 1920], "lines": []}
+    T = lambda *L: {"screen": [{"t": i / 10, "characters": {}, "painted": {"used": [0, 0, 1, 1], "texts": [{"text": str(n), "box": b, "size": s, "module": "m"} for n, (b, s) in enumerate(L)]}} for i in range(20)]}  # noqa: E731
+    kinds = lambda L: [x["kind"] for x in check_painted(R, L)]  # noqa: E731
+    assert kinds(T(([100, 100, 900, 200], 90), ([100, 300, 900, 400], 90))) == []
+    assert kinds(T(([100, 100, 1300, 200], 90))) == ["teks_keluar"] and kinds(T(([100, 100, 300, 110], 12))) == ["teks_kecil"]
+    assert kinds(T(([100, 100, 900, 200], 90), ([100, 120, 900, 220], 90))) == ["teks_bertumpuk"]
+    empty = {"screen": [{"t": i / 10, "characters": {}, "painted": {"used": [0, 0, 1, 0.3], "texts": []}} for i in range(40)]}
+    assert kinds(empty) == ["layar_kosong"]

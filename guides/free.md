@@ -32,18 +32,20 @@ export function build(api, data) {
   const c = api.screen(), L = api.lines;
   return { draw(t) {
     const b = L.find((x) => t >= x.t && t < x.until + 0.4); if (!b) return;
-    c.font = '800 130px Bricolage'; c.textAlign = 'center';
-    b.words.forEach((w, i) => {
+    c.font = '800 130px Bricolage';
+    api.wrap(c, b.words, { x: 80, y: 500, width: 920 }).forEach((w) => {
       const u = api.clamp((t - w.t) / 0.25); if (!u) return;
-      c.globalAlpha = u; c.fillStyle = i % 2 ? data.warna : '#ffffff';
-      c.fillText(w.text, 540, 500 + i * 150 + (1 - u) * 60);
+      c.globalAlpha = u; c.fillStyle = w.row % 2 ? data.warna : '#ffffff';
+      c.fillText(w.text, w.x, w.y + (1 - u) * 60);
     });
   } };
 }
 ```
 - `api.screen()` di atas tokoh. `api.screen({behind: true})` di belakang tokoh, hanya di `blank@1`; saat mengirim modulnya tambahkan `"set": "blank@1"`.
 - `api.lines`: `[{t, until, who, text, words: [{text, t, until}]}]`, detiknya sudah sejajar dengan `t` di `draw`. Pakai ini, jangan menebak detik.
+- `api.wrap(c, kata, {x, y, width, line, align})` memecah kalimat menjadi baris sesuai huruf yang sedang dipasang dan mengembalikan letak tiap kata (`x`, `y`, `w`, `row`). Pakai ini supaya kata tidak bertumpuk; gaya dan geraknya tetap bebas.
 - `api.duration` panjang adegan. Huruf yang tersedia: `Bricolage`, `Baloo 2`. `api.group` dan `api.THREE` tetap ada untuk benda 3D.
+- `check()` melaporkan tulisan yang terpotong, bertumpuk, terlalu kecil, atau layar yang kosong, lengkap dengan letaknya.
 - Sisakan pinggir 80. Teks terkecil 44. Jangan menaruh hal penting di 250 terbawah.
 - Buat satu modul per gagasan, dengan isi lewat `data`, supaya bisa dipakai lagi dengan angka dan warna lain.
 

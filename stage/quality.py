@@ -81,6 +81,36 @@ def check_layout(R: dict, L: dict) -> list[dict]:
     return [x for x in result if x["until"] - x["t"] >= minimum.get(x["kind"], 0) - 1e-6]
 
 
+def check_painted(R: dict, L: dict) -> list[dict]:
+    """Words and use of the frame in screen modules. The agent that wrote them cannot see the picture."""
+    h, high = [], 1080 * R["size"][1] / R["size"][0]
+
+    def record(kind, t, content, suggestion):
+        h.append({"kind": kind, "t": round(t, 2), "line": _line_at(R, t), "content": content, "suggestion": suggestion})
+    for f in L["screen"]:
+        if not (p := f.get("painted")):
+            continue
+        t, T = f["t"], p["texts"]
+        for x in T:
+            a, b, c, d = x["box"]
+            if min(a, b) < -4 or c > 1084 or d > high + 4:
+                record("teks_keluar", t, f'tulisan modul {x["module"]} terpotong tepi layar', f'"{x["text"]}" ada di x {a}..{c}, y {b}..{d}; layar 1080 x {high:.0f}. Kecilkan, pecah jadi dua baris, atau geser')
+            elif x["size"] and x["size"] < 30:
+                record("teks_kecil", t, f'tulisan modul {x["module"]} terlalu kecil', f'"{x["text"]}" {x["size"]} piksel; paling kecil 44')
+        for i, x in enumerate(T):
+            for y in T[i + 1:]:
+                a, b = x["box"], y["box"]
+                w, v = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+                area = lambda q: max(1, (q[2] - q[0]) * (q[3] - q[1]))  # noqa: E731
+                if x["text"] != y["text"] and w > 0 and v > 0 and w * v > 0.25 * min(area(a), area(b)):
+                    record("teks_bertumpuk", t, f'tulisan modul {x["module"]} saling menimpa', f'"{x["text"]}" (x {a[0]}..{a[2]}, y {a[1]}..{a[3]}) menimpa "{y["text"]}" (x {b[0]}..{b[2]}, y {b[1]}..{b[3]}). Ukur dengan measureText sebelum menaruh')
+        u = p["used"]
+        if u and not f["characters"] and (u[3] - u[1] < 0.45 or u[2] - u[0] < 0.45):
+            record("layar_kosong", t, "gambar modul hanya mengisi sebagian kecil layar", f"terpakai x {u[0]:.0%}..{u[2]:.0%}, y {u[1]:.0%}..{u[3]:.0%}. Perbesar atau sebar, kecuali kosongnya disengaja")
+    minimum = {"teks_keluar": 0.6, "teks_bertumpuk": 0.5, "teks_kecil": 1.0, "layar_kosong": 3.0}  # words may fly in and out
+    return [x for x in _merge(h) if x["until"] - x["t"] >= minimum[x["kind"]] - 1e-6]
+
+
 def _merge(h: list[dict], gap=0.5) -> list[dict]:
     """Identical findings close together become one span."""
     result = []
@@ -172,7 +202,7 @@ def check(id_: str) -> dict:
     R, d = load(id_, "plan.json"), folder(id_)
     node(d, "--report", "--every", "0.1")
     L = json.loads((d / "report.json").read_text("utf8"))
-    h = check_layout(R, L) + check_reach(R, L) + check_rhythm(R)
+    h = check_layout(R, L) + check_painted(R, L) + check_reach(R, L) + check_rhythm(R)
     f = next((d / n for n in ("final.mp4", "draft.mp4") if (d / n).is_file()), None)
     if f:
         h += video(R, f)

@@ -9,7 +9,7 @@ Cari dulu. Bila tidak ada, pilih yang paling sederhana.
   {"duration": 0.4, "body": {"tilt": 14}},
   {"duration": 0.5, "body": {"tilt": 0}, "face": {"wide_eyes": 0}, "quality": "soft"}]}
 ```
-Bagian: `head` (`turn`, `lift`, `tilt`), `body` (`turn`, `tilt`, `lean`, `rise`, `crouch`, `shift`, `squash`), `hand_left` dan `hand_right` (`side`, `top`, `front`: -1 sampai 1), `face`. Sudut dalam derajat. `quality`: plain, soft, heavy, hesitant, jerky, springy. Kirim dengan `create("gesture", ...)`, atau tulis langsung di `do`.
+Bagian: `head` (`turn`, `lift`, `tilt`), `body` (`turn`, `tilt`, `lean`, `rise`, `crouch`, `shift`, `squash`), `hand_left` dan `hand_right` (`side`, `top`, `front`: -1 sampai 1), `face`. Langkah berjalan berurutan; `"after": 0` memulainya bersama langkah sebelumnya. Sudut dalam derajat. `quality`: plain, soft, heavy, hesitant, jerky, springy. Kirim dengan `create("gesture", ...)`, atau tulis langsung di `do`.
 
 Arti `face`: `eyelids` 1 terbuka dan **0 terpejam**; `wide_eyes` 1 melotot; `squint` 1 mata tersenyum; `smile` -1 cemberut sampai 1; `brows` -1 turun sampai 1 naik; `brow_tilt` 1 marah, -1 sedih; `brow_split` satu alis naik; `open` mulut terbuka; `round` mulut membentuk O; `mouth_tilt` senyum sebelah; `width` 1 lebar mulut biasa; `waver` bibir gemetar; `gaze_y` -1 ke bawah sampai 1 ke atas; `cheeks` merona; `sweat` tetes. Untuk ekspresi biasa pakai `emotion`, termasuk `asleep`.
 

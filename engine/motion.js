@@ -138,11 +138,11 @@ export class Actor {
   sequence(r, t0) {
     const map = { head: { turn: 'head', lift: 'nod', tilt: 'head_tilt' }, body: { turn: 'facing', tilt: 'body_tilt', lean: 'lean', rise: 'rise', crouch: 'crouch', shift: 'shift', squash: 'squash' } };
     const angles = ['nod', 'head_tilt', 'body_tilt', 'lean'];
-    const touched = new Map(); let t = t0, end = t0;
+    const touched = new Map(); let t = t0, end = t0, previous = 0;
     for (const l of r.steps ?? []) {
-      t += l.after ?? 0;
+      t += l.after ?? previous; // one after the other; `after` counts from the start of the previous step, so 0 means together
       const [factor, bounce] = QUALITY[l.quality] ?? QUALITY.plain, options = { duration: (l.duration ?? 0.45) * factor, ...(bounce === null ? {} : { bounce: bounce }) };
-      end = Math.max(end, t + options.duration);
+      end = Math.max(end, t + options.duration); previous = options.duration;
       const put = (k, v) => { if (!touched.has(k)) touched.set(k, this.keys[k]?.at(-1).v ?? 0); this.addKey(k, t, v, options); };
       for (const [part, fields] of Object.entries(map)) for (const [n, k] of Object.entries(fields)) {
         const v = l[part]?.[n]; if (v === undefined) continue;

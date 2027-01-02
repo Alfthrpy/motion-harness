@@ -30,7 +30,7 @@ export class Scene {
     r.setSize(this.w, this.h, false); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
     this.scene = new THREE.Scene(); this.scene.background = this.sky(this.mood, R.seed ?? R.id);
     this.cam = new THREE.PerspectiveCamera(32, this.w / this.h, 0.1, 60); this.post = new PostProcess(this.w, this.h, style, this.mood, disabled);
-    await this.loadSet(R); this.post.restyle(style, this.mood, disabled);
+    await this.loadSet(R); this.post.restyle(style, this.mood, disabled, this.set.plain);
 
     const world = (this.world = { seed: R.seed ?? R.id ?? 'panggung', points: this.set.points, emotions, route: createRoute(this.set.obstacles, this.set.bounds), foothold: createFoothold(this.set.obstacles, this.set.bounds), isTarget: (n) => this.set.points[n]?.kind === 'surface' || this.props.has(n), peopleAt: (n, t) => [...this.actors].filter(([m, P]) => m !== n && (P.isPresent ? P.isPresent(t) : P.appearsAt === undefined || t >= P.appearsAt)).map(([, P]) => { const q = P.locate ? P.locate(t) : P.initial; return [q.x, q.z]; }), locate: (n, t, from) => this.locate(n, t, from), headAt: (n, t) => this.headAt(n, t), presentBetween: (a = -1e9, b = 1e9) => [...this.actors].filter(([, P]) => b > P.appearsAt && a < P.leavesAt).map(([n]) => n), headHeading: (n, t) => this.actors.get(n)?.valueAt('head', t), handAt: (n, s, t) => this.handAt(n, s, t),
       lyingProps: (t) => [...this.props.values()].flatMap((b) => { const h = b.stages.filter((x) => x.t <= t).at(-1) ?? b.stages[0]; if (h.hold || h.finished || FLAT_PROPS.has(b.data.kind)) return []; const q = this.locate(h.points, t), [w, l] = propOf(b.data), s = b.data.scale ?? 1; return q ? [{ x: q.x, y: q.y + (l * s) / 2, z: q.z, r: (Math.max(w, l) * s) / 2 }] : []; }) });
@@ -113,9 +113,15 @@ export class Scene {
       const group = new THREE.Group(); group.name = `modul:${m.name}`; const q = m.at ? this.placeOf(m.at) : null; if (q) { group.position.set(q.x, q.y, q.z); if (q.facing) group.rotation.y = radians(q.facing); } this.scene.add(group);
       const begin = Math.max(0, m.start ?? this.R.start ?? 0), layers = [];
       /** A flat picture over the whole frame, always 1080 wide. behind: true puts it on the backdrop, behind the characters (blank stage only). */
-      const screen = ({ behind = false } = {}) => { if (behind && !this.backdrop) throw new Error(`Modul "${m.name}": screen({ behind: true }) hanya untuk set blank@1`); const k = Object.assign(document.createElement('canvas'), { width: this.w, height: this.h }), c = k.getContext('2d'); layers.push({ k, c, behind }); return c; };
+      const screen = ({ behind = false } = {}) => { if (behind && !this.backdrop) throw new Error(`Modul "${m.name}": screen({ behind: true }) hanya untuk set blank@1`); const k = Object.assign(document.createElement('canvas'), { width: 1080, height: Math.round(1080 * this.h / this.w) }), c = k.getContext('2d'), l = { k, c, behind, texts: [] }; layers.push(l); this.recordText(l); return c; };
       const lines = (this.R.lines ?? []).map((b) => ({ ...b, t: b.t - begin, until: b.until - begin, words: b.words.map((w) => ({ ...w, t: w.t - begin, until: w.until - begin })) }));
-      const live = await code.build({ THREE, screen, lines, width: 1080, height: Math.round(1080 * this.h / this.w), duration: (m.until ?? this.R.until ?? this.R.total_duration ?? 0) - begin, group, scene: group, style: this.style, mood: this.mood, set: this.set, seed: this.world.seed, locate: (n, t) => this.locate(n, t), canvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), ...timeTools }, m.content ?? {});
+      /** Where each word goes: lines broken to fit, with the font that is set now. Returns the words with x (left), y (baseline), and w. */
+      const wrap = (c, words, { x = 80, y = 400, width = 920, line = 1.25, align = 'center', gap = 0.26 } = {}) => {
+        const size = parseFloat(c.font.match(/([\d.]+)px/)?.[1] ?? 40), space = size * gap, rows = [[]]; if (!words.length) return []; let used = 0; c.textAlign = 'left';
+        for (const q of words) { const w = typeof q === 'string' ? { text: q } : q, n = c.measureText(w.text).width; if (rows.at(-1).length && used + n > width) { rows.push([]); used = 0; } rows.at(-1).push({ ...w, x: used, w: n }); used += n + space; }
+        return rows.flatMap((r, i) => { const full = r.at(-1).x + r.at(-1).w, left = x + (align === 'left' ? 0 : align === 'right' ? width - full : (width - full) / 2); return r.map((w) => ({ ...w, x: left + w.x, y: y + i * size * line, row: i })); });
+      };
+      const live = await code.build({ THREE, screen, wrap, lines, width: 1080, height: Math.round(1080 * this.h / this.w), duration: (m.until ?? this.R.until ?? this.R.total_duration ?? 0) - begin, group, scene: group, style: this.style, mood: this.mood, set: this.set, seed: this.world.seed, locate: (n, t) => this.locate(n, t), canvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), ...timeTools }, m.content ?? {});
       if (typeof live?.draw !== 'function') throw new Error(`Modul "${m.name}": build() harus mengembalikan {draw(t)}`); this.modules.push({ ...m, group, live, layers, begin }); }
   }
 
@@ -132,7 +138,7 @@ export class Scene {
   }
   useLines(style) { this.g = { thickness: style.line.thickness, thin: style.line.thin, line: style.line.color, feature: style.line.feature ?? style.line.color, ...style.characters }; }
   /** Try another look on the loaded scene: colour, finish, lines, and subtitles. Props already drawn keep their old lines until the scene is loaded again. */
-  restyle(style) { this.style = style; this.useLines(style); this.usePaint(style); this._t = null; this.post.restyle(style, this.mood, this.disabled); }
+  restyle(style) { this.style = style; this.useLines(style); this.usePaint(style); this._t = null; this.post.restyle(style, this.mood, this.disabled, this.set.plain); }
 
   placeOf(n) {
     if (Array.isArray(n)) return { x: n[0], y: n.length > 2 ? n[1] : 0, z: n.at(-1), floor: 0 };
@@ -216,10 +222,10 @@ export class Scene {
     for (const b of this.props.values()) { const q = b.locate(t); b.mesh.visible = !!q; if (!q) continue; b.mesh.scale.setScalar(b.remaining(t)); b.depthPush.value = q.hold ? this.actors.get(b.stages.filter((x) => x.t <= t).at(-1)?.hold)?.depthPush.value ?? 0 : 0; const lying = !q.hold && FLAT_PROPS.has(b.data.kind); b.mesh.rotation.order = 'YXZ'; b.mesh.rotation.set(lying ? -Math.PI / 2 : 0, lying ? radians(b.data.turn ?? 12) : Math.atan2(k.px - q.x, k.pz - q.z), 0);
       if (lying) { const s = (propOf(b.data)[1] * (b.data.scale ?? 1)) / 2, a = b.mesh.rotation.y; b.mesh.position.set(q.x + Math.sin(a) * s, q.y + 0.008, q.z + Math.cos(a) * s); } else b.mesh.position.set(q.x, q.y, q.z); }
     this.liveSet?.draw?.(t); for (const m of this.modules) { const on = t >= (m.start ?? -1) && t <= (m.until ?? 1e9); m.group.visible = m.on = on; if (on) this.runModule(m, t); }
-    if (this.backdrop && this.modules.some((m) => m.layers.some((l) => l.behind))) { const { c, paint, texture } = this.backdrop; paint(); for (const m of this.modules) if (m.on) for (const l of m.layers) if (l.behind) c.drawImage(l.k, 0, 0); texture.needsUpdate = true; }
+    if (this.backdrop && this.modules.some((m) => m.layers.some((l) => l.behind))) { const { c, paint, texture } = this.backdrop; paint(); for (const m of this.modules) if (m.on) for (const l of m.layers) if (l.behind) c.drawImage(l.k, 0, 0, this.w, this.h); texture.needsUpdate = true; }
   }
   runModule(m, t) {
-    for (const l of m.layers) { l.c.reset(); l.c.scale(this.w / 1080, this.w / 1080); }
+    for (const l of m.layers) { l.c.reset(); l.texts.length = 0; }
     m.live.draw(t - (m.layers.length || this.R.lines ? m.begin : Math.max(0, m.start ?? 0)), t);
   }
   addFinish(P) { const s = this.style.characters.after, c = P.c, W = P.canvas.width, H = P.canvas.height; c.setTransform(1, 0, 0, 1, 0, 0); // paper edge and texture for other styles
@@ -231,7 +237,7 @@ export class Scene {
   draw(t) {
     const n = this.samples, c = this.c, shutter = (this.style.finish.blur / this.R.fps);
     for (let i = 0; i < n; i++) { this.setTime(n > 1 ? t + shutter * (i / (n - 1) - 0.5) : t); this.post.draw(this.r, this.scene, this.cam, this.focus, random('grain', Math.round(t * 1000), i)); c.globalAlpha = 1 / (i + 1); c.drawImage(this.r.domElement, 0, 0); }
-    c.globalAlpha = 1; for (const m of this.modules) if (m.on && m.layers.some((l) => !l.behind)) { if (n > 1) this.runModule(m, t); for (const l of m.layers) if (!l.behind) c.drawImage(l.k, 0, 0); }
+    c.globalAlpha = 1; for (const m of this.modules) if (m.on && m.layers.some((l) => !l.behind)) { if (n > 1) this.runModule(m, t); for (const l of m.layers) if (!l.behind) c.drawImage(l.k, 0, 0, this.w, this.h); }
     drawCards(c, this.R.card ?? [], t, this.w, this.h, this.cardImages); if (!(this.R.card ?? []).some((k) => k.kind === 'outro' && t >= k.t && t < k.until)) this.subtitle(t); return this.canvas;
   }
   subtitle(t) {
@@ -266,12 +272,25 @@ export class Scene {
       if (blocker) { n += 1; blockers[blocker] = (blockers[blocker] ?? 0) + 1; } }
     return { fraction: +(n / points.length).toFixed(2), ...(n ? { by: Object.entries(blockers).sort((x, z) => z[1] - x[1])[0][0] } : {}) };
   }
+  /** The author of a module cannot see its picture, so remember where its words land while a report is being made. */
+  recordText(l) {
+    for (const name of ['fillText', 'strokeText']) { const paint = l.c[name].bind(l.c); l.c[name] = (text, x, y, ...rest) => { paint(text, x, y, ...rest); if (!this.reporting || !String(text).trim() || l.c.globalAlpha < 0.35) return;
+      const q = l.c.measureText(text), M = l.c.getTransform(), P = [[-q.actualBoundingBoxLeft, -q.actualBoundingBoxAscent], [q.actualBoundingBoxRight, -q.actualBoundingBoxAscent], [-q.actualBoundingBoxLeft, q.actualBoundingBoxDescent], [q.actualBoundingBoxRight, q.actualBoundingBoxDescent]].map(([a, b]) => M.transformPoint({ x: x + a, y: y + b }));
+      const X = P.map((p) => p.x), Y = P.map((p) => p.y); l.texts.push({ text: String(text).slice(0, 40), box: [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)].map(Math.round), size: Math.round(parseFloat(l.c.font.match(/([\d.]+)px/)?.[1] ?? 0) * Math.hypot(M.a, M.b)) }); }; }
+  }
+  /** What the modules painted: their words, and the part of the frame that is used [x0, y0, x1, y1] as fractions. */
+  reportLayers() {
+    const on = this.modules.filter((m) => m.on && m.layers.length); if (!on.length) return null;
+    const W = 54, H = Math.round(54 * this.h / this.w), k = (this._small ??= Object.assign(document.createElement('canvas'), { width: W, height: H })), c = (k.c ??= k.getContext('2d', { willReadFrequently: true })); c.clearRect(0, 0, W, H); for (const m of on) for (const l of m.layers) c.drawImage(l.k, 0, 0, W, H);
+    const d = c.getImageData(0, 0, W, H).data, b = [1, 1, 0, 0]; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) { const n = (i - 3) / 4, x = n % W, y = Math.floor(n / W); b[0] = Math.min(b[0], x / W); b[1] = Math.min(b[1], y / H); b[2] = Math.max(b[2], (x + 1) / W); b[3] = Math.max(b[3], (y + 1) / H); }
+    return { texts: on.flatMap((m) => m.layers.flatMap((l) => l.texts.map((x) => ({ ...x, module: m.name })))), used: b[2] ? b.map((v) => +v.toFixed(2)) : null };
+  }
   /** Screen data for quality checks: head and subtitle positions as screen fractions 0-1. */
   report(t) {
-    this.setTime(t); this.cam.updateMatrixWorld(); const result = {};
+    this.reporting = true; this.setTime(t); this.reporting = false; this.cam.updateMatrixWorld(); const result = {}, painted = this.reportLayers();
     for (const P of this.actors.values()) { if (!this.state[P.name]) continue; const { p, r } = this.state[P.name], a = p.cameraHeading, toScreen = (x, y) => { const v = new THREE.Vector3(p.position.x + Math.cos(a) * x, p.position.y + y, p.position.z - Math.sin(a) * x); const j = v.clone().applyMatrix4(this.cam.matrixWorldInverse).z; v.project(this.cam); return [(v.x + 1) / 2, (1 - v.y) / 2, -j]; };
       const c = toScreen(r.head.x, r.head.y), q = toScreen(r.head.x + r.R, r.head.y); result[P.name] = { head: [+c[0].toFixed(3), +c[1].toFixed(3)], radius: +Math.abs(q[0] - c[0]).toFixed(3), distance_apart: +c[2].toFixed(2), turn: +p.head_turn.toFixed(2), hand: r.hands.map((h) => toScreen(h.x, h.y).slice(0, 2).map((v) => +v.toFixed(3))), feet: [p.leg_left, p.leg_right].map((f) => ({ x: +(p.position.x + Math.cos(a) * f.x).toFixed(4), grounded: f.grounded ?? true })), position: [p.position.x, p.position.y, p.position.z], covered: this.faceCover(P) }; }
     const k = this.camera.at(t), c = { x: k.tx, y: k.ty, z: k.tz }, height = 2 * Math.hypot(k.px - k.tx, k.pz - k.tz) * Math.tan(radians(k.fov) / 2);
-    return { t, camera: this.cam.position.toArray(), front: +this.camera.foreground({ x: k.px, y: k.py, z: k.pz }, c, height, t).toFixed(2), characters: result };
+    return { t, camera: this.cam.position.toArray(), front: +this.camera.foreground({ x: k.px, y: k.py, z: k.pz }, c, height, t).toFixed(2), characters: result, ...(painted ? { painted } : {}) };
   }
 }

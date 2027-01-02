@@ -74,7 +74,7 @@ def dna(seed: str, colors=()) -> dict:
     body = r.choice([  # proportions: head, legs, trunk, width, limb thickness
         {"head": 1.16, "legs": 0.58, "height": 0.84, "width": 1.0, "limb": 1.08}, {"head": 0.86, "legs": 1.3, "height": 1.02, "width": 0.8, "limb": 0.72}, {"head": 1.0, "legs": 1.0, "height": 1.0, "width": 1.0, "limb": 1.0},
         {"head": 0.94, "legs": 0.72, "height": 1.2, "width": 1.14, "limb": 1.25}, {"head": 1.1, "legs": 0.92, "height": 0.76, "width": 0.84, "limb": 0.68}])
-    return {
+    D = {
         "seed": seed, "palette": palette, "body": body, "eyes": r.choice(["dot", "dot", "white", "tall", "tall"]), "eye_size": u(0.85, 1.25), "eye_apart": u(0.85, 1.2), "nose": r.choice(["line", "button", "round", "none"]),
         "square": r.choice([0, 0, u(0.1, 0.3), u(0.35, 0.7)]), "mouth": u(0.8, 1.35), "brow": u(0.6, 1.5), "hands": r.choice(["", "", "mitten"]), "shine": r.random() < 0.5,
         "line": {"thickness": u(0.045, 0.145), "color": r.choice(["#2b1f22", "#111111", colour(base + 0.5, 0.6, 0.22), colour(base, 0.6, 0.24)])},
@@ -82,6 +82,9 @@ def dna(seed: str, colors=()) -> dict:
         "finish": r.choice([{}, {}, {"print": u(0.25, 0.6)}, {"fiber": u(0.12, 0.3)}, {"grain": u(0.03, 0.07), "vignette": u(0.15, 0.35)}]),
         "grade": {"paint": u(0.35, 0.9), "paint_color": colour(base + r.choice([0, 0.5, 0.33]), u(0.05, 0.24), 0.93), "neutral": u(0.3, 1), "warmth": u(-0.18, 0.14), "saturation": u(0.78, 1.3), "contrast": u(0.94, 1.16)},
     }
+    if colors:  # asked-for colours must arrive as they are: no tint, no print
+        D |= {"finish": {"vignette": 0.15}, "grade": {"paint": 0.3, "paint_color": colors[-2], "neutral": 1, "warmth": 0, "saturation": 1, "contrast": 1.04}}
+    return D
 
 
 PLAIN = {"palette": ["#e4572e", "#f2a541", "#1f7a6b", "#33658a", "#f4efe4", "#3a3045"], "body": {"head": 1, "legs": 1, "height": 1, "width": 1, "limb": 1}, "eyes": "dot", "eye_size": 1, "eye_apart": 1, "nose": "line", "square": 0, "mouth": 1, "brow": 1, "hands": "", "shine": True}

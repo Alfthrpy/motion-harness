@@ -65,3 +65,27 @@ test('a part drawn by hand moves by name, on a word and all the time', () => {
   const b = actor({ ...part, flap: [20, 2] }); assert.notEqual(at(b, 1), at(b, 1.1)); assert.equal(at(b, 1), at(b, 1));
   assert.match(actor(part, [{ t: 1, do: { steps: [{ drawn: { ekor: { angle: 1 } } }] } }]).warnings.join(), /ekor/);
 });
+test('the report tells where the words of a module are', async () => {
+  writeFileSync(`${DIR}/n.js`, `export function build(api) { const c = api.screen(); return { draw() { c.font = '800 200px Bricolage'; c.fillText('terlalu panjang sekali', 300, 400); c.setTransform(0.5, 0, 0, 0.5, 0, 0); c.fillText('kecil', 100, 1000); if (c.canvas.width !== 1080) throw new Error('lebar'); } }; }`);
+  const p = await openPage({ ...R, modules: [{ name: 'uji', path: `/${DIR}/n.js`, content: {} }] }), q = (await p.evaluate(() => window.report([3])))[0].painted;
+  assert.equal(q.texts.length, 2); assert.ok(q.texts[0].box[2] > 1080); assert.equal(q.texts[1].size, 100); assert.ok(q.texts[1].box[0] < 80 && q.texts[1].box[1] > 380 && q.texts[1].box[3] < 520);
+  assert.ok(q.used[3] < 0.45);
+});
+test('the steps of a free movement follow each other', () => {
+  const card = JSON.parse(readFileSync('characters/raka@1.json', 'utf8')), make = (steps) => new Actor(card, { name: 'x', position: [0, 0, 0], emotion: 'neutral', events: [{ t: 1, do: { steps } }] }, { seed: 's', emotions: JSON.parse(readFileSync('library/emotions.json', 'utf8')), points: {}, locate: () => null });
+  const crouch = (a, t) => a.valueAt('crouch', t), a = make([{ duration: 0.4, body: { crouch: 1 } }, { duration: 0.4, body: { crouch: 0 } }, { duration: 0.4, body: { crouch: 1 } }]);
+  assert.ok(crouch(a, 1.4) > 0.8 && crouch(a, 1.8) < 0.25 && crouch(a, 2.2) > 0.8, [1.4, 1.8, 2.2].map((t) => crouch(a, t)).join());
+  assert.ok(Math.abs(crouch(make([{ duration: 0.4, body: { crouch: 1 } }, { after: 0, duration: 0.4, body: { crouch: 0 } }]), 1.4)) < 0.1);
+});
+test('wrapped words stay inside and never touch', async () => {
+  writeFileSync(`${DIR}/w.js`, `export function build(api) { const c = api.screen(); return { draw() { c.font = '800 90px Bricolage'; for (const [i, align] of ['left', 'center', 'right'].entries()) for (const w of api.wrap(c, 'Seekor ikan menggantungkan lampunya supaya mangsanya mendekat'.split(' '), { y: 200 + i * 550, align })) c.fillText(w.text, w.x, w.y); api.wrap(c, []); } }; }`);
+  const p = await openPage({ ...R, modules: [{ name: 'uji', path: `/${DIR}/w.js`, content: {} }] }), T = (await p.evaluate(() => window.report([3])))[0].painted.texts.map((x) => x.box);
+  assert.equal(T.length, 21); assert.ok(T.every((b) => b[0] >= 70 && b[2] <= 1010));
+  for (const [i, a] of T.entries()) for (const b of T.slice(i + 1)) assert.ok(a[2] <= b[0] + 2 || b[2] <= a[0] + 2 || a[3] <= b[1] + 2 || b[3] <= a[1] + 2);
+});
+test('colours on the blank stage are the colours that were asked for', async () => {
+  for (const color of ['#020610', '#0e6b7a', '#f4d35e']) {
+    const p = await openPage({ ...R, modules: [], backdrop: color, style: 'utama@1' }), q = await p.evaluate(() => { window.A.draw(3); return [...window.A.canvas.getContext('2d').getImageData(135, 200, 1, 1).data].slice(0, 3); });
+    const want = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)); assert.ok(q.every((v, i) => Math.abs(v - want[i]) <= 8), `${color}: ${q}`);
+  }
+});

@@ -15,13 +15,13 @@ Permintaan pemilik (`request`) tetap yang utama. Tulis `intent` tiap adegan seba
 ## Mengusulkan isi
 Baca dulu `search("series")` untuk daftarnya, lalu `search("series", "<id>")` untuk isi lengkap satu seri. Usulanmu muncul di halaman Seri dan pemilik yang memilih. Setelah mengirim, berhenti.
 
-Episode baru, 1 sampai 8 sekaligus. Tokoh dan tempat hanya dari seri itu, dan tiap ide memakai `conflict` berbeda:
+Episode baru, 1 sampai 8 sekaligus. Tokoh dan tempat hanya dari seri itu, atau `[]` bila bentuknya tidak butuh. Tiap ide memakai `conflict` berbeda:
 ```json
 {"series": "warkop-bu-sari", "episodes": [
   {"title": "Payung Pinjaman", "conflict": "janji bertabrakan", "characters": ["raka@1", "bu_sari@1"], "places": ["warkop@1"],
    "idea": "Raka menjanjikan payung yang sama kepada dua orang karena tidak enak menolak. Saat hujan turun, ia sibuk memindahkan payung supaya keduanya tidak bertemu. Akhirnya kedua orang itu pulang berdua memakai payung itu, dan Raka sendiri yang kehujanan."}]}
 ```
-Kirim dengan `create("episodes", {...})`. Pilihan `conflict`: salah paham, bohong membesar, gengsi, senjata makan tuan, janji bertabrakan, rahasia hampir bocor, tolong yang merepotkan, aturan dibalik.
+Kirim dengan `create("episodes", {...})`. Contoh `conflict`, boleh juga sebutanmu sendiri: salah paham, bohong membesar, gengsi, senjata makan tuan, janji bertabrakan, rahasia hampir bocor, tolong yang merepotkan, aturan dibalik.
 
 Seri baru, atau isi untuk seri yang masih kosong (sertakan `"series": "<id>"`):
 ```json

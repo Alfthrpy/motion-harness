@@ -189,7 +189,7 @@ def test_ideas_must_fit_and_differ(monkeypatch):
     id_ = _series(0)
     series.edit_episode(id_, {"action": "add", **{k: IDEAS[0][k] for k in ("title", "idea")}})
     S, old = series.read(id_), [{"title": "Payung Pinjaman", "idea": IDEAS[0]["idea"]}]
-    bad = [{**IDEAS[0], "title": "Judul Lain"}, {**IDEAS[1], "characters": ["nina@1"]}, {**IDEAS[1], "places": ["kapal@1"]}, {**IDEAS[1], "conflict": "perang"}, {**IDEAS[1], "idea": "pendek"}]
+    bad = [{**IDEAS[0], "title": "Judul Lain"}, {**IDEAS[1], "characters": ["nina@1"]}, {**IDEAS[1], "places": ["kapal@1"]}, {**IDEAS[1], "conflict": "x" * 41}, {**IDEAS[1], "idea": "pendek"}]
     good, errors = series_work.check_ideas({"episodes": bad}, S, 5, old)
     assert not good and [w for w in ("mirip", "bukan tokoh seri", "bukan tempat seri", "conflict", "akhir yang jelas") if not any(w in e for e in errors)] == []
     third = {**IDEAS[1], "title": "Lomba Diam", "conflict": "gengsi", "idea": "Raka menantang Mbah siapa paling lama membisu sore itu. Ia kalah karena tertawa melihat kambing memakai sarung tetangga."}
@@ -340,3 +340,12 @@ def test_routes_and_fences(web, tmp_path, monkeypatch):
         assert k in (400, 404) and b"rahasia-uji" not in b, (path, content, b)
     assert (tmp_path / "rahasia.json").is_file()
     assert series.create({"title": "Library"})["id"] == "seri-library"
+
+
+def test_a_series_without_people_is_allowed():
+    from stage import series_work
+    d = {"title": "Laut", "theme": "Fakta laut dalam", "tone": "sunyi", "cast": [], "places": [], "rules": ["Narator berbisik"], "running_jokes": []}
+    assert series_work.check_proposal(d)["cast"] == []
+    idea = {"title": "Lampu", "idea": "Gelap dulu beberapa detik, lalu satu titik cahaya muncul dan membesar. Ternyata itu umpan, dan layar kembali gelap.", "conflict": "gelap ke terang", "characters": [], "places": ["blank@1"]}
+    good, errors = series_work.check_ideas({"episodes": [idea]}, {"cast": [], "places": []}, 1, [])
+    assert errors == [] and good[0]["characters"] == [] and good[0]["conflict"] == "gelap ke terang"

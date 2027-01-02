@@ -231,14 +231,15 @@ def test_stop_also_kills_render(tmp_path, monkeypatch):
     import sys
     monkeypatch.setattr(tools, "ROOT", tmp_path)
     (tmp_path / "out/jobs").mkdir(parents=True)
-    P = [subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", ID], start_new_session=True) for _ in range(3)]
+    P = [subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", ID], start_new_session=True) for _ in range(4)]
     for p in P:
         tools._CHILDREN[p.pid] = p
     video.write(video.folder(ID) / "kerja.json", {"pid": P[0].pid, "what": "agent", "start": 0})
     video.write(tmp_path / f"out/jobs/render-{ID}-draft.json", {"pid": P[1].pid})
+    video.write(tmp_path / f"out/jobs/render-{ID}-final.json", {"pid": P[3].pid})
     try:
         app._stop(ID)
-        assert P[0].wait(5) and P[1].wait(5)
+        assert P[0].wait(5) and P[1].wait(5) and P[3].wait(5)
         assert P[2].poll() is None, "proses lain tidak boleh ikut mati"
     finally:
         for p in P:

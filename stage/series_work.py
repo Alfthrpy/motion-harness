@@ -32,15 +32,15 @@ CONFLICTS = {
     "aturan dibalik": "orang yang membuat aturan terkena aturannya sendiri",
 }
 
-BIBLE = """Kamu kepala penulis serial kartun pendek Indonesia. Dari permintaan pemilik, susun dunia kecil yang cukup untuk puluhan episode lepas, masing-masing sekitar {seconds} detik.
+BIBLE = """Kamu kepala penulis serial video motion pendek Indonesia. Bentuknya bebas: cerita bertokoh, narasi, penjelasan, teks bergerak, tanpa kata, atau campuran. Permintaan pemilik selalu menang atas petunjuk di bawah. Dari permintaan pemilik, susun dunia kecil yang cukup untuk puluhan episode lepas, masing-masing sekitar {seconds} detik.
 
-- Tokoh dan tempat HANYA dari daftar di bawah, id ditulis persis. Pilih 2 sampai 5 tokoh yang keinginannya saling bertabrakan, dan 1 sampai 3 tempat.
+- Tokoh dan tempat HANYA dari daftar di bawah, id ditulis persis. Untuk cerita bertokoh biasanya 2 sampai 5 tokoh yang keinginannya saling bertabrakan, dan 1 sampai 3 tempat. Bila bentuknya tidak butuh tokoh atau tempat, isi [] dan jangan memaksakannya; tempat kosong bernama blank@1.
 - "role": kedudukannya di seri ini, paling banyak 6 kata. "want": satu hal nyata yang selalu ia kejar, bukan sifat. "secret": rahasia atau kebiasaan aneh yang bisa memicu cerita. Selaras dengan sifat di kartunya.
 - "rules": 3 sampai 5 kebiasaan dunia ini yang tetap di semua episode, misalnya siapa tidak pernah melakukan apa. Tiap aturan harus bisa dilihat atau didengar di layar.
 - "running_jokes": 1 sampai 3 kejadian yang bisa muncul lagi dengan bentuk berbeda.
-- "theme": 2 atau 3 kalimat seperti bercerita ke teman: siapa, di mana, dan masalah apa yang terus muncul. Bukan kalimat iklan.
+- "theme": 2 atau 3 kalimat seperti bercerita ke teman: bentuknya apa, siapa atau apa yang ditonton, dan apa yang terus muncul. Bukan kalimat iklan.
 - "tone": satu kalimat pendek.
-- Benda yang bisa dipegang tokoh hanya: {props}. Jangan bergantung pada tulisan di layar.
+- Benda yang sudah ada: {props}. Benda lain bisa digambar.
 - Bahasa Indonesia sehari-hari yang dipahami anak SMP. Tiap isian paling banyak 25 kata, kecuali theme.
 
 Tokoh:
@@ -50,16 +50,16 @@ Tempat:
 
 Jawab hanya JSON:
 {{"title": "2 sampai 5 kata", "theme": "...", "tone": "...", "cast": [{{"card": "id@versi", "role": "...", "want": "...", "secret": "..."}}], "places": [{{"set": "id@versi", "note": "dipakai untuk apa"}}], "rules": ["..."], "running_jokes": ["..."]}}"""
-IDEAS = """Kamu penulis serial kartun pendek Indonesia. Buat {count} ide episode baru untuk seri di bawah. Tiap episode sekitar {seconds} detik dan berdiri sendiri.
+IDEAS = """Kamu penulis serial video motion pendek Indonesia. Buat {count} ide episode baru untuk seri di bawah. Tiap episode sekitar {seconds} detik dan berdiri sendiri.
 
 Cara kerja: temukan dulu akhirnya, yaitu satu hal yang membuat penonton melihat ulang semua yang tadi terjadi. Baru susun mundur.
-- "idea": 2 sampai 4 kalimat biasa, 25 sampai 75 kata: siapa mau apa dan kenapa sekarang, apa yang membuatnya makin parah, dan bagaimana akhirnya. Tulis akhirnya dengan jelas.
+- "idea": 2 sampai 4 kalimat biasa, 25 sampai 75 kata. Cerita bertokoh: siapa mau apa dan kenapa sekarang, apa yang membuatnya makin parah, dan bagaimana akhirnya. Bentuk lain: apa yang ditunjukkan dari awal sampai akhir. Tulis akhirnya dengan jelas.
 - Masalah lahir dari keinginan atau rahasia tokoh seri ini, bukan kebetulan.
-- 2 atau 3 tokoh, satu atau dua tempat. Hanya id dari seri ini.
-- "conflict" diisi salah satu: {conflicts}. Tiap ide memakai conflict yang berbeda, dan juga benda, keinginan, dan akhir yang berbeda.
+- Cerita bertokoh paling jelas dengan 2 atau 3 tokoh dan satu atau dua tempat. Hanya id dari seri ini; episode tanpa tokoh atau tempat mengisi [].
+- "conflict": dari daftar ini, atau sebutan pendekmu sendiri untuk penggerak episodenya: {conflicts}. Tiap ide memakai conflict yang berbeda, dan juga benda, keinginan, dan akhir yang berbeda.
 - Yang kalah dan yang menang bergantian orangnya, dan cara berakhirnya tidak seragam. Jangan membuka kalimat terakhir semua ide dengan kata yang sama.
 - Aturan seri tidak boleh dilanggar. Lelucon berulang boleh dipakai di paling banyak separuh ide, dengan bentuk baru.
-- Semuanya terlihat dari gerak atau terdengar dari dialog. Benda yang bisa dipegang hanya: {props}. Tanpa telepon dan tanpa tulisan di layar.
+- Semuanya harus bisa dilihat atau didengar. Benda yang sudah ada: {props}. Benda lain bisa digambar.
 - Jangan mengulang masalah, benda utama, atau akhir dari episode yang sudah ada maupun yang ditolak pemilik.
 {hint}
 Seri:
@@ -125,8 +125,8 @@ def check_proposal(d: dict) -> dict:
     d = {k: d.get(k, [] if k in ("cast", "places", "rules", "running_jokes") else "") for k in ("title", "theme", "tone", "cast", "places", "rules", "running_jokes")}
     clean = series.check_bible(d)
     errors = [f"{k}: belum diisi" for k in ("theme", "tone") if not clean[k]]
-    errors += [f"{k}: isi {a} sampai {b}, sekarang {len(clean[k])}" for k, a, b in (("cast", 2, 6), ("places", 1, 4), ("rules", 2, 8)) if not a <= len(clean[k]) <= b]
-    errors += [f"cast[{i}].{k}: belum diisi" for i, t in enumerate(clean["cast"]) for k in ("role", "want", "secret") if not t[k]]
+    errors += [f"{k}: isi {a} sampai {b}, sekarang {len(clean[k])}" for k, a, b in (("cast", 0, 8), ("places", 0, 6), ("rules", 1, 8)) if not a <= len(clean[k]) <= b]
+    errors += [f"cast[{i}].{k}: belum diisi" for i, t in enumerate(clean["cast"]) for k in ("role",) if not t[k]]
     if errors:
         raise ValueError("\n".join(errors))
     return clean
@@ -160,13 +160,13 @@ def check_ideas(d: dict, S: dict, count: int, old: list[dict], rejected: list[di
             if not title or len(idea.split()) < 12:
                 raise ValueError("title dan idea wajib; idea minimal dua kalimat dengan akhir yang jelas")
             T, Q = [str(k) for k in x.get("characters") or []], [str(k) for k in x.get("places") or []]
-            if not T or set(T) - cast:
-                raise ValueError(f'characters: {", ".join(sorted(set(T) - cast)) or "kosong"} bukan tokoh seri ini. Pilih: {", ".join(sorted(cast))}')
-            if not Q or set(Q) - places:
-                raise ValueError(f'places: {", ".join(sorted(set(Q) - places)) or "kosong"} bukan tempat seri ini. Pilih: {", ".join(sorted(places))}')
+            if set(T) - cast:
+                raise ValueError(f'characters: {", ".join(sorted(set(T) - cast))} bukan tokoh seri ini. Pilih: {", ".join(sorted(cast))}')
+            if set(Q) - places - {"blank@1"}:
+                raise ValueError(f'places: {", ".join(sorted(set(Q) - places))} bukan tempat seri ini. Pilih: {", ".join(sorted(places))}')
             conflict = str(x.get("conflict") or "").strip().lower()
-            if conflict not in CONFLICTS:
-                raise ValueError(f'conflict: "{conflict[:40]}" tidak ada. Pilih: {", ".join(CONFLICTS)}')
+            if not conflict or len(conflict) > 40:
+                raise ValueError(f'conflict: isi penggerak episodenya, paling panjang 40 huruf, misalnya {", ".join(CONFLICTS)}')
             if count <= len(CONFLICTS) and conflict in {g["conflict"] for g in good}:
                 raise ValueError(f'conflict "{conflict}" sudah dipakai ide lain. Pakai yang berbeda')
             for o in [*old, *rejected, *good]:
