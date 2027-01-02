@@ -33,9 +33,30 @@ jobs:
         with: { name: proof, path: dist/proof, if-no-files-found: ignore }
       - uses: actions/upload-artifact@v4
         with: { name: setup, path: "dist/Panggung-Setup-*.exe\ndist/SHA256SUMS.txt", compression-level: 0, retention-days: 7 }
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: astral-sh/setup-uv@v6
+      - name: Prepare
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          uv sync --frozen; npm ci --no-audit --no-fund; npx playwright install chromium --only-shell
+          choco install ffmpeg --no-progress -y | Out-Null
+      - name: Python
+        shell: pwsh
+        run: uv run --frozen pytest -q --maxfail=40
+      - name: JavaScript
+        if: always()
+        shell: pwsh
+        run: node --test (Get-ChildItem tests/js/*.test.js | ForEach-Object FullName)
   release:
     if: github.ref_type == 'tag'
-    needs: build
+    needs: [build, tests]
     runs-on: ubuntu-latest
     permissions:
       contents: write
