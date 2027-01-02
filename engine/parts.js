@@ -70,7 +70,7 @@ export function drawNose(ctx, f, w, angle, g, place, front) {
   if (kind === 'button' || kind === 'round') { const p = place(0, n.latitude, angle, 1 + out * 0.7); if (p.z > 0) { ctx.globalAlpha = fade(p.z); ellipse(ctx, p.x, p.y, n.width * mix(0.8, 1, p.foreshorten), n.width * 0.86); paint(ctx, n.color ?? g.skin, g, g.thin * 1.2); } return 0; }
   if (kind === 'snout') {
     const p = place(0, (n.latitude + f.mouth.latitude) / 2, angle, 1 + out * 0.5), rx = n.snout_width ?? 0.42, ry = n.snout_height ?? 0.3;
-    if ((p.z > 0) === front && p.z > -0.7) { ellipse(ctx, p.x, p.y, rx * mix(0.7, 1, p.foreshorten), ry); paint(ctx, n.snout_color ?? g.skin, g, g.thin * 1.1);
+    if ((p.z > 0) === front && p.z > -0.7) { ctx.globalAlpha = 1; ellipse(ctx, p.x, p.y, rx * mix(0.7, 1, p.foreshorten), ry); paint(ctx, n.snout_color ?? g.skin, g, g.thin * 1.1);
       const t = place(0, n.latitude + 3, angle, 1 + out); ellipse(ctx, t.x, t.y, n.width * mix(0.75, 1, t.foreshorten), n.width * 0.7); paint(ctx, n.color ?? g.feature, g, 0); }
     return 1 + out * 0.5;
   }
