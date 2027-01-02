@@ -64,6 +64,65 @@ def _score(where, v, b):
         return f'{where}: "{v}" bukan warna. Tulis seperti "#dca06e"'
 
 
+DRAWN = 'Bentuknya {"name": "sayap", "on": "head" atau "body", "at": [bujur, lintang di kepala atau tinggi 0..1 di badan], "points": [[x, y], ...] mengelilingi jangkar dalam satuan jari-jari kepala atau tinggi badan dengan y ke atas, "color": "#rrggbb", "mirror": true bila berpasangan, "curved": true, "sway": 0..1}; bujur 0 depan, 90 samping, 180 belakang.'
+
+
+def check_shapes(b: dict, w: str) -> list[str]:
+    """A prop drawn by hand."""
+    number = lambda v, low, high: isinstance(v, (int, float)) and not isinstance(v, bool) and low <= v <= high  # noqa: E731
+    g, size, L = [], b.get("size"), b.get("shapes")
+    if not (isinstance(size, list) and len(size) == 2 and all(number(v, 0.02, 3) for v in size)):
+        g.append(f"{w}.size: tulis [lebar, tinggi] dalam meter, 0.02 sampai 3")
+        size = [3, 3]
+    if not isinstance(L, list) or not 1 <= len(L) <= 40:
+        return [*g, f"{w}.shapes: tulis 1 sampai 40 bentuk, dari yang paling belakang"]
+    for i, s in enumerate(L):
+        v = f"{w}.shapes[{i}]"
+        if not isinstance(s, dict) or set(s) - {"points", "color", "curved", "open", "width", "line"}:
+            g.append(f"{v}: isi points, color, dan bila perlu curved, open, width, line")
+            continue
+        if not HEX.fullmatch(str(s.get("color"))):
+            g.append(f'{v}.color: tulis seperti "#dca06e"')
+        P = s.get("points")
+        if not isinstance(P, list) or not 2 <= len(P) <= 60 or not all(isinstance(q, list) and len(q) == 2 and number(q[0], -size[0] / 2, size[0] / 2) and number(q[1], 0, size[1]) for q in P):
+            g.append(f"{v}.points: tulis 2 sampai 60 titik [x, y] dalam meter; x dari {-size[0] / 2:g} sampai {size[0] / 2:g}, y dari 0 di alas sampai {size[1]:g}")
+        if "width" in s and not number(s["width"], 0.004, 0.5):
+            g.append(f"{v}.width: isi 0.004 sampai 0.5")
+    return g
+
+
+def check_drawn(L) -> list[str]:
+    """Parts drawn by hand: outlines around an anchor on the head or the body."""
+    if L is None:
+        return []
+    if not isinstance(L, list) or len(L) > 30:
+        return ["drawn: harus daftar, paling banyak 30 bagian"]
+    g, number = [], lambda v, low, high: isinstance(v, (int, float)) and not isinstance(v, bool) and low <= v <= high
+    for i, d in enumerate(L):
+        w = f"drawn[{i}]"
+        if not isinstance(d, dict):
+            g.append(f"{w}: harus berupa objek")
+            continue
+        if x := set(d) - {"on", "at", "points", "color", "line", "curved", "open", "width", "mirror", "flat", "sway", "opacity", "name", "flap"}:
+            g.append(f"{w}: {', '.join(sorted(x))} tidak dikenal")
+        if d.get("on", "head") not in ("head", "body"):
+            g.append(f'{w}.on: pilih head atau body')
+        at = d.get("at", [0, 0])
+        if not (isinstance(at, list) and len(at) == 2 and number(at[0], -180, 180) and number(at[1], *((-90, 90) if d.get("on", "head") == "head" else (-0.3, 1.2)))):
+            g.append(f"{w}.at: tulis [bujur -180..180, lintang -90..90] di kepala, atau [bujur, tinggi -0.3..1.2] di badan")
+        P = d.get("points")
+        if not isinstance(P, list) or not 2 <= len(P) <= 60 or not all(isinstance(q, list) and len(q) == 2 and number(q[0], -3, 3) and number(q[1], -3, 3) for q in P):
+            g.append(f"{w}.points: tulis 2 sampai 60 titik [x, y] di sekitar jangkar, masing-masing -3 sampai 3; y ke atas")
+        if not HEX.fullmatch(str(d.get("color"))):
+            g.append(f'{w}.color: tulis seperti "#dca06e"')
+        if "name" in d and not re.fullmatch(r"[a-z0-9_ ]{1,30}", str(d["name"])):
+            g.append(f"{w}.name: huruf kecil, angka, dan spasi, paling panjang 30")
+        if "flap" in d and not (d.get("name") and isinstance(d["flap"], list) and len(d["flap"]) == 2 and number(d["flap"][0], -90, 90) and number(d["flap"][1], 0.05, 12)):
+            g.append(f"{w}.flap: tulis [derajat -90..90, kali per detik 0.05..12], dan beri bagiannya name")
+        g += [f"{w}.{n}: isi {a} sampai {b}" for n, a, b in (("width", 0.01, 0.6), ("sway", 0, 1), ("opacity", 0.05, 1)) if n in d and not number(d[n], a, b)]
+    return g
+
+
 def check(k: dict) -> list[str]:
     g = [x for where, b in CHOICES.items() if (v := _get(k, where)) is not None and (x := _score(where, v, b))]
     if _get(k, "head.earrings") and not _get(k, "head.earrings.color"):
@@ -81,6 +140,7 @@ def check(k: dict) -> list[str]:
     for i, m in enumerate(_get(k, "head.marks") or []):
         if not isinstance(m, dict) or m.get("kind") not in MARKS or not HEX.fullmatch(str(m.get("color", ""))) or not all(isinstance(m.get(n), (int, float)) for n in ("longitude", "latitude", "size")) or not 0.02 <= m["size"] <= 0.5:
             g.append(f'head.marks[{i}]: tulis {{"kind": {"/".join(MARKS)}, "longitude", "latitude", "size": 0.02..0.5, "color": "#rrggbb"}}')
+    g += check_drawn(k.get("drawn"))
     if not re.fullmatch(r"[a-z][a-z0-9_]*@\d+", str(k.get("id", ""))):
         g.append(f'id: "{k.get("id")}" harus seperti "pak_budi@1"')
     for path, (required, fields) in SCHEMA.items():

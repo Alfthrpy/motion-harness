@@ -7,7 +7,7 @@ from mcp.server.mcpserver import Image, MCPServer
 
 from . import tools, review
 
-server = MCPServer("stage", instructions="Membuat video motion dengan tokoh 2D di ruang 3D. Mulai dengan start(id), lalu guide('direction'). Arahan menempel ke kata, bukan detik. Jangan mengubah naskah pemilik. Setelah submit(), berhenti dan tunggu pemilik. Jangan menyatakan hasil bagus.")
+server = MCPServer("stage", instructions="Membuat video motion: tokoh 2D di ruang 3D, narasi, grafik, teks bergerak, atau campurannya. Mulai dengan start(id), lalu guide('direction') dan guide('free'). Arahan menempel ke kata, bukan detik. Jangan mengubah naskah pemilik. Setelah submit(), berhenti dan tunggu pemilik. Jangan menyatakan hasil bagus.")
 
 
 def start(id: str, request: str = "", script: str = "") -> dict:

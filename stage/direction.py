@@ -15,8 +15,9 @@ SINGLE_SHOTS = ("extreme_close", "close", "medium", "full")
 CAMERA_MOVES = ("cut", "pan", "smooth", "push_in", "pull_out", "hold")
 FREE_TARGETS = ("left", "right", "top", "bottom", "camera", "front")
 LINE_KEYS = {"character", "text", "emotion", "addressee", "tempo", "gap", "pause", "stress", "spelling", "camera", "camera_move", "actions", "interrupt", "sounds", "music", "card"}
-SCENE_KEYS = {"intent", "set", "mood", "positions", "emotion", "facing", "props", "lines", "modules", "music", "time"}
-TOP_KEYS = {"id", "title", "style", "set", "mood", "voice", "characters", "scenes", "music", "script", "story", "subtitle", "size", "time"}
+SCENE_KEYS = {"intent", "set", "mood", "positions", "emotion", "facing", "props", "lines", "modules", "music", "time", "backdrop"}
+TOP_KEYS = {"id", "title", "style", "set", "mood", "voice", "characters", "scenes", "music", "script", "story", "subtitle", "size", "time", "narrator"}
+NARRATOR = "narrator"  # a voice without a body; may speak in any scene
 _CARD_KEYS = {"kind", "duration", "delay", "on_word", "before_word", "after_word", "color", "highlight", "brand", "logo", "address"}
 CARD_KEYS = {"ponsel": _CARD_KEYS | {"label", "typed", "button", "result", "cap", "each"}, "outro": _CARD_KEYS | {"by", "text", "image", "asleep", "notes"}}
 TIMING_KEYS = ("on_word", "before_word", "after_word")
@@ -111,12 +112,14 @@ def check(A: dict, P: dict | None = None) -> list[str]:
     for k, items in (("style", P["style"]),):
         if A.get(k, "utama@1") not in items:
             g.append(f'{k}: "{A.get(k)}" tidak ada. {choices(A.get(k), items)}')
-    if not A.get("characters"):
-        g.append(f'characters: isi minimal satu, misalnya ["raka@1"]. {choices("", P["characters"])}')
+    if A.get("narrator") is not None and not isinstance(A["narrator"], dict):
+        g.append('narrator: tulis objek, misalnya {"voice": "M3", "tempo": "normal"}')
     names = []
     for i, t in enumerate(A.get("characters") or []):
         n, k = character_name(t)
         names.append(n)
+        if n == NARRATOR:
+            g.append(f'characters[{i}]: "narrator" sudah dipakai untuk suara tanpa tubuh. Pakai nama lain')
         if k not in P["characters"]:
             g.append(f'characters[{i}]: "{k}" tidak ada. {choices(k, P["characters"])}. Tokoh baru dibuat dengan alat create tokoh')
     if len(set(names)) < len(names):
@@ -152,14 +155,18 @@ def check(A: dict, P: dict | None = None) -> list[str]:
             if "time" in d and not re.fullmatch(r"([01]?\d|2[0-3]):[0-5]\d", str(d["time"])):
                 g.append(f'{dj}.time: tulis seperti "08:40"')
         if not s.get("intent"):
-            g.append(f"{where}.intent: tulis satu kalimat, apa yang diinginkan tokoh di adegan ini")
+            g.append(f"{where}.intent: tulis satu kalimat, apa yang harus terjadi atau terasa di adegan ini")
+        g += _check_backdrop(f"{where}.backdrop", s.get("backdrop"))
         props = dict(prev_props)
         for n, b in (s.get("props") or {}).items():
             if not isinstance(b, dict):
                 g.append(f'{where}.props.{n}: tulis {{"kind": "gelas", "at": "on_table"}}')
                 continue
-            if b.get("kind") not in P["props"]:
-                g.append(f'{where}.props.{n}.kind: "{b.get("kind")}" tidak ada. {choices(b.get("kind"), P["props"])}')
+            if "shapes" in b:
+                from .characters import check_shapes
+                g += check_shapes(b, f"{where}.props.{n}")
+            elif b.get("kind") not in P["props"]:
+                g.append(f'{where}.props.{n}.kind: "{b.get("kind")}" tidak ada. {choices(b.get("kind"), P["props"])}. Benda lain bisa digambar sendiri dengan "size" dan "shapes"; lihat guide free')
             if b.get("held_by"):
                 if b["held_by"] not in names:
                     g.append(f'{where}.props.{n}.held_by: "{b["held_by"]}" tidak ada. {choices(b["held_by"], names)}')
@@ -177,7 +184,7 @@ def check(A: dict, P: dict | None = None) -> list[str]:
         if points:
             entering = _entering(s, names, pos)
             present = [n for n in names if pos.get(n, "outside") != "outside" or n in entering]
-            if not present:
+            if not present and names and not (st == BLANK or s.get("modules") or any(isinstance(b, dict) and b.get("character") == NARRATOR for b in s.get("lines") or [])):
                 g.append(f"{where}.positions: tentukan tempat tokoh, misalnya {{\"{names[0] if names else 'raka'}\": \"{next((k for k, v in kinds.items() if v == 'stand'), '')}\"}}. {choices('', [k for k, v in kinds.items() if v in ('stand', 'sit')])}")
             used = [q for q in pos.values() if q != "outside"]
             for q in {q for q in used if used.count(q) > 1}:
@@ -200,7 +207,7 @@ def check(A: dict, P: dict | None = None) -> list[str]:
                     g.append(f"{where}.lines[{j}]: {n} sudah keluar di baris {leaving[n]}. Untuk masuk lagi, mulai adegan baru")
         prev_positions = {**pos, **{n: next((a["to"] for b in s["lines"] for a in b.get("actions") or [] if a.get("who", b.get("character")) == n and a.get("do") == "walk" and a.get("to") in points), _door(points)) for n in entering}, **dict.fromkeys(leaving, "outside")} if points and not g else pos
         for n, e in (s.get("emotion") or {}).items():
-            if n not in names:
+            if n not in (*names, NARRATOR):
                 g.append(f'{where}.emotion: "{n}" bukan tokoh video ini. {choices(n, names)}')
             if e not in P["emotion"]:
                 g.append(f'{where}.emotion.{n}: "{e}" tidak ada. {choices(e, P["emotion"], limit=20)}')
@@ -214,6 +221,17 @@ def check(A: dict, P: dict | None = None) -> list[str]:
             g += _check_line(f"{where}.lines[{j}]", b, P, names, present, points, kinds, props, unknown, st)
     g += compare_script(A)
     return g
+
+
+BLANK = "blank@1"
+
+
+def _check_backdrop(where: str, b) -> list[str]:
+    """A colour, or several from top to bottom. Only the blank stage shows it."""
+    colors = [b] if isinstance(b, str) else b
+    if b is None or isinstance(colors, list) and 1 <= len(colors) <= 5 and all(isinstance(c, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", c) for c in colors):
+        return []
+    return [f'{where}: tulis warna seperti "#12343b", atau daftar 2 sampai 5 warna dari atas ke bawah']
 
 
 def _door(points: dict) -> str:
@@ -245,9 +263,9 @@ def _check_line(where, b, P, names, present, points, kinds, props, unknown, st):
         g.append(f"{where}.pause: isi detik antara 0.1 dan 8")
     if text and len(text) > 300:
         g.append(f"{where}.text: {len(text)} huruf. Pecah menjadi beberapa baris, maksimal 300")
-    if text and b.get("character") not in present:
+    if text and b.get("character") not in (*present, NARRATOR):
         t = b.get("character")
-        g.append(f'{where}.character: "{t}" ' + ("belum punya posisi di adegan ini" if t in names else f"tidak ada. {choices(t, present)}"))
+        g.append(f'{where}.character: "{t}" ' + ("belum punya posisi di adegan ini" if t in names else f"tidak ada. {choices(t, [*present, NARRATOR])}"))
     if b.get("emotion") and b["emotion"] not in P["emotion"]:
         g.append(f'{where}.emotion: "{b["emotion"]}" tidak ada. {choices(b["emotion"], P["emotion"], limit=20)}')
     if b.get("addressee") and b["addressee"] not in (*present, *FREE_TARGETS, *points):
@@ -337,6 +355,7 @@ def _check_line(where, b, P, names, present, points, kinds, props, unknown, st):
 BODY_PARTS = {"head": {"turn": 100, "lift": 43, "tilt": 34}, "body": {"turn": 360, "tilt": 86, "lean": 51, "rise": 2, "crouch": 1, "shift": 2, "squash": 0.35},
           "hand_left": {"side": 1, "top": 1, "front": 1}, "hand_right": {"side": 1, "top": 1, "front": 1},
           "face": {k: 1.5 for k in ("eyelids", "smile", "brows", "brow_tilt", "brow_split", "wide_eyes", "squint", "cheeks", "sweat", "waver", "mouth_tilt", "width", "open", "round", "gaze_y")}}
+DRAWN_MOVES = {"angle": (-360, 360), "grow": (-1, 3), "side": (-3, 3), "up": (-3, 3)}  # parts drawn by hand, by name
 QUALITIES = ("plain", "soft", "heavy", "hesitant", "jerky", "springy")
 
 
@@ -395,6 +414,10 @@ def _check_sequence(where, r):
             elif k == "quality":
                 if v not in QUALITIES:
                     g.append(f'{where}.steps[{i}].quality: "{v}" tidak ada. {choices(v, QUALITIES)}')
+            elif k == "drawn":
+                for n, q in v.items() if isinstance(v, dict) else [("?", None)]:
+                    if not isinstance(q, dict) or not q or any(x not in DRAWN_MOVES or isinstance(y, bool) or not isinstance(y, (int, float)) or not DRAWN_MOVES[x][0] <= y <= DRAWN_MOVES[x][1] for x, y in q.items()):
+                        g.append(f'{where}.steps[{i}].drawn.{n}: tulis misalnya {{"sayap": {{"angle": 40}}}}; angle -360..360, grow -1..3, side dan up -3..3')
             elif k not in BODY_PARTS:
                 g.append(f'{where}.steps[{i}]: bagian "{k}" tidak ada. {choices(k, [*BODY_PARTS, "duration", "after", "quality"])}')
             elif not isinstance(v, dict):
@@ -611,7 +634,7 @@ def _random(*k):
 def compile_plan(A: dict, voices: dict, P: dict | None = None) -> dict:
     """direction + audio per line -> plan. voices[(i, j)] = (x, sr, words, warnings)."""
     P = P or library()
-    cards = dict(character_name(t) for t in A["characters"])
+    cards = dict(character_name(t) for t in A.get("characters") or [])
     names = list(cards)
     t, rooms, clips, sounds, warnings, line_map = 0.35, [], [], [], [], []
     music = [{"t": 0.0, "song": A.get("music", "none")}]
@@ -627,7 +650,7 @@ def compile_plan(A: dict, voices: dict, P: dict | None = None) -> dict:
         set_, mood = new_set, new_mood
         positions = {**positions, **(s.get("positions") or {})}
         entering = _entering(s, names, positions)
-        continues = bool(rooms) and not entering and new_set == rooms[-1]["set"] and new_mood == rooms[-1]["mood"] and not s.get("positions") and not s.get("props") and not s.get("modules") and not s.get("facing") and not s.get("time")
+        continues = bool(rooms) and not entering and new_set == rooms[-1]["set"] and new_mood == rooms[-1]["mood"] and not s.get("positions") and not s.get("props") and not s.get("modules") and not s.get("facing") and not s.get("time") and not s.get("backdrop") and not rooms[-1]["modules"]
         emotion = {**emotion, **(s.get("emotion") or {})}
         props = {**{n: b for n, b in props.items() if n not in eaten}, **(s.get("props") or {})}  # what was eaten does not reappear
         eaten = {x["prop"] for b in s["lines"] for x in b.get("actions") or [] if x.get("do") == "eat" and x.get("prop")}
@@ -638,7 +661,7 @@ def compile_plan(A: dict, voices: dict, P: dict | None = None) -> dict:
             present = [n for n in names if positions.get(n, "outside") != "outside" or n in entering]
             rooms.append({"id": f"{vid}-{len(rooms)}", "seed": f"{vid}/{len(rooms)}", "start": round(t, 3) if rooms else 0.0, "style": A.get("style", "utama@1"), "set": set_, **({"door": door} if door else {}), "mood": mood, "fps": 30, "size": A.get("size", [1080, 1920]),
                           "characters": [{"name": n, "card": cards[n], "at": door if n in entering else positions[n], **({"appears": 1e9} if n in entering else {}), "emotion": emotion.get(n, "neutral"), **({"facing": s["facing"][n]} if n in (s.get("facing") or {}) else {}), "events": [], "speech": [], "stresses": []} for n in present],
-                          "props": [{"name": n, **b} for n, b in props.items()], **({"time": clock} if (clock := s.get("time") or A.get("time")) else {}), "camera": [], "subtitle": [], "card": [], "modules": [m if isinstance(m, dict) else {"name": m} for m in s.get("modules") or []]})
+                          "props": [{"name": n, **b} for n, b in props.items()], **({"time": clock} if (clock := s.get("time") or A.get("time")) else {}), **({"backdrop": s["backdrop"]} if s.get("backdrop") else {}), "camera": [], "subtitle": [], "card": [], "modules": [m if isinstance(m, dict) else {"name": m} for m in s.get("modules") or []]})
         elif s.get("emotion"):
             for n, e in s["emotion"].items():
                 q = next((x for x in rooms[-1]["characters"] if x["name"] == n), None)
@@ -661,7 +684,7 @@ def compile_plan(A: dict, voices: dict, P: dict | None = None) -> dict:
                 warnings += [f"scenes[{i}].lines[{j}]: {q}" for q in line_warnings]
                 clips.append({"t": round(start, 3), "keys": [i, j], "character": who})
                 duration = len(x) / sr
-                speaker_track = T[who]
+                speaker_track = T.get(who) or {"speech": [], "stresses": [], "events": []}  # the narrator has no body
                 speaker_track["speech"] += mouth_shapes(words, start, x, sr)
                 speaker_track["stresses"] += stresses(words, {find_word(text, k) for k in b.get("stress") or []}, start, x, sr)
                 if A.get("subtitle", True):
@@ -703,7 +726,7 @@ def compile_plan(A: dict, voices: dict, P: dict | None = None) -> dict:
             for a in b.get("sounds") or []:
                 sounds.append({"t": round(max(0.0, time_of(a)), 3), "name": a["name"], "strength": a.get("strength", 1.0)})
             # listeners turn to the speaker after varying delays; the speaker looks at the person spoken to
-            if text:
+            if text and who in T:
                 ke = b.get("addressee") or (speaker if speaker and speaker != who else next((n for n in T if n != who and positions.get(n, "outside") != "outside"), "camera"))
                 if who not in turning and (speaker != who or b.get("addressee")):
                     T[who]["events"].append({"t": round(max(0, start - 0.1), 3), "do": "look", "to": ke})
@@ -723,21 +746,21 @@ def compile_plan(A: dict, voices: dict, P: dict | None = None) -> dict:
                 k, _ = parse_camera(b["camera"], list(T), list(props))
                 k["motion"] = b.get("camera_move", k.get("motion", "cut"))
             else:
-                k = _default_camera(R, T, who, j, speaker, last_shot, b)
+                k = _default_camera(R, T, who if who in T else None, j, speaker, last_shot, b)
             if k:
                 tk = start - 0.1 if R["camera"] else R["start"]
-                if k["shot"] == "wide" and who:
+                if k["shot"] == "wide" and who in T:
                     k["speaking"] = who
                 R["camera"].append({"t": round(max(R["start"], tk), 3), **k})
                 last_shot = k
                 # the wide shot is long enough to introduce the place; the rest of the sentence moves to the speaker so the face is readable
                 moving = any(e.get("do") in ("walk", "jump", "sit", "stand") for e in b.get("actions") or [])
-                if k["shot"] == "wide" and words and len(T) > 1 and not moving and not k.get("fixed"):
+                if k["shot"] == "wide" and words and len(T) > 1 and who in T and not moving and not k.get("fixed"):
                     switch_at = next((q["start"] for q in words[1:] if q["start"] >= 1.0), None)
                     if switch_at and duration - switch_at >= 0.9:
                         last_shot = {"shot": "medium", "who": who, "motion": "cut"}
                         R["camera"].append({"t": round(start + switch_at - 0.06, 3), **last_shot})
-            if text:
+            if text and who in T:
                 speaker = who
             last = start + duration + (float(b["gap"]) if "gap" in b else default_pause(text) if text else 0)
             for a in b.get("card") or []:
@@ -751,6 +774,8 @@ def compile_plan(A: dict, voices: dict, P: dict | None = None) -> dict:
     rooms[-1]["until"] = round(t, 3)
     for R in rooms:
         R["total_duration"] = round(t, 3)
+        if R["modules"]:  # modules can follow the voice word by word
+            R["lines"] = [{"t": b["start"], "until": b["end"], "who": b["character"], "text": b["text"], "words": [{"text": w["word"] if "word" in w else w.get("text", ""), "t": w["start"], "until": w["end"]} for w in b["words"]]} for b in line_map if b["text"] and b["start"] < R["until"] and b["end"] > R["start"]]
         for x in R["characters"]:
             x["events"].sort(key=lambda e: e["t"])
         if not R["camera"]:
@@ -768,6 +793,8 @@ def _set_points(name_set: str) -> dict:
 def _default_camera(R, T, who, j, speaker, prev, b):
     """Safe choice when the agent names no camera: introduce the room, then follow whoever speaks."""
     people = list(T)
+    if not people:
+        return {"shot": "wide", "motion": "cut"} if j == 0 else None
     if j == 0:
         return {"shot": "two", "who": people[:2], "motion": "cut"} if len(people) > 1 else {"shot": "medium", "who": people[0], "motion": "cut"}
     if who and who != speaker:

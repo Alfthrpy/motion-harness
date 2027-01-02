@@ -49,10 +49,4 @@ export function build(api, data) {
 Nama benda: `search("furniture")`. `area`: x dan z dari -1 sampai 1. Contoh lengkap ada di `library/layouts/`. Pemeriksa menyebut hubungan dan letak yang benar bila salah. Membuat set butuh Blender dan beberapa menit.
 
 ## Tokoh
-Salin kartu di `characters/` yang paling mirip, ganti `id`, lalu ubah siluet dulu (tinggi kaki, lebar badan, bentuk rambut), baru warna. Supaya terbaca perempuan, jangan hanya memanjangkan rambut: pakai juga `face.eyes.lashes` (0.4 sampai 1.6), `face.mouth.color`, `face.blush`, atau `head.earrings` (`{"kind": "butir", "color": "#f3d9a0", "size": 0.055}`); pakai tipis-tipis supaya tidak menor, contoh di `characters/ayu@3`. Jangan meniru tokoh yang sudah terkenal. Figuran: `create("extra", {"number": 7})`.
-
-Bentuk yang membuat tokoh langsung berbeda (semua boleh tidak ada):
-- `head.shape`: `square` 0..1 kepala kotak, `taper` + atas lebar, `point` puncak lancip, `chin` dagu lancip.
-- `head.top_ears` `{"kind": "cat|round|long|floppy|horn|antenna", "size": 0.5}`, `head.patch` (warna muka), `head.marks` (loreng, bintik), `head.hat` (topi, peci, caping, bucket, beanie, helmet, chef, crown, bow).
-- `face.eyes.kind`: dot, white, tall, line, square; `count: 1` mata satu. `face.nose.kind`: button, round, snout (moncong), beak (paruh). `face.beard`.
-- `body`: `belly` perut, `box` badan kotak, `hand` mitten atau claw, `tail` (thin, bushy, short, flat). `clothes.feet`: boot atau bare. Pakaian `tanpa` untuk hewan dan robot.
+Ada di `guide("character")`: cukup kirim orangnya, mesin yang menggambar.

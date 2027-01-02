@@ -10,8 +10,8 @@ Satu dunia = satu kanal: tokoh, tempat, gaya, dan cara bercerita. Disimpan di `w
 
 ## Alur pemilik
 1. Halaman depan menawarkan "Buat duniamu sendiri" selama belum ada dunia.
-2. Empat pertanyaan, semuanya boleh kosong. Kode mengundi bahan, model menyusun tiga arah, pemilik memilih satu.
-3. Model menulis suara kanal dan empat orang; kode merakit rupanya, memilih suara yang berbeda, dan membuat gaya.
+2. Lima isian bebas, semuanya boleh kosong ([SPEC-023](SPEC-023-open-forms.md)). Kode mengundi bahan, model menyusun tiga arah, pemilik memilih satu.
+3. Model menulis suara kanal dan orang-orangnya, 0 sampai 6; kode merakit rupanya, memilih suara yang berbeda, dan membuat gaya.
 4. Dengan Blender, tiga tempat dipanggang. Tanpa Blender, tempat contoh dicat dengan warna dunia, dan halaman mengatakannya.
 5. Pemilik mengacak, mengubah, menambah, atau mengeluarkan, lalu menekan "Pakai dunia ini".
 

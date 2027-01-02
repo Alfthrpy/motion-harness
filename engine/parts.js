@@ -42,7 +42,7 @@ export function drawTopEars(ctx, a, angle, g, place, front) {
       else if (a.kind === 'round') ctx.ellipse(0, u * 0.25, u * 0.55 * w * k, u * 0.55 * k, 0, 0, 7);
       else if (a.kind === 'long') ctx.ellipse(0, u * 0.9, u * 0.3 * w * k, u * 1.15 * k, 0, 0, 7);
       else if (a.kind === 'floppy') { const d = s * Math.cos(angle.turn) >= 0 ? 1 : -1; ctx.moveTo(-d * u * 0.15 * k, u * 0.2 * k); ctx.bezierCurveTo(d * u * 0.7 * k, u * 0.3 * k, d * u * 0.75 * k + lag * 0.3, -u * 1.1 * k, d * u * 0.28 * k + lag * 0.4, -u * 1.25 * k); ctx.bezierCurveTo(-d * u * 0.25 * k, -u * 1.2 * k, -d * u * 0.2 * k, -u * 0.3 * k, -d * u * 0.15 * k, u * 0.2 * k); ctx.closePath(); }
-      else if (a.kind === 'horn') { const d = p.x >= 0 ? 1 : -1; ctx.moveTo(-u * 0.24 * w, -u * 0.2); ctx.quadraticCurveTo(-u * 0.1 * w + d * u * 0.1, u * 0.5, d * u * 0.42, u * 0.85); ctx.quadraticCurveTo(d * u * 0.25 + u * 0.1 * w, u * 0.3, u * 0.24 * w, -u * 0.2); ctx.closePath(); } };
+      else if (a.kind === 'horn') { const d = p.x >= 0 ? 1 : -1; ctx.moveTo(-d * u * 0.24 * w, -u * 0.2); ctx.quadraticCurveTo(d * u * (0.1 - 0.1 * w), u * 0.5, d * u * 0.42, u * 0.85); ctx.quadraticCurveTo(d * u * (0.25 + 0.1 * w), u * 0.3, d * u * 0.24 * w, -u * 0.2); ctx.closePath(); } };
     if (a.kind === 'antenna') { ctx.beginPath(); ctx.moveTo(0, -u * 0.2); ctx.quadraticCurveTo(lag * 0.1, u * 0.4, lag * 0.25, u * 0.8); ctx.lineWidth = g.thickness * 0.9; ctx.strokeStyle = g.line; ctx.stroke(); ellipse(ctx, lag * 0.25, u * 0.85, u * 0.2, u * 0.2); paint(ctx, color, g); }
     else { shape(1); paint(ctx, color, g); if (inner && p.z > -0.2) { ctx.translate(0, a.kind === 'cat' ? -u * 0.02 : a.kind === 'round' ? u * 0.08 : a.kind === 'long' ? u * 0.3 : 0); shape(0.6); ctx.fillStyle = inner; if (a.kind !== 'floppy' && a.kind !== 'horn') ctx.fill(); } }
     ctx.restore();
@@ -95,7 +95,7 @@ export function drawBeard(ctx, a, f, angle, g, place, W) {
 
 export const HATS = ['caping', 'bucket', 'beanie', 'helmet', 'chef', 'crown', 'bow'];
 /** How far ears and hats stick out above the head, in metres. Zero for cards without the newer parts. */
-export const topOf = (card) => { const { top_ears: a, hat, radius } = card.head; return radius * Math.max(0, a ? ({ long: 1.9, horn: 0.5, antenna: 0.9, cat: 0.35, round: 0.4 }[a.kind] ?? 0) * (a.size ?? 0.45) : 0, { chef: 0.6, caping: 0.35, crown: 0.35, bucket: 0.15, beanie: 0.25, helmet: 0.1 }[hat?.kind] ?? 0); };
+export const topOf = (card) => { const { top_ears: a, hat, radius } = card.head; return radius * Math.max(0, a ? ({ long: 1.9, horn: 0.5, antenna: 0.9, cat: 0.35, round: 0.4 }[a.kind] ?? 0) * (a.size ?? 0.45) : 0, { chef: 0.6, caping: 0.35, crown: 0.35, bucket: 0.15, beanie: 0.25, helmet: 0.1 }[hat?.kind] ?? 0, ...(card.drawn ?? []).filter((d) => (d.on ?? 'head') === 'head').map((d) => Math.sin(((d.at?.[1] ?? 0) * Math.PI) / 180) * 0.94 + Math.max(...d.points.map((q) => q[1])) - 1)); };
 /** Hats that look the same from every side. y = brim height, L = half width of the head there. */
 export function drawMoreHats(ctx, t, angle, g, y, L) {
   const h = t.height, c = t.color, side = Math.sin(angle.turn);

@@ -34,7 +34,7 @@ def check_layout(R: dict, L: dict) -> list[dict]:
         t = f["t"]
         r, k = _camera_at(R, t)
         sub = next((s for s in r["subtitle"] if s["t"] <= t < s["until"]), None)
-        speaker = next((b["character"] for b in R["lines"] if b["start"] <= t <= b["end"] and b["text"]), None)
+        speaker = next((b["character"] for b in R["lines"] if b["start"] <= t <= b["end"] and b["text"] and b["character"] != "narrator"), None)
         focus = k.get("who") or ([speaker] if speaker and k["shot"] == "wide" else [])
         focus = [focus] if isinstance(focus, str) else focus
         broken = [n for n, o in f["characters"].items() if o["distance_apart"] is None or None in o["head"]]
@@ -109,7 +109,7 @@ def check_rhythm(R: dict) -> list[dict]:
             if b["t"] - a["t"] < 0.35:
                 h.append({"kind": "potongan_kilat", "t": a["t"], "until": b["t"], "line": _line_at(R, a["t"]), "content": f"bidikan hanya {b['t'] - a['t']:.2f} detik", "suggestion": "gabungkan dengan bidikan sebelumnya"})
             busy = any(a["t"] <= e["t"] < b["t"] and e["do"] not in ("look", "_listen") for x in r["characters"] for e in x["events"])
-            if b["t"] - a["t"] > 7.5 and not busy:
+            if b["t"] - a["t"] > 7.5 and not busy and not r.get("modules"):
                 h.append({"kind": "bidikan_mati", "t": a["t"], "until": b["t"], "line": _line_at(R, a["t"] + 0.2), "content": f"{b['t'] - a['t']:.1f} detik satu bidikan tanpa aksi", "suggestion": "tambah reaksi atau potong ke lawan bicara"})
     return h
 

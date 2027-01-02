@@ -324,7 +324,7 @@ def prompt(R: dict) -> list[dict]:
         cards = [base] if base else _similar("character", ask, 1)
         system = f"Kamu merancang tokoh kartun 2D untuk harness panggung. Tokoh ditulis sebagai kartu JSON; gambarnya dibuat mesin.\n\n{_guide('Tokoh')}\n\n## Batas tiap bagian\n{_card_limits()}\n\n## Suara (voice.dalang)\n{_compact(_voices())}\n\n" + "\n\n".join(f"## Kartu {x}\n{_compact(_card(x))}" for x in cards)
         user = f'Buat variasi dari kartu {base}. Permintaan pemilik: "{ask}"\n\n{CHANGE} Ubah seperlunya supaya permintaannya jelas terlihat, dan jangan mengubah yang lain. {SUMMARY}, tentang apa yang berubah.' if base else \
-            f'Rancang tokoh baru. Permintaan pemilik: "{ask}"\n\nTulis orangnya, bukan gambarnya: name, role, traits, speaking_style, catchphrases, voice, dan "brief" yang isinya hanya dari pilihan ini: {cast.fields_text()} (extras: daftar, paling banyak 3). Mesin merakit kartunya dari brief. Yang diminta pemilik tetapi tidak ada di brief, misalnya warna tertentu, tulis di "change" dengan susunan kartu; isi hanya yang diminta. Siluetnya harus mudah dibedakan dari tokoh lain. Nama yang sudah dipakai: {", ".join(sorted({assets._read(assets.source("character", i)).get("name", "") for i in assets.ids("character")}))}. Jawab satu blok JSON. {SUMMARY}, tentang tokohnya.'
+            f'Rancang tokoh baru. Permintaan pemilik: "{ask}"\n\nTulis orangnya, bukan gambarnya: name, role, traits, speaking_style, catchphrases, voice, dan "brief" yang isinya hanya dari pilihan ini: {cast.fields_text()} (extras: daftar, paling banyak 3). Mesin merakit kartunya dari brief. Yang diminta pemilik tetapi tidak ada di brief, misalnya warna tertentu, tulis di "change" dengan susunan kartu; isi hanya yang diminta. Bagian tubuh yang tidak ada di kartu, misalnya sayap atau tanduk rusa, gambar sendiri di "change" sebagai "drawn", sebuah daftar. {characters.DRAWN} Siluetnya harus mudah dibedakan dari tokoh lain. Nama yang sudah dipakai: {", ".join(sorted({assets._read(assets.source("character", i)).get("name", "") for i in assets.ids("character")}))}. Jawab satu blok JSON. {SUMMARY}, tentang tokohnya.'
     elif kind == "set":
         from .factory.textures import KINDS as MATERIALS
         examples = [_json(ROOT / "set" / base / "layout.json")] if base else [_json(ROOT / f"library/layouts/{n}.json") for n in ("warkop", "taman")]
@@ -349,7 +349,7 @@ def _palette(R: dict) -> str:
         return ""
     from . import cast, world
     try:
-        P = cast.dna(world.read(R["world"])["seed"])["palette"]
+        P = world.dna(world.read(R["world"]))["palette"]
     except LookupError:
         return ""
     return f" Warna lantai, dinding, dan benda diambil dari atau serasi dengan: {', '.join(P)}; dinding paling pucat supaya tokoh menonjol."
@@ -364,8 +364,22 @@ def _grown(brief: dict, R: dict) -> dict:
     """The drawn part of a new card: in the house style of the world, and unlike everybody in the library."""
     from . import world
     w = R.get("world") or ""
-    seed = world.read(w)["seed"] if w in world.ids() else ""
-    return cast.choose(brief, f"{seed}/{R['sentence']}/{R.get('created', 0)}", cast.dna(seed) if seed else None, [assets._read(assets.source("character", i)) for i in assets.ids("character")])
+    W = world.read(w) if w in world.ids() else None
+    seed = W["seed"] if W else ""
+    return cast.choose(brief, f"{seed}/{R['sentence']}/{R.get('created', 0)}", world.dna(W) if W else None, [assets._read(assets.source("character", i)) for i in assets.ids("character")])
+
+
+def from_brief(d: dict, R: dict) -> dict:
+    """A card from a short description ("brief") plus the exact wishes ("change"). A full card passes through."""
+    d = dict(d)
+    brief, change = d.pop("brief", None), d.pop("change", None)
+    if isinstance(brief, dict):
+        d, wrong = {**_grown(brief, R), **d}, [f'brief.{n}: "{str(x)[:40]}" tidak ada. {choices(str(x), [o for o in cast.FIELDS[n] if o])}' for n, v in brief.items() if n in cast.FIELDS for x in (v if isinstance(v, list) else [v]) if x and x not in cast.FIELDS[n]]
+        if wrong:
+            raise ValueError("\n".join(wrong))
+        if isinstance(change, dict) and change:
+            d, _ = merge(d, change)
+    return d
 
 
 def accept_character(R: dict, answer: str) -> tuple[str, dict, str]:
@@ -380,13 +394,7 @@ def accept_character(R: dict, answer: str) -> tuple[str, dict, str]:
             raise ValueError("tidak ada yang berubah dari kartu lama. Kirim bagian yang berubah saja, sesuai permintaan pemilik")
         k["id"] = f'{R["base"].split("@")[0]}@{_next_version("character", R["base"])}'
     else:
-        brief, change = d.pop("brief", None), d.pop("change", None)
-        if isinstance(brief, dict):
-            d, wrong = {**_grown(brief, R), **d}, [f'brief.{n}: "{str(x)[:40]}" tidak ada. {choices(str(x), [o for o in cast.FIELDS[n] if o])}' for n, v in brief.items() if n in cast.FIELDS for x in (v if isinstance(v, list) else [v]) if x and x not in cast.FIELDS[n]]
-            if wrong:
-                raise ValueError("\n".join(wrong))
-            if isinstance(change, dict) and change:
-                d, _ = merge(d, change)
+        d = from_brief(d, R)
         k = {**d, "id": _new_id("character", str(d.get("name") or ""), R["sentence"])}
     voices = _voices()
     v = (k.get("voice") or {}).get("dalang") if isinstance(k.get("voice"), dict) else None

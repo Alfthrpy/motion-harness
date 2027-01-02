@@ -7,8 +7,9 @@ import sys
 import threading
 from pathlib import Path
 
-from .direction import DirectionError, fill_from_script, character_name, check, summarise, compile_plan
+from .direction import NARRATOR, DirectionError, fill_from_script, character_name, check, summarise, compile_plan
 from .environment import ROOT, require
+from .suggest import choices
 
 VIDEO = ROOT / "video"
 
@@ -37,7 +38,7 @@ def write(f: Path, d) -> None:
 
 def save_direction(id_: str, A: dict, guard=None) -> dict:
     """Save only when it passes the checker. Errors are raised together, 10 at most."""
-    A = {**A, "id": id_}
+    A = {**A, "id": id_, "characters": A.get("characters") or []} if isinstance(A, dict) else A
     script = folder(id_) / "script.txt"
     if script.is_file():
         A["script"] = script.read_text("utf8")
@@ -57,13 +58,24 @@ def character_voices(A: dict) -> tuple[str, int, dict[str, dict]]:
     s = {"provider": s} if isinstance(s, str) else s
     name = s.get("provider", "dalang")
     result, errors = {}, []
-    for t in A["characters"]:
+    for t in A.get("characters") or []:
         n, k = character_name(t)
         card = json.loads((ROOT / "characters" / f"{k}.json").read_text("utf8"))
         v = (s.get("character") or {}).get(n) or (card.get("voice") or {}).get(name)
         if not v:
             errors.append(f'{n}: belum punya suara {name}. Pilih dengan: stage voice choose {k} {name} <suara>')
         result[n] = {"voice": v, "tempo": (card.get("voice") or {}).get("tempo", "normal"), "spelling": A.get("spelling") or {}}
+    if any(b.get("character") == NARRATOR for s in A["scenes"] for b in s["lines"]):
+        from .voice import provider
+        N = A.get("narrator") or {}
+        v, known = N.get("voice"), provider(name).voices()
+        v = v.get(name) if isinstance(v, dict) else v
+        if v and known and v not in known and name == "dalang":
+            errors.append(f"narrator.voice: {choices(str(v), list(known))}")
+        v = v or ("M3" if "M3" in known else next(iter(known), None))
+        if not v:
+            errors.append(f'narrator: isi "voice" dengan suara {name}')
+        result[NARRATOR] = {"voice": v, "tempo": N.get("tempo", "normal"), "spelling": A.get("spelling") or {}}
     if errors:
         raise ValueError("\n".join(errors))
     return name, int(s.get("character_limit", 2000)), result

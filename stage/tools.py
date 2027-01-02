@@ -222,6 +222,10 @@ def create(kind: str, content: dict | str) -> dict:
     """Buat tokoh, set, gerak, atau modul. Hasil gerak dan modul masuk karantina sampai disetujui pemilik. kind="series" atau "episodes" mengusulkan isi seri; pemilik yang memilih."""
     content = json.loads(content) if isinstance(content, str) else content
     if kind == "character":
+        if isinstance(content.get("brief"), dict):
+            from . import asset_jobs, world
+            content = asset_jobs.from_brief(content, {"sentence": str(content.get("role") or ""), "world": world.scope()})
+            content.setdefault("id", asset_jobs._new_id("character", str(content.get("name") or ""), str(content.get("role") or "")))
         return _reply(characters.save(content), f"Lihat lembarnya, lalu voice('suggest', character='{content['id']}')")
     if kind == "extra":
         return _reply(characters.save(characters.extra_character(int(content["number"]))), 'Pakai id ini di "characters"')

@@ -34,7 +34,7 @@ def read(id_: str) -> dict:
     f = file(id_)
     if not f.is_file():
         raise LookupError("dunia itu tidak ada")
-    base = {"id": id_, "title": id_, "about": "", "tone": "", "angle": "", "rules": [], "avoid": [], "seed": id_, "style": "", "characters": [], "sets": [], "people": {}, "place_ideas": [], "rev": 0}
+    base = {"id": id_, "title": id_, "about": "", "tone": "", "angle": "", "rules": [], "avoid": [], "seed": id_, "form": "", "cast": "", "colors": [], "style": "", "characters": [], "sets": [], "people": {}, "place_ideas": [], "rev": 0}
     return {**base, **json.loads(f.read_text("utf8"))}
 
 
@@ -95,7 +95,8 @@ def limited(kind: str, D: dict) -> dict:
     if kind not in ("characters", "set") or not (k := scope()):
         return D
     own = set(read(k)["characters" if kind == "characters" else "sets"])
-    return {n: v for n, v in D.items() if n in own} or D
+    mine = {n: v for n, v in D.items() if n in own}
+    return {**mine, **{n: v for n, v in D.items() if n == "blank@1"}} if mine or (kind == "characters" and read(k)["cast"] == "tanpa tokoh") else D
 
 
 def style() -> str:
@@ -134,8 +135,9 @@ def briefing(id_: str | None, already: bool = True) -> str:
         return ""
     W = read(id_)
     L = [f'Dunia kanal ini: {W["title"]}. {W["about"]}'.strip()]
-    L += [f"{n}: {W[k]}" for n, k in (("Nada", "tone"), ("Cara bercerita", "angle")) if W[k]]
-    L += [f"{n}: " + "; ".join(W[k]) for n, k in (("Selalu", "rules"), ("Jangan", "avoid")) if W[k]]
+    L += [f"{n}: {W[k]}" for n, k in (("Bentuk video yang biasa", "form"), ("Nada", "tone"), ("Cara bercerita", "angle")) if W[k]]
+    L += [f"{n}: " + "; ".join(W[k]) for n, k in (("Kebiasaan, pakai yang cocok saja", "rules"), ("Hindari", "avoid")) if W[k]]
+    L.append("Permintaan pemilik untuk video ini lebih kuat daripada semua kebiasaan di atas. Tokoh dan tempat baru boleh dibuat bila ceritanya butuh.")
     if already and (T := titles(id_)):
         L.append("Sudah pernah dibuat, jangan diulang: " + "; ".join(T))
     return "\n".join(L)
@@ -154,7 +156,7 @@ def _rows(v, what: str) -> list[str]:
 
 
 def save(id_: str, j: dict) -> dict:
-    clean = {k: _text(j[k], n, what) for k, n, what in (("title", 60, "nama"), ("about", 600, "tentang"), ("tone", 160, "nada"), ("angle", 300, "cara bercerita")) if k in j}
+    clean = {k: _text(j[k], n, what) for k, n, what in (("title", 60, "nama"), ("about", 600, "tentang"), ("tone", 160, "nada"), ("form", 120, "bentuk"), ("angle", 300, "cara bercerita")) if k in j}
     clean |= {k: _rows(j[k], what) for k, what in (("rules", "selalu"), ("avoid", "jangan")) if k in j}
     if clean.get("title") == "":
         raise ValueError("nama dunianya tidak boleh kosong")
@@ -169,8 +171,8 @@ def use(id_: str) -> dict:
     DIR.mkdir(exist_ok=True)
     if id_:
         W = read(id_)
-        if not W["characters"]:
-            raise ValueError("dunia ini belum punya tokoh")
+        if not W["style"]:
+            raise ValueError("dunia ini belum selesai dibangun")
         for k in W["characters"]:
             if assets.source("character", k) and assets.status("character", k) == "waiting":
                 characters.approve(k)
@@ -192,8 +194,6 @@ def members(id_: str, j: dict) -> dict:
                 raise ValueError("sudah penuh. Keluarkan satu dulu")
             L.append(asset)
         if action == "remove" and asset in L:
-            if kind == "character" and len(L) == 1:
-                raise ValueError("dunia ini perlu paling sedikit satu tokoh")
             L.remove(asset)
             W["people"].pop(asset, None)
     return {"ok": True}
@@ -231,7 +231,7 @@ def reshape(id_: str, j: dict) -> dict:
     if not redraw and all(base.get(k) == old.get(k) for k in (*person,)):
         return {"card": who}
     turn = P["turn"] + redraw
-    new = {**base, **(cast.choose(brief, f"{W['seed']}/{who}/{turn}", cast.dna(W["seed"]), [*_others(W, who), old], 8) if redraw else {})}
+    new = {**base, **(cast.choose(brief, f"{W['seed']}/{who}/{turn}", dna(W), [*_others(W, who), old], 8) if redraw else {})}
     locked, approved = bool(old.get("accessories") or assets.usage().get(f"character/{who}") or _in_series(who)), bool(old.get("approved_at"))
     if locked:
         from .asset_jobs import _next_version
@@ -262,6 +262,10 @@ def _persona(p: dict) -> dict:
     return out
 
 
+def dna(W: dict) -> dict:
+    return cast.dna(W["seed"], W["colors"])
+
+
 def write_card(k: dict) -> None:
     """Check and store a card without drawing the big sheet; the library draws its pictures by itself."""
     if g := characters.check(k):
@@ -269,9 +273,9 @@ def write_card(k: dict) -> None:
     video.write(ROOT / "characters" / f"{k['id']}.json", k)
 
 
-def make_style(title: str, seed: str) -> str:
+def make_style(title: str, seed: str, colors=()) -> str:
     """The drawing style of a world, built from its seed: line, shade, paint, and finish."""
-    D, S = cast.dna(seed), look._load(look.DEFAULT)
+    D, S = cast.dna(seed, colors), look._load(look.DEFAULT)
     values = look.checked({**{f"grade.{k}": v for k, v in D["grade"].items()}, **{f"line.{k}": v for k, v in D["line"].items()}, "type.line": D["line"]["color"], **{f"finish.{k}": v for k, v in D["finish"].items()}})
     with look._lock:
         taken, base = {look._split(k)[0] for k in look.styles()}, look._slug(title)
@@ -318,14 +322,14 @@ def _place(k: str) -> dict | None:
 
 def row(id_: str) -> dict:
     W = read(id_)
-    return {"id": id_, "title": W["title"], "about": W["about"], "palette": cast.dna(W["seed"])["palette"], "people": [p for k in W["characters"][:5] if (p := _person(W, k))], "count": [len(W["characters"]), len(W["sets"])]}
+    return {"id": id_, "title": W["title"], "about": W["about"], "palette": dna(W)["palette"], "people": [p for k in W["characters"][:5] if (p := _person(W, k))], "ready": bool(W["style"]), "count": [len(W["characters"]), len(W["sets"])]}
 
 
 def details(id_: str) -> dict:
     from . import asset_jobs, asset_pictures, llm, world_work
     W, live = read(id_), world_work.state(id_)
     jobs = [{k: J.get(k) for k in ("id", "status", "stage", "sentence", "error", "result")} for J in asset_jobs.listing() if J.get("world") == id_ and J["kind"] == "set" and J["status"] != "done"]
-    return {**{k: W[k] for k in ("id", "title", "about", "tone", "angle", "rules", "avoid", "style", "rev", "place_ideas")}, "palette": cast.dna(W["seed"])["palette"], "characters": [p for k in W["characters"] if (p := _person(W, k))], "sets": [p for k in W["sets"] if (p := _place(k))],
+    return {**{k: W[k] for k in ("id", "title", "about", "tone", "form", "cast", "angle", "rules", "avoid", "style", "rev", "place_ideas")}, "palette": dna(W)["palette"], "characters": [p for k in W["characters"] if (p := _person(W, k))], "sets": [p for k in W["sets"] if (p := _place(k))],
             "style_name": look.title(W["style"]) if W["style"] else "", "active": active() == id_, "job": live, "place_jobs": jobs, "drawing": asset_pictures.start() if not (live and live["status"] == "running") else True, "llm": llm.is_ready(), "fields": cast.FIELDS, "voices": asset_jobs._voices(), "blender": world_work.has_blender()}
 
 
@@ -333,7 +337,7 @@ def get(path: str, query: dict):
     """Answer a GET under /api/worlds."""
     from . import asset_pictures, llm, world_work
     if path in ("", "/"):
-        return {"worlds": [row(k) for k in ids()], "active": active(), "llm": llm.is_ready(), "drawing": asset_pictures.start() if ids() else False, "tones": world_work.TONES, "casts": world_work.CASTS}
+        return {"worlds": [row(k) for k in ids()], "active": active(), "llm": llm.is_ready(), "drawing": asset_pictures.start() if ids() else False, "tones": world_work.TONES, "casts": world_work.CASTS, "forms": world_work.FORMS}
     if path == "/now":
         k = active()
         return {"world": {"id": k, "title": read(k)["title"]} if k else None, "any": bool(ids())}

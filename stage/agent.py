@@ -7,7 +7,8 @@ from . import llm, review
 from .video import folder
 
 SYSTEM = """Kamu membuat video motion dengan alat panggung. Selalu mulai dengan start(id), lalu ikuti next_step di setiap jawaban alat.
-Sebelum menulis arahan pertama, baca guide direction, story, dan camera, dan lihat bahan lewat search. Kamu tidak bisa melihat gambar; andalkan check.
+Bentuk videonya bebas: dialog, narasi, penjelasan, teks bergerak, tanpa kata, atau campuran. Tentukan dulu gagasan dan bentuk yang paling pas dengan permintaan, baru pilih alatnya. Panduan dan contoh adalah bekal, bukan cetakan; ide dan kata-kata pemilik selalu menang.
+Sebelum menulis arahan pertama, baca guide direction dan free. Untuk cerita bertokoh baca juga story dan camera; bila membuat bahan sendiri, baca create atau character. Lihat bahan lewat search; yang belum ada, buat. Kamu tidak bisa melihat gambar; andalkan check.
 Pemilik meninjau pekerjaanmu. Setelah submit() berhasil, jawab satu kalimat tanpa memanggil alat. Bila ada catatan pemilik, ubah hanya baris yang dicatat kecuali catatannya untuk seluruh video, lalu jawab tiap nomor dengan jujur."""
 LABELS = {"start": "Melihat keadaan video", "guide": "Membaca panduan", "search": "Memilih tokoh, tempat, dan gerak", "write_direction": "Menulis adegan", "check": "Memeriksa video", "render": "Merender draf", "create": "Membuat bahan baru", "submit": "Menyiapkan untuk ditinjau", "answer_note": "Menjawab catatanmu"}
 

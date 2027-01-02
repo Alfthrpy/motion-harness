@@ -6,7 +6,7 @@ import { drawCharacter, skeleton } from './body.js';
 import { Actor } from './motion.js';
 import { topOf } from './parts.js';
 import { Camera, hitsBox } from './camera.js';
-import { PROPS, BITES, FLAT_PROPS, PropHistory, assignHands } from './props.js';
+import { PROPS, propOf, BITES, FLAT_PROPS, PropHistory, assignHands } from './props.js';
 import { PostProcess, whiten } from './post.js';
 import { createFoothold, createRoute } from './route.js';
 import { drawCards, loadCards } from './cards.js';
@@ -33,9 +33,9 @@ export class Scene {
     await this.loadSet(R); this.post.restyle(style, this.mood, disabled);
 
     const world = (this.world = { seed: R.seed ?? R.id ?? 'panggung', points: this.set.points, emotions, route: createRoute(this.set.obstacles, this.set.bounds), foothold: createFoothold(this.set.obstacles, this.set.bounds), isTarget: (n) => this.set.points[n]?.kind === 'surface' || this.props.has(n), peopleAt: (n, t) => [...this.actors].filter(([m, P]) => m !== n && (P.isPresent ? P.isPresent(t) : P.appearsAt === undefined || t >= P.appearsAt)).map(([, P]) => { const q = P.locate ? P.locate(t) : P.initial; return [q.x, q.z]; }), locate: (n, t, from) => this.locate(n, t, from), headAt: (n, t) => this.headAt(n, t), presentBetween: (a = -1e9, b = 1e9) => [...this.actors].filter(([, P]) => b > P.appearsAt && a < P.leavesAt).map(([n]) => n), headHeading: (n, t) => this.actors.get(n)?.valueAt('head', t), handAt: (n, s, t) => this.handAt(n, s, t),
-      lyingProps: (t) => [...this.props.values()].flatMap((b) => { const h = b.stages.filter((x) => x.t <= t).at(-1) ?? b.stages[0]; if (h.hold || h.finished || FLAT_PROPS.has(b.data.kind)) return []; const q = this.locate(h.points, t), [w, l] = PROPS[b.data.kind], s = b.data.scale ?? 1; return q ? [{ x: q.x, y: q.y + (l * s) / 2, z: q.z, r: (Math.max(w, l) * s) / 2 }] : []; }) });
+      lyingProps: (t) => [...this.props.values()].flatMap((b) => { const h = b.stages.filter((x) => x.t <= t).at(-1) ?? b.stages[0]; if (h.hold || h.finished || FLAT_PROPS.has(b.data.kind)) return []; const q = this.locate(h.points, t), [w, l] = propOf(b.data), s = b.data.scale ?? 1; return q ? [{ x: q.x, y: q.y + (l * s) / 2, z: q.z, r: (Math.max(w, l) * s) / 2 }] : []; }) });
     this.actors = new Map(); this.props = new Map(); this.previewCam = { x: 0, z: 5 };
-    for (const d of R.props ?? []) { if (!PROPS[d.kind] && !d.modules) throw new Error(`Benda "${d.kind}" tidak ada. Pilih: ${Object.keys(PROPS).join(', ')}`); this.props.set(d.name, new PropHistory(d, world)); }
+    for (const d of R.props ?? []) { if (!PROPS[d.kind] && !d.modules && !d.shapes) throw new Error(`Benda "${d.kind}" tidak ada. Pilih: ${Object.keys(PROPS).join(', ')}`); this.props.set(d.name, new PropHistory(d, world)); }
     const cards = Object.fromEntries(await Promise.all([...new Set(R.characters.map((t) => t.card))].map(async (k) => [k, await fetchJson(`/characters/${k}.json`)])));
     // two passes: initial positions first, so characters can look at each other from the first event
     for (const d of R.characters) for (const e of d.events ?? []) if (e.do === 'give') { const x = R.characters.find((o) => o.name === e.to); if (x && !(x.events ?? []).some((o) => o.do === '_receive' && o.t === e.t + 0.15)) (x.events ??= []).push({ t: e.t + 0.15, do: '_receive', from: d.name }); }
@@ -68,8 +68,17 @@ export class Scene {
       this.scene.add(glb.scene); this.frontWall = glb.scene.getObjectByName('depan');
       const shadow = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: this.style.color.shadow, opacity: set.shadow ?? 0.34 })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.006; shadow.receiveShadow = true; this.scene.add(shadow);
     }
+    if (set.plain) this.plainStage(R, set);
     if (R.time) this.wallClock(R.time, set);
     if (set.code) { const m = await import(`${root}/${set.code}`); this.liveSet = await m.build({ THREE, scene: this.scene, style: this.style, mood: S, set, ...timeTools }); }
+  }
+
+  /** A stage without a room: one colour or a gradient behind everything, and a floor that only shows shadows. Modules may paint on it. */
+  plainStage(R, set) {
+    const k = document.createElement('canvas'); k.width = this.w; k.height = this.h; const c = k.getContext('2d'), L = [R.backdrop ?? this.mood.backdrop].flat();
+    const paint = () => { const q = c.createLinearGradient(0, 0, 0, k.height); L.forEach((x, i) => q.addColorStop(L.length > 1 ? i / (L.length - 1) : 0, x)); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = q; c.fillRect(0, 0, k.width, k.height); };
+    paint(); const x = new THREE.CanvasTexture(k); x.colorSpace = THREE.SRGBColorSpace; x.generateMipmaps = false; x.minFilter = THREE.LinearFilter; this.scene.background = x; this.backdrop = { c, paint, texture: x };
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ color: this.style.color.shadow, opacity: set.shadow ?? 0.22 })); shadow.rotation.x = -Math.PI / 2; shadow.receiveShadow = true; this.scene.add(shadow);
   }
 
   /** Clock face showing the story time, covering the hands baked into the set. */
@@ -99,10 +108,15 @@ export class Scene {
   /** Modules made by agents: {build(api, data) -> {draw(t)}}; see SPEC-011. */
   async loadModules(list) {
     this.modules = [];
+    if (list.length) { const f = new FontFace('Bricolage', 'url(/assets/fonts/bricolage-grotesque-latin-wght-normal.woff2)', { weight: '200 800' }); document.fonts.add(await f.load()); }
     for (const m of list) { const code = await import(m.path ?? `/modules/${m.name}.js`);
       const group = new THREE.Group(); group.name = `modul:${m.name}`; const q = m.at ? this.placeOf(m.at) : null; if (q) { group.position.set(q.x, q.y, q.z); if (q.facing) group.rotation.y = radians(q.facing); } this.scene.add(group);
-      const live = await code.build({ THREE, group, scene: group, style: this.style, mood: this.mood, set: this.set, seed: this.world.seed, locate: (n, t) => this.locate(n, t), canvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), ...timeTools }, m.content ?? {});
-      if (typeof live?.draw !== 'function') throw new Error(`Modul "${m.name}": build() harus mengembalikan {draw(t)}`); this.modules.push({ ...m, group, live }); }
+      const begin = Math.max(0, m.start ?? this.R.start ?? 0), layers = [];
+      /** A flat picture over the whole frame, always 1080 wide. behind: true puts it on the backdrop, behind the characters (blank stage only). */
+      const screen = ({ behind = false } = {}) => { if (behind && !this.backdrop) throw new Error(`Modul "${m.name}": screen({ behind: true }) hanya untuk set blank@1`); const k = Object.assign(document.createElement('canvas'), { width: this.w, height: this.h }), c = k.getContext('2d'); layers.push({ k, c, behind }); return c; };
+      const lines = (this.R.lines ?? []).map((b) => ({ ...b, t: b.t - begin, until: b.until - begin, words: b.words.map((w) => ({ ...w, t: w.t - begin, until: w.until - begin })) }));
+      const live = await code.build({ THREE, screen, lines, width: 1080, height: Math.round(1080 * this.h / this.w), duration: (m.until ?? this.R.until ?? this.R.total_duration ?? 0) - begin, group, scene: group, style: this.style, mood: this.mood, set: this.set, seed: this.world.seed, locate: (n, t) => this.locate(n, t), canvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), ...timeTools }, m.content ?? {});
+      if (typeof live?.draw !== 'function') throw new Error(`Modul "${m.name}": build() harus mengembalikan {draw(t)}`); this.modules.push({ ...m, group, live, layers, begin }); }
   }
 
   /** style.grade.paint (0 to 1) turns yellow and cream paint in the room into paint_color; style.grade.neutral does the same to the baked light. Wood, red, green, blue, and every character keep their colour. */
@@ -164,7 +178,7 @@ export class Scene {
   }
   shadowBlob() { if (this._shadowBlob) return this._shadowBlob; const k = document.createElement('canvas'); k.width = k.height = 128; const c = k.getContext('2d'), q = c.createRadialGradient(64, 64, 4, 64, 64, 62); q.addColorStop(0, 'rgba(255,255,255,.75)'); q.addColorStop(0.45, 'rgba(255,255,255,.36)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, 128, 128); return (this._shadowBlob = new THREE.CanvasTexture(k)); }
   prepareProps(density) {
-    for (const b of this.props.values()) { const [w, h, f] = PROPS[b.data.kind], s = b.data.scale ?? 1, k = document.createElement('canvas'), R = density * 1.3; k.width = Math.ceil(w * R); k.height = Math.ceil(h * R); const c = k.getContext('2d'); c.translate(k.width / 2, k.height - 2); c.scale(R, -R); f(c, this.g, b.data);
+    for (const b of this.props.values()) { const [w, h, f] = propOf(b.data), s = b.data.scale ?? 1, k = document.createElement('canvas'), R = density * 1.3; k.width = Math.ceil(w * R); k.height = Math.ceil(h * R); const c = k.getContext('2d'); c.translate(k.width / 2, k.height - 2); c.scale(R, -R); f(c, this.g, b.data);
       const x = new THREE.CanvasTexture(k); x.colorSpace = THREE.SRGBColorSpace; x.premultiplyAlpha = true;
       b.mesh = new THREE.Mesh(new THREE.PlaneGeometry(w * s, h * s).translate(0, (h * s) / 2, 0), new THREE.MeshBasicMaterial({ map: x, transparent: true, premultipliedAlpha: true, alphaTest: 0.05, color: this.mood.character_color })); b.depthPush = { value: 0 }; this.pushDepth(b.mesh.material, b.depthPush); b.mesh.castShadow = true; b.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: x, alphaTest: 0.5 }); this.scene.add(b.mesh); }
   }
@@ -200,8 +214,13 @@ export class Scene {
       this.state[P.name] = { p, r };
     }
     for (const b of this.props.values()) { const q = b.locate(t); b.mesh.visible = !!q; if (!q) continue; b.mesh.scale.setScalar(b.remaining(t)); b.depthPush.value = q.hold ? this.actors.get(b.stages.filter((x) => x.t <= t).at(-1)?.hold)?.depthPush.value ?? 0 : 0; const lying = !q.hold && FLAT_PROPS.has(b.data.kind); b.mesh.rotation.order = 'YXZ'; b.mesh.rotation.set(lying ? -Math.PI / 2 : 0, lying ? radians(b.data.turn ?? 12) : Math.atan2(k.px - q.x, k.pz - q.z), 0);
-      if (lying) { const s = (PROPS[b.data.kind][1] * (b.data.scale ?? 1)) / 2, a = b.mesh.rotation.y; b.mesh.position.set(q.x + Math.sin(a) * s, q.y + 0.008, q.z + Math.cos(a) * s); } else b.mesh.position.set(q.x, q.y, q.z); }
-    this.liveSet?.draw?.(t); for (const m of this.modules) { const on = t >= (m.start ?? -1) && t <= (m.until ?? 1e9); m.group.visible = on; if (on) m.live.draw(t - Math.max(0, m.start ?? 0), t); }
+      if (lying) { const s = (propOf(b.data)[1] * (b.data.scale ?? 1)) / 2, a = b.mesh.rotation.y; b.mesh.position.set(q.x + Math.sin(a) * s, q.y + 0.008, q.z + Math.cos(a) * s); } else b.mesh.position.set(q.x, q.y, q.z); }
+    this.liveSet?.draw?.(t); for (const m of this.modules) { const on = t >= (m.start ?? -1) && t <= (m.until ?? 1e9); m.group.visible = m.on = on; if (on) this.runModule(m, t); }
+    if (this.backdrop && this.modules.some((m) => m.layers.some((l) => l.behind))) { const { c, paint, texture } = this.backdrop; paint(); for (const m of this.modules) if (m.on) for (const l of m.layers) if (l.behind) c.drawImage(l.k, 0, 0); texture.needsUpdate = true; }
+  }
+  runModule(m, t) {
+    for (const l of m.layers) { l.c.reset(); l.c.scale(this.w / 1080, this.w / 1080); }
+    m.live.draw(t - (m.layers.length || this.R.lines ? m.begin : Math.max(0, m.start ?? 0)), t);
   }
   addFinish(P) { const s = this.style.characters.after, c = P.c, W = P.canvas.width, H = P.canvas.height; c.setTransform(1, 0, 0, 1, 0, 0); // paper edge and texture for other styles
     if (s.edge) { const b = (this._b ??= document.createElement('canvas')); b.width = W; b.height = H; const d = b.getContext('2d'); d.drawImage(P.canvas, 0, 0); d.globalCompositeOperation = 'source-in'; d.fillStyle = s.edge; d.fillRect(0, 0, W, H); const n = P.density * s.width; c.globalCompositeOperation = 'destination-over'; for (let a = 0; a < 16; a++) c.drawImage(b, Math.cos(a * 0.3927) * n, Math.sin(a * 0.3927) * n); if (s.falloff) { d.fillStyle = s.falloff; d.fillRect(0, 0, W, H); c.drawImage(b, n * 1.6, n * 1.8); } }
@@ -212,7 +231,8 @@ export class Scene {
   draw(t) {
     const n = this.samples, c = this.c, shutter = (this.style.finish.blur / this.R.fps);
     for (let i = 0; i < n; i++) { this.setTime(n > 1 ? t + shutter * (i / (n - 1) - 0.5) : t); this.post.draw(this.r, this.scene, this.cam, this.focus, random('grain', Math.round(t * 1000), i)); c.globalAlpha = 1 / (i + 1); c.drawImage(this.r.domElement, 0, 0); }
-    c.globalAlpha = 1; drawCards(c, this.R.card ?? [], t, this.w, this.h, this.cardImages); if (!(this.R.card ?? []).some((k) => k.kind === 'outro' && t >= k.t && t < k.until)) this.subtitle(t); return this.canvas;
+    c.globalAlpha = 1; for (const m of this.modules) if (m.on && m.layers.some((l) => !l.behind)) { if (n > 1) this.runModule(m, t); for (const l of m.layers) if (!l.behind) c.drawImage(l.k, 0, 0); }
+    drawCards(c, this.R.card ?? [], t, this.w, this.h, this.cardImages); if (!(this.R.card ?? []).some((k) => k.kind === 'outro' && t >= k.t && t < k.until)) this.subtitle(t); return this.canvas;
   }
   subtitle(t) {
     const s = (this.R.subtitle ?? []).find((x) => t >= x.t && t < x.until); if (!s) return; const c = this.c, H = this.style.type, u = this.w * 0.088 * (H.scale ?? 1), u2 = Math.min(1, 0.86 + (t - s.t) * 2.2);
@@ -240,7 +260,7 @@ export class Scene {
       for (const O of this.actors.values()) { if (blocker || O === P || !this.state[O.name]) continue; const o = this.state[O.name], L = o.p.position, nx = Math.sin(o.p.cameraHeading), nz = Math.cos(o.p.cameraHeading), b = (q.x - K.x) * nx + (q.z - K.z) * nz; if (Math.abs(b) < 1e-6) continue;
         const u = ((L.x - K.x) * nx + (L.z - K.z) * nz) / b; if (u <= 0.02 || u >= 0.995) continue; const h = { x: K.x + (q.x - K.x) * u, y: K.y + (q.y - K.y) * u, z: K.z + (q.z - K.z) * u }, lx = (h.x - L.x) * Math.cos(o.p.cameraHeading) - (h.z - L.z) * Math.sin(o.p.cameraHeading), ly = h.y - L.y;
         if (Math.hypot((lx - o.r.head.x) / (o.r.R * 1.08), (ly - o.r.head.y) / o.r.R) < 1 || (Math.abs(lx - o.r.base.x) < O.card.body.width * 0.5 && ly > 0.3 && ly < o.r.neck.y)) blocker = O.name; }
-      for (const b of this.props.values()) { if (blocker || !b.mesh.visible || b.mesh.rotation.x) continue; const m = b.mesh.position, [w, l] = PROPS[b.data.kind], s = b.data.scale ?? 1, c = { x: m.x, y: m.y + (l * s) / 2, z: m.z }, d = Math.hypot(q.x - K.x, q.z - K.z), e = Math.hypot(c.x - K.x, c.z - K.z); if (e > d + 0.02) continue;
+      for (const b of this.props.values()) { if (blocker || !b.mesh.visible || b.mesh.rotation.x) continue; const m = b.mesh.position, [w, l] = propOf(b.data), s = b.data.scale ?? 1, c = { x: m.x, y: m.y + (l * s) / 2, z: m.z }, d = Math.hypot(q.x - K.x, q.z - K.z), e = Math.hypot(c.x - K.x, c.z - K.z); if (e > d + 0.02) continue;
         const u = e / d, dx = K.x + (q.x - K.x) * u - c.x, dy = K.y + (q.y - K.y) * u - c.y, dz = K.z + (q.z - K.z) * u - c.z; if (Math.abs(dy) < (l * s) * 0.45 && Math.hypot(dx, dz) < w * s * 0.4) blocker = b.data.name; }
       if (!blocker && (this.set.obstacles ?? []).some((k) => hitsBox(K, q, k) < 0.93)) blocker = 'perabot';
       if (blocker) { n += 1; blockers[blocker] = (blockers[blocker] ?? 0) + 1; } }

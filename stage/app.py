@@ -149,7 +149,7 @@ def _script(id_: str) -> list[dict]:
     R = video.load(id_, "plan.json") if (d / "plan.json").is_file() and (d / "plan.json").stat().st_mtime >= (d / "direction.json").stat().st_mtime else None
     w = {x["at"]: x for x in R["lines"]} if R and "lines" in R else {}
     card = {}
-    for t in A["characters"]:
+    for t in A.get("characters") or []:
         n, k = video.character_name(t)
         f = ROOT / "characters" / f"{k}.json"
         card[n] = json.loads(f.read_text("utf8")).get("name", n) if f.is_file() else n

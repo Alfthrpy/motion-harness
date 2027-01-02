@@ -1,5 +1,6 @@
 // Small 2D props that can be held. Drawn with the same line as the characters so they blend in.
 import { smooth, clamp } from './time.js';
+import { trace } from './drawn.js';
 
 const outline = (c, g, fill) => { c.lineWidth = 0.014; c.strokeStyle = g.line; c.lineJoin = c.lineCap = 'round'; c.stroke(); if (fill) { c.fillStyle = fill; c.fill(); } };
 const box = (c, x, y, w, h, r = 0.01) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
@@ -28,6 +29,13 @@ export const PROPS = {
 /** Seconds of each bite after the eating action starts. */
 export const BITES = [0.42, 1.12, 1.82];
 /** Flat props lie down when not held; other props stand. */
+/** A prop from the list, or one drawn by hand: { size: [width, height], shapes: [{ points, color, ... }] } in metres, (0, 0) at the bottom centre. */
+export const propOf = (d) => (d.shapes ? [d.size[0], d.size[1], (c, g) => d.shapes.forEach((s) => drawShape(c, s, g))] : PROPS[d.kind]);
+function drawShape(c, s, g) {
+  trace(c, s.points, s); c.lineJoin = c.lineCap = 'round'; const w = s.width ?? 0.02;
+  if (s.line !== false) { c.lineWidth = s.open ? w + 0.014 : 0.014; c.strokeStyle = g.line; c.stroke(); }
+  if (s.open) { c.lineWidth = w; c.strokeStyle = s.color; c.stroke(); } else { c.fillStyle = s.color; c.fill(); }
+}
 export const FLAT_PROPS = new Set(['kertas', 'amplop', 'uang', 'buku', 'ponsel', 'kunci', 'kabel']);
 
 const ONE_HANDED = new Set(['wave', 'think', 'facepalm', 'scratch_head']), otherHand = (s) => (s === 'left' ? 'right' : 'left');

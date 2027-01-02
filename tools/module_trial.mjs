@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { serve, OFFLINE } from './serve.mjs';
 const [path, content = '{}', set = 'uji@1', where = ''] = process.argv.slice(2), TIME_LIMIT = 20000;
 const s = await serve(), b = await chromium.launch({ args: OFFLINE }), errors = [];
-const R = (modules) => ({ id: 'uji', seed: 'uji', style: 'utama@1', set, mood: 'evening', fps: 30, total_duration: 6, size: [360, 640], characters: [], props: [], camera: [{ t: 0, shot: 'wide' }], subtitle: [], modules: modules });
+const R = (modules) => ({ id: 'uji', seed: 'uji', style: 'utama@1', set, mood: 'evening', fps: 30, total_duration: 6, start: 0, until: 6, lines: [{ t: 0.4, until: 2.6, who: 'narrator', text: 'Contoh kalimat untuk uji', words: ['Contoh', 'kalimat', 'untuk', 'uji'].map((text, i) => ({ text, t: 0.4 + i * 0.55, until: 0.9 + i * 0.55 })) }], size: [360, 640], characters: [], props: [], camera: [{ t: 0, shot: 'wide' }], subtitle: [], modules: modules });
 const finish = (h) => process.stdout.write(JSON.stringify(h) + '\n', () => process.exit(0)); // wait for the pipe to finish; the image can exceed 64 KB
 const timer = setTimeout(() => finish({ passed: false, error: [`lebih dari ${TIME_LIMIT / 1000} detik; kemungkinan perulangan tanpa akhir`] }), TIME_LIMIT);
 async function capture(modules, times) {

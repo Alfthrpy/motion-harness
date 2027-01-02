@@ -1,6 +1,6 @@
 # panggung
 
-Harness agar agen AI, termasuk yang bermodel murah, bisa membuat video motion dari cerita sampai MP4: tokoh 2D yang hidup di ruang 3D, dengan suara, subtitle, kamera, musik, dan efek.
+Harness agar agen AI, termasuk yang bermodel murah, bisa membuat video motion dari cerita sampai MP4: tokoh 2D yang hidup di ruang 3D, narasi, penjelasan bergambar, teks bergerak, atau campurannya, lengkap dengan suara, kamera, musik, dan efek. Yang belum ada di daftar digambar sendiri oleh agennya.
 
 Agen menulis **siapa, apa, dan pada kata apa**. Detik, gerak mata dan kepala, mulut, langkah, kamera yang tidak terhalang, dan campuran suara dihitung kode.
 

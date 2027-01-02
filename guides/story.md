@@ -1,5 +1,7 @@
 # Cerita pendek 30 sampai 60 detik
 
+Untuk cerita bertokoh dengan dialog, terutama komedi. Ini kebiasaan yang biasanya berhasil, bukan aturan: langgar bila idenya lebih kuat tanpanya. Bentuk lain ada di `guide("free")`.
+
 1. **Satu keinginan, satu halangan.** Tulis di `intent`: siapa ingin apa, dan siapa menghalangi.
 2. **Detik 0 sampai 3:** ada kejadian atau pertanyaan, bukan perkenalan.
 3. **Setiap baris mengubah sesuatu:** posisi tawar, emosi, atau informasi. Bila tidak, hapus.

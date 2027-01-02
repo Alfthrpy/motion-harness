@@ -35,6 +35,7 @@ export class Actor {
       seat_height: data.sit?.height ?? 0.46, squash: 0, rise: 0, crouch: 0, shift: 0, point_left: 0, point_right: 0 };
     for (const s of ['left', 'right']) for (const k of ['side', 'top', 'front']) initial[`hand_${s}_${k}`] = rest[k];
     for (const [k, v] of Object.entries(FACE)) initial[k] = v;
+    for (const d of card.drawn ?? []) if (d.name) for (const k of ['angle', 'grow', 'side', 'up']) initial[`drawn_${d.name}_${k}`] = 0; // parts drawn by hand can move too
     this.keys = Object.fromEntries(Object.entries(initial).map(([k, v]) => [k, [{ t: -99, v }]]));
     this.keys.head[0].v = (t) => this.valueAt('facing', t); // head and eyes hold world angles
     this.keys.gaze[0].v = (t) => this.valueAt('head', t);
@@ -150,6 +151,7 @@ export class Actor {
       }
       for (const s of ['left', 'right']) for (const [n, v] of Object.entries(l[`hand_${s}`] ?? {})) if (`hand_${s}_${n}` in this.keys) put(`hand_${s}_${n}`, v);
       for (const [n, v] of Object.entries(l.face ?? {})) if (n in FACE) put(n, v);
+      for (const [n, q] of Object.entries(l.drawn ?? {})) { if (!(`drawn_${n}_angle` in this.keys)) { this.warnings.push(`${this.name}: tidak punya bagian buatan sendiri bernama "${n}"`); continue; } for (const [k, v] of Object.entries(q)) put(`drawn_${n}_${k}`, k === 'angle' ? radians(v) : v); }
     }
     if (r.return_after !== false) for (const [k, v] of touched) if (k !== 'facing') this.addKey(k, end + (r.hold_time ?? 0.25), v);
   }
@@ -177,6 +179,7 @@ export class Actor {
     p.breath = Math.sin((t / (3.4 - g.restless * 0.6) + random(this.seed)) * 2 * Math.PI);
     const sway = noise(t / (5 - g.restless * 2), this.seed + 'tumpu'); // body weight shifts between the feet
     if (!p.sit || p.sit < 0.1) { p.shift += sway * 0.018; p.body_tilt += sway * 0.018; }
+    for (const d of this.card.drawn ?? []) if (d.name && d.flap) p[`drawn_${d.name}_angle`] += radians(d.flap[0]) * Math.sin(2 * Math.PI * (d.flap[1] * t + random(this.seed, d.name)));
     p.blink = 0; for (const b of this.blinks) p.blink = Math.max(p.blink, bump(t - b, 0.19) ** 0.7);
     const m = this.mouthAt(t); if (m) { p.open = Math.max(p.open * 0.3, m.open); p.round = m.round; if (p.squint > 0.8 && p.open < 0.1) p.squint = 1; }
 

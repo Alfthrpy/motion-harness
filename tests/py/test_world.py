@@ -143,10 +143,10 @@ def test_members_save_and_delete(monkeypatch):
     id_ = built(monkeypatch)
     world.members(id_, {"kind": "character", "asset": "raka@1", "action": "add"})
     assert "raka@1" in world.read(id_)["characters"]
-    for k in world.read(id_)["characters"][1:]:
+    for k in world.read(id_)["characters"]:
         world.members(id_, {"kind": "character", "asset": k, "action": "remove"})
-    with pytest.raises(ValueError, match="paling sedikit satu"):
-        world.members(id_, {"kind": "character", "asset": world.read(id_)["characters"][0], "action": "remove"})
+    assert world.read(id_)["characters"] == []  # a world without people is allowed
+    world.members(id_, {"kind": "character", "asset": "raka@1", "action": "add"})
     world.save(id_, {"title": "Losmen", "rules": ["a", " ", "b"]})
     assert world.read(id_)["rules"] == ["a", "b"]
     with pytest.raises(ValueError, match="kosong"):

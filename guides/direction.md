@@ -1,6 +1,6 @@
 # Menulis arahan
 
-Arahan adalah satu JSON. Kamu menulis siapa, apa, dan pada kata apa. Detik dihitung mesin dari suara.
+Arahan adalah satu JSON. Contoh di bawah hanya satu bentuk, yaitu dialog; tanpa tokoh, dengan narator, atau tanpa ruangan ada di `guide("free")`. Kamu menulis siapa, apa, dan pada kata apa. Detik dihitung mesin dari suara.
 
 ```json
 {"title": "Bayar Besok", "set": "warkop@1", "mood": "evening", "music": "funny",

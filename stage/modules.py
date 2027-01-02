@@ -20,7 +20,7 @@ FORBIDDEN = {
     r"Math\s*\.\s*random|\bcrypto\b": "pakai api.random(api.seed, nomor), supaya hasilnya selalu sama",
     r"\b(eval|Function|constructor)\b": "kode tidak boleh dibuat saat berjalan",
     r"\b(setTimeout|setInterval|requestAnimationFrame|queueMicrotask)\b": "gambar hanya dari t; tanpa pewaktu",
-    r"\b(window|globalThis|self|document|navigator|location|localStorage|sessionStorage|indexedDB|parent|top|frames)\b": "modul hanya memakai yang ada di api. Kanvas: api.canvas(lebar, tinggi)",
+    r"\b(window|globalThis|self|document|navigator|location|localStorage|sessionStorage|indexedDB|parent|top|frames)\b": "modul hanya memakai yang ada di api. Bila ini nama variabelmu sendiri, ganti namanya, misalnya atas. Kanvas: api.canvas(lebar, tinggi) atau api.screen()",
 }
 MANIFEST = ("purpose", "content", "example")
 

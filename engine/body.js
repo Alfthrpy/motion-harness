@@ -1,5 +1,6 @@
 // 2D body computed from angles. Units are metres, point (0, 0) is on the floor between the feet, y up.
 // Directions on the body: side (away from the body), up, forward. All are projected from the facing direction.
+import { drawOwn } from './drawn.js';
 import { mix, clamp, wrapAngle } from './time.js';
 import { drawHead, curve } from './head.js';
 import { drawTail } from './parts.js';
@@ -238,6 +239,7 @@ export function drawCharacter(ctx, original, p, style) {
     ctx.lineWidth = g.thickness * R; ctx.strokeStyle = g.line; ctx.stroke(); ctx.fillStyle = longHair.color ?? g.hair; ctx.fill(); };
   const headFacesFront = Math.cos(wrapAngle(p.head_turn)) > -0.1;
 
+  if (card.drawn) drawOwn(ctx, card, r, p, g, 'body', false);
   const tail = card.body.tail, tailBehind = Math.cos(p.body_turn) > -0.3; if (tail && tailBehind) drawTail(ctx, tail, r, p, g);
   if (headFacesFront) drawBackHair();
   for (const i of behind) drawArm(ctx, card, r, i, p, g);
@@ -246,9 +248,12 @@ export function drawCharacter(ctx, original, p, style) {
   for (const i of [0, 1]) if (!behind.includes(i)) drawArm(ctx, card, r, i, p, g, 'back');
   drawTorso(ctx, card, r, p, g); if (tail && !tailBehind) drawTail(ctx, tail, r, p, g);
   if (d > 0.5 && front) { for (const i of order) drawLeg(ctx, card, r, i, p, g, d); drawSkirt(ctx, card, r, p, g, d); }
+  if (card.drawn) drawOwn(ctx, card, r, p, g, 'body', true);
   const near = [0, 1].filter((i) => !behind.includes(i)), aboveHead = near.filter((i) => r.hands[i].y > r.neck.y - 0.13);
   for (const i of near) if (!aboveHead.includes(i)) drawArm(ctx, card, r, i, p, g, 'front');
+  if (card.drawn) drawOwn(ctx, card, r, p, g, 'head', false);
   drawHeadPart();
+  if (card.drawn) drawOwn(ctx, card, r, p, g, 'head', true);
   if (!headFacesFront) drawBackHair();
   for (const i of aboveHead) drawArm(ctx, card, r, i, p, g, 'front');
   return r;

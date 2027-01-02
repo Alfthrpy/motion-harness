@@ -12,47 +12,58 @@ import time
 import uuid
 from random import Random
 
-from . import cast, llm, look, tools, video, world
+from . import cast, characters, llm, look, tools, video, world
 from .environment import ROOT
 
 JOB_LIMIT, ATTEMPTS = 500, 3
 TONES = ["datar dan kering", "absurd tapi serius", "hangat", "sinis", "melodrama berlebihan", "polos seperti dongeng anak", "misteri konyol", "cepat dan ribut", "sendu tapi lucu", "seperti liputan berita", "seperti laga murahan", "puitis salah tempat"]
-CASTS = {"campur": "manusia dan makhluk lain hidup berdampingan", "manusia": "semuanya manusia", "hewan": "semuanya hewan yang hidup seperti manusia", "benda": "benda, sayur, atau robot yang hidup", "khayalan": "monster, alien, atau robot"}
+CASTS = {"campur": "manusia dan makhluk lain hidup berdampingan", "manusia": "semuanya manusia", "hewan": "semuanya hewan yang hidup seperti manusia", "benda": "benda, sayur, atau robot yang hidup", "khayalan": "monster, alien, atau robot", "tanpa tokoh": "tidak ada tokoh; narator, grafik, teks, dan ilustrasi"}
+FORMS = ["komedi dialog", "dongeng dengan narator", "penjelasan dengan grafik", "cerita tanpa kata", "dokumenter pura-pura", "monolog ke kamera", "teks bergerak dan puisi", "drama serius", "horor ringan", "berita dan laporan"]
 PLACES = ["dermaga kecil", "pasar malam", "pabrik kerupuk", "stasiun kereta tua", "kantor kelurahan", "apartemen murah", "sawah", "bengkel", "kapal feri", "sekolah dasar", "pondok di gunung", "toko kelontong", "studio radio", "museum sepi", "terminal bus", "kolam pancing", "rumah sakit hewan", "tempat cuci mobil", "gudang paket", "kebun binatang kecil", "salon", "hotel tua", "kantor pos", "warnet", "pemakaman", "stasiun luar angkasa", "peternakan", "perpustakaan", "dapur katering", "kos-kosan", "tempat fotokopi", "pos pemadam", "lapangan futsal", "kantin pabrik", "toko barang bekas", "mercusuar", "karnaval keliling", "klinik gigi", "kantor pajak", "tambak udang",
           "penggilingan padi", "toko kue", "kapal selam mini", "pangkas rambut", "menara air", "pabrik es batu", "studio foto", "balai desa", "pos ronda", "bioskop tua", "toko cat", "gerbong restorasi", "pelelangan ikan", "panti jompo", "bengkel payung", "toko alat musik", "kebun teh", "rumah kaca", "stasiun cuaca", "toko kunci", "pabrik sandal", "kedai jamu", "kandang ayam", "gedung parkir", "toko mainan", "loket parkir", "kapal bajak laut", "istana kecil", "penjara desa", "pasar terapung", "laboratorium sekolah", "pabrik mercon", "sirkus", "tempat penitipan barang", "penginapan gua", "rumah pohon", "markas pramuka", "toko akuarium", "gudang garam", "bengkel jam"]
 RELATIONS = ["dua saingan yang terpaksa berbagi tempat", "atasan yang lebih takut daripada bawahannya", "keluarga yang mengelola usaha yang hampir bangkrut", "pendatang baru yang menganggap semuanya aneh", "guru yang belajar dari muridnya", "tetangga yang saling menyimpan rahasia", "tim yang tidak pernah setuju", "pemilik dan pelanggan yang tidak mau pergi", "penipu amatir dan korban yang terlalu baik", "kakek dan cucu yang bertukar peran", "petugas yang terlalu patuh aturan", "sahabat yang selalu bertaruh", "orang yang dikira orang penting", "mantan musuh yang kini sekamar", "penjaga malam dan tamu tak diundang", "kelompok yang menjaga benda yang tidak jelas gunanya"]
 TROUBLES = ["aturan tempat itu yang aneh dan tidak boleh dilanggar", "utang kecil yang terus berpindah tangan", "benda yang selalu hilang dan kembali", "kabar burung yang selalu salah", "lomba yang tidak ada hadiahnya", "pelanggan dengan permintaan mustahil", "mesin yang punya kemauan sendiri", "janji lama yang ditagih", "jadwal yang selalu bentrok", "gengsi soal siapa paling ahli", "warisan yang tidak diinginkan", "surat yang salah alamat", "kebiasaan jujur di waktu yang salah", "ketakutan pada hal sepele", "tamu yang tidak pernah datang", "gelar juara yang diperebutkan tiap minggu"]
 POINTS = ["ikuti orang yang salah, bukan orang yang benar", "penonton tahu lebih dulu daripada tokohnya", "orang paling pendiam selalu memegang kuncinya", "mulai dari akibat, baru sebabnya", "semua orang punya alasan yang masuk akal", "masalah besar diperlakukan sepele, masalah sepele diperlakukan besar", "ceritanya dari sisi orang yang dirugikan", "tidak ada yang mengaku salah sampai detik terakhir", "setiap orang mendengar setengah kalimat", "yang kecil mengalahkan yang besar dengan cara tak terduga"]
 
-IDEAS = """Kamu merancang dunia cerita untuk kanal video kartun pendek berbahasa Indonesia. Susun {count} arah yang sangat berbeda satu sama lain.
-Tiap arah sudah punya bahan undian. "place" dan "cast" wajib dipakai. Dari sisanya, satu saja yang jadi inti; yang lain cukup terasa, jangan disebut satu per satu.
-- Keinginan pemilik selalu menang. Bila bahan undian bertentangan dengannya, sesuaikan bahannya.
-- "title": nama kanal 2 sampai 4 kata, khas, tanpa kata "Dunia", "Cerita", atau "Kisah".
-- "pitch": 2 kalimat pendek seperti bercerita ke teman, masing-masing paling banyak 18 kata: siapa saja orangnya (sebut jenis dan pekerjaannya), lalu masalah apa yang terus muncul. Jangan memakai kata "hidup berdampingan" atau "masalahnya". Jangan menyebut kata nada, gaya, atau sudut pandang.
-- "people": 3 tokoh utama, masing-masing 3 sampai 7 kata ("bebek penjaga loket yang pelupa").
+IDEAS = """Kamu merancang dunia untuk kanal video motion pendek berbahasa Indonesia: bisa cerita bertokoh, narasi, penjelasan, tanpa kata, atau bentuk lain. Susun {count} arah yang sangat berbeda satu sama lain.
+Tiap arah punya bahan undian. "place" dan "cast", bila ada, wajib dipakai kecuali berlawanan dengan keinginan pemilik. Dari sisanya, satu saja yang jadi inti; yang lain cukup terasa, jangan disebut satu per satu.
+- Keinginan pemilik selalu menang dan dipakai utuh: bentuk, tokoh, nama, tempat, dan suasana yang ia sebut tidak boleh diganti atau diperhalus. Undian hanya mengisi yang tidak ia sebut; buang bahan yang bertentangan. Bila keinginannya sudah lengkap, ketiga arah adalah tiga cara menjalankan ide itu, bukan tiga ide lain.
+- "title": nama kanal 2 sampai 4 kata, atau persis seperti yang disebut pemilik; khas, tanpa kata "Dunia", "Cerita", atau "Kisah".
+- "pitch": 2 kalimat pendek seperti bercerita ke teman, masing-masing paling banyak 18 kata: siapa saja orangnya (sebut jenis dan pekerjaannya), lalu masalah apa yang terus muncul. Untuk kanal tanpa tokoh: apa yang ditonton, lalu apa yang membuat orang menunggu episode berikutnya; jangan mengarang tokoh. Jangan memakai kata "hidup berdampingan" atau "masalahnya". Jangan menyebut kata nada, gaya, atau sudut pandang.
+- "people": tokoh utama, sebanyak yang dibutuhkan (1 sampai 5), masing-masing 3 sampai 7 kata ("bebek penjaga loket yang pelupa"). Untuk kanal tanpa tokoh, isi 3 hal yang selalu tampil di layar.
 - "sample": satu contoh kejadian, paling banyak 20 kata, yang hanya bisa terjadi di dunia ini.
+- "colors": isi hanya bila keinginan pemilik menyiratkan suasana atau warna tertentu; 6 warna heksadesimal: 4 warna utama, lalu yang paling terang, lalu yang paling gelap. Selain itu kosongkan, mesin yang memilih.
 - Jangan memakai tokoh terkenal atau merek. Hindari nama dan tempat yang paling umum, misalnya Budi, Siti, Raka, Ayu, warung kopi, kantor biasa.
 {avoid}
-Jawab hanya JSON: {{"worlds": [{{"title": "...", "pitch": "...", "people": ["...", "...", "..."], "sample": "..."}}]}}"""
+Jawab hanya JSON: {{"worlds": [{{"title": "...", "pitch": "...", "people": ["...", "...", "..."], "sample": "...", "colors": []}}]}}"""
 
-BUILD = """Kamu kepala penulis kanal video kartun pendek berbahasa Indonesia. Lengkapi dunia di bawah menjadi bahan puluhan episode.
+BUILD = """Kamu kepala penulis kanal video motion pendek berbahasa Indonesia. Lengkapi dunia di bawah menjadi bahan puluhan episode.
 
 "voice": cara kanal ini bercerita.
 - "tone": nada, paling banyak 8 kata. "angle": cara bercerita yang khas dan berlaku untuk cerita apa pun, satu kalimat. "rules": 3 sampai 5 kebiasaan orang atau tempat ini yang terlihat atau terdengar; jangan menetapkan satu masalah atau benda yang sama untuk semua episode, karena tiap episode harus punya masalah baru. "avoid": 2 sampai 4 hal yang tidak pernah dilakukan kanal ini, ditulis sebagai bendanya tanpa kata "tidak" atau "jangan" ("pertengkaran dengan kekerasan").
-"cast": {count} tokoh yang keinginannya saling bertabrakan dan mudah dibedakan dari jauh.
+"cast": {count} Mereka mudah dibedakan dari jauh, dan hubungannya melahirkan cerita.
 - "name": ambil dari daftar nama undian, boleh diberi sapaan yang cocok ("Mbah Lurin"); pakai nama lain hanya bila pemilik memintanya. "role": 2 sampai 5 kata. "traits": sifat, paling banyak 10 kata. "speaking_style": cara bicara yang langsung dikenali tanpa melihat gambarnya. "catchphrases": 1 sampai 3 kata atau ucapan pendek khasnya.
 - "brief": bentuk tubuhnya, hanya dari pilihan ini: {fields}
-  extras boleh kosong, paling banyak 2. Buat siluetnya beragam: beda build, species, atau outfit. Hewan, robot, dan makhluk tetap berpakaian bila itu menambah watak; Topi menutupi telinga dan rambut, jadi paling banyak satu tokoh bertopi. outfit "tanpa" berarti tidak berpakaian dan tidak berlaku untuk manusia.
-"places": 3 tempat yang dipakai berulang, masing-masing satu kalimat berisi jenis tempat, ukuran, dan 4 sampai 6 benda yang harus ada. Tempat harus bisa dibangun sebagai ruangan atau pekarangan kecil.
-- Tanpa tokoh terkenal, merek, atau tulisan di layar.
+  extras boleh kosong, paling banyak 2. Bila bentuk yang dibayangkan tidak ada di pilihan, ambil yang terdekat lalu tambahkan "drawn" di tokohnya, di luar "brief": bagian yang kamu gambar sendiri, paling banyak 6 (sayap, tanduk rusa, jubah, tempurung). {drawn}
+  Buat siluetnya beragam: beda build, species, atau outfit. Hewan, robot, dan makhluk tetap berpakaian bila itu menambah watak; Topi, celemek, dan outfit yang sama pada banyak tokoh membuat mereka mirip; ulangi hanya bila itu seragam yang disengaja. outfit "tanpa" berarti tidak berpakaian dan tidak berlaku untuk manusia.
+"places": 0 sampai 3 tempat yang dipakai berulang; kosongkan bila kanalnya tidak butuh ruangan, masing-masing satu kalimat berisi jenis tempat, ukuran, dan 4 sampai 6 benda yang harus ada. Tempat harus bisa dibangun sebagai ruangan atau pekarangan kecil.
+- Tanpa tokoh terkenal atau merek. Keinginan pemilik di "wish" dipakai apa adanya, lebih kuat daripada semua petunjuk di atas.
 
 Jawab hanya JSON:
 {{"voice": {{"tone": "...", "angle": "...", "rules": ["..."], "avoid": ["..."]}}, "cast": [{{"name": "...", "role": "...", "traits": "...", "speaking_style": "...", "catchphrases": ["..."], "brief": {{"species": "...", "build": "...", "outfit": "...", "age": "...", "gender": "...", "hat": "", "extras": []}}}}], "places": [{{"name": "2 sampai 4 kata", "sentence": "..."}}]}}"""
 
 
+CAST_SOME = "sebanyak yang dibutuhkan kanal ini, 1 sampai 6, biasanya 3 atau 4. Tokoh yang disebut pemilik wajib ada, dengan nama dan rupa yang ia sebut."
+CAST_NONE = "kosongkan, []. Kanal ini tidak memakai tokoh. Abaikan petunjuk tokoh di bawah."
+
+
 def _json(s: str) -> dict:
     from .series_work import parse
     return parse(s)
+
+
+def _colors(L) -> list[str]:
+    return [c.lower() for c in L] if isinstance(L, list) and len(L) == 6 and all(isinstance(c, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", c) for c in L) else []
 
 
 def _need_llm() -> None:
@@ -105,23 +116,30 @@ def draw_names(seed: str, count: int, taken=()) -> list[str]:
     return out
 
 
-def draw_lots(seed: str, count: int, tone: str = "", kind: str = "") -> list[dict]:
+RICH = 60  # letters; a wish longer than this is a description, not a topic
+
+
+def draw_lots(seed: str, count: int, tone: str = "", kind: str = "", form: str = "") -> list[dict]:
     """Raw material per direction. Without a wish there are millions of combinations."""
     r = Random(f"lots/{seed}")
     take = lambda L: r.sample(L, count)  # noqa: E731
-    rows = zip(take(PLACES), take(RELATIONS), take(TROUBLES), take(POINTS), take(TONES))
-    return [{"place": a, "relation": b, "trouble": c, "angle": d, "tone": tone or e, "cast": CASTS.get(kind) or CASTS[r.choice(["campur", "campur", "manusia", "hewan", "benda", "khayalan"])]} for a, b, c, d, e in rows]
+    forms = [form or r.choice([FORMS[0], FORMS[0], *FORMS]) for _ in range(count)]
+    rows = zip(forms, take(PLACES), take(RELATIONS), take(TROUBLES), take(POINTS), take(TONES))
+    return [{"form": f, "place": a, "relation": b, "trouble": c, "angle": d, "tone": tone or e, "cast": CASTS.get(kind) or kind or CASTS[r.choice(["campur", "campur", "manusia", "hewan", "benda", "khayalan"])]} for f, a, b, c, d, e in rows]
 
 
 def ideas(j: dict) -> dict:
     """Three directions for the owner to choose from. Free text wins over everything that is drawn."""
     _need_llm()
-    about, place, tone, kind = (world._text(j.get(k), n, what) for k, n, what in (("about", 400, "tentang apa"), ("place", 120, "tempat"), ("tone", 80, "nada"), ("cast", 20, "pemeran")))
+    about, place, tone, kind, form = (world._text(j.get(k), n, what) for k, n, what in (("about", 1500, "tentang apa"), ("place", 120, "tempat"), ("tone", 80, "nada"), ("cast", 80, "pemeran"), ("form", 80, "bentuk")))
     seeds = [uuid.uuid4().hex[:12] for _ in range(3)]
-    lots = draw_lots(seeds[0], 3, tone, kind)
+    lots = draw_lots(seeds[0], 3, tone, kind, form)
     if place:
         for x in lots:
             x["place"] = place
+    if len(about) >= RICH:  # the owner already has a picture in mind: keep what was asked and one spark, drop the rest
+        said = {"place": place, "tone": tone, "cast": kind, "form": form}
+        lots = [{"angle": x["angle"], **{k: x[k] for k, v in said.items() if v}} for x in lots]
     known = [W["title"] for k in world.ids() if (W := world.read(k))]
     earlier = [world._text(x, 60, "judul") for x in (j.get("avoid") or [])[:12]] if isinstance(j.get("avoid"), list) else []
     system = IDEAS.format(count=3, avoid=f"- Sudah ada atau sudah ditolak, jangan mirip: {'; '.join([*known, *earlier])}" if known or earlier else "")
@@ -136,7 +154,7 @@ def ideas(j: dict) -> dict:
             if not isinstance(x, dict) or not all(isinstance(x.get(k), str) and x[k].strip() for k in ("title", "pitch", "sample")) or not isinstance(x.get("people"), list) or not x["people"]:
                 errors.append(f"worlds[{i}]: isi title, pitch, people, dan sample")
                 continue
-            out.append({"title": x["title"].strip()[:60], "pitch": x["pitch"].strip()[:400], "people": [str(p)[:80] for p in x["people"][:4]], "sample": x["sample"].strip()[:300], "lot": lots[i], "seed": seeds[i], "palette": cast.dna(seeds[i])["palette"]})
+            out.append({"title": x["title"].strip()[:60], "pitch": x["pitch"].strip()[:400], "people": [str(p)[:80] for p in x["people"][:5]], "sample": x["sample"].strip()[:300], "lot": lots[i], "kind": kind, "seed": seeds[i], **({"colors": c} if (c := _colors(x.get("colors"))) else {}), "palette": cast.dna(seeds[i], c)["palette"]})
         if errors:
             raise ValueError("\n".join(errors))
         return out
@@ -159,7 +177,7 @@ def create(j: dict) -> dict:
     world.DIR.mkdir(exist_ok=True)
     with world._locked("new"):
         id_ = world.new_id(x["title"])
-        video.write(world.file(id_), {"id": id_, "title": x["title"], "about": x["pitch"], "tone": x["lot"]["tone"], "angle": x["lot"]["angle"], "rules": [], "avoid": [], "seed": x["seed"], "wish": last.get("about", ""), "sample": x["sample"], "people_ideas": x["people"], "lot": x["lot"], "style": "", "characters": [], "sets": [], "people": {}, "place_ideas": [], "created": round(time.time()), "rev": 1})
+        video.write(world.file(id_), {"id": id_, "title": x["title"], "about": x["pitch"], "tone": x["lot"].get("tone", ""), "form": x["lot"].get("form", ""), "cast": x["kind"] or ("tanpa tokoh" if x["lot"].get("cast") == CASTS["tanpa tokoh"] else ""), "colors": x.get("colors", []), "angle": x["lot"]["angle"], "rules": [], "avoid": [], "seed": x["seed"], "wish": last.get("about", ""), "sample": x["sample"], "people_ideas": x["people"], "lot": x["lot"], "style": "", "characters": [], "sets": [], "people": {}, "place_ideas": [], "created": round(time.time()), "rev": 1})
     launch(id_)
     return {"id": id_}
 
@@ -169,7 +187,7 @@ def spice(seed: str) -> str:
     from .series_work import CONFLICTS
     r = Random(f"spice/{seed}")
     k = r.choice(list(CONFLICTS))
-    return f"Bumbu untuk cerita ini, pakai bila cocok dengan permintaan pemilik: {k} ({CONFLICTS[k]}); {r.choice(POINTS)}. Pikirkan dulu lima kemungkinan cerita, lalu pilih yang paling tidak terduga tetapi masuk akal, bukan yang pertama muncul."
+    return f"Pancingan ide, abaikan bila permintaan pemilik sudah punya arahnya sendiri: {k} ({CONFLICTS[k]}); {r.choice(POINTS)}. Pikirkan dulu lima kemungkinan, termasuk bentuk yang bukan dialog, lalu pilih yang paling tidak terduga tetapi masuk akal, bukan yang pertama muncul."
 
 
 # ------------------------------------------------------------- building
@@ -217,7 +235,7 @@ def cancel(id_: str) -> None:
     _file(id_).unlink(missing_ok=True)
 
 
-def check_build(d: dict, count: int = 4) -> dict:
+def check_build(d: dict, cast_wanted: bool = True) -> dict:
     """The answer of the model, cleaned. All mistakes are raised together, with the choices."""
     from .suggest import choices
     errors, v = [], d.get("voice") if isinstance(d.get("voice"), dict) else {}
@@ -226,9 +244,9 @@ def check_build(d: dict, count: int = 4) -> dict:
     errors += [f"voice.{k}: belum diisi" for k in ("tone", "angle", "rules") if not voice[k]]
     people, names, shapes = [], set(), set()
     L = d.get("cast") if isinstance(d.get("cast"), list) else []
-    if not count <= len(L) <= count + 2:
-        errors.append(f"cast: isi {count} tokoh, sekarang {len(L)}")
-    for i, x in enumerate(L[:count + 2]):
+    if cast_wanted and not 1 <= len(L) <= 6:
+        errors.append(f"cast: isi 1 sampai 6 tokoh, sekarang {len(L)}")
+    for i, x in enumerate(L[:6] if cast_wanted else []):
         if not isinstance(x, dict):
             errors.append(f"cast[{i}]: harus objek")
             continue
@@ -250,16 +268,12 @@ def check_build(d: dict, count: int = 4) -> dict:
         if shape in shapes:
             errors.append(f"cast[{i}].brief: species, build, dan hat sama dengan tokoh lain; bedakan salah satunya")
         shapes.add(shape)
+        if x.get("drawn"):
+            from .characters import check_drawn
+            errors += [f"cast[{i}].{e}" for e in check_drawn(x["drawn"])]
+            p["drawn"] = x["drawn"]
         people.append({**p, "brief": brief})
-    if sum(bool(p["brief"]["hat"]) for p in people) > 2:
-        errors.append('cast: terlalu banyak yang bertopi. Kosongkan "hat" kecuali untuk satu tokoh')
-    if len(people) == count and len({p["brief"]["outfit"] for p in people}) < count - 1:
-        errors.append("cast: outfit terlalu seragam; pakai paling sedikit tiga outfit berbeda")
-    if sum("celemek" in p["brief"]["extras"] for p in people) > 1:
-        errors.append("cast: celemek hanya untuk satu tokoh")
     places = [{"name": text(x.get("name"), 60), "sentence": text(x.get("sentence"), 500)} for x in (d.get("places") if isinstance(d.get("places"), list) else []) if isinstance(x, dict) and text(x.get("sentence"), 500)][:4]
-    if len(places) < 2:
-        errors.append("places: isi 3 tempat, masing-masing name dan sentence")
     if errors:
         raise ValueError("\n".join(errors[:12]))
     return {"voice": voice, "cast": people, "places": places}
@@ -282,24 +296,24 @@ def run(id_: str, job: str) -> None:
     from . import asset_jobs, asset_pictures, assets
     try:
         W = world.read(id_)
-        if not W["characters"]:
-            known = {k: W.get(k) for k in ("title", "about", "tone", "angle", "people_ideas", "sample", "wish", "lot") if W.get(k)}
+        if not W["style"]:
+            known = {k: W.get(k) for k in ("title", "about", "form", "cast", "tone", "angle", "people_ideas", "sample", "wish", "lot") if W.get(k)}
             taken = sorted({str(assets._read(assets.source("character", i)).get("name", "")) for i in assets.ids("character")})
-            B, _ = _ask([{"role": "system", "content": BUILD.format(count=4, fields=cast.fields_text())}, {"role": "user", "content": f"Dunia: {json.dumps(known, ensure_ascii=False)}\n\nNama undian: {', '.join(draw_names(W['seed'], 14, taken))}"}], check_build, lambda c: _mark(id_, job, rupiah=round(c, 2)))
+            B, _ = _ask([{"role": "system", "content": BUILD.format(count=CAST_NONE if W["cast"] == "tanpa tokoh" else CAST_SOME, fields=cast.fields_text(), drawn=characters.DRAWN)}, {"role": "user", "content": f"Dunia: {json.dumps(known, ensure_ascii=False)}\n\nNama undian: {', '.join(draw_names(W['seed'], 14, taken))}"}], lambda d: check_build(d, W["cast"] != "tanpa tokoh"), lambda c: _mark(id_, job, rupiah=round(c, 2)))
             if not _mark(id_, job, activity="Menggambar tokohnya"):
                 return
-            D, made, people = cast.dna(W["seed"]), [], {}
+            D, made, people = world.dna(W), [], {}
             examples = [assets._read(assets.source("character", i)) for i in assets.ids("character")]
             voices = asset_jobs._voices()
             for p, v in zip(B["cast"], assign_voices(B["cast"], voices)):
                 card_id = asset_jobs._new_id("character", p["name"], p["name"])
                 look_ = cast.choose(p["brief"], f"{W['seed']}/{card_id}/0", D, [*examples, *made])
-                k = {"id": card_id, **{n: p[n] for n in ("name", "role", "traits", "speaking_style", "catchphrases")}, **look_, **({"voice": {"dalang": v}} if v else {})}
+                k = {"id": card_id, **{n: p[n] for n in ("name", "role", "traits", "speaking_style", "catchphrases")}, **look_, **({"drawn": p["drawn"]} if p.get("drawn") else {}), **({"voice": {"dalang": v}} if v else {})}
                 world.write_card(k)
                 made.append(k)
                 people[card_id] = {"brief": p["brief"], "turn": 0}
                 assets.record_origin(f"character/{card_id}", {"sentence": p["role"], "from": "", "cost": 0, "summary": f"{p['name']}, {p['role']}. {p['traits']}"[:300], "at": round(time.time())})
-            style = world.make_style(W["title"], W["seed"])
+            style = world.make_style(W["title"], W["seed"], W["colors"])
             with world.edit(id_) as W:
                 W.update(**B["voice"], characters=[k["id"] for k in made], people=people, style=style, place_ideas=B["places"])
         asset_pictures.draw([("character", k, "card") for k in W["characters"] if assets.source("character", k)])

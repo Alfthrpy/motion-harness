@@ -10,7 +10,7 @@ def _traits(A: dict) -> dict:
     b = [x for s in A["scenes"] for x in s["lines"]]
     words = [x["text"] for x in b if x.get("text")]
     return {"opener": tuple(plain(w) for w in (words[0].split()[:4] if words else [])), "finish": tuple(plain(w) for w in (words[-1].split()[-3:] if words else [])),
-            "camera": tuple(_kind(x.get("camera")) for x in b[:6]), "characters": tuple(sorted(str(t) for t in A["characters"])), "set": tuple(s.get("set") or A.get("set") for s in A["scenes"])}
+            "camera": tuple(_kind(x.get("camera")) for x in b[:6]), "characters": tuple(sorted(str(t) for t in A.get("characters") or [])), "set": tuple(s.get("set") or A.get("set") for s in A["scenes"])}
 
 
 def _kind(k):
@@ -19,6 +19,9 @@ def _kind(k):
 
 
 def notes(A: dict) -> list[str]:
+    A = {**A, "characters": A.get("characters") or []}
+    if not A["characters"]:
+        return []  # these notes are about people talking; other forms have their own rhythm
     c, B = [], [(f"scenes[{i}].lines[{j}]", b) for i, s in enumerate(A["scenes"]) for j, b in enumerate(s["lines"])]
     K = [_kind(b.get("camera")) for _, b in B]
     n, top = Counter(K).most_common(1)[0][::-1]

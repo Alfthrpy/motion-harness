@@ -70,10 +70,10 @@ def fingerprint(id_: str, stage: str) -> str:
     """Changes when the approved thing changes. Story: only its words. The rest: everything that shapes picture and sound."""
     A, h = load(id_), hashlib.sha256()
     if stage == "story":
-        h.update(json.dumps([A.get("set"), A["characters"], [[s.get("set"), [[b.get("character"), b.get("text")] for b in s["lines"]]] for s in A["scenes"]]], ensure_ascii=False).encode())
+        h.update(json.dumps([A.get("set"), A.get("characters") or [], [[s.get("set"), [[b.get("character"), b.get("text")] for b in s["lines"]]] for s in A["scenes"]]], ensure_ascii=False).encode())
         return h.hexdigest()[:20]
     d, name = folder(id_), lambda t: t if isinstance(t, str) else (t.get("card") or t.get("id") or "")
-    file = [d / "direction.json", d / "plan.json", *(ROOT / "characters" / f"{name(t)}.json" for t in A["characters"]), *(ROOT / "set" / s / "set.json" for s in sorted({A.get("set") or "", *(x.get("set") or "" for x in A["scenes"])} - {""})),
+    file = [d / "direction.json", d / "plan.json", *(ROOT / "characters" / f"{name(t)}.json" for t in A.get("characters") or []), *(ROOT / "set" / s / "set.json" for s in sorted({A.get("set") or "", *(x.get("set") or "" for x in A["scenes"])} - {""})),
               ROOT / "styles" / f"{A.get('style', 'utama@1')}.json", ROOT / "library/emotions.json", ROOT / "stage/sound.py", ROOT / "stage/music.py", ROOT / "stage/songs.py", ROOT / "assets/music/index.json", *sorted((ROOT / "music").glob("*.*")), *sorted((ROOT / "engine").glob("*.js"))]
     for f in file:
         h.update(f.name.encode() + (f.read_bytes() if f.is_file() else b"-"))

@@ -62,7 +62,7 @@ def light(c: str) -> float:
 
 
 # ------------------------------------------------------------- what one world shares
-def dna(seed: str) -> dict:
+def dna(seed: str, colors=()) -> dict:
     """The house style of one world. Every part is drawn separately, so worlds differ in several ways at once."""
     r = Random(f"dna/{seed}")
     u = lambda a, b: round(r.uniform(a, b), 3)  # noqa: E731
@@ -70,6 +70,7 @@ def dna(seed: str) -> dict:
     sat, val = r.choice([(0.42, 0.82), (0.62, 0.78), (0.72, 0.9), (0.34, 0.66), (0.55, 0.6)])
     palette = [colour(base + d + u(-0.015, 0.015), sat * u(0.82, 1.15), val * u(0.8, 1.12)) for d in scheme]
     palette += [colour(base + 0.1, sat * 0.18, 0.95), colour(base + scheme[2], sat * 0.9, 0.3)]
+    palette = list(colors) or palette  # the owner asked for a mood; the drawn colours step aside
     body = r.choice([  # proportions: head, legs, trunk, width, limb thickness
         {"head": 1.16, "legs": 0.58, "height": 0.84, "width": 1.0, "limb": 1.08}, {"head": 0.86, "legs": 1.3, "height": 1.02, "width": 0.8, "limb": 0.72}, {"head": 1.0, "legs": 1.0, "height": 1.0, "width": 1.0, "limb": 1.0},
         {"head": 0.94, "legs": 0.72, "height": 1.2, "width": 1.14, "limb": 1.25}, {"head": 1.1, "legs": 0.92, "height": 0.76, "width": 0.84, "limb": 0.68}])
