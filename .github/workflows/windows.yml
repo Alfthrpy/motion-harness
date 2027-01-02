@@ -49,10 +49,7 @@ jobs:
           choco install ffmpeg --no-progress -y | Out-Null
       - name: Python
         shell: pwsh
-        run: uv run --frozen python tests/windows_frames.py; uv run --frozen pytest -q tests/py/test_render.py tests/py/test_review.py
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: diff, path: dist/proof }
+        run: uv run --frozen pytest -q --maxfail=40
       - name: JavaScript
         if: always()
         shell: pwsh

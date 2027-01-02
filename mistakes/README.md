@@ -32,3 +32,4 @@ Dibuat oleh `python3 tools/project.py board`. Jangan disunting.
 | [K-023](K-023-eye-ignored-and-module-overwritten.md) | laporan mata diabaikan, dan modul milik video lain tertimpa | look, before_render, replace_it, modul | dicegah |
 | [K-024](K-024-people-built-one-by-one.md) | tokoh berjalan ke tempat awal lawan, bukan ke tempatnya sekarang | walk, terlalu rapat, kepala bertabrakan, urutan tokoh, actors, peopleAt | dicegah |
 | [K-025](K-025-world-state-left-to-the-model.md) | agen murah habis langkah sebelum video jadi | langkah habis, director, skema, pegangan, posisi, render tertahan | dicegah |
+| [K-026](K-026-resumed-render-differs-on-gpu.md) | render yang dilanjutkan sedikit berbeda di Windows | Windows, GPU, tekstur, mipmap, frame tidak identik, lanjut render, d3d11 | dicegah |

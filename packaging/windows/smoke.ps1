@@ -38,9 +38,14 @@ Write-Host "== gambar aplikasinya"
 $env:PLAYWRIGHT_BROWSERS_PATH = "$app\runtime\browsers"; & "$app\runtime\bin\node.exe" "$app\tools\_shot.mjs" $url "$proof\app.png"; if ($LASTEXITCODE) { throw "aplikasi tidak bisa digambar" }; Remove-Item "$app\tools\_shot.mjs"
 Copy-Item "$app\out\panggung.log" $proof
 
-Write-Host "== tutup lalu copot: yang dibuat pemilik harus tetap ada"
+Write-Host "== tutup, pasang ulang seperti pembaruan, lalu copot: yang dibuat pemilik harus tetap ada"
 taskkill /T /F /PID $exe.Id | Out-Null; Start-Sleep 2
+$mine = "$app\.env", "$app\assets\catalog.json", "$app\characters\uji@1.json"; Add-Content "$app\.env" "# milik pemilik"; Copy-Item "$app\characters\raka@1.json" $mine[2]; Add-Content $mine[1] " "
+$before = $mine | ForEach-Object { (Get-FileHash $_).Hash }
+$p = Start-Process "$repo\dist\Panggung-Setup-$Version.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$app`"" -Wait -PassThru; if ($p.ExitCode) { throw "pembaruan keluar dengan $($p.ExitCode)" }
+if (Compare-Object $before ($mine | ForEach-Object { (Get-FileHash $_).Hash })) { throw "pembaruan mengubah berkas pemilik" }
+Stage doctor
 $u = Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru; Start-Sleep 5
 if (Test-Path "$app\Panggung.exe") { throw "program masih ada setelah dicopot" }
-if (-not (Test-Path $mp4)) { throw "video pemilik ikut terhapus" }
+foreach ($f in @($mp4) + $mine) { if (-not (Test-Path $f)) { throw "$f milik pemilik ikut terhapus" } }
 Write-Host "Lolos."

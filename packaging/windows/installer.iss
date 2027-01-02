@@ -38,7 +38,9 @@ Type: filesandordirs; Name: "{app}\app"
 Type: filesandordirs; Name: "{app}\engine"
 
 [Files]
-Source: "..\..\dist\Panggung\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "..\..\dist\Panggung\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion; Excludes: "\assets\catalog.json"
+; the owner's own sorting: never replaced by an update
+Source: "..\..\dist\Panggung\assets\catalog.json"; DestDir: "{app}\assets"; Flags: onlyifdoesntexist uninsneveruninstall
 
 [Icons]
 Name: "{userprograms}\Panggung"; Filename: "{app}\Panggung.exe"
