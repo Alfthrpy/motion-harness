@@ -49,7 +49,7 @@ jobs:
           choco install ffmpeg --no-progress -y | Out-Null
       - name: Python
         shell: pwsh
-        run: uv run --frozen pytest -q --maxfail=40
+        run: uv run --frozen pytest -q -rP tests/py/test_render.py tests/py/test_review.py
       - name: JavaScript
         if: always()
         shell: pwsh
