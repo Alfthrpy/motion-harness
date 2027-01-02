@@ -103,7 +103,7 @@ async function showReview(id) {
     if (T === leftMark) { if (working) drawProgress(); return; }
     leftMark = T; const savedTime = media?.currentTime ?? 0, sourceBefore = source; media = null; clearInterval(showReview.ticker);
     const U = [...D.order, { id: 'final', name: 'Jadi', status: D.status === 'jadi' ? 'setuju' : '' }], STATUS_WORDS = { setuju: 'selesai', menunggu: 'giliranmu', perbaiki: 'diperbaiki' };
-    const heading = [h('h1', {}, D.title), D.order.length ? h('ol', { class: 'tahap' }, U.map((u) => h('li', { 'data-s': u.status }, u.name, STATUS_WORDS[u.status] && h('span', { class: u.status === 'setuju' ? 'baca' : '' }, ` ${STATUS_WORDS[u.status]}`)))) : null];
+    const heading = [D.series && h('p', { class: 'kecil' }, h('a', { href: `#/seri/${D.series.id}` }, `${D.series.title}, episode ${D.series.no}`)), h('h1', {}, D.title), D.order.length ? h('ol', { class: 'tahap' }, U.map((u) => h('li', { 'data-s': u.status }, u.name, STATUS_WORDS[u.status] && h('span', { class: u.status === 'setuju' ? 'baca' : '' }, ` ${STATUS_WORDS[u.status]}`)))) : null];
     const parts = [];
     const videoFile = D.status === 'jadi' || (D.has['final.mp4'] && !D.stage && !D.has['draft.mp4']) ? 'final.mp4' : D.has['draft.mp4'] ? 'draft.mp4' : '';
     if (!working && board) {
