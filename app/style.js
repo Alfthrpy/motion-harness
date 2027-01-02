@@ -8,7 +8,7 @@ const styleImage = (s) => h('img', { src: s.picture, alt: '', loading: 'lazy' })
 async function showStyles() {
   const D = await request('/api/styles'); document.title = 'Gaya · panggung';
   main.replaceChildren(h('div', { class: 'lebar gaya-daftar' },
-    h('a', { class: 'tautan', href: '#/aset' }, 'Semua aset'),
+    h('a', { class: 'kembali', href: '#/aset' }, 'Semua aset'),
     h('h1', {}, 'Gaya gambar'),
     h('p', { class: 'redup' }, 'Warna, garis, dan kesan gambar untuk seluruh video. Buka salah satu untuk mengubahnya; yang asli tetap ada.'),
     h('ul', { class: 'gaya-kisi' }, D.styles.map((s) => h('li', {}, h('a', { href: `#/gaya/${s.id}` }, styleImage(s), h('b', {}, s.name),
@@ -77,7 +77,7 @@ async function showStyleEditor(id) {
   refreshMode = drawGroups; drawGroups(); refresh();
   main.replaceChildren(h('div', { class: 'lebar gaya-satu' },
     h('div', { class: 'gaya-contoh' }, h('div', { class: 'gaya-layar' }, frame, note), h('div', { class: 'gaya-pilih' }, moods, places, compare)),
-    h('div', { class: 'gaya-setelan' }, h('a', { class: 'tautan', href: '#/gaya' }, 'Semua gaya'), h('h1', {}, D.name), D.note && h('p', { class: 'redup' }, D.note),
+    h('div', { class: 'gaya-setelan' }, h('a', { class: 'kembali', href: '#/gaya' }, 'Semua gaya'), h('h1', {}, D.name), D.note && h('p', { class: 'redup' }, D.note),
       D.used_by.length > 0 && h('p', { class: 'redup kecil' }, `Dipakai di ${D.used_by.slice(0, 3).map((v) => v.title).join(', ')}${D.used_by.length > 3 ? ` dan ${D.used_by.length - 3} lainnya` : ''}.`), words, groups, bar)));
 }
 

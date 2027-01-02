@@ -6,7 +6,7 @@
 .gaya-kisi b{font:600 20px/1.2 Baloo,sans-serif}
 .gaya-kisi a:hover b{text-decoration:underline;text-underline-offset:4px}
 .gaya-kisi input{position:absolute;opacity:0}
-.gaya-kisi :checked+img{outline:4px solid var(--merah);outline-offset:2px}.gaya-kisi :focus-visible+img{outline:3px solid #1d6fe0;outline-offset:2px}
+.gaya-kisi :checked+img{outline:4px solid var(--hijau);outline-offset:2px}.gaya-kisi :focus-visible+img{outline:3px solid var(--fokus);outline-offset:2px}
 .gaya-kisi label:has(:disabled){cursor:default}.gaya-kisi :disabled+img{opacity:.55}
 .gaya-dialog{width:min(860px,calc(100vw - 32px))}
 .gaya-dialog .gaya-kisi{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 16px;margin:16px 0 20px}
@@ -14,9 +14,9 @@
 .gaya-contoh{position:sticky;top:20px;display:grid;gap:14px;justify-items:center}
 .gaya-layar{position:relative;height:min(calc(100dvh - 210px),760px);min-height:420px;aspect-ratio:9/16;max-width:100%;border:3px solid var(--tinta);border-radius:22px;overflow:hidden;background:#e9e9ec}
 .gaya-layar iframe{border:0;width:100%;height:100%;display:block}
-.gaya-muat{position:absolute;inset:auto 14px 14px;background:#fff;border-radius:10px;padding:9px 13px;text-align:center;font-size:15px}
+.gaya-muat{position:absolute;inset:auto 14px 14px;background:var(--muka);border-radius:10px;padding:9px 13px;text-align:center;font-size:15px}
 .gaya-pilih{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.gaya-pilih select{width:auto;min-height:44px;padding-block:8px}
-.gaya-suasana{display:flex;border:2px solid var(--tinta);border-radius:12px;overflow:hidden}
+.gaya-suasana{display:flex;border:2px solid var(--garis-kuat);border-radius:12px;overflow:hidden}
 .gaya-suasana button{border:0;background:#fff;min-height:42px;padding:8px 14px;cursor:pointer}
 .gaya-suasana [aria-pressed=true]{background:var(--tinta);color:#fff}
 .gaya-kata{width:100%;display:grid;gap:6px}.gaya-kata label{font-weight:650}.gaya-kata div{display:flex;gap:10px}
@@ -26,9 +26,9 @@
 .gaya-ujung{display:flex;justify-content:space-between;font-size:14px;color:var(--redup);margin-top:-4px}
 .gaya-cat{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .gaya-cat button{width:44px;height:44px;border-radius:50%;border:2px solid var(--tinta);cursor:pointer;padding:0}
-.gaya-cat [aria-pressed=true]{outline:3px solid var(--merah);outline-offset:2px}.gaya-cat :focus-visible{outline:3px solid #1d6fe0;outline-offset:2px}
+.gaya-cat [aria-pressed=true]{outline:3px solid var(--hijau);outline-offset:2px}.gaya-cat :focus-visible{outline:3px solid var(--fokus);outline-offset:2px}
 .gaya-cat input{width:64px;height:44px;padding:3px;border:2px solid var(--tinta);border-radius:12px;background:#fff;cursor:pointer}
-.gaya-bilah{position:sticky;bottom:0;width:100%;background:var(--kertas);padding:14px 0;border-top:2px solid var(--tinta);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;z-index:2}
+.gaya-bilah{position:sticky;bottom:0;width:100%;background:var(--kertas);padding:14px 0;border-top:1px solid var(--garis);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;z-index:2}
 .gaya-simpan{display:grid;gap:12px}
 @media (max-width:900px){
  .gaya-satu{grid-template-columns:1fr;gap:20px;padding-top:12px}

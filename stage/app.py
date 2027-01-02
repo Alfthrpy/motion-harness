@@ -38,7 +38,7 @@ _lock_file = threading.Lock()
 def _job(id_: str) -> dict:
     f = video.folder(id_) / "kerja.json"
     K = json.loads(f.read_text("utf8")) if f.is_file() else {}
-    return K if K and tools._alive(K["pid"]) else {}
+    return K if K.get("what") and tools._alive(K["pid"]) else {}  # files from before the English keys have no "what"
 
 
 def _launch(id_: str, task: str, *command: str) -> None:
@@ -185,7 +185,7 @@ def details(id_: str) -> dict:
     error = ""
     if not K and (d / "kerja.json").is_file():
         last = L[-1] if L else {}
-        task = json.loads((d / "kerja.json").read_text("utf8"))["what"]
+        task = json.loads((d / "kerja.json").read_text("utf8")).get("what", "")
         if task == "agent":
             error = "" if last.get("result") == "submitted" else last.get("result") or "Agen berhenti sebelum selesai"
         elif "GALAT:" in (content := (d / "kerja.log").read_text("utf8", "replace")):

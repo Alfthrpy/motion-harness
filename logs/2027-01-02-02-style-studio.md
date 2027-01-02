@@ -3,8 +3,8 @@
 ## Posisi sekarang
 - Tiket: T-051, T-052, T-054 (tinjau)
 - Terakhir berhasil: gaya Jernih dan editor gaya ada di `main`; empat video lama tetap sama persis
-- Sedang dicoba: pemolesan tampilan di cabang `ui-polish`
-- Langkah berikutnya: gabungkan `ui-polish`, potret semua halaman, jalankan semua tes
+- Sedang dicoba: tidak ada. Pemolesan tampilan (`ui-polish`) sudah digabung
+- Langkah berikutnya: penilaian pemilik atas tampilan dan gaya Jernih; coba di Windows
 
 ## Catatan
 - Pemilik merasa gambarnya kekuningan. Diukur di empat video: warna akhir hanya penyebab kecil. Sumber utamanya cat krem di semua ruangan dan cahaya panggang yang memantulkannya. Koreksinya dipasang di dua tempat itu, bukan sebagai filter seluruh gambar, supaya kulit tokoh tetap wajar.
