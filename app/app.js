@@ -76,6 +76,7 @@ async function showHome() {
       select('duration', 'Panjang', [[20, 'Sekitar 20 detik'], [30, 'Sekitar 30 detik'], [45, 'Sekitar 45 detik'], [60, 'Sekitar 60 detik']], 30),
       select('music', 'Musik', [['', 'Agen yang pilih'], ...M.mood.map((x) => [x.id, x.name]), ['none', 'Tanpa musik'], ...M.own.map((x) => [x.id, x.name])], ''),
       select('mode', 'Kamu mengecek', [['brief', 'Cerita dan draf'], ['full', 'Cerita, papan, dan draf'], ['free', 'Tidak usah, langsung jadi']], 'brief'),
+      select('eyes', 'Yang melihat gambarnya', EYES.map(([v, n]) => [v, n]), d.eyes),
       select('voice', 'Suara', [['dalang', 'dalang, gratis'], ['kenari', 'Kenari (Gemini/ElevenLabs), berbayar'], ['elevenlabs', 'ElevenLabs langsung, berbayar']], 'dalang'),
       styleChoice(Y.styles, Y.default));
   };
@@ -97,6 +98,15 @@ async function showHome() {
   };
   await update(d); timer = setInterval(() => request('/api/video').then(update).catch(() => {}), 4000);
   if (matchMedia('(min-width:821px)').matches) text.focus({ preventScroll: true });
+}
+
+// ---------------------------------------------------------------- who looks at the pictures
+const EYES = [['none', 'Tidak ada', 'Agen hanya mengandalkan pemeriksa otomatis. Paling cepat.'], ['model', 'Model AI', 'Agen melihat hasilnya lewat model yang bisa membaca gambar, lalu memperbaiki sendiri. Memakai saldo, dan gambarnya dikirim ke penyedia modelmu.'], ['owner', 'Aku sendiri', 'Sebelum videonya digambar penuh, agen menunjukkan papan cerita dan bertanya hal yang ia ragukan.']];
+const eyeChoices = (current, onPick) => h('ul', { class: 'mata' }, EYES.map(([v, name, about]) => h('li', {}, h('label', {}, h('input', { type: 'radio', name: 'eyes', value: v, checked: v === current, onchange: () => onPick(v) }), h('span', {}, h('b', {}, name), h('span', { class: 'redup kecil' }, about))))));
+function chooseEyes(id, current, onDone) {
+  let chosen = current; const apply = h('button', { class: 'tombol utama', disabled: true, onclick: guarded(async () => { await request(`/api/video/${id}/eyes`, { eyes: chosen }); dialog.close(); toast('Berlaku mulai langkah agen berikutnya'); await onDone(); }) }, 'Pakai pilihan ini');
+  const dialog = h('dialog', { 'aria-label': 'Siapa yang melihat gambarnya', onclose: () => dialog.remove() }, h('h2', {}, 'Siapa yang melihat gambarnya?'), h('p', { class: 'redup' }, 'Agen menulis gambarnya tanpa melihat hasilnya. Pilih siapa yang memeriksanya.'), eyeChoices(current, (v) => { chosen = v; apply.disabled = v === current; }), h('div', { class: 'baris-form' }, apply, h('button', { class: 'tautan', onclick: () => dialog.close() }, 'Batal')));
+  document.body.append(dialog); dialog.showModal();
 }
 
 // ---------------------------------------------------------------- choosing music
@@ -141,8 +151,9 @@ async function showReview(id) {
     const parts = [];
     const videoFile = D.status === 'jadi' || (D.has['final.mp4'] && !D.stage && !D.has['draft.mp4']) ? 'final.mp4' : D.has['draft.mp4'] ? 'draft.mp4' : '';
     if (!working && board) {
-      const n = D.versions.at(-1).n, g = h('img', { alt: 'Papan cerita' }), a = h('audio', { src: `/berkas/${id}/audio.wav?${D.has['audio.wav']}`, preload: 'auto' });
-      media = a; source = a.src; parts.push(h('div', { class: 'tonton' }, g, a)); a.showFrame = (i) => { g.src = `/berkas/${id}/versions/${n}-board/${i}.jpg`; }; a.showFrame(0);
+      const { n, frames } = D.versions.at(-1), g = h('img', { alt: 'Papan cerita' }), a = h('audio', { src: `/berkas/${id}/audio.wav?${D.has['audio.wav']}`, preload: 'auto' });
+      media = a; source = a.src; parts.push(h('div', { class: 'tonton' }, g, a)); let shown = -1;
+      a.showFrame = (line, t) => { const near = frames ? frames.reduce((best, x, k) => (x.t <= t + 0.05 ? k : best), 0) : line; if (near !== shown) { shown = near; g.src = `/berkas/${id}/versions/${n}-board/${near}.jpg`; } }; a.showFrame(0, 0);
     } else if (!working && videoFile) {
       const old = version && V.find((v) => v.n === version), src = old ? `/berkas/${id}/versions/${old.n}.mp4` : `/berkas/${id}/${videoFile}?${D.has[videoFile]}`;
       media = h('video', { src, poster: old ? undefined : `/berkas/${id}/poster.jpg`, playsinline: true, preload: 'auto', onclick: () => togglePlay() }); source = src; if (sourceBefore) media.currentTime = savedTime; parts.push(h('div', { class: 'tonton' }, media));
@@ -152,7 +163,7 @@ async function showReview(id) {
       const timeline = h('div', { class: 'waktu', role: 'group', 'aria-label': 'Garis waktu', hidden: !!version }, L.map((b) => h('button', { 'data-line': b.line, title: `${b.name || 'Diam'}: ${b.text || b.actions.join(', ')}`, 'aria-label': `${clock(b.start)} ${b.name || 'diam'}`, style: { left: `${(b.start / total) * 100}%`, width: `${((b.end - b.start) / total) * 100}%`, ...(b.character ? { '--c': colors[b.character] } : {}) }, onclick: () => seekLine(b) })), needle);
       const m = media; showReview.ticker = setInterval(() => {
         const t = m.currentTime, b = lineAt(t), i = D.script.indexOf(b); needle.style.left = `${Math.min(99.5, (t / total) * 100)}%`; clockEl.textContent = `${clock(t)} / ${clock(m.duration || total)}`; play.textContent = m.paused ? 'Putar' : 'Jeda';
-        if (i !== currentLine) { rightPane.querySelector('.ln.kini')?.classList.remove('kini'); currentLine = i; const e = rightPane.querySelector(`[data-baris="${b?.line}"]`); e?.classList.add('kini'); if (!m.paused && e && !rightPane.contains(document.activeElement) && matchMedia('(min-width:821px)').matches) e.scrollIntoView({ block: 'nearest' }); m.showFrame?.(Math.max(0, i)); } }, 90);
+        if (i !== currentLine) { rightPane.querySelector('.ln.kini')?.classList.remove('kini'); currentLine = i; const e = rightPane.querySelector(`[data-baris="${b?.line}"]`); e?.classList.add('kini'); if (!m.paused && e && !rightPane.contains(document.activeElement) && matchMedia('(min-width:821px)').matches) e.scrollIntoView({ block: 'nearest' }); } m.showFrame?.(Math.max(0, i), t); }, 90);
       parts.push(timeline, h('div', { class: 'kendali' }, play, clockEl, m.requestFullscreen && !m.showFrame ? h('button', { class: 'tautan', onclick: guarded(() => m.requestFullscreen()) }, 'Layar penuh') : h('span')));
     }
     if (working) { parts.push(h('img', { class: 'lukis', src: '/gambar/working.jpg', alt: '' })); head.push(progressBox()); }
@@ -160,7 +171,7 @@ async function showReview(id) {
     else if (!D.stage) head.push(nextActions());
     if (!working && D.style?.id) head.push(h('div', { class: 'sunting' },
       !version && (D.has['draft.mp4'] > 0 || board) && h('span', {}, h('span', { class: 'nilai' }, `Musik: ${D.music || 'belum ada'}`), h('button', { class: 'tautan kecil', onclick: guarded(() => chooseMusic(id, D.music, again)) }, 'Ganti musik')),
-      !version && h('span', {}, h('span', { class: 'nilai' }, `Gaya: ${D.style.name}`), h('button', { class: 'tautan kecil', onclick: guarded(() => chooseStyle(id, D.style.name, again)) }, 'Ganti gaya')), isFull() && V.length > 1 && media && h('button', { class: 'tautan kecil', 'aria-pressed': version ? 'true' : 'false', onclick: () => { version = version ? 0 : V.at(-2).n; draw(); } }, version ? 'Kembali ke versi baru' : 'Lihat versi lama')));
+      !version && h('span', {}, h('span', { class: 'nilai' }, `Gaya: ${D.style.name}`), h('button', { class: 'tautan kecil', onclick: guarded(() => chooseStyle(id, D.style.name, again)) }, 'Ganti gaya')), !version && isFull() && h('span', {}, h('span', { class: 'nilai' }, `Yang melihat: ${EYES.find(([v]) => v === D.eyes)[1].toLowerCase()}`), h('button', { class: 'tautan kecil', onclick: () => chooseEyes(id, D.eyes, again) }, 'Ganti mata')), isFull() && V.length > 1 && media && h('button', { class: 'tautan kecil', 'aria-pressed': version ? 'true' : 'false', onclick: () => { version = version ? 0 : V.at(-2).n; draw(); } }, version ? 'Kembali ke versi baru' : 'Lihat versi lama')));
     fillWith(headPane, head); fillWith(leftPane, parts); if (working) drawProgress();
   }
   const again = async () => { leftMark = ''; await load(); };
@@ -193,7 +204,7 @@ async function showReview(id) {
     const S = drafts.get(key), a = h('textarea', { 'aria-label': label, placeholder: 'Apa yang salah, dan maunya bagaimana?', oninput: (e) => (S.content = e.target.value), onkeydown: (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) save(e); if (e.key === 'Escape') { if (S.content.trim()) openKey = null, drawRight(true); else cancel(); } } }); a.value = S.content;
     const cancel = () => { drafts.delete(key); openKey = null; drawRight(true); };
     const save = guarded(async () => { if (key.startsWith('ulang-')) await request(`${P}/reopen`, { no: +key.slice(6), content: S.content }); else await request(`${P}/notes`, { content: S.content, line: key === 'semua' ? '' : key, t: S.t }); drafts.delete(key); openKey = null; await load(); });
-    const U = key.startsWith('ulang-') ? [] : D.stage === 'story' ? ['Kurang lucu', 'Kepanjangan', 'Bahasanya kaku', 'Tidak nyambung'] : ['Ekspresinya tidak cocok', 'Gerakannya aneh', 'Salah ucap', 'Musiknya mengganggu'];
+    const U = key.startsWith('ulang-') ? [] : D.stage === 'story' ? ['Kurang lucu', 'Kepanjangan', 'Bahasanya kaku', 'Tidak nyambung'] : D.stage === 'board' ? ['Terpotong', 'Ketutupan', 'Bentuknya salah', 'Terlalu kecil'] : ['Ekspresinya tidak cocok', 'Gerakannya aneh', 'Salah ucap', 'Musiknya mengganggu'];
     return h('div', { class: 'tulis', 'data-tulis': key }, 
       U.length > 0 && h('div', { class: 'usul' }, U.map((x) => h('button', { type: 'button', onclick: () => { a.value = S.content = S.content.trim() ? `${S.content.trim()} ${x}.` : `${x}. `; a.focus(); } }, x))), a, h('div', { class: 'baris-form' }, h('button', { class: 'tombol utama', onclick: save }, 'Simpan'), h('button', { class: 'tautan', onclick: cancel }, 'Batal')));
   }
@@ -208,25 +219,26 @@ async function showReview(id) {
     const T = JSON.stringify([D.script, D.notes, D.stage, D.versions, D.working, D.status, version, openKey]); if (!force && T === rightMark) return; rightMark = T;
     const scrolled = rightPane.querySelector('.gulung')?.scrollTop ?? 0, focused = document.activeElement?.closest?.('[data-tulis]')?.dataset.tulis, B = [], latest = D.status === 'jadi' ? null : D.versions.at(-1), changed = Object.fromEntries((latest?.changed ?? []).filter((u) => u.line).map((u) => [u.line, u])), removed = (latest?.changed ?? []).filter((u) => !u.line), compact = !isFull() && !!media && !!D.stage; // easy mode: when there is a video, only the lines under discussion
     const shown = D.notes.filter((c) => c.status !== 'selesai'), general = shown.filter((c) => !c.line || !D.script.some((b) => b.line === c.line)); let scene = -1;
-    B.push(...general.map(noteView)); if (openKey === 'semua') B.push(noteEditor('semua', 'Catatan untuk seluruh video'));
+    const asked = D.stage ? latest?.ask ?? [] : [], question = (q) => h('div', { class: 'nota tanya-agen' }, h('p', {}, h('span', { class: 'siapa' }, 'Agen bertanya: '), q.question));
+    B.push(...asked.filter((q) => !D.script.some((b) => b.line === q.line)).map(question), ...general.map(noteView)); if (openKey === 'semua') B.push(noteEditor('semua', 'Catatan untuk seluruh video'));
     if (removed.length) B.push(h('p', { class: `pesan ${removed.some((u) => !u.requested) ? 'salah' : ''}` }, `${removed.length} baris dihapus sejak versi sebelumnya`));
     if (compact && Object.keys(changed).length) B.push(h('p', { class: 'redup kecil' }, 'Yang berubah sejak draf sebelumnya:'));
     for (const b of D.script) {
-      const N0 = shown.some((c) => c.line === b.line); if (compact && !N0 && openKey !== b.line && !changed[b.line]) continue;
+      const Q = asked.filter((q) => q.line === b.line), N0 = Q.length || shown.some((c) => c.line === b.line); if (compact && !N0 && openKey !== b.line && !changed[b.line]) continue;
       if (b.scene !== scene && !compact) { scene = b.scene; B.push(h('p', { class: 'adegan' }, h('b', {}, capitalize((b.place || '').split('@')[0].replaceAll('_', ' '))), b.intent && `. ${b.intent}`)); }
       const u = changed[b.line], N = shown.filter((c) => c.line === b.line);
       B.push(h('div', { 'data-baris': b.line, class: 'ln' + (D.script.indexOf(b) === currentLine && media ? ' kini' : ''), style: b.character ? { '--c': colors[b.character] } : {} }, h('div', { class: 'kata' },
         h('button', { class: 'putar', disabled: b.start === null, onclick: () => seekLine(b), 'aria-label': b.start === null ? 'Belum ada suara' : `Putar dari ${clock(b.start)}` }, b.start === null ? '' : clock(b.start)),
         h('div', {}, h('p', {}, b.name && b.text && h('b', {}, `${b.name} `), b.text || h('i', { class: 'redup' }, 'Diam'), u && h('span', { class: `ubah ${u.requested ? '' : 'liar'}` }, u.requested ? 'Diubah' : 'Berubah tanpa diminta')), ((isFull() || !b.text) && b.actions.length) || (b.emotion && !compact) ? h('p', { class: 'gerak' }, capitalize([b.emotion, ...(isFull() || !b.text ? b.actions : [])].filter(Boolean).join(', '))) : null),
-        D.stage && openKey !== b.line ? h('button', { class: 'tautan', onclick: () => writeAt(b.line, b.start) }, isFull() ? 'Catat' : 'Ubah') : h('span')), N.map(noteView), openKey === b.line && noteEditor(b.line, `Catatan untuk: ${b.text || 'diam'}`)));
+        D.stage && openKey !== b.line ? h('button', { class: 'tautan', onclick: () => writeAt(b.line, b.start) }, isFull() ? 'Catat' : 'Ubah') : h('span')), Q.map(question), N.map(noteView), openKey === b.line && noteEditor(b.line, `Catatan untuk: ${b.text || 'diam'}`)));
     }
     if (!D.script.length) B.push(h('p', { class: 'muat' }, D.working ? 'Ceritanya muncul di sini begitu selesai ditulis.' : 'Belum ada cerita.'));
-    if (compact && D.stage && !shown.length && !openKey) B.unshift(h('div', { class: 'petunjuk' }, h('h2', {}, 'Tonton dulu'), h('p', {}, 'Kalau ada yang aneh, tekan ', h('b', {}, 'Ada yang salah di sini'), '. Videonya berhenti dan kamu tinggal menulis maunya bagaimana.')));
+    if (compact && D.stage && !shown.length && !openKey) B.unshift(h('div', { class: 'petunjuk' }, h('h2', {}, D.stage === 'board' ? 'Kamu matanya' : 'Tonton dulu'), D.stage === 'board' && h('p', {}, 'Ini beberapa gambar contoh, belum bergerak penuh. Pertanyaan agen yang sudah pas boleh dilewati.'), h('p', {}, 'Kalau ada yang aneh, tekan ', h('b', {}, 'Ada yang salah di sini'), '. Putarannya berhenti dan kamu tinggal menulis maunya bagaimana.')));
     const g = h('div', { class: 'gulung' }, B), n = D.notes.filter((c) => c.status === 'terbuka').length, final = D.stage === 'draft';
     const decide = (approve, words) => guarded(async () => { checkDrafts(); await send('decide', { approve }); toast(words); });
     const decision = D.stage && (isFull() || !openKey) && h('div', { class: 'putus' }, h('p', {}, n ? `${n} catatan siap dikirim` : D.notes.some((c) => c.status === 'dijawab') ? 'Cek jawaban agen. Yang tidak kamu tandai dianggap beres.' : isFull() ? 'Klik Catat di baris yang perlu diubah.' : ''),
       n ? h('button', { class: 'tombol utama', onclick: decide(false, D.llm ? 'Catatan dikirim. Agen mulai memperbaiki' : 'Catatan disimpan untuk agenmu') }, 'Kirim, minta diperbaiki')
-        : h('button', { class: 'tombol utama', onclick: decide(true, final ? 'Disetujui. Video final sedang dibuat' : 'Disetujui') }, final ? 'Sudah pas, jadikan video' : 'Ceritanya pas, lanjut'),
+        : h('button', { class: 'tombol utama', onclick: decide(true, final ? 'Disetujui. Video final sedang dibuat' : 'Disetujui') }, final ? 'Sudah pas, jadikan video' : D.stage === 'board' ? 'Gambarnya pas, lanjut' : 'Ceritanya pas, lanjut'),
       media && !version && h('button', { class: 'tombol', onclick: noteHere }, isFull() ? 'Catat di sini' : 'Ada yang salah di sini'),
       openKey !== 'semua' && h('button', { class: 'tautan', onclick: () => writeAt('semua') }, 'Catatan umum'),
       media && h('span', { class: 'pintas' }, h('kbd', {}, 'Spasi'), ' putar, ', h('kbd', {}, 'C'), ' catat'));
@@ -254,6 +266,7 @@ async function showSettings(again) {
   const draw = () => main.replaceChildren(h('div', { class: 'lebar sempit' }, h('h1', {}, 'Pengaturan'),
     h('section', {}, h('h2', {}, d.keys.LLM_API_KEY ? 'Agen siap bekerja' : 'Isi satu kunci ini dulu'), field('LLM_API_KEY', 'Kunci LLM', 'Agen memakainya untuk menulis cerita. Bawaannya Kenari. Kunci disimpan di PC ini saja dan tidak pernah ditampilkan lagi.', true),
       isFull() && [field('LLM_BASE_URL', 'Alamat LLM', 'Kosongkan untuk Kenari. Penyedia lain berformat OpenAI juga bisa.', false, 'https://kenari.id/v1'), field('LLM_MODEL', 'Model', 'Kosongkan untuk Muse Ember 1.1.', false, d.keys.default_model), field('ELEVENLABS_API_KEY', 'Kunci ElevenLabs', 'Hanya bila ingin suara awan. Paket gratisnya tidak boleh dipakai komersial.', true)]),
+    h('section', {}, h('h2', {}, 'Siapa yang melihat gambarnya?'), h('p', { class: 'redup kecil' }, 'Agen menulis gambarnya tanpa melihat hasilnya. Pilihan ini berlaku untuk video baru dan tidak wajib.'), eyeChoices(d.keys.STAGE_EYES || 'none', guarded(async (v) => { await request('/api/key', { name: 'STAGE_EYES', value: v }); d.keys.STAGE_EYES = v; toast('Tersimpan'); })), isFull() && field('LLM_VISION_MODEL', 'Model yang melihat', 'Harus bisa membaca gambar. Kosongkan untuk memakai model yang sama.', false, d.keys.LLM_MODEL || d.keys.default_model)),
     h('section', {}, h('h2', {}, K.length ? `${K.length} program belum terpasang` : 'Semua program sudah terpasang'), isFull() && h('p', { class: 'redup kecil' }, d.machine), programList(isFull() ? d.programs : K), h('button', { class: 'tombol', onclick: guarded(() => showSettings(true)) }, 'Periksa lagi')),
     isFull() && h('section', {}, h('h2', {}, 'Musikmu sendiri'), h('p', {}, 'Taruh berkas MP3, WAV, OGG, FLAC, atau M4A di folder ', h('code', {}, 'music/'), '. Lagunya langsung muncul di pilihan musik. Pastikan kamu boleh memakainya untuk video yang tayang.')),
     !isFull() && h('p', { class: 'redup' }, 'Model lain, suara ElevenLabs, dan musik sendiri ada di Mode lengkap.')));

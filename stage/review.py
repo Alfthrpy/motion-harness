@@ -20,6 +20,19 @@ MODE = {"full": ["story", "board", "draft"], "brief": ["story", "draft"], "free"
 MAX_ROUNDS = 3
 
 
+def order(T: dict) -> list[str]:
+    """The stages this video stops at. An owner who is the agent's eyes always sees the board."""
+    L = list(MODE.get(T["mode"], []))
+    if T.get("eyes") == "owner" and "board" not in L:
+        L.insert(L.index("draft") if "draft" in L else len(L), "board")
+    return L
+
+
+def line_id(at: str) -> str:
+    """"scenes[0].lines[2]" becomes "0.2"."""
+    return at.replace("scenes[", "").replace("].lines[", ".").rstrip("]")
+
+
 @contextmanager
 def _edit(id_: str):
     """Read, change, save without colliding with another process."""
@@ -55,6 +68,8 @@ def ensure(id_: str, mode: str = "brief") -> bool:
     if read(id_)["mode"]:
         return False
     set_mode(id_, mode)
+    from . import eyes
+    set_eyes(id_, eyes.default())
     return True
 
 
@@ -63,6 +78,18 @@ def set_mode(id_: str, mode: str) -> dict:
         raise ValueError(f'mode "{mode}" tidak ada. {choices(mode, MODE)}')
     with _edit(id_) as T:
         T["mode"] = mode
+    return T
+
+
+def set_eyes(id_: str, eyes: str) -> dict:
+    """Who looks at the pictures for the agent."""
+    from .eyes import EYES
+    if eyes not in EYES:
+        raise ValueError(f'mata "{eyes}" tidak ada. {choices(eyes, EYES)}')
+    with _edit(id_) as T:
+        T["eyes"], T["looks"] = eyes, 0
+        if eyes == "owner" and "draft" in T["stages"]:  # the owner has already seen more than a board
+            T["stages"].setdefault("board", {"status": "setuju"}).setdefault("approved_at", time.time())
     return T
 
 
@@ -75,9 +102,24 @@ def fingerprint(id_: str, stage: str) -> str:
     d, name = folder(id_), lambda t: t if isinstance(t, str) else (t.get("card") or t.get("id") or "")
     file = [d / "direction.json", d / "plan.json", *(ROOT / "characters" / f"{name(t)}.json" for t in A.get("characters") or []), *(ROOT / "set" / s / "set.json" for s in sorted({A.get("set") or "", *(x.get("set") or "" for x in A["scenes"])} - {""})),
               ROOT / "styles" / f"{A.get('style', 'utama@1')}.json", ROOT / "library/emotions.json", ROOT / "stage/sound.py", ROOT / "stage/music.py", ROOT / "stage/songs.py", ROOT / "assets/music/index.json", *sorted((ROOT / "music").glob("*.*")), *sorted((ROOT / "engine").glob("*.js"))]
+    file += [ROOT / "modules" / f"{n}{x}" for n in _module_names(A) for x in (".js", ".json")]
     for f in file:
         h.update(f.name.encode() + (f.read_bytes() if f.is_file() else b"-"))
     return h.hexdigest()[:20]
+
+
+def _module_names(A: dict) -> list[str]:
+    return sorted({m if isinstance(m, str) else str(m.get("name", "")) for s in A["scenes"] for m in s.get("modules") or []})
+
+
+def _module_code(A: dict) -> dict:
+    """The drawing code as it is now. An agent that starts again without it redraws everything to move one door."""
+    code, room = {}, 14000
+    for n in _module_names(A):
+        f = ROOT / "modules" / f"{n}.js"
+        if f.is_file() and len(c := f.read_text("utf8")) <= room:
+            code[n], room = c, room - len(c)
+    return {"module_code": code, "module_rule": "Kirim ulang kode ini dengan perubahan seperlunya saja (create module, replace_it: true). Yang tidak dicatat harus tetap sama persis"} if code else {}
 
 
 def waiting_stage(T: dict) -> str:
@@ -101,7 +143,7 @@ def is_valid(id_: str, T: dict, stage: str = "draft") -> bool:
 def guard(id_: str, steps: str) -> None:
     """Stop an agent that bypasses the owner. steps: arahan, suara, draf, final."""
     T = read(id_)
-    needed = MODE.get(T["mode"], [])
+    needed = order(T)
     if not needed:
         return
     m = waiting_stage(T)
@@ -111,7 +153,7 @@ def guard(id_: str, steps: str) -> None:
         raise ValueError(f"cerita belum disetujui pemilik. Panggil submit(id='{id_}', stage='story'), lalu berhenti")
     if steps == "draft" and "board" in needed and not was_approved(T, "board"):
         raise ValueError(f"papan cerita belum disetujui pemilik. Setelah voice('create'), panggil submit(id='{id_}', stage='board'), lalu berhenti")
-    if steps == "final" and not is_valid(id_, T):
+    if steps == "final" and "draft" in needed and not is_valid(id_, T):
         reason = "sudah berubah sejak disetujui" if was_approved(T, "draft") else "belum disetujui pemilik"
         raise ValueError(f"draf {reason}. Render draf lagi, panggil submit(id='{id_}', stage='draft'), lalu berhenti")
 
@@ -133,12 +175,12 @@ def diff(old: dict, new: dict) -> list[dict]:
     return result
 
 
-def submit(id: str, stage: str) -> dict:
-    """Serahkan hasil kepada pemilik lalu berhenti bekerja. stage: story, board, draft."""
+def submit(id: str, stage: str, ask: list[dict] | None = None) -> dict:
+    """Serahkan hasil kepada pemilik lalu berhenti bekerja. stage: story, board, draft. ask: hal yang kamu ragukan dan perlu dilihat pemilik, [{"line": "0.2", "question": "..."}]."""
     id_ = id
     ensure(id_)
     T = read(id_)
-    needed = MODE[T["mode"]]
+    needed = order(T)
     if stage not in STAGES:
         raise ValueError(f'stage "{stage}" tidak ada. {choices(stage, STAGES)}')
     if stage not in needed:
@@ -148,6 +190,7 @@ def submit(id: str, stage: str) -> dict:
     if pending:
         raise ValueError("catatan pemilik belum dijawab: " + "; ".join(f"no {c['no']} ({c['content'][:60]})" for c in pending[:6]) + ". Perbaiki, lalu answer_note(id, no, answer) untuk tiap nomor")
     d, A = folder(id_), load(id_)
+    ask = _questions(ask, A)
     if stage != "story":
         R, seg = d / "plan.json", (d / "direction.json").stat().st_mtime
         if not R.is_file() or R.stat().st_mtime < seg or not (d / "audio.wav").is_file():
@@ -169,15 +212,30 @@ def submit(id: str, stage: str) -> dict:
         shutil.copyfile(d / "plan.json", v / f"{n}-plan.json")
     if stage == "board":
         R = load(id_, "plan.json")
-        F = preview(id_, [b["start"] + (b["end"] - b["start"]) * 0.55 for b in R["lines"]], sheet=False)["frame"]
+        moments = (0.1, 0.55, 0.95) if T.get("eyes") == "owner" and len(R["lines"]) <= 20 else (0.55,)  # movement does not show in one picture
+        frames = [{"line": line_id(b["at"]), "t": round(b["start"] + (b["end"] - b["start"]) * k, 2)} for b in R["lines"] for k in moments]
+        F = preview(id_, [x["t"] for x in frames], sheet=False)["frame"]
         (v / f"{n}-board").mkdir(exist_ok=True)
         for i, f in enumerate(F):
             from PIL import Image
             Image.open(f).convert("RGB").resize((360, 640)).save(v / f"{n}-board" / f"{i}.jpg", quality=86)
     with _edit(id_) as T:
-        T["versions"].append({"n": n, "stage": stage, "at": time.time(), "changed": changes})
+        T["versions"].append({"n": n, "stage": stage, "at": time.time(), "changed": changes, **({"frames": frames} if stage == "board" else {}), **({"ask": ask} if ask else {})})
         T["stages"][stage] = {**T["stages"].get(stage, {}), "status": "menunggu", "fingerprint": fingerprint(id_, stage), "version": n}
     return {"submitted": stage, "version": n, "changed_lines": changes, "next_step": "BERHENTI. Pemilik sedang meninjau. Jawab singkat tanpa memanggil alat lagi"}
+
+
+def _questions(ask: list | None, A: dict) -> list[dict]:
+    """What the agent wants the owner to look at, tied to lines that exist."""
+    L, result = [k for k, _ in _lines(A)], []
+    for q in ask or []:
+        if not isinstance(q, dict) or not str(q.get("question") or "").strip():
+            raise ValueError('ask berisi [{"line": "0.2", "question": "..."}]. Kosongkan bila tidak ada yang diragukan')
+        line = str(q.get("line") or "")
+        if line and line not in L:
+            raise ValueError(f'baris "{line}" tidak ada. {choices(line, L)}')
+        result.append({"line": line, "question": str(q["question"]).strip()[:300]})
+    return result[:8]
 
 
 def answer_note(id: str, no: int, answer: str) -> dict:
@@ -253,6 +311,7 @@ def decide(id_: str, approve: bool) -> dict:
         m = waiting_stage(T)
         if not m:
             raise ValueError("tidak ada yang menunggu keputusan")
+        T["looks"] = 0
         if approve:
             if fingerprint(id_, m) != T["stages"][m]["fingerprint"]:
                 raise ValueError("isi video berubah setelah diserahkan. Minta agen menyerahkan ulang, supaya yang disetujui sama dengan yang ditonton")
@@ -343,26 +402,33 @@ def redraw(id_: str) -> dict:
 def for_agent(id_: str) -> tuple[dict, str]:
     """Review summary for start(id), and the next step when the review decides it."""
     T = read(id_)
-    if not MODE.get(T["mode"]):
+    needed, eyes = order(T), T.get("eyes") or "none"
+    if not needed and eyes == "none":
         return {}, ""
     d, B = folder(id_), open_notes(T)
     found = (d / "direction.json").is_file()
     content = dict(_lines(load(id_))) if found else {}
-    info = {"mode": T["mode"], "owner_notes": [{"no": c["no"], "line": c["line"] or "seluruh video", "notes": c["content"], **({"follow_ups": [r["content"] for r in c["history"] if r["from"] == "pemilik"]} if c["round_no"] > 1 else {}), **({"current_line": json.loads(content[c["line"]])} if c["line"] in content else {})} for c in B]}
+    info = {"mode": T["mode"], **({"eyes": eyes} if eyes != "none" else {}), "owner_notes": [{"no": c["no"], "line": c["line"] or "seluruh video", "notes": c["content"], **({"follow_ups": [r["content"] for r in c["history"] if r["from"] == "pemilik"]} if c["round_no"] > 1 else {}), **({"current_line": json.loads(content[c["line"]])} if c["line"] in content else {})} for c in B]}
     m, mtime = waiting_stage(T), lambda n: (d / n).stat().st_mtime if (d / n).is_file() else 0
     if m:
         return info, f"BERHENTI. Pemilik sedang meninjau {STAGES[m].lower()}"
     if B:
         ke = B[0]["stage"]
+        info.update(_module_code(load(id_)) if found else {})
         return info, "Ubah hanya baris yang dicatat dengan write_direction(id, {baris baru}, line='...'), " + {"story": "", "board": "lalu voice('create'), ", "draft": "lalu voice('create'), render('draft'), check(), "}[ke] + f"lalu answer_note untuk tiap nomor, lalu submit(stage='{ke}')"
     if not found:
         return info, ""
-    if not was_approved(T, "story"):
+    if "story" in needed and not was_approved(T, "story"):
         return info, "submit(stage='story'), lalu berhenti"
     if mtime("plan.json") < mtime("direction.json") or not mtime("audio.wav"):
         return info, "voice('create')"
-    if "board" in MODE[T["mode"]] and not was_approved(T, "board"):
-        return info, "submit(stage='board'), lalu berhenti"
+    if "board" in needed and not was_approved(T, "board"):
+        return info, "submit(stage='board'), lalu berhenti" if eyes != "owner" else "check(), perbaiki temuan, lalu submit(stage='board', ask=[{\"line\": \"0.0\", \"question\": \"...\"}]) dan berhenti. Pemilik menjadi matamu: tanyakan hal yang tidak bisa kamu pastikan tanpa melihat, misalnya bentuk yang kamu gambar sendiri"
+    if eyes == "model" and T.get("looks", 0) < 3 and T.get("looked") != fingerprint(id_, "board"):
+        return info, "check() sampai bersih, lalu look(question='...') untuk melihat hasilnya sebelum render"
+    if eyes == "model" and T.get("found") and T.get("looks", 0) < 6 and T.get("held") != T.get("looked"):
+        info.update(seen_problems=T["found"][:8], **_module_code(load(id_)))
+        return info, "Perbaiki seen_problems yang memang tidak disengaja (kirim ulang modulnya, atau ubah arahan lalu voice('create')), check(), lalu look() lagi"
     if mtime("draft.mp4") < mtime("plan.json"):
         return info, "render('draft')"
-    return info, "render('final')" if is_valid(id_, T) else "check(), perbaiki temuan, lalu submit(stage='draft')"
+    return info, "check(), lalu render('final')" if "draft" not in needed else "render('final')" if is_valid(id_, T) else "check(), perbaiki temuan, lalu submit(stage='draft')"

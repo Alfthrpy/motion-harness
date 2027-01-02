@@ -17,6 +17,7 @@ Tokohnya beragam tetapi jelek, atau ceritanya tetap seragam karena modelnya sama
 - [SPEC-021 Bentuk tokoh](../specs/M10-worlds/SPEC-021-character-shapes.md)
 - [SPEC-022 Dunia](../specs/M10-worlds/SPEC-022-worlds.md)
 - [SPEC-023 Bentuk bebas](../specs/M10-worlds/SPEC-023-open-forms.md)
+- [SPEC-024 Mata agen](../specs/M10-worlds/SPEC-024-eyes.md)
 
 ## Tiket
 Lihat [papan tiket](../tickets/README.md).

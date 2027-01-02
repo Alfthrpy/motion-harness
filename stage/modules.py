@@ -62,6 +62,23 @@ def find_twin(name: str, purpose: str, code: str = "") -> str | None:
     return None
 
 
+def users(name: str) -> list[str]:
+    """Videos whose direction draws with this module."""
+    from . import video
+    result = []
+    for f in sorted(video.VIDEO.glob("*/direction.json")):
+        try:
+            S = json.loads(f.read_text("utf8")).get("scenes") or []
+            if any(name == (m if isinstance(m, str) else m.get("name")) for s in S for m in s.get("modules") or []):
+                result.append(f.parent.name)
+        except (ValueError, AttributeError, TypeError):
+            continue
+    return result
+
+
+WORKING_ON = ""  # the built-in agent's video; empty when nobody said which video a module is for
+
+
 def create_module(name: str, code: str, manifest: dict, set_: str = "uji@1", replace: bool = False) -> dict:
     """Store in quarantine after passing the trial. Library modules are not overwritten; make a new name, e.g. hujan2."""
     _check_name(name)
@@ -70,6 +87,9 @@ def create_module(name: str, code: str, manifest: dict, set_: str = "uji@1", rep
     old = ROOT / "modules" / f"{name}.json"
     if old.is_file() and json.loads(old.read_text("utf8")).get("status") == "pustaka":
         g.append(f'"{name}" sudah di pustaka dan dipakai video lain. Pakai nama baru, misalnya {name}2')
+    U = [v for v in users(name) if v != WORKING_ON] if old.is_file() else []
+    if len(U) > (0 if WORKING_ON else 1):  # an unnamed caller may be fixing its own video
+        g.append(f'"{name}" dipakai video lain ({", ".join(U[:3])}), jadi mengubahnya ikut mengubah video itu. Pakai nama baru, misalnya {name}2, lalu ganti namanya di arahanmu')
     k = None if replace else find_twin(name, str(manifest.get("purpose", "")), code)
     if k:
         g.append(f'mirip dengan "{k}" yang sudah ada. Pakai itu, atau kirim ulang dengan ganti=true bila memang berbeda')

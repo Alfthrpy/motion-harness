@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlsplit
 
-from . import agent, tools, environment, llm, look, music, review, series, series_work, studio, video, world, world_work
+from . import agent, tools, environment, eyes, llm, look, music, review, series, series_work, studio, video, world, world_work
 from .labels import show
 from .songs import SONGS, MOODS
 from .environment import ROOT
@@ -25,7 +25,7 @@ PAGES_DIR = ROOT / "app"
 PREVIEWS = ROOT / "out/previews"
 FONTS = {"body": "atkinson-hyperlegible-next-latin-wght-normal.woff2", "600": "baloo-2-latin-600-normal.woff2", "800": "baloo-2-latin-800-normal.woff2"}
 ALLOWED = re.compile(r"(draft|final)\.mp4|audio\.wav|poster\.jpg|versions/\d+\.mp4|versions/\d+-board/\d+\.jpg")
-KEYS = ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "ELEVENLABS_API_KEY")
+KEYS = ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "LLM_VISION_MODEL", "STAGE_EYES", "ELEVENLABS_API_KEY")
 # What the live style preview may load. Code made by agents (modules, set code) is not in this list, so it never runs in the owner's page.
 ENGINE = re.compile(r"/(engine/[a-z_]+\.js|(styles|characters)/[a-z0-9_]+@\d+\.json|library/emotions\.json|set/[a-z0-9_]+@\d+/(set\.json|set\.glb|light-[a-z]+\.webp)|assets/fonts/baloo-2-latin-[68]00-normal\.woff2|node_modules/three/(build/[a-z.]+\.js|examples/jsm/[A-Za-z0-9/_-]+\.js))")
 SECRETS = ("LLM_API_KEY", "ELEVENLABS_API_KEY")
@@ -198,7 +198,7 @@ def details(id_: str) -> dict:
         elif "GALAT:" in (content := (d / "kerja.log").read_text("utf8", "replace")):
             error = content.split("GALAT:")[-1].strip()[:400]
     m = review.waiting_stage(T)
-    return {**summary(id_), "request": C.get("request", ""), "owns_script": (d / "script.txt").is_file(), "stage": m, "order": [{"id": n, "name": review.STAGES[n], "status": T["stages"].get(n, {}).get("status", "")} for n in review.MODE.get(T["mode"], [])],
+    return {**summary(id_), "request": C.get("request", ""), "owns_script": (d / "script.txt").is_file(), "stage": m, "order": [{"id": n, "name": review.STAGES[n], "status": T["stages"].get(n, {}).get("status", "")} for n in review.order(T)], "eyes": T.get("eyes") or "none",
             "notes": T["notes"], "versions": T["versions"], "script": _script(id_), "music": _music(id_), "style": _style(id_), "has": {n: int((d / n).stat().st_mtime) if (d / n).is_file() else 0 for n in ("draft.mp4", "final.mp4", "audio.wav")},
             "working": K.get("what", ""), "progress": progress, "remaining": remaining, "error": error, "steps": [{k: x.get(k) for k in ("at", "kind", "activity", "content", "result")} for x in L[latest_run:] if x["kind"] in ("start", "tool", "error", "end")][-40:], "activity": next((x["activity"] for x in reversed(L) if x.get("activity")), ""), "cost": round(agent.spending(id_)), "limit": C.get("rupiah_limit", 3000), "llm": llm.is_ready(), "series": series.of_video(id_)}
 
@@ -225,6 +225,9 @@ def create_video(j: dict, limit: int = 3000, on_created=None) -> dict:
     mode = j.get("mode") or "brief"
     if mode not in review.MODE:
         raise ValueError(f'mode "{mode}" tidak ada. {choices(mode, review.MODE)}')
+    sight = j.get("eyes") or eyes.default()
+    if sight not in eyes.EYES:
+        raise ValueError(f'mata "{sight}" tidak ada. {choices(sight, eyes.EYES)}')
     script = j.get("kind") == "script"
     song = j.get("music") or ""
     if song and song not in music.music_names():
@@ -237,6 +240,7 @@ def create_video(j: dict, limit: int = 3000, on_created=None) -> dict:
     f = video.folder(id_) / "notes.json"
     video.write(f, {**json.loads(f.read_text("utf8")), "title": title, "rupiah_limit": limit, "world": own or ""})
     review.ensure(id_, mode)
+    review.set_eyes(id_, sight)
     if on_created:
         on_created(id_)
     if llm.is_ready():
@@ -316,6 +320,16 @@ def change_style(id_: str, j: dict) -> dict:
     return {"ok": True, "redraw": redraw}
 
 
+def change_eyes(id_: str, j: dict) -> dict:
+    """Takes effect at the agent's next step, so not while it is working."""
+    with _lock_file:
+        if _job(id_):
+            raise ValueError("agen masih bekerja")
+        review.ensure(id_)
+        review.set_eyes(id_, str(j.get("eyes") or ""))
+    return {"ok": True}
+
+
 def save_key(j: dict) -> dict:
     """Write to .env. The value is never returned."""
     name, value = j.get("name"), str(j.get("value") or "").strip()
@@ -323,6 +337,8 @@ def save_key(j: dict) -> dict:
         raise ValueError("nama kunci tidak dikenal")
     if re.search(r"[\s\"'#]", value) or len(value) > 400:
         raise ValueError("isinya tidak boleh memuat spasi, kutip, atau tanda #")
+    if name == "STAGE_EYES" and value and value not in eyes.EYES:
+        raise ValueError(f'mata "{value}" tidak ada. {choices(value, eyes.EYES)}')
     if name == "LLM_BASE_URL" and value and not value.startswith(("https://", "http://localhost", "http://127.0.0.1")):
         raise ValueError("alamat harus https, kecuali localhost")
     with _lock_file:
@@ -462,7 +478,7 @@ class Handler(BaseHTTPRequestHandler):
         if m := re.fullmatch(r"/cuplikan/([a-z_]+|sendiri/[^/]+)", j):
             return self._file(preview(m[1]))
         if j == "/api/video":
-            return self._json({"video": list_videos(), "llm": llm.is_ready()})
+            return self._json({"video": list_videos(), "llm": llm.is_ready(), "eyes": eyes.default()})
         if j == "/api/requirements":
             return self._json(requirements("again" in u.query))
         if m := re.fullmatch(r"/api/video/([^/]+)", j):
@@ -493,7 +509,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(save_key(j))
         if (m := re.fullmatch(r"/api/(assets|series|styles|worlds)(/.*)?", unquote(self.path))) and (r := STUDIOS[m[1]].post(m[2] or "", j)) is not None:
             return self._json(r)
-        m = re.fullmatch(r"/api/video/([^/]+)/(notes|delete|reopen|decide|agent|music|style)", self.path)
+        m = re.fullmatch(r"/api/video/([^/]+)/(notes|delete|reopen|decide|agent|music|style|eyes)", self.path)
         if not m:
             raise LookupError("perintah tidak ada")
         id_, route = m[1], m[2]
@@ -501,7 +517,7 @@ class Handler(BaseHTTPRequestHandler):
             raise LookupError(f'video "{id_}" tidak ada')
         t = j.get("t")
         h = {"notes": lambda: review.add_note(id_, j.get("content", ""), j.get("line", ""), round(float(t), 2) if t is not None else None), "delete": lambda: review.delete(id_, int(j["no"])), "reopen": lambda: review.reopen(id_, int(j["no"]), j.get("content", "")),
-             "decide": lambda: decide(id_, j), "agent": lambda: control_agent(id_, j), "music": lambda: change_music(id_, j), "style": lambda: change_style(id_, j)}[route]()
+             "decide": lambda: decide(id_, j), "agent": lambda: control_agent(id_, j), "music": lambda: change_music(id_, j), "style": lambda: change_style(id_, j), "eyes": lambda: change_eyes(id_, j)}[route]()
         self._json(h)
 
 

@@ -184,6 +184,8 @@ a:hover>.gambar:not(.tanpa),button:hover>.gambar{outline:3px solid var(--hijau);
 .nota.dijawab,.nota.selesai{background:var(--lembut);border-color:transparent}.nota.mentok{background:var(--merah-lembut);border-color:transparent}.nota.selesai{color:var(--redup)}
 .nota .tautan{margin:2px 0 -6px -10px}.nota p+p{margin-top:6px}.nota .siapa{font-weight:700}
 .tulis{margin:10px 0 10px 54px;display:grid;gap:10px}.tulis textarea{min-height:84px}
+.nota.tanya-agen{background:var(--lembut);border-color:var(--hijau)}
+.mata{list-style:none;padding:0;margin:var(--j3) 0}.mata label{display:flex;gap:var(--j3);align-items:flex-start;cursor:pointer;padding:8px 0;max-width:62ch}.mata b,.mata label>span>span{display:block}
 .gulung>.nota,.gulung>.tulis,.mudah .nota,.mudah .tulis{margin-left:0}
 .cerita .ln{font-size:18px}.cerita .ln b{display:block;font:600 18px/1.3 Baloo,sans-serif}
 .cerita.mudah .putar{display:none}.cerita.mudah .ln .kata{grid-template-columns:minmax(0,1fr) auto}

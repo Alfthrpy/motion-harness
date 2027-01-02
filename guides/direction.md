@@ -22,7 +22,7 @@ Arahan adalah satu JSON. Contoh di bawah hanya satu bentuk, yaitu dialog; tanpa 
 1. `search("set")`, `search("characters")`, `search("actions")`, `search("camera")`. Pakai nama persis dari jawabannya.
 2. Tulis arahan, kirim dengan `write_direction`. Perbaiki semua galat sekaligus.
 3. Memperbaiki satu baris: `write_direction(id, {baris baru}, line="0.2")`. Arahan yang tersimpan terlihat lewat `start(id)`.
-4. `voice("create")`, lalu `preview`, lalu `render("draft")`, lalu `check`.
+4. `voice("create")`, `check` sampai bersih, lihat hasilnya (`look` atau `preview`, bila ada), lalu `render("draft")`.
 5. Pemilik meninjau di tengah jalan. Ikuti `next_step`: `submit(id, stage)` lalu berhenti. Bila `start(id)` memuat `owner_notes`, ubah hanya baris itu, lalu `answer_note(id, no, answer)` untuk tiap nomor.
 
 ## Isi satu baris

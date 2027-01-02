@@ -30,6 +30,7 @@ Dibuat oleh `python3 tools/project.py board`. Jangan disunting; ubah status di f
 | [T-055](M10-worlds/T-055-character-shapes.md) | Bentuk tokoh dan perakitnya | SPEC-021 | T-051 | tinjau |
 | [T-056](M10-worlds/T-056-worlds.md) | Dunia milik sendiri | SPEC-022 | T-055 | tinjau |
 | [T-057](M10-worlds/T-057-open-forms.md) | Bentuk bebas | SPEC-023 | T-056 | tinjau |
+| [T-058](M10-worlds/T-058-eyes.md) | Mata agen | SPEC-024 | T-057 | tinjau |
 
 ## M2: Tokoh dan akting
 

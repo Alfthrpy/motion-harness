@@ -27,7 +27,7 @@ def test_flow_and_memory():
 
     async def first(s):
         name = {t.name for t in (await s.list_tools()).tools}
-        assert {"start", "guide", "search", "write_direction", "voice", "preview", "create", "check", "render", "submit", "answer_note"} == name, "persetujuan pemilik tidak boleh ada di MCP"
+        assert {"start", "guide", "search", "write_direction", "voice", "preview", "create", "check", "render", "submit", "answer_note", "look"} == name, "persetujuan pemilik tidak boleh ada di MCP"
         assert _content(await s.call_tool("start", {"id": ID, "request": "lucu, 20 detik"}))["new"]
         corrupt = {**A, "set": "warkop"}
         h = _content(await s.call_tool("write_direction", {"id": ID, "direction": corrupt}))

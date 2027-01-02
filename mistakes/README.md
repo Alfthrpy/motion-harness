@@ -29,3 +29,4 @@ Dibuat oleh `python3 tools/project.py board`. Jangan disunting.
 | [K-020](K-020-invisible-character-passed.md) | tokoh tidak terlihat, pemeriksa tetap menyatakan bersih | masuk, luar, muncul, pemeriksa, kosong, pintu | dicegah |
 | [K-021](K-021-steps-all-at-once.md) | gerak yang lolos pemeriksaan belum tentu terlihat | steps, after, gerak bebas, bersamaan | dicegah |
 | [K-022](K-022-canvas-width-in-draft.md) | agen membaca ukuran nyata, bukan ukuran yang dijanjikan | canvas.width, modul layar, draf | dicegah |
+| [K-023](K-023-eye-ignored-and-module-overwritten.md) | laporan mata diabaikan, dan modul milik video lain tertimpa | look, before_render, replace_it, modul | dicegah |

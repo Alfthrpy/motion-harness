@@ -49,6 +49,11 @@ export function build(api, data) {
 - Sisakan pinggir 80. Teks terkecil 44. Jangan menaruh hal penting di 250 terbawah.
 - Buat satu modul per gagasan, dengan isi lewat `data`, supaya bisa dipakai lagi dengan angka dan warna lain.
 
+## Memeriksa gambar buatan sendiri
+`check()` mengukur tulisan, bukan bentuk. Siapa yang melihat ditentukan pemilik dan disebut di `start()`:
+- `eyes: "model"`: `look(question="apakah gagang cangkirnya menempel?")` melaporkan isi tiap panel. `look(line="0.2")` mengirim enam gambar sepanjang satu baris, untuk gerak. Tanyakan hal yang spesifik, perbaiki, lalu lihat lagi baris itu saja.
+- `eyes: "owner"`: `submit(stage="board", ask=[{"line": "0.2", "question": "Gagang cangkirnya menempel?"}])`. Dua atau tiga pertanyaan cukup.
+
 ## Tokoh dengan bagian buatan sendiri
 Sayap, tanduk, jubah, apa pun: `drawn` di `guide("character")`.
 

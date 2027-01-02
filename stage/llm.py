@@ -18,9 +18,9 @@ def model() -> str:
     return env_key("LLM_MODEL") or DEFAULT
 
 
-def call(messages: list, tools: list | None = None, max: int = 30000) -> tuple[dict, dict]:
+def call(messages: list, tools: list | None = None, max: int = 30000, name: str = "") -> tuple[dict, dict]:
     """The reply and its usage. Price is None when the model is unknown."""
-    name = model()
+    name = name or model()
     url = (env_key("LLM_BASE_URL") or "https://kenari.id/v1").rstrip("/") + "/chat/completions"
     if not url.startswith(("https://", "http://localhost", "http://127.0.0.1")):
         raise RuntimeError("LLM_BASE_URL harus https, kecuali untuk localhost")
