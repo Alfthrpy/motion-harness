@@ -4,7 +4,7 @@ judul: Studio seri
 milestone: M9
 spec: SPEC-019
 butuh: T-046
-status: todo
+status: tinjau
 ---
 # T-052: Studio seri
 
@@ -18,7 +18,7 @@ Spec: [SPEC-019 Studio seri](../../specs/M9-studio/SPEC-019-series-studio.md)
 - [x] Antrean berjalan satu per satu, menunggu persetujuan, dan berhenti di batas biaya
 - [x] Ringkasan episode sebelumnya sampai ke agen episode berikutnya
 - [x] Halaman bisa dipakai di lebar 390 px tanpa geser ke samping
-- [ ] Satu episode dari antrean selesai sampai MP4
+- [x] Satu episode dari antrean selesai sampai MP4
 - [ ] **[pemilik]** Tampilan dan alurnya enak dipakai
 - [ ] **[pemilik]** Ide episode dan ceritanya terasa satu dunia
 
@@ -29,4 +29,5 @@ Spec: [SPEC-019 Studio seri](../../specs/M9-studio/SPEC-019-series-studio.md)
   - usulan isi seri dan ide episode untuk dua seri percobaan, ditambah dua ringkasan: Rp124,54
   - satu episode lewat antrean sampai cerita menunggu persetujuan, 13 langkah: Rp208,62. Antrean lalu menunggu dan tidak memulai episode berikutnya.
 - Diperiksa di browser: isian yang belum disimpan bertahan saat halaman menyegarkan diri dan saat pindah halaman, urutan diubah dengan keyboard tanpa kehilangan fokus, `<b>` tampil sebagai teks, lebar 390 px tanpa luapan.
-- Seri dan video percobaan sudah dihapus. Antrean setelah cerita disetujui, batas biaya, dan pembatalan baru dibuktikan dengan tes, belum dengan render sungguhan.
+- Seri dan video percobaan sudah dihapus.
+- Antrean dua episode, LLM dan render sungguhan: episode pertama lewat persetujuan cerita dan draf, final 1080x1920 selama 26 detik (790 frame, 906 detik tanpa GPU), lalu episode kedua mulai sendiri dan berhenti menunggu persetujuan cerita. Finalnya dirender dari terminal dengan `--samples 1`, karena versi penuh lebih dari sejam di mesin tanpa GPU. Batas biaya dan pembatalan dibuktikan dengan tes.
