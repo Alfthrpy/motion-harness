@@ -49,8 +49,7 @@ async function openPage(browser, url, start = 0) {
 }
 
 const server = await serve(), gpu = process.env.STAGE_GPU;
-// Left alone, Chromium draws a character's canvas on the GPU for a few frames and then on the CPU, so a resumed render would jump (K-026).
-const browser = await chromium.launch({ args: gpu === '0' ? OFFLINE : [...OFFLINE, '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--disable-accelerated-2d-canvas', ...(process.platform === 'linux' && !gpu ? [] : ['--use-angle=' + (process.platform === 'win32' ? 'd3d11' : 'default')])] });
+const browser = await chromium.launch({ args: gpu === '0' ? OFFLINE : [...OFFLINE, '--ignore-gpu-blocklist', '--enable-gpu-rasterization', ...(process.platform === 'linux' && !gpu ? [] : ['--use-angle=' + (process.platform === 'win32' ? 'd3d11' : 'default')])] });
 let exitCode = 0;
 try {
   if (args.includes('--report')) { // on-screen positions and sounds from motion, without drawing
