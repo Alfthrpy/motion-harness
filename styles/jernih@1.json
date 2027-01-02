@@ -1,0 +1,144 @@
+{
+ "id": "jernih@1",
+ "name": "Warna apa adanya, putih tetap putih",
+ "color": {
+  "paper": "#f4f4f1",
+  "ink": "#2b1f22",
+  "accent": [
+   "#e4572e",
+   "#f2a541",
+   "#1f7a6b",
+   "#33658a",
+   "#7a3b5e"
+  ],
+  "shadow": "#4a3554"
+ },
+ "line": {
+  "thickness": 0.1,
+  "thin": 0.05,
+  "color": "#2b1f22"
+ },
+ "characters": {
+  "brightness": "rgba(255,255,255,0.28)",
+  "shade": "rgba(96,34,70,0.20)",
+  "light": [
+   -0.5,
+   0.7
+  ],
+  "shine": "rgba(255,255,255,0.16)",
+  "cheeks": "#e8705f",
+  "texture": 0.05,
+  "edge": null
+ },
+ "mood": {
+  "morning": {
+   "sun": "#fff0d0",
+   "strength": 2.1,
+   "sky": "#cfe6f2",
+   "content": 1.35,
+   "character_color": "#ffffff",
+   "backdrop": "#dfeef2",
+   "lift": [
+    0.0,
+    0.004,
+    0.01
+   ],
+   "gain": [
+    1.02,
+    1.01,
+    1.0
+   ],
+   "saturation": 1.05
+  },
+  "evening": {
+   "sun": "#ffc98a",
+   "strength": 2.6,
+   "sky": "#f3cfa6",
+   "content": 1.1,
+   "character_color": "#fffdfa",
+   "backdrop": "#f2c794",
+   "lift": [
+    0.014,
+    0.004,
+    0.016
+   ],
+   "gain": [
+    1.02,
+    1.0,
+    0.97
+   ],
+   "saturation": 1.0
+  },
+  "tense": {
+   "sun": "#ffd9a8",
+   "strength": 1.5,
+   "sky": "#8aa0a8",
+   "content": 0.7,
+   "character_color": "#eadfd6",
+   "backdrop": "#7d8d93",
+   "lift": [
+    0.0,
+    0.008,
+    0.016
+   ],
+   "gain": [
+    1.0,
+    0.99,
+    0.95
+   ],
+   "saturation": 0.86
+  },
+  "night": {
+   "sun": "#9db7ff",
+   "strength": 0.9,
+   "sky": "#34406b",
+   "content": 0.75,
+   "character_color": "#e2dbe4",
+   "backdrop": "#1c2346",
+   "lift": [
+    0.008,
+    0.01,
+    0.03
+   ],
+   "gain": [
+    0.97,
+    0.96,
+    1.04
+   ],
+   "saturation": 1.0
+  }
+ },
+ "finish": {
+  "vignette": 0.12,
+  "grain": 0.015,
+  "focus": 1.0,
+  "blur": 0.5
+ },
+ "type": {
+  "subtitle": "Baloo 2",
+  "size": 0.062,
+  "content": "#ffffff",
+  "line": "#2b1f22"
+ },
+ "camera": {
+  "fov": 32,
+  "sway": 0.006,
+  "cheat": 0.5
+ },
+ "forbidden": [
+  "gradien ungu-biru tanpa alasan",
+  "bokeh bulat acak",
+  "partikel melayang tanpa sumber",
+  "ruang rapi kosong",
+  "semua tokoh tersenyum ke kamera"
+ ],
+ "grade": {
+  "paint": 0.75,
+  "paint_color": "#f6f4ec",
+  "neutral": 0.8,
+  "warmth": -0.06,
+  "brightness": 0.14,
+  "contrast": 1.05,
+  "saturation": 1.05
+ }
+}

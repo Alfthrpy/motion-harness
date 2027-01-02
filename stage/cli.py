@@ -38,6 +38,8 @@ def run_cli(arguments=None) -> int:
     q.add_argument("id"), q.add_argument("--times", help="detik dipisah koma"), q.add_argument("--line", default="", help="misalnya 0.2")
     q = b("create", "buat tokoh, figuran, gerak, modul, atau set dari JSON")
     q.add_argument("kind"), q.add_argument("content", help="JSON, atau @file.json"), q.add_argument("--code", help="file .js untuk modul")
+    q = b("redraw", "gambar ulang video setelah gayanya diganti, lalu serahkan ke pemilik")
+    q.add_argument("id")
     q = b("check", "pemeriksaan teknis video")
     q.add_argument("id")
     q = b("render", "buat MP4")
@@ -93,6 +95,9 @@ def run_cli(arguments=None) -> int:
         if a.code:
             content["code"] = Path(a.code).read_text("utf8")
         _print(tools.create(a.kind, content))
+    elif c == "redraw":
+        from . import review
+        _print(review.redraw(a.id))
     elif c == "check":
         _print(tools.check(a.id))
     elif c == "render":

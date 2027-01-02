@@ -1,4 +1,6 @@
 """Local app (SPEC-016): a small server on 127.0.0.1 for creating and reviewing videos. Its page is in app/."""
+import base64
+import hashlib
 import json
 import mimetypes
 import os
@@ -24,6 +26,8 @@ PREVIEWS = ROOT / "out/previews"
 FONTS = {"body": "atkinson-hyperlegible-next-latin-wght-normal.woff2", "600": "baloo-2-latin-600-normal.woff2", "800": "baloo-2-latin-800-normal.woff2"}
 ALLOWED = re.compile(r"(draft|final)\.mp4|audio\.wav|poster\.jpg|versions/\d+\.mp4|versions/\d+-board/\d+\.jpg")
 KEYS = ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "ELEVENLABS_API_KEY")
+# What the live style preview may load. Code made by agents (modules, set code) is not in this list, so it never runs in the owner's page.
+ENGINE = re.compile(r"/(engine/[a-z_]+\.js|(styles|characters)/[a-z0-9_]+@\d+\.json|library/emotions\.json|set/[a-z0-9_]+@\d+/(set\.json|set\.glb|light-[a-z]+\.webp)|assets/fonts/baloo-2-latin-[68]00-normal\.woff2|node_modules/three/(build/[a-z.]+\.js|examples/jsm/[A-Za-z0-9/_-]+\.js))")
 SECRETS = ("LLM_API_KEY", "ELEVENLABS_API_KEY")
 STUDIOS = {"assets": studio, "series": series, "styles": look}
 _requirements: list = []
@@ -99,7 +103,7 @@ def summary(id_: str) -> dict:
     found = {n: (d / n).is_file() for n in ("draft.mp4", "final.mp4")}
     final_is_fresh = found["final.mp4"] and (d / "final.mp4").stat().st_mtime >= max((d / n).stat().st_mtime for n in ("plan.json", "direction.json") if (d / n).is_file())
     if K:
-        status, label = "bekerja", "Membuat video final" if K["what"] == "final" else "Agen sedang bekerja"
+        status, label = "bekerja", "Membuat video final" if K["what"] == "final" else "Menggambar ulang dengan gaya baru" if K["what"] == "style" else "Agen sedang bekerja"
     elif m:
         status, label = "menunggu", f"{review.STAGES[m]} menunggu kamu"
     elif final_is_fresh and (review.is_valid(id_, T) or T["mode"] == "free"):
@@ -175,7 +179,7 @@ def details(id_: str) -> dict:
     latest_run = max((i for i, x in enumerate(L) if x["kind"] == "start"), default=0)  # only the latest job is shown
     progress = None
     if K:
-        progress = _progress(d / "kerja.log") if K["what"] == "final" else _progress(ROOT / "out/jobs" / f"render-{id_}-draft.log") if L and L[-1].get("tool") == "render" else None
+        progress = _progress(d / "kerja.log") if K["what"] in ("final", "style") else _progress(ROOT / "out/jobs" / f"render-{id_}-draft.log") if L and L[-1].get("tool") == "render" else None
     started = L[-1]["at"] if L and K.get("what") == "agent" else K.get("start", 0)
     remaining = round((time.time() - started) * (1 - progress) / progress) if progress else None
     error = ""
@@ -206,8 +210,8 @@ def create_video(j: dict, limit: int = 3000, on_created=None) -> dict:
     id_, n = base, 2
     while video.folder(id_).exists():
         id_, n = f"{base}-{n}", n + 1
-    style = j.get("style") or "utama@1"
-    found = [f.stem for f in (ROOT / "styles").glob("*.json")]
+    style = j.get("style") or look.default()
+    found = list(look.styles())
     if style not in found:
         raise ValueError(f'gaya "{style}" tidak ada. {choices(style, found)}')
     voice = j.get("voice") if j.get("voice") in PROVIDERS else "dalang"
@@ -292,6 +296,17 @@ def change_music(id_: str, j: dict) -> dict:
         return review.change_music(id_, str(j.get("song") or ""))
 
 
+def change_style(id_: str, j: dict) -> dict:
+    """Another look for one video. Its pictures are drawn again in the background; no agent, so no cost."""
+    with _lock_file:
+        if _job(id_):
+            raise ValueError("video ini masih dikerjakan")
+        redraw = review.change_style(id_, str(j.get("style") or ""))
+    if redraw:
+        _launch(id_, "style", "redraw", id_)
+    return {"ok": True, "redraw": redraw}
+
+
 def save_key(j: dict) -> dict:
     """Write to .env. The value is never returned."""
     name, value = j.get("name"), str(j.get("value") or "").strip()
@@ -354,11 +369,18 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(content)))
-        for k, v in {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'", **extra}.items():
+        for k, v in {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content_Security_Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'", **extra}.items():
             self.send_header(k.replace("_", "-"), v)
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(content)
+
+    def _preview(self, f: Path) -> None:
+        """The style preview frame: the engine needs an inline import map and blob: textures, nothing else."""
+        content = f.read_bytes()
+        maps = re.search(rb'<script type="importmap">(.*?)</script>', content, re.S)[1]
+        allowed = base64.b64encode(hashlib.sha256(maps).digest()).decode()
+        self._send(200, content, "text/html; charset=utf-8", Content_Security_Policy=f"default-src 'self'; script-src 'self' 'sha256-{allowed}'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob:; frame-ancestors 'self'; base-uri 'none'")
 
     def _json(self, d, code=200):
         self._send(code, json.dumps(d, ensure_ascii=False).encode(), "application/json; charset=utf-8")
@@ -415,9 +437,13 @@ class Handler(BaseHTTPRequestHandler):
     def _get(self):
         u = urlsplit(self.path)
         j = unquote(u.path)
-        if j == "/" or re.fullmatch(r"/(app|studio|series|style|start)\.(js|css)", j) and (PAGES_DIR / j[1:]).is_file():
+        if j == "/" or re.fullmatch(r"/(app|studio|series|style|start|preview)\.(js|css|html)", j) and (PAGES_DIR / j[1:]).is_file():
             f = PAGES_DIR / (j[1:] or "index.html")
+            if j == "/preview.html":
+                return self._preview(f)
             return self._send(200, f.read_bytes(), {".html": "text/html", ".js": "text/javascript", ".css": "text/css"}[f.suffix] + "; charset=utf-8")
+        if ENGINE.fullmatch(j):
+            return self._file(ROOT / j[1:])
         if m := re.fullmatch(r"/huruf/(600|800|body)", j):
             return self._file(ROOT / "assets/fonts" / FONTS[m[1]])
         if m := re.fullmatch(r"/gambar/([a-z-]+)\.jpg", j):
@@ -446,7 +472,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _edit(self):
         n = int(self.headers.get("Content-Length") or 0)
-        if n > 100_000:
+        if n > 200_000:
             self.close_connection = True
             raise ValueError("isi terlalu besar")
         j = json.loads(self.rfile.read(n) or b"{}")
@@ -458,7 +484,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(save_key(j))
         if (m := re.fullmatch(r"/api/(assets|series|styles)(/.*)?", unquote(self.path))) and (r := STUDIOS[m[1]].post(m[2] or "", j)) is not None:
             return self._json(r)
-        m = re.fullmatch(r"/api/video/([^/]+)/(notes|delete|reopen|decide|agent|music)", self.path)
+        m = re.fullmatch(r"/api/video/([^/]+)/(notes|delete|reopen|decide|agent|music|style)", self.path)
         if not m:
             raise LookupError("perintah tidak ada")
         id_, route = m[1], m[2]
@@ -466,7 +492,7 @@ class Handler(BaseHTTPRequestHandler):
             raise LookupError(f'video "{id_}" tidak ada')
         t = j.get("t")
         h = {"notes": lambda: review.add_note(id_, j.get("content", ""), j.get("line", ""), round(float(t), 2) if t is not None else None), "delete": lambda: review.delete(id_, int(j["no"])), "reopen": lambda: review.reopen(id_, int(j["no"]), j.get("content", "")),
-             "decide": lambda: decide(id_, j), "agent": lambda: control_agent(id_, j), "music": lambda: change_music(id_, j)}[route]()
+             "decide": lambda: decide(id_, j), "agent": lambda: control_agent(id_, j), "music": lambda: change_music(id_, j), "style": lambda: change_style(id_, j)}[route]()
         self._json(h)
 
 

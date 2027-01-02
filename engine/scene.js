@@ -6,7 +6,7 @@ import { drawCharacter, skeleton } from './body.js';
 import { Actor } from './motion.js';
 import { Camera, hitsBox } from './camera.js';
 import { PROPS, BITES, FLAT_PROPS, PropHistory, assignHands } from './props.js';
-import { PostProcess } from './post.js';
+import { PostProcess, whiten } from './post.js';
 import { createFoothold, createRoute } from './route.js';
 import { drawCards, loadCards } from './cards.js';
 import * as timeTools from './time.js';
@@ -17,11 +17,11 @@ const SHEET_WIDTH = 2.7, SHEET_HEIGHT = 2.85, BELOW = 0.16; // size of the chara
 export class Scene {
   static async create(plan, options = {}) { const a = new Scene(); await a.prepare(plan, options); return a; }
 
-  async prepare(R, { width, height, samples = 1, disabled = [], canvas, density }) {
+  async prepare(R, { width, height, samples = 1, disabled = [], canvas, density, style: given }) {
     this.R = R; this.w = width ?? R.size[0]; this.h = height ?? R.size[1]; this.samples = samples; this.warnings = [];
-    const [style, emotions] = await Promise.all([fetchJson(`/styles/${R.style}.json`), fetchJson('/library/emotions.json')]);
+    const [style, emotions] = await Promise.all([given ?? fetchJson(`/styles/${R.style}.json`), fetchJson('/library/emotions.json')]);
     this.style = style; this.mood = style.mood[R.mood]; if (!this.mood) throw new Error(`Suasana "${R.mood}" tidak ada di ${R.style}. Pilih: ${Object.keys(style.mood).join(', ')}`);
-    this.g = { thickness: style.line.thickness, thin: style.line.thin, line: style.line.color, feature: style.line.feature ?? style.line.color, ...style.characters };
+    this.disabled = disabled; this.useLines(style); this.paint = { value: 0 }; this.neutral = { value: 0 }; this.paintColor = { value: new THREE.Vector3(1, 1, 1) }; this.usePaint(style);
     const [b, s] = [800, 600].map((n) => new FontFace('Baloo 2', `url(/assets/fonts/baloo-2-latin-${n}-normal.woff2)`, { weight: String(n) })); document.fonts.add(await b.load()); document.fonts.add(await s.load());
 
     this.canvas = canvas ?? document.createElement('canvas'); this.canvas.width = this.w; this.canvas.height = this.h; this.c = this.canvas.getContext('2d', { willReadFrequently: true });
@@ -29,7 +29,7 @@ export class Scene {
     r.setSize(this.w, this.h, false); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
     this.scene = new THREE.Scene(); this.scene.background = this.sky(this.mood, R.seed ?? R.id);
     this.cam = new THREE.PerspectiveCamera(32, this.w / this.h, 0.1, 60); this.post = new PostProcess(this.w, this.h, style, this.mood, disabled);
-    await this.loadSet(R);
+    await this.loadSet(R); this.post.restyle(style, this.mood, disabled);
 
     const world = (this.world = { seed: R.seed ?? R.id ?? 'panggung', points: this.set.points, emotions, route: createRoute(this.set.obstacles, this.set.bounds), foothold: createFoothold(this.set.obstacles, this.set.bounds), isTarget: (n) => this.set.points[n]?.kind === 'surface' || this.props.has(n), peopleAt: (n, t) => [...this.actors].filter(([m, P]) => m !== n && (P.isPresent ? P.isPresent(t) : P.appearsAt === undefined || t >= P.appearsAt)).map(([, P]) => { const q = P.locate ? P.locate(t) : P.initial; return [q.x, q.z]; }), locate: (n, t, from) => this.locate(n, t, from), headAt: (n, t) => this.headAt(n, t), presentBetween: (a = -1e9, b = 1e9) => [...this.actors].filter(([, P]) => b > P.appearsAt && a < P.leavesAt).map(([n]) => n), headHeading: (n, t) => this.actors.get(n)?.valueAt('head', t), handAt: (n, s, t) => this.handAt(n, s, t),
       lyingProps: (t) => [...this.props.values()].flatMap((b) => { const h = b.stages.filter((x) => x.t <= t).at(-1) ?? b.stages[0]; if (h.hold || h.finished || FLAT_PROPS.has(b.data.kind)) return []; const q = this.locate(h.points, t), [w, l] = PROPS[b.data.kind], s = b.data.scale ?? 1; return q ? [{ x: q.x, y: q.y + (l * s) / 2, z: q.z, r: (Math.max(w, l) * s) / 2 }] : []; }) });
@@ -63,7 +63,7 @@ export class Scene {
       glb.scene.traverse((o) => { if (!o.isMesh) return; const m = o.material; if (m.map) { m.map.anisotropy = 8; m.map.colorSpace = THREE.SRGBColorSpace; }
         const name = m.name, isGlass = name === 'kaca', isEmissive = /^!?pancar:/.test(name) || (name.startsWith('pancar_malam') && R.mood === 'night');
         const shared = { map: m.map ?? null, side: m.side }; if (isGlass) { o.material = new THREE.MeshBasicMaterial({ color: S.sky, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide }); return; }
-        o.material = new THREE.MeshBasicMaterial(isEmissive ? { ...shared, color: name.startsWith('pancar_malam') ? '#ffc873' : '#ffffff' } : { ...shared, lightMap, lightMapIntensity: Math.PI * (set.light_scale?.[R.mood] ?? 1) }); });
+        o.material = new THREE.MeshBasicMaterial(isEmissive ? { ...shared, color: name.startsWith('pancar_malam') ? '#ffc873' : '#ffffff' } : { ...shared, lightMap, lightMapIntensity: Math.PI * (set.light_scale?.[R.mood] ?? 1) }); if (!isEmissive) this.calmPaint(o.material); });
       this.scene.add(glb.scene); this.frontWall = glb.scene.getObjectByName('depan');
       const shadow = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: this.style.color.shadow, opacity: set.shadow ?? 0.34 })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.006; shadow.receiveShadow = true; this.scene.add(shadow);
     }
@@ -103,6 +103,21 @@ export class Scene {
       const live = await code.build({ THREE, group, scene: group, style: this.style, mood: this.mood, set: this.set, seed: this.world.seed, locate: (n, t) => this.locate(n, t), canvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), ...timeTools }, m.content ?? {});
       if (typeof live?.draw !== 'function') throw new Error(`Modul "${m.name}": build() harus mengembalikan {draw(t)}`); this.modules.push({ ...m, group, live }); }
   }
+
+  /** style.grade.paint (0 to 1) turns yellow and cream paint in the room into paint_color; style.grade.neutral does the same to the baked light. Wood, red, green, blue, and every character keep their colour. */
+  calmPaint(material) {
+    material.onBeforeCompile = (s) => { s.uniforms.paint = this.paint; s.uniforms.neutral = this.neutral; s.uniforms.paintColor = this.paintColor; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float paint, neutral; uniform vec3 paintColor;\nvoid main() {').replace('#include <map_fragment>', `#include <map_fragment>
+      if (paint > 0.0) { vec3 k = diffuseColor.rgb; float top = max(k.r, k.g), hue = (k.g - k.b) / max(1e-4, top - k.b); float l = dot(k, vec3(.2126, .7152, .0722));
+        diffuseColor.rgb = mix(k, l * paintColor * 1.25, paint * smoothstep(.22, .42, hue) * step(k.b, k.g) * smoothstep(1.5, 1.15, k.g / max(1e-4, k.r)) * smoothstep(.06, .2, l)); }`)
+      .replace('vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );', 'vec4 lightMapTexel = texture2D( lightMap, vLightMapUv ); if (neutral > 0.0 && lightMapTexel.r > lightMapTexel.b) lightMapTexel.rgb = mix(lightMapTexel.rgb, vec3(dot(lightMapTexel.rgb, vec3(.2126, .7152, .0722))), neutral);'); };
+  }
+  usePaint({ grade: e = {} }) {
+    this.paint.value = e.paint ?? 0; this.neutral.value = e.neutral ?? 0; const c = new THREE.Color(e.paint_color ?? '#f4f3ee'), l = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722; // only its hue counts; brightness stays from the room
+    this.paintColor.value.set(c.r / l, c.g / l, c.b / l);
+  }
+  useLines(style) { this.g = { thickness: style.line.thickness, thin: style.line.thin, line: style.line.color, feature: style.line.feature ?? style.line.color, ...style.characters }; }
+  /** Try another look on the loaded scene: colour, finish, lines, and subtitles. Props already drawn keep their old lines until the scene is loaded again. */
+  restyle(style) { this.style = style; this.useLines(style); this.usePaint(style); this._t = null; this.post.restyle(style, this.mood, this.disabled); }
 
   placeOf(n) {
     if (Array.isArray(n)) return { x: n[0], y: n.length > 2 ? n[1] : 0, z: n.at(-1), floor: 0 };
@@ -162,7 +177,7 @@ export class Scene {
   colorAt(x, z) {
     const w = new THREE.Color(this.mood.character_color), k = this.lightGrid; if (!k) return w;
     const u = clamp((x - k.x[0]) / (k.x[1] - k.x[0])) * (k.n - 1), v = clamp((z - k.z[0]) / (k.z[1] - k.z[0])) * (k.n - 1), i = Math.min(k.n - 2, Math.floor(u)), j = Math.min(k.n - 2, Math.floor(v)), c = [0, 1, 2].map((q) => { const a = (ii, jj) => k.content[(jj * k.n + ii) * 3 + q]; return mix(mix(a(i, j), a(i + 1, j), u - i), mix(a(i, j + 1), a(i + 1, j + 1), u - i), v - j); });
-    return w.multiply(new THREE.Color(...c));
+    return w.multiply(new THREE.Color(...whiten(c, this.neutral.value)));
   }
 
   /** Set the whole world to time t. */
@@ -197,7 +212,7 @@ export class Scene {
     c.globalAlpha = 1; drawCards(c, this.R.card ?? [], t, this.w, this.h, this.cardImages); if (!(this.R.card ?? []).some((k) => k.kind === 'outro' && t >= k.t && t < k.until)) this.subtitle(t); return this.canvas;
   }
   subtitle(t) {
-    const s = (this.R.subtitle ?? []).find((x) => t >= x.t && t < x.until); if (!s) return; const c = this.c, H = this.style.type, u = this.w * 0.088, u2 = Math.min(1, 0.86 + (t - s.t) * 2.2);
+    const s = (this.R.subtitle ?? []).find((x) => t >= x.t && t < x.until); if (!s) return; const c = this.c, H = this.style.type, u = this.w * 0.088 * (H.scale ?? 1), u2 = Math.min(1, 0.86 + (t - s.t) * 2.2);
     c.save(); c.translate(this.w / 2, this.h * (s.y ?? 0.7)); c.font = `800 ${u}px "Baloo 2"`; const width = c.measureText(s.text).width, z = Math.min(1, (this.w * 0.88) / width) * u2; c.scale(z, z); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = u * 0.24; c.strokeStyle = H.line; c.strokeText(s.text, 0, 0); c.fillStyle = s.color ?? H.content; c.fillText(s.text, 0, 0); c.restore();
   }
 

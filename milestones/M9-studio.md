@@ -16,6 +16,7 @@ Aset kembar menumpuk, dan episode kesekian melupakan cerita episode sebelumnya.
 ## Spec
 - [SPEC-018 Studio aset](../specs/M9-studio/SPEC-018-asset-studio.md)
 - [SPEC-019 Studio seri](../specs/M9-studio/SPEC-019-series-studio.md)
+- [SPEC-020 Studio gaya](../specs/M9-studio/SPEC-020-style-studio.md)
 
 ## Tiket
 Lihat [papan tiket](../tickets/README.md).

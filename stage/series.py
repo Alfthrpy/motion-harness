@@ -10,7 +10,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import review, video
+from . import look, review, video
 from .environment import ROOT
 from .suggest import choices
 
@@ -211,7 +211,7 @@ def create(j: dict) -> dict:
     title = title or " ".join(theme.split()[:5]).strip(".,!?")[:80]
     with _locked(WORK / "new.lock"):
         id_ = _slug(title)
-        video.write(file(id_), {"id": id_, "title": title, "theme": theme, "tone": "", "cast": [], "places": [], "rules": [], "running_jokes": [], "defaults": dict(DEFAULTS), "arcs": [], "episodes": [], "created": round(time.time()), "rev": 1})
+        video.write(file(id_), {"id": id_, "title": title, "theme": theme, "tone": "", "cast": [], "places": [], "rules": [], "running_jokes": [], "defaults": {**DEFAULTS, "style": look.default()}, "arcs": [], "episodes": [], "created": round(time.time()), "rev": 1})
         (WORK / f"{id_}.json").unlink(missing_ok=True)  # leftovers of a deleted series with the same name
     return {"id": id_}
 

@@ -158,7 +158,7 @@ def submit(id: str, stage: str) -> dict:
     v.mkdir(exist_ok=True)
     n = len(T["versions"]) + 1
     prev = T["versions"][-1]["n"] if T["versions"] else 0
-    changes = diff(json.loads((v / f"{prev}-direction.json").read_text("utf8")), A) if prev else []
+    changes = diff(json.loads((v / f"{prev}-direction.json").read_text("utf8")), A) if prev and (v / f"{prev}-direction.json").is_file() else []  # history may be missing after a copy or a cleanup
     requested = {c["line"] for c in T["notes"] if c["status"] == "dijawab"}
     everything = any(c["status"] == "dijawab" and not c["line"] for c in T["notes"])  # a note for the whole video may touch any line
     for u in changes:
@@ -299,6 +299,45 @@ def change_music(id_: str, song: str) -> dict:
                 shutil.copyfile(d / "draft.mp4", d / "versions" / f"{n}.mp4")
                 shutil.copyfile(R, d / "versions" / f"{n}-plan.json")
     return {"music": song, "replaced": file}
+
+
+def change_style(id_: str, style: str) -> bool:
+    """The owner picks another look. Returns whether pictures exist that must be drawn again (see redraw)."""
+    found = [f.stem for f in (ROOT / "styles").glob("*@*.json")]
+    if style not in found:
+        raise ValueError(f'gaya "{style}" tidak ada. {choices(style, found)}')
+    d, A, T = folder(id_), load(id_), read(id_)
+    if A.get("style", "utama@1") == style:
+        raise ValueError("video ini sudah memakai gaya itu")
+    A["style"] = style
+    write(d / "direction.json", A)
+    return waiting_stage(T) in ("board", "draft") or any((d / n).is_file() for n in ("draft.mp4", "final.mp4"))
+
+
+def redraw(id_: str) -> dict:
+    """Draw the video again after a change of look, then hand it to the owner at the stage where it was."""
+    from .video import render
+    prepare(id_)
+    m = waiting_stage(read(id_))
+    if m == "board":
+        with _edit(id_) as T:
+            T["stages"]["board"]["status"] = ""
+        return submit(id_, "board")
+    render(id_, "draft")
+    if read(id_)["mode"] == "free":
+        return render(id_, "final")
+    with _edit(id_) as T:
+        T["stages"].get("draft", {}).update({"status": ""})
+        open_ = open_notes(T)
+        for c in open_:
+            c["status"] = "ditahan"  # notes about the story stay open; only the picture changed
+    try:
+        return open_draft(id_)
+    finally:
+        with _edit(id_) as T:
+            for c in T["notes"]:
+                if c["status"] == "ditahan":
+                    c["status"] = "terbuka"
 
 
 def for_agent(id_: str) -> tuple[dict, str]:
