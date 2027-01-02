@@ -94,6 +94,8 @@ export function drawBeard(ctx, a, f, angle, g, place, W) {
 }
 
 export const HATS = ['caping', 'bucket', 'beanie', 'helmet', 'chef', 'crown', 'bow'];
+/** How far ears and hats stick out above the head, in metres. Zero for cards without the newer parts. */
+export const topOf = (card) => { const { top_ears: a, hat, radius } = card.head; return radius * Math.max(0, a ? ({ long: 1.9, horn: 0.5, antenna: 0.9, cat: 0.35, round: 0.4 }[a.kind] ?? 0) * (a.size ?? 0.45) : 0, { chef: 0.6, caping: 0.35, crown: 0.35, bucket: 0.15, beanie: 0.25, helmet: 0.1 }[hat?.kind] ?? 0); };
 /** Hats that look the same from every side. y = brim height, L = half width of the head there. */
 export function drawMoreHats(ctx, t, angle, g, y, L) {
   const h = t.height, c = t.color, side = Math.sin(angle.turn);

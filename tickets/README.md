@@ -23,6 +23,13 @@ Dibuat oleh `python3 tools/project.py board`. Jangan disunting; ubah status di f
 | [T-010](M1-style-render/T-010-shader.md) | Garis, bahan, dan cahaya tokoh | SPEC-003 | T-007, T-009 | tinjau |
 | [T-011](M1-style-render/T-011-lens-color.md) | Lensa dan warna akhir | SPEC-003 | T-010 | tinjau |
 
+## M10: Dunia milik sendiri
+
+| Tiket | Judul | Spec | Butuh | Status |
+|---|---|---|---|---|
+| [T-055](M10-worlds/T-055-character-shapes.md) | Bentuk tokoh dan perakitnya | SPEC-021 | T-051 | tinjau |
+| [T-056](M10-worlds/T-056-worlds.md) | Dunia milik sendiri | SPEC-022 | T-055 | tinjau |
+
 ## M2: Tokoh dan akting
 
 | Tiket | Judul | Spec | Butuh | Status |

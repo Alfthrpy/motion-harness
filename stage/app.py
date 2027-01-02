@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlsplit
 
-from . import agent, tools, environment, llm, look, music, review, series, series_work, studio, video
+from . import agent, tools, environment, llm, look, music, review, series, series_work, studio, video, world, world_work
 from .labels import show
 from .songs import SONGS, MOODS
 from .environment import ROOT
@@ -29,7 +29,7 @@ KEYS = ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "ELEVENLABS_API_KEY")
 # What the live style preview may load. Code made by agents (modules, set code) is not in this list, so it never runs in the owner's page.
 ENGINE = re.compile(r"/(engine/[a-z_]+\.js|(styles|characters)/[a-z0-9_]+@\d+\.json|library/emotions\.json|set/[a-z0-9_]+@\d+/(set\.json|set\.glb|light-[a-z]+\.webp)|assets/fonts/baloo-2-latin-[68]00-normal\.woff2|node_modules/three/(build/[a-z.]+\.js|examples/jsm/[A-Za-z0-9/_-]+\.js))")
 SECRETS = ("LLM_API_KEY", "ELEVENLABS_API_KEY")
-STUDIOS = {"assets": studio, "series": series, "styles": look}
+STUDIOS = {"assets": studio, "series": series, "styles": look, "worlds": world}
 _requirements: list = []
 _lock_file = threading.Lock()
 
@@ -41,13 +41,19 @@ def _job(id_: str) -> dict:
     return K if K.get("what") and tools._alive(K["pid"]) else {}  # files from before the English keys have no "what"
 
 
+def _world_of(id_: str) -> dict:
+    """A video keeps the world it was started in. Videos from before worlds use the shared examples."""
+    f = video.folder(id_) / "notes.json"
+    return world.scoped(json.loads(f.read_text("utf8")).get("world") if f.is_file() else "")
+
+
 def _launch(id_: str, task: str, *command: str) -> None:
     with _lock_file:
         if _job(id_):
             raise ValueError("video ini masih dikerjakan")
         d = video.folder(id_)
         with (d / "kerja.log").open("w", encoding="utf8") as f:
-            p = subprocess.Popen([sys.executable, "-m", "stage", *command], stdout=f, stderr=subprocess.STDOUT, cwd=ROOT, start_new_session=os.name != "nt", env={**os.environ, "PYTHONIOENCODING": "utf8"})
+            p = subprocess.Popen([sys.executable, "-m", "stage", *command], stdout=f, stderr=subprocess.STDOUT, cwd=ROOT, start_new_session=os.name != "nt", env={**os.environ, "PYTHONIOENCODING": "utf8", **_world_of(id_)})
         tools._CHILDREN[p.pid] = p
         video.write(d / "kerja.json", {"pid": p.pid, "what": task, "start": time.time()})
 
@@ -223,10 +229,12 @@ def create_video(j: dict, limit: int = 3000, on_created=None) -> dict:
     if song and song not in music.music_names():
         raise ValueError(f'musik "{song}" tidak ada. {choices(song, ["none", *MOODS])}')
     length_hint = "" if script else f" Panjang sekitar {max(10, min(120, int(j.get("duration") or 30)))} detik."
-    request_text = (f"Pakai naskah pemilik kata demi kata." if script else content) + f'{length_hint} Judul: "{title}". Di arahan isi "style": "{style}"' + (f' dan "voice": "{voice}"' if voice != "dalang" else "") + (f' dan "music": "{song}"' if song else "") + "."
+    own = j["world"] if "world" in j else world.active()  # a series passes its own
+    told = world.briefing(own)
+    request_text = (f"Pakai naskah pemilik kata demi kata." if script else content) + f'{length_hint} Judul: "{title}". Di arahan isi "style": "{style}"' + (f' dan "voice": "{voice}"' if voice != "dalang" else "") + (f' dan "music": "{song}"' if song else "") + "." + (f"\n\n{told}" if told and not script else "") + ("" if script else f"\n{world_work.spice(id_)}")
     tools.start(id_, request_text, content if script else "")
     f = video.folder(id_) / "notes.json"
-    video.write(f, {**json.loads(f.read_text("utf8")), "title": title, "rupiah_limit": limit})
+    video.write(f, {**json.loads(f.read_text("utf8")), "title": title, "rupiah_limit": limit, "world": own or ""})
     review.ensure(id_, mode)
     if on_created:
         on_created(id_)
@@ -437,7 +445,7 @@ class Handler(BaseHTTPRequestHandler):
     def _get(self):
         u = urlsplit(self.path)
         j = unquote(u.path)
-        if j == "/" or re.fullmatch(r"/(app|studio|series|style|start|preview)\.(js|css|html)", j) and (PAGES_DIR / j[1:]).is_file():
+        if j == "/" or re.fullmatch(r"/(app|studio|series|style|world|start|preview)\.(js|css|html)", j) and (PAGES_DIR / j[1:]).is_file():
             f = PAGES_DIR / (j[1:] or "index.html")
             if j == "/preview.html":
                 return self._preview(f)
@@ -463,7 +471,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise LookupError("berkas tidak tersedia")
             f = poster(m[1]) if m[2] == "poster.jpg" else video.folder(m[1]) / m[2]
             return self._file(f, f"{m[1]}.mp4" if "unduh" in u.query else "")
-        if (m := re.fullmatch(r"/api/(assets|series|styles)(/.*)?", j)) and (r := STUDIOS[m[1]].get(m[2] or "", dict(parse_qsl(u.query)))) is not None:
+        if (m := re.fullmatch(r"/api/(assets|series|styles|worlds)(/.*)?", j)) and (r := STUDIOS[m[1]].get(m[2] or "", dict(parse_qsl(u.query)))) is not None:
             return self._file(r) if isinstance(r, Path) else self._json(r)
         raise LookupError("halaman tidak ada")
 
@@ -482,7 +490,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(create_video(j))
         if self.path == "/api/key":
             return self._json(save_key(j))
-        if (m := re.fullmatch(r"/api/(assets|series|styles)(/.*)?", unquote(self.path))) and (r := STUDIOS[m[1]].post(m[2] or "", j)) is not None:
+        if (m := re.fullmatch(r"/api/(assets|series|styles|worlds)(/.*)?", unquote(self.path))) and (r := STUDIOS[m[1]].post(m[2] or "", j)) is not None:
             return self._json(r)
         m = re.fullmatch(r"/api/video/([^/]+)/(notes|delete|reopen|decide|agent|music|style)", self.path)
         if not m:

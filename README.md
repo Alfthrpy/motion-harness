@@ -24,6 +24,9 @@ uv run stage app
 ```
 Terbuka di `http://localhost:4173`. Isi kunci LLM di Pengaturan, tulis idenya di halaman depan, lalu agen bekerja dan berhenti dua kali: saat cerita jadi dan saat draf jadi. Catatan ditempel ke baris atau detiknya. Setelah draf disetujui, MP4 final dibuat otomatis.
 
+### Duniamu sendiri
+Buka **Dunia**, jawab empat pertanyaan (boleh kosong), lalu pilih satu dari tiga arah. Kamu mendapat empat tokoh, warna, dan cara bercerita yang hanya dipakai videomu; semuanya bisa diacak ulang atau diubah. Dengan Blender, tempatnya ikut dibangun. Satu pemasangan bisa punya banyak dunia, satu untuk tiap kanal.
+
 Tampilan awalnya mode mudah. Sakelar **Mode lengkap** membuka judul, panjang, gaya, musik, suara, titik berhenti, dan rincian tiap gerak.
 
 Tanpa kunci LLM, aplikasinya tetap bisa dipakai untuk meninjau pekerjaan agen yang tersambung lewat MCP.

@@ -65,6 +65,9 @@ def newest() -> list[str]:
 
 
 def default() -> str:
+    from . import world
+    if k := world.style():
+        return k
     try:
         k = json.loads(CHOICE.read_text("utf8"))["default"]
     except (OSError, ValueError, KeyError, TypeError):
@@ -226,8 +229,18 @@ def save(j: dict) -> dict:
             PICTURES.mkdir(exist_ok=True)
             _write(PICTURES / f"{id_}.jpg", image)
         if default() == source and id_ != source and j.get("replace"):
-            _write(CHOICE, json.dumps({"default": id_}).encode())
+            _choose(id_)
     return {"id": id_, "name": name, "new_version": id_ != source and bool(j.get("replace"))}
+
+
+def _choose(k: str) -> None:
+    """The style for new videos. Inside a world it is the style of that world."""
+    from . import world
+    if w := world.active():
+        with world.edit(w) as W:
+            W["style"] = k
+    else:
+        _write(CHOICE, json.dumps({"default": k}).encode())
 
 
 def _write(f: Path, content: bytes) -> None:
@@ -277,7 +290,7 @@ def post(path: str, j: dict) -> dict | None:
         return delete(j.get("id"))
     if path == "/default":
         _load(j.get("id"))
-        _write(CHOICE, json.dumps({"default": j["id"]}).encode())
+        _choose(j["id"])
         return {"default": j["id"]}
     if path == "/suggest":
         return suggest(j)

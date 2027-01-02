@@ -23,6 +23,11 @@ AGES = ("anak", "muda", "dewasa", "tua")
 LOOKS = ("perempuan", "laki-laki", "netral")
 FIELDS = {"species": list(SPECIES), "build": list(BUILDS), "outfit": list(OUTFITS), "age": list(AGES), "gender": list(LOOKS), "hat": ["", *HATS], "extras": list(EXTRAS)}
 
+def fields_text() -> str:
+    """The choices of a brief, for a prompt."""
+    return "; ".join(f"{k}: " + "/".join(x or "kosong" for x in v) for k, v in FIELDS.items())
+
+
 SKIN = [("#f0c8a0", "#a4684a"), ("#e8b48a", "#9a5d40"), ("#dca06e", "#8a4f35"), ("#c58e66", "#7a4a32"), ("#b97a4e", "#6e3d27"), ("#9a6142", "#5c3322"), ("#7d4b33", "#452418")]
 HAIR = ["#1e1a22", "#2f2430", "#3b2a26", "#4a3226", "#5a2e22", "#26303d"]
 FUR = {
@@ -69,7 +74,7 @@ def dna(seed: str) -> dict:
         {"head": 1.16, "legs": 0.58, "height": 0.84, "width": 1.0, "limb": 1.08}, {"head": 0.86, "legs": 1.3, "height": 1.02, "width": 0.8, "limb": 0.72}, {"head": 1.0, "legs": 1.0, "height": 1.0, "width": 1.0, "limb": 1.0},
         {"head": 0.94, "legs": 0.72, "height": 1.2, "width": 1.14, "limb": 1.25}, {"head": 1.1, "legs": 0.92, "height": 0.76, "width": 0.84, "limb": 0.68}])
     return {
-        "seed": seed, "palette": palette, "body": body, "eyes": r.choice(["dot", "dot", "white", "tall", "line"]), "eye_size": u(0.85, 1.25), "eye_apart": u(0.85, 1.2), "nose": r.choice(["line", "button", "round", "none"]),
+        "seed": seed, "palette": palette, "body": body, "eyes": r.choice(["dot", "dot", "white", "tall", "tall"]), "eye_size": u(0.85, 1.25), "eye_apart": u(0.85, 1.2), "nose": r.choice(["line", "button", "round", "none"]),
         "square": r.choice([0, 0, u(0.1, 0.3), u(0.35, 0.7)]), "mouth": u(0.8, 1.35), "brow": u(0.6, 1.5), "hands": r.choice(["", "", "mitten"]), "shine": r.random() < 0.5,
         "line": {"thickness": u(0.045, 0.145), "color": r.choice(["#2b1f22", "#111111", colour(base + 0.5, 0.6, 0.22), colour(base, 0.6, 0.24)])},
         "shade": r.choice(["rgba(96,34,70,0.20)", "rgba(20,30,70,0.18)", "rgba(0,0,0,0)", "rgba(70,40,10,0.24)", "rgba(20,20,20,0.34)"]),
@@ -352,7 +357,7 @@ def features(k: dict) -> tuple[list, list]:
     main = _hsv(C["top"]["color"])
     skin = _hsv(k["color"]["skin"])
     numbers = [tall / 0.6, H["radius"] / tall * 8, B["legs"] / tall * 4, B["width"] / tall * 4, B.get("belly", 0) * 2, s.get("square", 0) * 1.5, s.get("taper", 0) * 2, s.get("point", 0) * 2 - s.get("chin", 0) * 2, H.get("width", 1) / H.get("height", 1) * 1.5,
-               math.cos(main[0] * 6.283) * main[1], math.sin(main[0] * 6.283) * main[1], light(C["top"]["color"]) * 1.2, math.cos(skin[0] * 6.283) * skin[1], math.sin(skin[0] * 6.283) * skin[1], light(k["color"]["skin"])]
+               math.cos(main[0] * 6.283) * main[1], math.sin(main[0] * 6.283) * main[1], light(C["top"]["color"]) * 1.2, math.cos(skin[0] * 6.283) * skin[1] * 2, math.sin(skin[0] * 6.283) * skin[1] * 2, light(k["color"]["skin"]) * 2.4]  # the head is most of what one sees
     clump = (hair.get("clumps") or [{}])[0].get("shape", "")
     kinds = [(H.get("top_ears") or {}).get("kind"), (H.get("hat") or {}).get("kind"), (F.get("nose") or {}).get("kind") if (F.get("nose") or {}).get("kind") in ("snout", "beak") else "", "kerudung" if hair.get("headscarf") else "botak" if hair.get("botak") else "panjang" if hair.get("length") else clump,
              (B.get("tail") or {}).get("kind"), C["bottom"]["kind"] in ("rok", "gamis", "sarung"), bool(F.get("beard")), bool(F.get("glasses")), C["top"]["kind"], C["top"].get("pattern"), F["eyes"].get("kind", "dot") + str(F["eyes"].get("count", 2))]

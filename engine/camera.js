@@ -47,14 +47,15 @@ export class Camera {
       return this.buildShot(k, until, (t) => { const c = center(t), P = this.placeInside(c, angle, distance, c.y + 0.06 + lift), m = this.fit(P, heads.map((f) => f(t)), 0.45, Math.max(1, Math.hypot(c.x - P.x, c.z - P.z))); return { px: P.x, py: P.y, pz: P.z, tx: m.tx, ty: c.y, tz: m.tz, fov: clamp(Math.max(this.fovFor(height, P.j), m.needed), 12, 88) }; });
     } else if (k.shot === 'shoulder' && heads.length > 1) { // from behind the first person's shoulder, facing the second person
       const a = heads[1], b = heads[0], p = a(t0), q = b(t0), s = Math.atan2(q.x - p.x, q.z - p.z);
-      const side = Math.sign(Math.sin(main - s)) || 1;
+      const side = Math.sign(Math.sin(main - s)) || 1, up = world.topOf?.(who[1]) ?? 0;
       center = (t) => { const c = a(t); return { x: c.x, y: c.y - 0.16, z: c.z }; };
       let distance = 0, lowest = Infinity; const l = Math.hypot(q.x - p.x, q.z - p.z);
       for (const extra of [1.25, 0.95, 0.7]) for (const [i, g] of [0.36, 0.5, 0.24, 0.7].entries()) for (const z of [side, -side]) { const h = s + z * g, P = this.placeInside(center(t0), h, l + extra, p.y + 0.04); // find a shoulder that does not put the camera inside something
         const n = (this.isInside(P) ? 6 : 0) + this.blocked(P, p, who[1], [who[1]], t0, 1) * 3 + (z !== side ? 1 : 0) + i * 0.2 + (1.25 - extra) + Math.max(0, l + extra - P.j) * 1.5; if (n < lowest) { lowest = n; angle = h; distance = l + extra; } }
-      return this.buildShot(k, until, (t) => { const c = center(t), P = this.placeInside(c, angle, distance, c.y + 0.2); return { px: P.x, py: P.y, pz: P.z, tx: c.x, ty: c.y, tz: c.z, fov: this.fovFor(1.35, P.j) }; });
+      return this.buildShot(k, until, (t) => { const c = center(t), P = this.placeInside(c, angle, distance, c.y + 0.2); return { px: P.x, py: P.y, pz: P.z, tx: c.x, ty: c.y + up * 0.3, tz: c.z, fov: this.fovFor(1.35 + up, P.j) }; });
     } else {
       height = FRAME_HEIGHT[k.shot] ?? FRAME_HEIGHT.medium;
+      const up = world.topOf?.(who[0]) ?? 0; if (up) { const lack = Math.max(0, up + 0.5 - height * 0.34); height += lack * 1.5; }
       const H = height; center = (t) => { const c = heads[0](t); return { x: c.x, y: c.y - H * 0.16, z: c.z }; };
       if (k.side_of === undefined) angle = this.findAngle(who.slice(0, 1), center, () => k.frame_style ?? H, main, t0, until, 0);
       offset = k.rooms ?? 0;

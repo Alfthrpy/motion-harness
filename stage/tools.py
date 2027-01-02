@@ -5,7 +5,7 @@ import subprocess
 import sys
 import time
 
-from . import assets, modules, quality, review, characters, series, video
+from . import assets, modules, quality, review, characters, series, video, world
 from .direction import CAMERA_MOVES, number_script, library
 from .environment import ROOT
 from .music import owned
@@ -32,6 +32,8 @@ def start(id: str, request: str = "", script: str = "") -> dict:
     d.mkdir(parents=True, exist_ok=True)
     c = d / "notes.json"
     C = json.loads(c.read_text("utf8")) if c.is_file() else {"request": "", "attempts": {}}
+    if new:
+        C["world"] = world.scope()
     if request:
         C["request"] = request
     if script:
@@ -51,10 +53,10 @@ def start(id: str, request: str = "", script: str = "") -> dict:
         next_step = "check(), lalu render('final') bila bersih"
     info, first_step = review.for_agent(id)
     next_step = first_step or next_step
-    content = {"id": id, "new": new, **({"review": info} if info else {}), "request": C["request"], "existing": existing, **({"owner_script": number_script((d / "script.txt").read_text("utf8"))[:12000]} if (d / "script.txt").is_file() else {}), **({"direction": json.loads((d / "direction.json").read_text("utf8"))} if existing["direction"] else {})}
+    content = {"id": id, "new": new, **({"review": info} if info else {}), "request": C["request"], "existing": existing, **({"world": told} if (told := world.briefing(C.get("world"))) and "Dunia kanal ini" not in C["request"] else {}), **({"owner_script": number_script((d / "script.txt").read_text("utf8"))[:12000]} if (d / "script.txt").is_file() else {}), **({"direction": json.loads((d / "direction.json").read_text("utf8"))} if existing["direction"] else {})}
     room = 24000 - len(json.dumps(content, ensure_ascii=False)) - len(next_step) - 200  # the series may never push the direction out of the reply
-    if room > 300 and (world := series.context(id, min(room, 3000 if existing["direction"] else 4500))):
-        content["series"] = world
+    if room > 300 and (told := series.context(id, min(room, 3000 if existing["direction"] else 4500))):
+        content["series"] = told
     return _reply(content, next_step, 24000)
 
 

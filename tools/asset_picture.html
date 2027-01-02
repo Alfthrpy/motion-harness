@@ -2,7 +2,7 @@
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 <script type="module">
 // Pictures of single assets for the library page. picture(task) returns base64 WebP, or a list of them for a moving gesture.
-import { Actor } from '/engine/motion.js'; import { drawCharacter } from '/engine/body.js'; import { PROPS } from '/engine/props.js'; import { radians } from '/engine/time.js';
+import { Actor } from '/engine/motion.js'; import { drawCharacter } from '/engine/body.js'; import { topOf } from '/engine/parts.js'; import { PROPS } from '/engine/props.js'; import { radians } from '/engine/time.js';
 const json = async (j) => { const r = await fetch(j); if (!r.ok) throw new Error(`Aset tidak ditemukan: ${j}`); return r.json(); };
 const E = await json('/library/emotions.json'), G = await json('/styles/utama@1.json'), g = { thickness: G.line.thickness, thin: G.line.thin, line: G.line.color, feature: G.line.color, ...G.characters };
 await document.fonts.load('600 20px "Baloo 2"').catch(() => {}); const f = new FontFace('Baloo 2', 'url(/assets/fonts/baloo-2-latin-600-normal.woff2)', { weight: '600' }); document.fonts.add(await f.load());
@@ -15,7 +15,7 @@ function wall(c, w, h, line) {
   for (let x = w * 0.5 % (w / 5); x < w; x += w / 5) c.fillRect(x - w * 0.003, line, w * 0.006, h - line);
   c.fillStyle = TRIM; c.fillRect(0, line - h * 0.014, w, h * 0.028);
 }
-const height = (k) => k.body.legs + k.body.height + k.head.radius * 2.1 * (k.head.height ?? 1);
+const height = (k) => k.body.legs + k.body.height + k.head.radius * 2.1 * (k.head.height ?? 1) + topOf(k);
 const actor = (card, facing, emotion, events) => new Actor(card, { name: card.id, position: [0, 0, 0], facing, emotion, events }, { seed: 'picture', emotions: E, points: {}, locate: (n) => (n === 'camera' ? { x: 0, y: 1.4, z: 6 } : null) });
 function put(c, P, t, x, y, s) { const p = P.pose(t, { x: 0, y: 1.4, z: 6 }, 0); p.blink = 0; c.save(); c.translate(x, y); c.scale(s, -s); drawCharacter(c, P.card, p, g); c.restore(); }
 function floorShadow(c, x, y, s) { c.fillStyle = 'rgba(20,10,25,.28)'; c.beginPath(); c.ellipse(x, y, s * 0.34, s * 0.06, 0, 0, 7); c.fill(); }

@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { random, mix, radians, clamp } from './time.js';
 import { drawCharacter, skeleton } from './body.js';
 import { Actor } from './motion.js';
+import { topOf } from './parts.js';
 import { Camera, hitsBox } from './camera.js';
 import { PROPS, BITES, FLAT_PROPS, PropHistory, assignHands } from './props.js';
 import { PostProcess, whiten } from './post.js';
@@ -135,6 +136,8 @@ export class Scene {
     return this.set.points[n] ? this.placeOf(n) : null;
   }
   quickPose(P, t) { const q = P.locate(t), k = this.camAt?.(t) ?? this.previewCam; return { p: P.pose(t, k, this.style.camera.cheat), q, k }; }
+  /** Room that ears or a tall hat need above the head. */
+  topOf(n) { const P = this.actors.get(n); return P ? topOf(P.card) : 0; }
   headAt(n, t) { const P = this.actors.get(n); if (!P?.locate) return null; const q = this.locate(n, t); return { x: q.x, y: q.y, z: q.z }; }
   /** Hand position in the world, on the character's drawing plane. */
   handAt(n, s, t) {

@@ -13,7 +13,7 @@ import threading
 import time
 import uuid
 
-from . import assets, agent, llm, review, series, tools, video
+from . import assets, agent, llm, review, series, tools, video, world
 from .environment import ROOT, require
 
 ACTIVE = ("running", "waiting")
@@ -237,7 +237,7 @@ def launch(id_: str, kind: str, count=None, hint=None) -> dict:
 def _spawn(kind: str, id_: str, run_id: str) -> int:
     series.WORK.mkdir(parents=True, exist_ok=True)
     with (series.WORK / f"{id_}-{kind}.log").open("w", encoding="utf8") as f:
-        p = subprocess.Popen([sys.executable, "-m", "stage.series_work", kind, id_, run_id], stdout=f, stderr=subprocess.STDOUT, cwd=ROOT, start_new_session=os.name != "nt", env={**os.environ, "PYTHONIOENCODING": "utf8"})
+        p = subprocess.Popen([sys.executable, "-m", "stage.series_work", kind, id_, run_id], stdout=f, stderr=subprocess.STDOUT, cwd=ROOT, start_new_session=os.name != "nt", env={**os.environ, "PYTHONIOENCODING": "utf8", **world.scoped(series.read(id_).get("world"))})
     tools._CHILDREN[p.pid] = p
     return p.pid
 
@@ -267,6 +267,8 @@ def run(kind: str, id_: str, run_id: str) -> None:
             system = IDEAS.format(count=J["count"], seconds=seconds, conflicts="; ".join(f"{k} ({v})" for k, v in CONFLICTS.items()), props=props, hint=f"- Arah dari pemilik, utamakan ini: {J['hint']}\n" if J.get("hint") else "",
                                   bible=json.dumps(bible, ensure_ascii=False, indent=1), existing=listing(old[-40:], 260), rejected=listing(rejected[-20:], 120))
             request = f"Buat {J['count']} ide."
+        if voice := world.briefing(S.get("world"), already=False):
+            system += f"\n\nSeri ini bagian dari dunia kanal pemilik; ikuti suaranya.\n{voice}"
         messages, spent, problem = [{"role": "system", "content": system}, {"role": "user", "content": request}], 0.0, ""
         for attempt in range(1, ATTEMPTS + 1):
             if spent >= JOB_LIMIT:

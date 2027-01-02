@@ -18,8 +18,9 @@ import threading
 import time
 from pathlib import Path
 
-from . import asset_pictures, assets, characters, llm, modules, tools
+from . import asset_pictures, assets, cast, characters, llm, modules, tools
 from .environment import ROOT
+from .suggest import choices
 from .video import write
 
 KINDS = ("character", "set", "gesture", "module", "extra")
@@ -74,7 +75,7 @@ def state(id_: str) -> dict:
     stage = S.get("stage") or stages[0]["id"]
     usual = _json(jobs_folder() / "usual.json").get(f'{R["kind"]}-{stage}')
     result = S.get("result", "")
-    return {"id": id_, "kind": R["kind"], "kind_name": NAMES[R["kind"]], "sentence": R.get("sentence", ""), "base": R.get("base", ""), "base_name": R.get("base_name", ""), "limit": R.get("limit", 0), "created": R["created"],
+    return {"id": id_, "kind": R["kind"], "kind_name": NAMES[R["kind"]], "sentence": R.get("sentence", ""), "base": R.get("base", ""), "base_name": R.get("base_name", ""), "world": R.get("world", ""), "limit": R.get("limit", 0), "created": R["created"],
             "status": s, "stopping": (d / "cancel").is_file() and alive, "stages": stages, "stage": stage, "stage_seconds": round(time.time() - S["stage_at"]) if s == "running" and S.get("stage_at") else 0, "usual_seconds": usual,
             "round": S.get("round", 0), "cost": S.get("cost", 0), "cost_known": S.get("cost_known", True), "error": S.get("error", "") if s == "failed" else "", "technical": S.get("technical", "") if s in ("failed", "running") else "", "summary": S.get("summary", ""), "result": result, "has_design": (d / "design.json").is_file()}
 
@@ -136,7 +137,11 @@ def start(j: dict) -> dict:
         raise ValueError("kunci LLM belum diisi. Buka Pengaturan, atau pakai agenmu sendiri")
     if kind == "set":
         _need_blender()
-    return _launch(_request(kind, sentence, base, limit, base_name=base_name))
+    from . import world
+    w = j.get("world") or world.active()
+    if w:
+        world.read(w)
+    return _launch(_request(kind, sentence, base, limit, base_name=base_name, world=w))
 
 
 def _need_blender() -> None:
@@ -316,16 +321,16 @@ SUMMARY = 'Tambahkan "summary": satu kalimat bahasa Indonesia sehari-hari untuk 
 def prompt(R: dict) -> list[dict]:
     kind, ask, base = R["kind"], R["sentence"], R.get("base")
     if kind == "character":
-        cards = [base] if base else list(dict.fromkeys([*_similar("character", ask, 2), *(x for x in ("bu_sari@1", "dimas@1", "nina@1") if assets.source("character", x))]))[:3]
+        cards = [base] if base else _similar("character", ask, 1)
         system = f"Kamu merancang tokoh kartun 2D untuk harness panggung. Tokoh ditulis sebagai kartu JSON; gambarnya dibuat mesin.\n\n{_guide('Tokoh')}\n\n## Batas tiap bagian\n{_card_limits()}\n\n## Suara (voice.dalang)\n{_compact(_voices())}\n\n" + "\n\n".join(f"## Kartu {x}\n{_compact(_card(x))}" for x in cards)
         user = f'Buat variasi dari kartu {base}. Permintaan pemilik: "{ask}"\n\n{CHANGE} Ubah seperlunya supaya permintaannya jelas terlihat, dan jangan mengubah yang lain. {SUMMARY}, tentang apa yang berubah.' if base else \
-            f'Rancang tokoh baru. Permintaan pemilik: "{ask}"\n\nSiluetnya harus mudah dibedakan dari tokoh lain. Nama yang sudah dipakai: {", ".join(sorted({assets._read(assets.source("character", i)).get("name", "") for i in assets.ids("character")}))}. Jawab satu blok JSON berisi kartu lengkap tanpa id, termasuk catchphrases dan voice. {SUMMARY}, tentang tokohnya.'
+            f'Rancang tokoh baru. Permintaan pemilik: "{ask}"\n\nTulis orangnya, bukan gambarnya: name, role, traits, speaking_style, catchphrases, voice, dan "brief" yang isinya hanya dari pilihan ini: {cast.fields_text()} (extras: daftar, paling banyak 3). Mesin merakit kartunya dari brief. Yang diminta pemilik tetapi tidak ada di brief, misalnya warna tertentu, tulis di "change" dengan susunan kartu; isi hanya yang diminta. Siluetnya harus mudah dibedakan dari tokoh lain. Nama yang sudah dipakai: {", ".join(sorted({assets._read(assets.source("character", i)).get("name", "") for i in assets.ids("character")}))}. Jawab satu blok JSON. {SUMMARY}, tentang tokohnya.'
     elif kind == "set":
         from .factory.textures import KINDS as MATERIALS
         examples = [_json(ROOT / "set" / base / "layout.json")] if base else [_json(ROOT / f"library/layouts/{n}.json") for n in ("warkop", "taman")]
         system = f"Kamu merancang ruangan 3D untuk harness panggung. Ruangan ditulis sebagai denah JSON berisi hubungan antarbenda; bentuk dan cahayanya dibuat mesin.\n\n{_guide('Set', 'Tokoh')}\n\nBahan: {', '.join(MATERIALS)}. Ditulis bahan:#rrggbb.\n\n## Benda yang ada: [lebar, tinggi, dalam] meter\n{_compact({k: [v['size'], v['purpose']] for k, v in _furniture().items()})}\n\n" + "\n\n".join(f"## Contoh denah {x.get('id')}\n{_compact(x)}" for x in examples if x)
         user = f'Buat variasi dari denah {base}. Permintaan pemilik: "{ask}"\n\nJawab satu blok JSON berisi HANYA yang berubah: bagian atas denah yang berubah (name, floor, walls, size, ...), "props" berisi benda baru atau pengganti (ditulis lengkap, dikenali dari name), "points" begitu juga, dan "remove" berisi nama benda atau titik yang dibuang. Yang tidak ditulis tetap seperti semula. {SUMMARY}, tentang apa yang berubah.' if base else \
-            f'Rancang tempat baru. Permintaan pemilik: "{ask}"\n\nIsi 10 sampai 20 benda supaya terasa dihuni, minimal 3 titik berdiri, 1 duduk bila masuk akal, dan 2 permukaan. Sisakan lantai kosong di depan untuk tokoh. Nama titik memakai bahasa Inggris seperti di contoh. Untuk luar ruangan, isi "kind": "outdoor". Jawab satu blok JSON berisi denah lengkap tanpa id. {SUMMARY}, tentang tempatnya.'
+            f'Rancang tempat baru. Permintaan pemilik: "{ask}"\n\nIsi 10 sampai 20 benda supaya terasa dihuni, minimal 3 titik berdiri, 1 duduk bila masuk akal, dan 2 permukaan. Sisakan lantai kosong di depan untuk tokoh. Nama titik memakai bahasa Inggris seperti di contoh. Untuk luar ruangan, isi "kind": "outdoor".{_palette(R)} Jawab satu blok JSON berisi denah lengkap tanpa id. {SUMMARY}, tentang tempatnya.'
     elif kind == "gesture":
         from .direction import BODY_PARTS
         examples = [base] if base else assets.ids("gesture")[:2]
@@ -338,9 +343,29 @@ def prompt(R: dict) -> list[dict]:
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
+def _palette(R: dict) -> str:
+    """Rooms of one world share its colours."""
+    if not R.get("world"):
+        return ""
+    from . import cast, world
+    try:
+        P = cast.dna(world.read(R["world"])["seed"])["palette"]
+    except LookupError:
+        return ""
+    return f" Warna lantai, dinding, dan benda diambil dari atau serasi dengan: {', '.join(P)}; dinding paling pucat supaya tokoh menonjol."
+
+
 def _furniture() -> dict:
     from .factory.catalog import CATALOG
     return {k: v for k, v in CATALOG.items() if not k.startswith("_")}
+
+
+def _grown(brief: dict, R: dict) -> dict:
+    """The drawn part of a new card: in the house style of the world, and unlike everybody in the library."""
+    from . import world
+    w = R.get("world") or ""
+    seed = world.read(w)["seed"] if w in world.ids() else ""
+    return cast.choose(brief, f"{seed}/{R['sentence']}/{R.get('created', 0)}", cast.dna(seed) if seed else None, [assets._read(assets.source("character", i)) for i in assets.ids("character")])
 
 
 def accept_character(R: dict, answer: str) -> tuple[str, dict, str]:
@@ -355,6 +380,13 @@ def accept_character(R: dict, answer: str) -> tuple[str, dict, str]:
             raise ValueError("tidak ada yang berubah dari kartu lama. Kirim bagian yang berubah saja, sesuai permintaan pemilik")
         k["id"] = f'{R["base"].split("@")[0]}@{_next_version("character", R["base"])}'
     else:
+        brief, change = d.pop("brief", None), d.pop("change", None)
+        if isinstance(brief, dict):
+            d, wrong = {**_grown(brief, R), **d}, [f'brief.{n}: "{str(x)[:40]}" tidak ada. {choices(str(x), [o for o in cast.FIELDS[n] if o])}' for n, v in brief.items() if n in cast.FIELDS for x in (v if isinstance(v, list) else [v]) if x and x not in cast.FIELDS[n]]
+            if wrong:
+                raise ValueError("\n".join(wrong))
+            if isinstance(change, dict) and change:
+                d, _ = merge(d, change)
         k = {**d, "id": _new_id("character", str(d.get("name") or ""), R["sentence"])}
     voices = _voices()
     v = (k.get("voice") or {}).get("dalang") if isinstance(k.get("voice"), dict) else None
@@ -586,6 +618,9 @@ class Job:
                 id_ = self.bake(content)
             key = f"{kind}/{id_}"
             assets.record_origin(key, {"sentence": self.R["sentence"], "from": self.R.get("base", ""), "cost": self.S["cost"], "summary": self.S.get("summary", ""), "at": round(time.time())})
+            if self.R.get("world") and kind in ("character", "set"):
+                from . import world
+                world.add_asset(self.R["world"], kind, id_)
             self.stage("draw")
             errors = asset_pictures.draw([(kind, id_, v) for v in asset_pictures.views(kind, id_)])
             if errors:

@@ -59,7 +59,7 @@ const styleChoice = (styles, current, onChoose) => h('fieldset', { class: 'penuh
 const EXAMPLES = ['Satpam takut pada kucing yang ternyata pemilik gedung', 'Anak kos pura-pura sakit supaya tidak ditagih uang sewa', 'Nenek memarahi robot penyapu karena kerjanya kurang bersih'];
 const homeDraft = { text: '', hasScript: false }; // survives a trip to another page
 async function showHome() {
-  const g = turn, [d, M, Y] = await Promise.all([request('/api/video'), request('/api/music'), request('/api/styles')]); if (g !== turn) return;
+  const g = turn, [d, M, Y, W] = await Promise.all([request('/api/video'), request('/api/music'), request('/api/styles'), request('/api/worlds/now')]); if (g !== turn) return;
   const S = homeDraft;
   const select = (id, title, L, current) => h('div', {}, h('label', { for: id }, title), h('select', { id, name: id }, L.map(([v, n]) => h('option', { value: String(v), selected: v === current }, n))));
   const text = h('textarea', { id: 'isiVideo', name: 'content', required: true, maxlength: '8000', oninput: () => { S.text = text.value; grow(); } }), title = h('label', { for: 'isiVideo' }), kind = h('input', { type: 'hidden', name: 'kind', value: 'idea' }); text.value = S.text;
@@ -81,7 +81,7 @@ async function showHome() {
   };
   const submit = h('button', { class: 'tombol utama', type: 'submit' }, d.llm ? 'Buat videonya' : 'Simpan dulu');
   const bubble = h('form', { class: 'balon ke-kanan', onsubmit: async (e) => { e.preventDefault(); submit.disabled = true; try { const r = await request('/api/video', Object.fromEntries(new FormData(e.target))); S.text = ''; S.hasScript = false; location.hash = `#/v/${r.id}`; } catch (x) { toast(x.message, true); submit.disabled = false; } } },
-    kind, h('h1', { class: 'tanya' }, title), text, options, h('div', { class: 'baris-form' }, submit, example, toggle),
+    kind, h('h1', { class: 'tanya' }, title), text, h('p', { class: 'dunia-kini kecil redup' }, W.world ? ['Di dunia ', h('a', { href: `#/dunia/${W.world.id}` }, W.world.title), h('a', { class: 'tautan', href: '#/dunia' }, 'Ganti')] : W.any ? ['Memakai tokoh contoh', h('a', { class: 'tautan', href: '#/dunia' }, 'Pakai duniamu')] : ['Memakai tokoh contoh, sama seperti pengguna lain', h('a', { class: 'tautan', href: '#/dunia/baru' }, 'Buat duniamu sendiri')]), options, h('div', { class: 'baris-form' }, submit, example, toggle),
     !d.llm && h('p', { class: 'kecil' }, 'Kunci LLM belum diisi, jadi belum ada yang menulis ceritanya. ', h('a', { href: '#/pengaturan' }, 'Isi kuncinya')));
   const shelf = h('section', { class: 'lebar', 'aria-label': 'Videomu' });
   main.replaceChildren(h('section', { class: 'ajak' }, bubble, h('picture', {}, h('img', { src: '/gambar/cover-small.jpg', alt: '' }))), shelf);

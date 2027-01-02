@@ -10,7 +10,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import look, review, video
+from . import look, review, video, world
 from .environment import ROOT
 from .suggest import choices
 
@@ -211,7 +211,7 @@ def create(j: dict) -> dict:
     title = title or " ".join(theme.split()[:5]).strip(".,!?")[:80]
     with _locked(WORK / "new.lock"):
         id_ = _slug(title)
-        video.write(file(id_), {"id": id_, "title": title, "theme": theme, "tone": "", "cast": [], "places": [], "rules": [], "running_jokes": [], "defaults": {**DEFAULTS, "style": look.default()}, "arcs": [], "episodes": [], "created": round(time.time()), "rev": 1})
+        video.write(file(id_), {"id": id_, "title": title, "theme": theme, "tone": "", "cast": [], "places": [], "rules": [], "running_jokes": [], "defaults": {**DEFAULTS, "style": look.default()}, "world": world.active(), "arcs": [], "episodes": [], "created": round(time.time()), "rev": 1})
         (WORK / f"{id_}.json").unlink(missing_ok=True)  # leftovers of a deleted series with the same name
     return {"id": id_}
 
@@ -381,7 +381,7 @@ def make_episode(id_: str, eid: str, limit: int = 3000) -> dict:
             e["video"] = v
             video.write(file(id_), S)
         n = S["episodes"].index(e) + 1
-        return app.create_video({**S["defaults"], "title": e["title"], "content": f'Episode {n} dari seri "{S["title"]}". {e["idea"] or e["title"]}'}, limit, link)
+        return app.create_video({**S["defaults"], "world": S.get("world", ""), "title": e["title"], "content": f'Episode {n} dari seri "{S["title"]}". {e["idea"] or e["title"]}'}, limit, link)
 
 
 # ------------------------------------------------------------- continuity
@@ -498,7 +498,9 @@ def details(id_: str) -> dict:
 def library() -> dict:
     from .series_work import current_cards
     newest = current_cards()
-    return {"characters": [{"id": k, **v, "current": k in newest} for k, v in cards().items()], "sets": [{"id": k, **v} for k, v in sets().items()], "styles": sorted(f.stem for f in (ROOT / "styles").glob("*@*.json")), "pictures": pictures()}
+    own = world.read(w) if (w := world.active()) else {"characters": [], "sets": []}  # the people and places of the world in use come first
+    first = lambda L, mine: sorted(L, key=lambda x: x["id"] not in mine)  # noqa: E731
+    return {"characters": first([{"id": k, **v, "current": k in newest} for k, v in cards().items()], own["characters"]), "sets": first([{"id": k, **v} for k, v in sets().items()], own["sets"]), "styles": sorted(f.stem for f in (ROOT / "styles").glob("*@*.json")), "pictures": pictures()}
 
 
 def picture_file(name: str) -> Path:

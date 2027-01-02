@@ -165,6 +165,8 @@ def offered(kind: str, D: dict) -> dict:
         A = read_catalog()["assets"]
     except AssetError:
         return D
+    from . import world
+    D = world.limited(kind, D)  # the owner's own people and places, when there is a world
     if kind == "music":
         closed = {k.split("/", 1)[1] for k, a in A.items() if k.startswith("music/") and a.get("hidden")}
         D = {k: v for k, v in D.items() if k not in closed}
